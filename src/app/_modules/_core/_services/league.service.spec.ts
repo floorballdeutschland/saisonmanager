@@ -3,7 +3,8 @@ import {
   HttpClientTestingModule,
   HttpTestingController,
 } from '@angular/common/http/testing';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { LeagueService } from './league.service';
@@ -149,6 +150,33 @@ describe('LeagueService', () => {
     expect(replayed).toEqual([currentLeague]);
 
     lateView.unsubscribe();
+    keepAlive.unsubscribe();
+  });
+
+  // Dieselbe Falle bei leagues$: Jede Ligawahl abonniert die Liste über
+  // getLeague neu und bekam mit unbegrenztem Puffer jede je geladene Liste.
+  it('spielt einem späten Abo von leagues$ nur die aktuelle Ligenliste nach', () => {
+    const season$ = new BehaviorSubject(17);
+    const leagueService = new LeagueService(
+      TestBed.inject(HttpClient),
+      {
+        ...associationServiceMock,
+        selectedSeasonId$: season$,
+      } as unknown as AssociationService,
+      routerMock as unknown as Router
+    );
+
+    const keepAlive = leagueService.leagues$.subscribe();
+    httpMock.expectOne(leaguesUrl(17)).flush([pastLeague]);
+    season$.next(18);
+    httpMock.expectOne(leaguesUrl(18)).flush([currentLeague]);
+
+    const replayed: (League[] | null)[] = [];
+    const late = leagueService.leagues$.subscribe((l) => replayed.push(l));
+
+    expect(replayed).toEqual([[currentLeague]]);
+
+    late.unsubscribe();
     keepAlive.unsubscribe();
   });
 
