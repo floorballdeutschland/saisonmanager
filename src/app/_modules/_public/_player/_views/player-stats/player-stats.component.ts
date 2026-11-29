@@ -9,7 +9,11 @@ import {
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { AssociationService, PlayerService } from '@floorball/core';
-import { GameOperation, PlayerStats } from '@floorball/types';
+import {
+  GameOperation,
+  PlayerStats,
+  PlayerStatsSeason,
+} from '@floorball/types';
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({
@@ -72,6 +76,15 @@ export class PlayerStatsComponent implements OnInit, OnDestroy {
           },
         });
     });
+  }
+
+  /**
+   * Ob die Saisonsumme Tore und Vorlagen zeigt. Ligen ohne öffentliche
+   * Scorerliste (U13 und jünger) liefern dort `null`; stehen in einer Saison
+   * nur solche, wäre eine Summe von 0 irreführend.
+   */
+  hasScorer(season: PlayerStatsSeason): boolean {
+    return season.leagues.some((league) => league.goals !== null);
   }
 
   /**
