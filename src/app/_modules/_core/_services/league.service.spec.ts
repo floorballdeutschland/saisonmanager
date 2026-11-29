@@ -117,6 +117,41 @@ describe('LeagueService', () => {
     httpMock.expectOne(singleLeagueUrl).flush(pastLeague);
   });
 
+  // SAISONMANAGER-2D: Mit `shareReplay()` ohne Puffergröße bekam jede neu
+  // aufgebaute Ansicht ALLE bisher gewählten Ligen nachgespielt. Die
+  // Übersicht lädt je Wert Spielplan, Liga und Tabelle; nach zehnmal Liga und
+  // Spiel im Wechsel gingen so Dutzende Abrufe in derselben Millisekunde raus
+  // und rissen die Grenze von 300 Abrufen pro Minute je Sitzung.
+  it('spielt einer neuen Ansicht nur die aktuelle Liga nach, nicht den Verlauf', () => {
+    const route = (id: number) =>
+      ({
+        snapshot: { params: { leagueId: String(id) } },
+      }) as unknown as ActivatedRoute;
+    const otherLeague = { id: 1001, name: 'Andere Liga' } as League;
+
+    // Die Seitenleiste hält den Strom die ganze Sitzung über offen.
+    const keepAlive = service.selectedLeague$.subscribe();
+    // Die Ligenliste wird mit der ersten Auswahl einmal geladen und dann geteilt.
+    service.selectLeague(route(1000));
+    httpMock.expectOne(leaguesUrl(18)).flush([currentLeague, otherLeague]);
+
+    [1000, 1001, 1000, 1001, 1000].forEach((id) => {
+      service.selectLeague(route(id));
+      service.clearLeague();
+    });
+    service.selectLeague(route(1000));
+
+    const replayed: (League | null)[] = [];
+    const lateView = service.selectedLeague$.subscribe((league) =>
+      replayed.push(league)
+    );
+
+    expect(replayed).toEqual([currentLeague]);
+
+    lateView.unsubscribe();
+    keepAlive.unsubscribe();
+  });
+
   it('changeSeason ohne geöffnete Liga stellt die Saison direkt um', () => {
     service.changeSeason(12);
 

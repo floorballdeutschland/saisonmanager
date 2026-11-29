@@ -69,7 +69,12 @@ export class LeagueService {
           this._associationService.selectSeason(Number(_league.season_id));
         }
       }),
-      shareReplay()
+      // Nur die aktuelle Liga nachspielen. `shareReplay()` ohne Puffergröße
+      // hielt den ganzen Verlauf der Sitzung, und jede neu aufgebaute Ansicht
+      // lud für jede je gewählte Liga Spielplan, Liga und Tabelle nach, alle in
+      // derselben Millisekunde (SAISONMANAGER-2D: 429 nach mehrmaligem Wechsel
+      // zwischen Liga und Spiel).
+      shareReplay(1)
     );
 
     this.leagues$ = combineLatest([
@@ -82,7 +87,8 @@ export class LeagueService {
         }
         return this.getLeagues(association.id, selectedSeasonId);
       }),
-      shareReplay()
+      // Wie selectedLeague$: nur die aktuelle Liste, nicht jede bisherige.
+      shareReplay(1)
     );
   }
 
