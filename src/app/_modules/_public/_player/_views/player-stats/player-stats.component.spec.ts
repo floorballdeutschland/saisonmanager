@@ -145,10 +145,31 @@ describe('PlayerStatsComponent ohne öffentliche Scorerliste', () => {
     expect(total.slice(1)).toEqual(['6', '4', '1', '5', "4'"]);
   });
 
-  it('zeigt in der Saisonsumme einen Strich, wenn keine Liga Scorer hat', () => {
-    const el = render(stats([league(1, null, null), league(2, null, null)]));
+  const tiles = (el: HTMLElement) =>
+    Array.from(el.querySelectorAll('.text-2xl.font-bold')).map((tile) =>
+      (tile.textContent ?? '').trim()
+    );
+
+  it('zeigt in der Saisonsumme und den Kacheln einen Strich, wenn keine Liga Scorer hat', () => {
+    // So liefert die API diesen Fall: Summen 0, Schnitt 0.
+    const data = stats([league(1, null, null), league(2, null, null)]);
+    data.totals = {
+      ...data.totals,
+      goals: 0,
+      assists: 0,
+      scorer_points: 0,
+      scorer_per_game: 0,
+    };
+    const el = render(data);
 
     const [total] = rowTexts(el, 'tfoot tr');
     expect(total.slice(1)).toEqual(['6', '–', "4'"]);
+    expect(tiles(el)).toEqual(['6', '–', '–', '–']);
+  });
+
+  it('zeigt in den Kacheln die Summen, sobald eine Liga Scorer hat', () => {
+    const el = render(stats([league(1, 4, 1), league(2, null, null)]));
+
+    expect(tiles(el)).toEqual(['6', '4', '1', '1.67']);
   });
 });
