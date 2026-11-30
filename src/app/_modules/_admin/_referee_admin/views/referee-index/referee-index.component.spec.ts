@@ -525,14 +525,71 @@ describe('RefereeIndexComponent', () => {
       });
     });
 
-    // Ein getippter, aber nicht abgeschickter Suchbegriff gehoert nicht in
-    // die URL: Sie beschreibt die angezeigte Liste.
-    it('laesst die URL beim Standard leer', async () => {
+    // Die URL beschreibt die angezeigte Liste: Was waehrend einer laufenden
+    // Anfrage ins Suchfeld getippt wird, ist noch nicht abgeschickt.
+    it('schreibt die Werte der Anfrage, nicht das spaeter getippte Suchfeld', async () => {
       await setUp({ menu_item_referee_admin: true }, [referee({ id: 1 })]);
-      fixture.componentInstance.searchQuery = 'noch nicht gesucht';
+      const c = fixture.componentInstance;
+      const pending = new Subject<RefereeAdmin[]>();
+      adminGetAllResponse = () => pending;
+      c.searchQuery = 'Muster';
+
+      sortHeaders()[7].click();
+      c.searchQuery = 'noch nicht gesucht';
+      pending.next([referee({ id: 1 })]);
       await fixture.whenStable();
 
-      expect(currentParams()).toEqual({});
+      expect(currentParams()).toEqual({
+        q: 'Muster',
+        sort: 'spiele',
+        richtung: 'desc',
+      });
+    });
+
+    it('laedt nach der eigenen URL-Schreibung nicht erneut', async () => {
+      await setUp({ menu_item_referee_admin: true }, [referee({ id: 1 })]);
+
+      sortHeaders()[7].click();
+      await fixture.whenStable();
+
+      expect(adminGetAllCalls.length).toBe(2);
+    });
+
+    // Der Menuepunkt fuehrt auf dieselbe Route ohne Parameter; Angular
+    // verwendet die Komponente wieder. Liste und URL duerfen dann nicht
+    // auseinanderlaufen.
+    it('folgt einer URL ohne Parameter bei wiederverwendeter Komponente', async () => {
+      await setUp(
+        { menu_item_referee_admin: true },
+        [referee({ id: 1 })],
+        '/?status=beendet&sort=spiele&richtung=desc'
+      );
+
+      await TestBed.inject(Router).navigateByUrl('/');
+      await fixture.whenStable();
+
+      const c = fixture.componentInstance;
+      expect(c.filterStatus).toBe('');
+      expect(c.sortBy).toBe('name');
+      expect(adminGetAllCalls.at(-1)).toEqual(
+        jasmine.objectContaining({ status: undefined, sort: 'name' })
+      );
+    });
+
+    // Eingeschraenkte Rollen sehen kein Landesverband-Feld. Ein geteilter
+    // Link darf ihre Liste nicht unsichtbar verengen.
+    it('ignoriert den Landesverband aus der URL bei eingeschraenkter Rolle', async () => {
+      await setUp(
+        { menu_item_referee_admin: true, referee_edit_restricted: true },
+        [referee({ id: 1 })],
+        '/?landesverband=Bayern&status=aktiv'
+      );
+      await fixture.whenStable();
+
+      expect(adminGetAllCalls.at(-1)).toEqual(
+        jasmine.objectContaining({ landesverband: undefined, status: 'aktiv' })
+      );
+      expect(currentParams()).toEqual({ status: 'aktiv' });
     });
 
     it('schreibt die URL nicht, wenn der Abruf fehlschlaegt', async () => {
