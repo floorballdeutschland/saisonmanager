@@ -1,19 +1,24 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslocoService } from '@jsverse/transloco';
 
 import { EmailChangeAnswer, LoginAnswer, User } from '@floorball/types';
 import { environment } from 'src/environments/environment';
 import { Observable, of, ReplaySubject, throwError } from 'rxjs';
-import { catchError, map, startWith, take } from 'rxjs/operators';
+import { catchError, filter, map, startWith, take } from 'rxjs/operators';
 import { NotificationService } from './notification.service';
 import { AppLanguage, DEFAULT_LANG } from '../_i18n/lang';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
+
+// Merker im sessionStorage: Dieser Tab wurde neu geladen, weil in einem
+// anderen Tab das Konto gewechselt hat. sessionStorage, weil der Hinweis nur
+// diesem einen Tab gilt.
+const ACCOUNT_SWITCH_NOTICE_KEY = 'session_account_switched_in_other_tab';
 
 @Injectable({
   providedIn: 'root',
 })
-export class SessionService {
+export class SessionService implements OnDestroy {
   public currentUser: User | undefined;
 
   private currentUserSubject = new ReplaySubject<User | null>();
@@ -48,6 +53,94 @@ export class SessionService {
       this.currentUserSubject.next(user);
       this._transloco.setActiveLang(user.language ?? DEFAULT_LANG);
     }
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('storage', this._storageListener);
+      this._showAccountSwitchNoticeAfterReload();
+    }
+  }
+
+  private readonly _storageListener = (event: StorageEvent) =>
+    this._onStorageChange(event);
+
+  ngOnDestroy(): void {
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('storage', this._storageListener);
+    }
+  }
+
+  // Alle Tabs eines Browsers teilen sich das Sitzungs-Cookie. Meldet sich in
+  // Tab 2 ein anderes Konto an, zeigt Tab 1 weiter die Daten des ersten Kontos,
+  // schreibt aber als das zweite (#865: zwei Schiri-Konten, beide
+  // Korrekturanträge landeten bei einem). Der Browser meldet die Änderung am
+  // localStorage nur den ANDEREN Tabs, also genau dem veralteten.
+  private _onStorageChange(event: StorageEvent): void {
+    // key null: localStorage.clear() in einem anderen Tab
+    if (event.key !== 'user' && event.key !== null) return;
+
+    const newUser = this._parseUser(event.newValue);
+    const oldId = this.currentUser?.id;
+
+    if (!newUser && oldId === undefined) return;
+
+    // Dasselbe Konto (z. B. Name oder Sprache in einem anderen Tab geändert):
+    // still übernehmen, ohne die Seite neu zu laden.
+    if (newUser && newUser.id === oldId) {
+      this.currentUser = newUser;
+      this.currentUserSubject.next(newUser);
+      return;
+    }
+
+    this._rememberAccountSwitch();
+    this._reloadPage();
+  }
+
+  private _parseUser(value: string | null): User | null {
+    if (!value) return null;
+
+    try {
+      return JSON.parse(value) as User;
+    } catch {
+      return null;
+    }
+  }
+
+  private _rememberAccountSwitch(): void {
+    try {
+      sessionStorage.setItem(ACCOUNT_SWITCH_NOTICE_KEY, '1');
+    } catch {
+      // Ohne sessionStorage fehlt nur der Hinweis, das Neuladen gilt trotzdem.
+    }
+  }
+
+  // Die Meldungsleiste abonniert erst beim Aufbau der Oberfläche. Deshalb den
+  // Hinweis bis zur ersten abgeschlossenen Navigation zurückhalten.
+  private _showAccountSwitchNoticeAfterReload(): void {
+    let pending = false;
+    try {
+      pending = sessionStorage.getItem(ACCOUNT_SWITCH_NOTICE_KEY) === '1';
+      sessionStorage.removeItem(ACCOUNT_SWITCH_NOTICE_KEY);
+    } catch {
+      return;
+    }
+    if (!pending) return;
+
+    this._router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        take(1)
+      )
+      .subscribe(() => {
+        this._notificationService.warning(
+          this._transloco.translate('session.accountSwitchedInOtherTab'),
+          { autoClose: false }
+        );
+      });
+  }
+
+  // Eigene Methode, damit Specs das Neuladen abfangen können.
+  protected _reloadPage(): void {
+    window.location.reload();
   }
 
   public login(username: string, password: string) {
