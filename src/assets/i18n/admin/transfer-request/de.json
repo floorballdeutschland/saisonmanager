@@ -165,7 +165,11 @@
     "statusExpired": "Automatisch annulliert",
     "statusPendingLv": "Warten auf Landesverband",
     "statusScheduled": "Genehmigt – Transfer geplant",
-    "statusApproved": "Genehmigt – Transfer vollzogen"
+    "statusApproved": "Genehmigt – Transfer vollzogen",
+    "resendConfirmation": "Bestätigungsmail erneut senden",
+    "resendConfirmationHint": "Geht an die hinterlegte Adresse der Person, der Link bleibt derselbe.",
+    "resendConfirmationExpires": "Zustimmung möglich bis {{ date }}.",
+    "resendConfirmationLast": "Zuletzt erneut gesendet am {{ date }} von {{ name }}."
   },
   "direct": {
     "back": "← Zurück",
@@ -218,7 +222,9 @@
     "executeError": "Transfer konnte nicht vollzogen werden.",
     "directAssignSuccess": "Direktzuweisung durchgeführt.",
     "directAssignError": "Direktzuweisung fehlgeschlagen.",
-    "directAssignScheduled": "Direktzuweisung geplant, Vollzug am {{ date }}."
+    "directAssignScheduled": "Direktzuweisung geplant, Vollzug am {{ date }}.",
+    "confirmationResent": "Bestätigungsmail erneut gesendet.",
+    "confirmationResendError": "Die Bestätigungsmail konnte nicht gesendet werden."
   },
   "incoming": {
     "title": "Eingehende Transfers & Freigaben",

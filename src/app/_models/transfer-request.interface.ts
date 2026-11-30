@@ -100,6 +100,11 @@ export interface TransferRequest {
   created_by?: number | null;
   created_by_name?: string | null;
   club_approved_at?: string | null;
+  /** Zuletzt erneut gesendete Bestätigungsmail (api#916). */
+  player_confirmation_resent_at?: string | null;
+  player_confirmation_resent_by_name?: string | null;
+  /** Bis wann die Person zustimmen kann; danach läuft der Antrag ab. */
+  player_confirmation_expires_at?: string | null;
   approved_by_club_user_id?: number | null;
   approved_by_club_user_name?: string | null;
   player_approved_at?: string | null;
