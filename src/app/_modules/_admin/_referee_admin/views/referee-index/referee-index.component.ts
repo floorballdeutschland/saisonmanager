@@ -6,6 +6,7 @@ import {
   OnInit,
   ViewEncapsulation,
 } from '@angular/core';
+import { ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject, takeUntil } from 'rxjs';
 import {
@@ -83,13 +84,18 @@ export class RefereeIndexComponent implements OnInit, OnDestroy {
 
   private _destroy$ = new Subject<void>();
   private _latestRequest = 0;
+  // Die zuletzt in die URL geschriebenen Parameter. Kommt dieselbe URL als
+  // Navigation zurueck (unser eigenes navigate), wird nicht neu geladen.
+  private _appliedParams: Params | null = null;
 
   constructor(
     private _refereeService: RefereeService,
     private _associationService: AssociationService,
     private _sessionService: SessionService,
     private _transloco: TranslocoService,
-    private _cdr: ChangeDetectorRef
+    private _cdr: ChangeDetectorRef,
+    private _route: ActivatedRoute,
+    private _router: Router
   ) {}
 
   ngOnInit(): void {
@@ -98,6 +104,9 @@ export class RefereeIndexComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (user) => {
           this.isRestricted = !!user?.permissions['referee_edit_restricted'];
+          // Eingeschraenkte Rollen haben kein Landesverband-Feld; ein Wert
+          // aus einem geteilten Link verengte ihre Liste unsichtbar.
+          if (this.isRestricted) this.filterLandesverband = '';
           this.canCreate = !!user?.permissions['referee_can_create'];
           this.canManageAccounts = !!user?.permissions['referee_account_tools'];
           this._cdr.markForCheck();
@@ -112,7 +121,19 @@ export class RefereeIndexComponent implements OnInit, OnDestroy {
           this._cdr.markForCheck();
         },
       });
-    this.load();
+
+    // Laedt beim Start und immer dann, wenn die URL von aussen eine andere
+    // Liste verlangt (Zurueck-Knopf, Menuepunkt ohne Parameter bei
+    // wiederverwendeter Komponente). Die eigene Schreibung loest nichts aus.
+    this._route.queryParamMap
+      .pipe(takeUntil(this._destroy$))
+      .subscribe((params) => {
+        const wanted = this.paramsFromUrl(params);
+        if (this._appliedParams && sameParams(wanted, this._appliedParams))
+          return;
+        this.restoreFromUrl(params);
+        this.load();
+      });
   }
 
   ngOnDestroy(): void {
@@ -157,15 +178,15 @@ export class RefereeIndexComponent implements OnInit, OnDestroy {
   ): void {
     this.loading = true;
     const request = ++this._latestRequest;
+    const filters = {
+      q: this.searchQuery || undefined,
+      landesverband:
+        (!this.isRestricted && this.filterLandesverband) || undefined,
+      lizenzstufe: this.filterLizenzstufe || undefined,
+      status: this.filterStatus || undefined,
+    };
     this._refereeService
-      .adminGetAll({
-        q: this.searchQuery || undefined,
-        landesverband: this.filterLandesverband || undefined,
-        lizenzstufe: this.filterLizenzstufe || undefined,
-        status: this.filterStatus || undefined,
-        sort,
-        sort_dir: sortDir,
-      })
+      .adminGetAll({ ...filters, sort, sort_dir: sortDir })
       .pipe(takeUntil(this._destroy$))
       .subscribe({
         next: (result) => {
@@ -173,6 +194,7 @@ export class RefereeIndexComponent implements OnInit, OnDestroy {
           this.referees = result;
           this.sortBy = sort;
           this.sortDir = sortDir;
+          this.writeToUrl(filters, sort, sortDir);
           this.loading = false;
           this._cdr.markForCheck();
         },
@@ -182,6 +204,70 @@ export class RefereeIndexComponent implements OnInit, OnDestroy {
           this._cdr.markForCheck();
         },
       });
+  }
+
+  // Filter und Sortierung stehen in der URL, damit der Zurueck-Knopf aus
+  // einem Schiri-Profil dieselbe Liste wiederherstellt. Unbekannte Werte
+  // (alte Lesezeichen, Handeingaben) fallen auf den Standard zurueck, statt
+  // eine Anfrage zu stellen, die die API mit 422 abweist.
+  private restoreFromUrl(params: ParamMap): void {
+    const p = this.paramsFromUrl(params);
+    this.searchQuery = p['q'] ?? '';
+    this.filterLandesverband = this.isRestricted
+      ? ''
+      : (p['landesverband'] ?? '');
+    this.filterLizenzstufe = p['lizenzstufe'] ?? '';
+    this.filterStatus = p['status'] ?? '';
+    this.sortBy = p['sort'] ?? 'name';
+    this.sortDir = p['richtung'] ?? 'asc';
+  }
+
+  // Die gueltigen, nicht leeren Werte der URL, in derselben Form, in der
+  // writeToUrl sie schreibt – damit beide vergleichbar sind.
+  private paramsFromUrl(params: ParamMap): Params {
+    const result: Params = {};
+    for (const key of ['q', 'landesverband', 'lizenzstufe']) {
+      const value = params.get(key);
+      if (value) result[key] = value;
+    }
+    const status = params.get('status') as RefereeStatusFilter | null;
+    if (status && this.statusOptions.includes(status))
+      result['status'] = status;
+    const sort = params.get('sort') as RefereeSortColumn | null;
+    const dir = params.get('richtung');
+    if (sort && REFEREE_SORT_COLUMNS.includes(sort)) result['sort'] = sort;
+    if (dir === 'asc' || dir === 'desc') result['richtung'] = dir;
+    return result;
+  }
+
+  // Erst nach der Antwort und mit den Werten der Anfrage geschrieben: Die URL
+  // beschreibt die angezeigte Liste, nicht einen getippten, noch nicht
+  // abgeschickten Suchbegriff. replaceUrl, damit nicht jeder Klick auf einen
+  // Spaltenkopf einen eigenen Verlaufsschritt anlegt, den der Zurueck-Knopf
+  // erst abarbeiten muesste. Standardwerte bleiben draussen.
+  private writeToUrl(
+    filters: Record<string, string | undefined>,
+    sort: RefereeSortColumn,
+    sortDir: 'asc' | 'desc'
+  ): void {
+    const isDefaultSort = sort === 'name' && sortDir === 'asc';
+    const queryParams: Params = {};
+    for (const [key, value] of Object.entries({
+      ...filters,
+      sort: isDefaultSort ? undefined : sort,
+      richtung: isDefaultSort ? undefined : sortDir,
+    })) {
+      if (value) queryParams[key] = value;
+    }
+    this._appliedParams = queryParams;
+    const current = this.paramsFromUrl(this._route.snapshot.queryParamMap);
+    if (sameParams(current, queryParams)) return;
+
+    this._router.navigate([], {
+      relativeTo: this._route,
+      queryParams,
+      replaceUrl: true,
+    });
   }
 
   onSearch(): void {
@@ -303,4 +389,9 @@ export class RefereeIndexComponent implements OnInit, OnDestroy {
     this.filterStatus = '';
     this.load('name', 'asc');
   }
+}
+
+function sameParams(a: Params, b: Params): boolean {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  return [...keys].every((key) => a[key] === b[key]);
 }

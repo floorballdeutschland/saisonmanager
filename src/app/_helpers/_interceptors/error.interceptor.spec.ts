@@ -167,6 +167,26 @@ describe('ErrorInterceptor', () => {
     expect(errorSpy).toHaveBeenCalledTimes(2);
   });
 
+  // api#916: Die Detailansicht zeigt die Klartext-Nachricht des gescheiterten
+  // Versands selbst. Nur die 502 dieses Endpunkts geht durch.
+  it('lets a failed resend of the transfer confirmation reach the component', () => {
+    const resendUrl = `${environment.apiURL}admin/transfer_requests/7/resend_player_confirmation.json`;
+
+    failWith(
+      { error: 'Die E-Mail konnte nicht versendet werden.' },
+      502,
+      resendUrl
+    );
+    expect(errorSpy).not.toHaveBeenCalled();
+
+    failWith(
+      { error: 'Der Antrag wartet nicht auf die Zustimmung der Person.' },
+      422,
+      resendUrl
+    );
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+  });
+
   it('shows a generic message for 5xx instead of the server body', () => {
     failWith({ message: 'PG::Error' }, 500);
 

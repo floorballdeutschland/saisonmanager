@@ -6,8 +6,13 @@ export interface PlayerStatsLeague {
   team_id: number;
   team_name: string;
   games: number;
-  goals: number;
-  assists: number;
+  /**
+   * `null` in Ligen ohne öffentliche Scorerliste (League#enable_scorer, im
+   * Jugendbereich U13 und jünger per Vorgabe). Die API lässt Tore und
+   * Vorlagen dort weg, Spiele und Strafminuten bleiben.
+   */
+  goals: number | null;
+  assists: number | null;
   penalty_minutes: number;
 }
 
