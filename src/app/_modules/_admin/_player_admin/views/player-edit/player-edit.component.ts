@@ -40,6 +40,8 @@ import { PLAYER_GENDERS } from '@floorball/types';
 import {
   chronologicalLicenseHistory,
   isActiveLicenseHistory,
+  isApprovedBaseLicenseHistory,
+  NON_LEAGUE_COMPETITION_TYPES,
 } from 'src/app/_helpers/_utils/license-status';
 
 // License::DELETED in der API. Der Endpunkt handle_license_request nimmt die
@@ -1265,6 +1267,22 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
     return !/^U\d/.test(league.age_group ?? '');
   }
 
+  // Ligenwettbewerb GF-Erwachsene: nur dort gibt es eine Erst-/Zweitlizenz,
+  // nicht im Pokal und nicht in DM oder Trophy (api#891, wie
+  // League#gf_league_competition? der API).
+  public isGfRoleLicense(license: PlayerLicense): boolean {
+    return (
+      this.isGfAdultLicense(license) &&
+      !NON_LEAGUE_COMPETITION_TYPES.includes(license.league?.league_type ?? '')
+    );
+  }
+
+  // Erteilt, eine Sperre ändert nichts daran. Nur solche Lizenzen tragen eine
+  // Rolle; ein offener Antrag ist noch keine Lizenz (api#891).
+  public isApprovedLicense(license: PlayerLicense): boolean {
+    return isApprovedBaseLicenseHistory(license.history);
+  }
+
   // Aus dem jüngsten History-Eintrag, nicht aus dem letzten Array-Element
   // (#480): Nach einem Spieler-Merge ist die History unsortiert, und die
   // Maske hielt dann eine gelöschte Lizenz für aktiv, worauf setGfRole
@@ -1279,16 +1297,17 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
     return chronologicalLicenseHistory(license.history);
   }
 
-  // Weitere aktive Lizenzen im selben GF-Erwachsenen-Wettbewerb
-  // (gleiche Saison, gleiches female-Flag der Liga).
+  // Weitere erteilte Lizenzen im selben Ligenwettbewerb GF-Erwachsene
+  // (gleiche Saison, Herren/Damen). Spiegelt Player#gf_competition_licenses
+  // der API; beide müssen dieselbe Regel haben.
   public gfPartnerLicenses(license: PlayerLicense): PlayerLicense[] {
     return (this.player?.licenses ?? []).filter(
       (l) =>
         l.id !== license.id &&
         String(l.season_id) === String(license.season_id) &&
-        this.isActiveLicense(l) &&
-        this.isGfAdultLicense(l) &&
-        l.league?.female === license.league?.female
+        this.isApprovedLicense(l) &&
+        this.isGfRoleLicense(l) &&
+        !!l.league?.female === !!license.league?.female
     );
   }
 
@@ -1306,7 +1325,7 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
     // als api#555 und liefert es überhaupt nicht; dann bleibt es beim alten
     // Verhalten, statt die Zuordnung im ganzen Bestand zu verstecken.
     if (license.gf_role_editable === false) return false;
-    if (!this.isGfAdultLicense(license) || !this.isActiveLicense(license))
+    if (!this.isGfRoleLicense(license) || !this.isApprovedLicense(license))
       return false;
     return !!license.gf_role || this.gfPartnerLicenses(license).length > 0;
   }

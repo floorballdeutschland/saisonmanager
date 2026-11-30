@@ -20,7 +20,12 @@ import { NotificationService, PlayerService } from '@floorball/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { finalize } from 'rxjs/operators';
 import { readUploadedAt } from '../../_utils/document-upload-date';
-import { latestLicenseHistory } from 'src/app/_helpers/_utils/license-status';
+import {
+  latestLicenseHistory,
+  LICENSE_STATUS_APPROVED,
+  LICENSE_STATUS_SUSPENDED,
+  NON_LEAGUE_COMPETITION_TYPES,
+} from 'src/app/_helpers/_utils/license-status';
 
 @Component({
   selector: 'fb-license-admin-detail',
@@ -96,6 +101,9 @@ export class LicenseAdminDetailComponent implements OnInit {
   public gfRoleSelectable(): boolean {
     if (!this.league || this.league.field_size !== 'GF') return false;
     if (/^U\d/.test(this.league.age_group ?? '')) return false;
+    // Pokal, DM und Trophy kennen keine Erst-/Zweitlizenz (api#891).
+    if (NON_LEAGUE_COMPETITION_TYPES.includes(this.league.league_type ?? ''))
+      return false;
     return this.gfPartnerLicenses().length > 0;
   }
 
@@ -103,8 +111,12 @@ export class LicenseAdminDetailComponent implements OnInit {
   // über alle laufen: apply_gf_role auf der API-Seite bucht bei 'erstlizenz'
   // jede Partner-Lizenz gegen, nicht nur eine.
   public gfPartnerLicenses(): PlayerOtherLicense[] {
+    // gf_league_competition kennt die API erst seit api#891; fehlt es, gilt
+    // die alte Regel.
     return (this.player?.other_licenses ?? []).filter(
-      (o) => o.gf_adult && o.female === this.league?.female
+      (o) =>
+        (o.gf_league_competition ?? o.gf_adult) &&
+        !!o.female === !!this.league?.female
     );
   }
 
@@ -144,7 +156,15 @@ export class LicenseAdminDetailComponent implements OnInit {
   public gfRoleDemotesPartners(licenseId: string): boolean {
     return (
       this.gfRoles[licenseId] === 'erstlizenz' &&
-      this.gfPartnerLicenses().some((p) => p.gf_role !== 'zweitlizenz')
+      // Die Gegenbuchung trifft nur erteilte Partner, keinen offenen Antrag
+      // (api#891). Eine Sperre steht in last_status_id als 9.
+      this.gfPartnerLicenses().some(
+        (p) =>
+          p.gf_role !== 'zweitlizenz' &&
+          [LICENSE_STATUS_APPROVED, LICENSE_STATUS_SUSPENDED].includes(
+            Number(p.last_status_id)
+          )
+      )
     );
   }
 

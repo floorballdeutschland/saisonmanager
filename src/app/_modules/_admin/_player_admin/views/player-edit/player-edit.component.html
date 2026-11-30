@@ -563,7 +563,7 @@
           {{ "playerAdmin.edit.suspended" | transloco }}
         </span>
       }
-      @if (license.gf_role === "erstlizenz") {
+      @if (license.gf_role === "erstlizenz" && isGfRoleLicense(license)) {
         <span
           class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-600 text-white"
           [title]="'playerAdmin.edit.gfRoleErstTitle' | transloco"
@@ -571,7 +571,7 @@
           {{ "playerAdmin.edit.gfRoleErstlizenz" | transloco }}
         </span>
       }
-      @if (license.gf_role === "zweitlizenz") {
+      @if (license.gf_role === "zweitlizenz" && isGfRoleLicense(license)) {
         <span
           class="text-xs font-bold px-2 py-0.5 rounded bg-amber-500 text-white"
           [title]="'playerAdmin.edit.gfRoleZweitTitle' | transloco"

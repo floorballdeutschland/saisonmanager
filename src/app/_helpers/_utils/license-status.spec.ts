@@ -2,6 +2,7 @@ import { PlayerLicenseHistory } from '@floorball/types';
 import {
   chronologicalLicenseHistory,
   isActiveLicenseHistory,
+  isApprovedBaseLicenseHistory,
   isInvalidLicenseStatus,
   isSuspendedStatus,
   latestLicenseHistory,
@@ -176,5 +177,31 @@ describe('Lizenzverlauf', () => {
 
       expect(sorted[sorted.length - 1]).toBe(latestLicenseHistory(history)!);
     });
+  });
+});
+
+describe('isApprovedBaseLicenseHistory', () => {
+  const at = (status: number, day: string) =>
+    ({
+      license_status_id: status,
+      created_at: `2026-09-${day}T10:00:00.000+00:00`,
+    }) as unknown as PlayerLicenseHistory;
+
+  it('nennt eine erteilte Lizenz erteilt, auch wenn sie gesperrt ist', () => {
+    expect(isApprovedBaseLicenseHistory([at(1, '01')])).toBe(true);
+    expect(
+      isApprovedBaseLicenseHistory([
+        at(1, '01'),
+        at(LICENSE_STATUS_SUSPENDED, '02'),
+      ])
+    ).toBe(true);
+  });
+
+  it('nennt einen Antrag oder eine ungültige Lizenz nicht erteilt', () => {
+    expect(isApprovedBaseLicenseHistory([at(2, '01')])).toBe(false);
+    expect(isApprovedBaseLicenseHistory([at(1, '01'), at(6, '02')])).toBe(
+      false
+    );
+    expect(isApprovedBaseLicenseHistory([])).toBe(false);
   });
 });

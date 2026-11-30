@@ -219,6 +219,8 @@ export interface PlayerOtherLicense {
   league_name?: string;
   last_status_id?: number;
   gf_adult?: boolean;
+  // Ligenwettbewerb GF-Erwachsene (ohne Pokal und DM), seit api#891.
+  gf_league_competition?: boolean;
   female?: boolean;
   gf_role?: GfRole | null;
 }
@@ -227,7 +229,20 @@ export type GfRole = 'erstlizenz' | 'zweitlizenz';
 
 export interface GfRoleHistoryEntry {
   gf_role: GfRole | null;
-  source: 'assign' | 'swap' | 'auto';
+  // Manuell: assign, swap, auto. Automatisch aus dem Abgleich (api#891):
+  // promoted, invalidated, reset, license_deleted, not_adult, not_league,
+  // reactivation.
+  source:
+    | 'assign'
+    | 'swap'
+    | 'auto'
+    | 'promoted'
+    | 'invalidated'
+    | 'reset'
+    | 'license_deleted'
+    | 'not_adult'
+    | 'not_league'
+    | 'reactivation';
   created_by: number | null;
   created_at: string;
 }

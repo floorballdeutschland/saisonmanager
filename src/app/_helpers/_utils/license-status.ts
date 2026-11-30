@@ -164,3 +164,28 @@ export function isActiveLicenseHistory(
     status === LICENSE_STATUS_APPROVED || status === LICENSE_STATUS_REQUESTED
   );
 }
+
+/**
+ * Ist die Lizenz erteilt, gemessen am jüngsten Eintrag, der keine Sperre ist?
+ * Entspricht `LicenseEffectiveStatus.base_status_id == APPROVED` der API: Eine
+ * Sperre ändert nichts daran, dass die Lizenz erteilt ist. Nur solche Lizenzen
+ * tragen eine Erst-/Zweitlizenz-Rolle (api#891).
+ */
+export function isApprovedBaseLicenseHistory(
+  history?: PlayerLicenseHistory[] | null
+): boolean {
+  const withoutSuspension = (history ?? []).filter(
+    (h) => Number(h.license_status_id) !== LICENSE_STATUS_SUSPENDED
+  );
+  return (
+    Number(latestLicenseHistory(withoutSuspension)?.license_status_id) ===
+    LICENSE_STATUS_APPROVED
+  );
+}
+
+/**
+ * Wettbewerbstypen außerhalb des Ligenwettbewerbs: Pokal, Meisterschaft, DM.
+ * Dort gibt es keine Erst-/Zweitlizenz (api#891, `League#gf_league_competition?`).
+ * Ein leerer Typ zählt zum Ligenwettbewerb, wie in der API.
+ */
+export const NON_LEAGUE_COMPETITION_TYPES: readonly string[] = ['cup', 'champ'];

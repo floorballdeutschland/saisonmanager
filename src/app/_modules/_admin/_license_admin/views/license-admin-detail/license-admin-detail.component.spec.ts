@@ -350,6 +350,29 @@ describe('LicenseAdminDetailComponent', () => {
       expect(alreadySecond.gfRoleDemotesPartners('new')).toBe(false);
     });
 
+    // api#891: Die Gegenbuchung trifft keinen offenen Antrag mehr.
+    it('does not warn about demoting a partner that is only applied for', () => {
+      const component = setup([{ last_status_id: 2, gf_role: null }]);
+      component.gfRoles['new'] = 'erstlizenz';
+
+      expect(component.gfRoleDemotesPartners('new')).toBe(false);
+    });
+
+    it('offers no role choice in a cup league', () => {
+      const component = setup([{ last_status_id: 1 }]);
+      component.league = { ...component.league, league_type: 'cup' } as League;
+
+      expect(component.gfRoleSelectable()).toBe(false);
+    });
+
+    it('ignores partners outside the league competition once the API says so', () => {
+      const component = setup([
+        { last_status_id: 1, gf_league_competition: false },
+      ]);
+
+      expect(component.gfPartnerLicenses()).toEqual([]);
+    });
+
     it('names the status of the other license so a mere application is visible', () => {
       expect(setup([{ last_status_id: 2 }]).otherGfLicenseStatusKey()).toBe(
         'licenseAdmin.detail.gfRoleOtherRequested'

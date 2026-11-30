@@ -422,7 +422,8 @@ describe('PlayerEditComponent', () => {
         season_id: 18,
         league_class_id: '',
         requested_at: '',
-        history: [{ license_status_id: 2 }],
+        // Erteilt: Nur erteilte Lizenzen tragen eine Rolle (api#891).
+        history: [{ license_status_id: 1 }],
         league: { field_size: 'GF', age_group: 'Herren', female: false },
         gf_role: gfRole,
         gf_role_editable: gfRoleEditable,
@@ -495,6 +496,51 @@ describe('PlayerEditComponent', () => {
 
       expect(component.isActiveLicense(active)).toBe(true);
       expect(component.gfPartnerLicenses(own)).toEqual([active]);
+    });
+
+    // api#891: Eine Rolle gibt es nur an erteilten Lizenzen im Ligenwettbewerb.
+    it('bietet die Zuordnung an einem offenen Antrag nicht an', () => {
+      const requested = {
+        ...gfLicense('antrag', true, 'erstlizenz'),
+        history: [{ license_status_id: 2 }],
+      } as unknown as PlayerLicense;
+      const component = build([requested, gfLicense('partner', true)]);
+
+      expect(component.gfRoleEditable(requested)).toBe(false);
+    });
+
+    it('zählt einen offenen Antrag nicht als Partner, eine gesperrte erteilte Lizenz schon', () => {
+      const own = gfLicense('eigen', true);
+      const requested = {
+        ...gfLicense('antrag', true),
+        history: [{ license_status_id: 2 }],
+      } as unknown as PlayerLicense;
+      const suspended = {
+        ...gfLicense('gesperrt', true),
+        history: [
+          { license_status_id: 1, created_at: '2026-08-01T10:00:00.000+00:00' },
+          { license_status_id: 9, created_at: '2026-09-01T10:00:00.000+00:00' },
+        ],
+      } as unknown as PlayerLicense;
+      const component = build([own, requested, suspended]);
+
+      expect(component.gfPartnerLicenses(own)).toEqual([suspended]);
+    });
+
+    it('kennt im Pokal keine Erst-/Zweitlizenz, im Playoff schon', () => {
+      const cup = {
+        ...gfLicense('pokal', true, 'zweitlizenz'),
+        league: { field_size: 'GF', female: false, league_type: 'cup' },
+      } as unknown as PlayerLicense;
+      const playoff = {
+        ...gfLicense('playoff', true, 'erstlizenz'),
+        league: { field_size: 'GF', female: false, league_type: 'playoff' },
+      } as unknown as PlayerLicense;
+      const component = build([cup, playoff, gfLicense('partner', true)]);
+
+      expect(component.isGfRoleLicense(cup)).toBe(false);
+      expect(component.gfRoleEditable(cup)).toBe(false);
+      expect(component.isGfRoleLicense(playoff)).toBe(true);
     });
   });
 
