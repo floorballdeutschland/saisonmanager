@@ -212,6 +212,17 @@ export class ErrorInterceptor implements HttpInterceptor {
           return throwError(() => err);
         }
 
+        // Dasselbe beim erneuten Senden der Bestätigungsmail eines Transfer-
+        // oder Freigabeantrags (api#916): Die Detailansicht zeigt die
+        // Klartext-Nachricht des gescheiterten Versands. Nur die 502, alles
+        // andere bleibt bei den Zweigen unten.
+        if (
+          err.status === 502 &&
+          request.url.includes('/resend_player_confirmation')
+        ) {
+          return throwError(() => err);
+        }
+
         // Das Spielsekretariat per Einmal-Link (/spielsekretariat?token=…)
         // rendert jeden Fehlerzustand als eigene Ansicht, genau wie das
         // Schiri-Feedback oben. Ohne diese Ausnahme käme zum abgelaufenen Link

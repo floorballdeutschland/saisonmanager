@@ -102,6 +102,15 @@ export class TransferRequestService {
     );
   }
 
+  // Bestätigungsmail an die Person erneut senden (api#916). Der Link bleibt
+  // derselbe; ein gescheiterter Versand kommt als 502 mit Klartext zurück.
+  resendPlayerConfirmation(id: number) {
+    return this.http.post<TransferRequest>(
+      `${this.base}/${id}/resend_player_confirmation.json`,
+      {}
+    );
+  }
+
   rejectClub(id: number, rejectionReason: string) {
     return this.http.patch<TransferRequest>(
       `${this.base}/${id}/reject_club.json`,

@@ -165,7 +165,11 @@
     "statusExpired": "Automatically cancelled",
     "statusPendingLv": "Awaiting state association",
     "statusScheduled": "Approved – transfer scheduled",
-    "statusApproved": "Approved – transfer executed"
+    "statusApproved": "Approved – transfer executed",
+    "resendConfirmation": "Resend confirmation email",
+    "resendConfirmationHint": "Goes to the person's stored address; the link stays the same.",
+    "resendConfirmationExpires": "Consent possible until {{ date }}.",
+    "resendConfirmationLast": "Last resent on {{ date }} by {{ name }}."
   },
   "direct": {
     "back": "← Back",
@@ -218,7 +222,9 @@
     "executeError": "Transfer could not be executed.",
     "directAssignSuccess": "Direct assignment completed.",
     "directAssignError": "Direct assignment failed.",
-    "directAssignScheduled": "Direct assignment scheduled, takes effect on {{ date }}."
+    "directAssignScheduled": "Direct assignment scheduled, takes effect on {{ date }}.",
+    "confirmationResent": "Confirmation email resent.",
+    "confirmationResendError": "The confirmation email could not be sent."
   },
   "incoming": {
     "title": "Incoming transfers & releases",
