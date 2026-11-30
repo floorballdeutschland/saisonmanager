@@ -51,6 +51,15 @@ export class NotificationService {
     });
   }
 
+  /**
+   * Hört schon jemand zu (die Meldungsleiste)? Das Subject puffert nicht: Eine
+   * Meldung vor dem Aufbau der Leiste geht verloren. Für Meldungen, die beim
+   * Start entstehen (SessionService nach einem Kontowechsel in einem anderen Tab).
+   */
+  public hasListener(): boolean {
+    return this.notificationSubject.observed;
+  }
+
   public notify(notification: UserNotification) {
     this.notificationSubject.next(notification);
   }
