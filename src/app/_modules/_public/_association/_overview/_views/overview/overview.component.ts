@@ -76,9 +76,10 @@ export class OverviewComponent implements OnInit, OnDestroy {
   // MATCH_DAY_PARAM.
   private _pinnedMatchDayNumber?: number;
 
-  // Die Liga, für die zuletzt geladen wurde. Ein Ligawechsel ist eine Meldung
-  // nur, wenn sich die Kennung ändert. selectedLeague$ meldet dieselbe Liga
-  // inzwischen nur einmal (fe#675); die Prüfung bleibt als Absicherung.
+  // Die Liga, für die zuletzt geladen wurde. Daran hängt, ob die
+  // Spieltagsnummer aus der Adresse noch gilt (nur für die erste Liga). Seit
+  // fe#675 meldet selectedLeague$ dieselbe Liga nur einmal, der Vergleich der
+  // Kennung unten ist daher nur noch Absicherung.
   private _loadedLeagueId?: number;
 
   // Turnierbaum statt Tabelle: Pokal und Playoffs/Playdowns. Als Feld, damit

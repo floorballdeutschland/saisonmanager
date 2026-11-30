@@ -71,7 +71,7 @@ export class LeagueService {
         }
       }),
       // Dieselbe Liga nur einmal melden. Sie kam sonst mehrfach: beim
-      // Nachziehen der Saison (Deep-Link in eine alte Saison) meldet leagues$
+      // Nachziehen der Saison (z. B. Deep-Link in eine alte Saison) meldet leagues$
       // erneut, und getLeague liefert dieselbe Liga dann als neues Objekt.
       // Jeder Abnehmer lud dabei Spielplan, Tabelle und Scorer ein zweites Mal.
       // `null` (Liga verlassen) dazwischen lässt die nächste Meldung durch.
@@ -89,8 +89,9 @@ export class LeagueService {
       this._associationService.selectedAssociation$,
       this._associationService.selectedSeasonId$,
     ]).pipe(
-      // selectedAssociation$ meldet bei jedem Aufbau einer Ansicht denselben
-      // Verband erneut (selectAssociation je ngOnInit). Ohne Entdopplung lud
+      // Host und Übersicht rufen selectAssociation erneut auf (Routenparameter,
+      // Neuaufbau der Übersicht), und selectedAssociation$ meldet dann denselben
+      // Verband noch einmal. Ohne Entdopplung lud
       // das die Ligenliste jedes Mal neu und meldete über getLeague die
       // angezeigte Liga ein zweites Mal.
       distinctUntilChanged(
