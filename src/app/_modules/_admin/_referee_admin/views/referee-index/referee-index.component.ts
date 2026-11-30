@@ -6,6 +6,7 @@ import {
   OnInit,
   ViewEncapsulation,
 } from '@angular/core';
+import { ActivatedRoute, Params, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject, takeUntil } from 'rxjs';
 import {
@@ -89,10 +90,13 @@ export class RefereeIndexComponent implements OnInit, OnDestroy {
     private _associationService: AssociationService,
     private _sessionService: SessionService,
     private _transloco: TranslocoService,
-    private _cdr: ChangeDetectorRef
+    private _cdr: ChangeDetectorRef,
+    private _route: ActivatedRoute,
+    private _router: Router
   ) {}
 
   ngOnInit(): void {
+    this.restoreFromUrl();
     this._sessionService.currentUser$
       .pipe(takeUntil(this._destroy$))
       .subscribe({
@@ -157,15 +161,14 @@ export class RefereeIndexComponent implements OnInit, OnDestroy {
   ): void {
     this.loading = true;
     const request = ++this._latestRequest;
+    const filters = {
+      q: this.searchQuery || undefined,
+      landesverband: this.filterLandesverband || undefined,
+      lizenzstufe: this.filterLizenzstufe || undefined,
+      status: this.filterStatus || undefined,
+    };
     this._refereeService
-      .adminGetAll({
-        q: this.searchQuery || undefined,
-        landesverband: this.filterLandesverband || undefined,
-        lizenzstufe: this.filterLizenzstufe || undefined,
-        status: this.filterStatus || undefined,
-        sort,
-        sort_dir: sortDir,
-      })
+      .adminGetAll({ ...filters, sort, sort_dir: sortDir })
       .pipe(takeUntil(this._destroy$))
       .subscribe({
         next: (result) => {
@@ -173,6 +176,7 @@ export class RefereeIndexComponent implements OnInit, OnDestroy {
           this.referees = result;
           this.sortBy = sort;
           this.sortDir = sortDir;
+          this.writeToUrl(filters, sort, sortDir);
           this.loading = false;
           this._cdr.markForCheck();
         },
@@ -182,6 +186,55 @@ export class RefereeIndexComponent implements OnInit, OnDestroy {
           this._cdr.markForCheck();
         },
       });
+  }
+
+  // Filter und Sortierung stehen in der URL, damit der Zurueck-Knopf aus
+  // einem Schiri-Profil dieselbe Liste wiederherstellt. Gelesen wird nur beim
+  // Start; danach ist die Komponente die Quelle und die URL ihr Abbild.
+  // Unbekannte Werte (alte Lesezeichen, Handeingaben) fallen auf den
+  // Standard zurueck, statt eine Anfrage zu stellen, die die API mit 422
+  // abweist.
+  private restoreFromUrl(): void {
+    const params = this._route.snapshot.queryParamMap;
+    this.searchQuery = params.get('q') ?? '';
+    this.filterLandesverband = params.get('landesverband') ?? '';
+    this.filterLizenzstufe = params.get('lizenzstufe') ?? '';
+    const status = params.get('status') as RefereeStatusFilter | null;
+    this.filterStatus =
+      status && this.statusOptions.includes(status) ? status : '';
+    const sort = params.get('sort') as RefereeSortColumn | null;
+    if (sort && REFEREE_SORT_COLUMNS.includes(sort)) this.sortBy = sort;
+    const dir = params.get('richtung');
+    if (dir === 'asc' || dir === 'desc') this.sortDir = dir;
+  }
+
+  // Erst nach der Antwort und mit den Werten der Anfrage geschrieben: Die URL
+  // beschreibt die angezeigte Liste, nicht einen getippten, noch nicht
+  // abgeschickten Suchbegriff. replaceUrl, damit nicht jeder Klick auf einen
+  // Spaltenkopf einen eigenen Verlaufsschritt anlegt, den der Zurueck-Knopf
+  // erst abarbeiten muesste. Standardwerte bleiben draussen.
+  private writeToUrl(
+    filters: Record<string, string | undefined>,
+    sort: RefereeSortColumn,
+    sortDir: 'asc' | 'desc'
+  ): void {
+    const isDefaultSort = sort === 'name' && sortDir === 'asc';
+    const queryParams: Params = {
+      ...filters,
+      sort: isDefaultSort ? undefined : sort,
+      richtung: isDefaultSort ? undefined : sortDir,
+    };
+    const current = this._route.snapshot.queryParamMap;
+    const unchanged = Object.entries(queryParams).every(
+      ([key, value]) => (current.get(key) ?? undefined) === value
+    );
+    if (unchanged) return;
+
+    this._router.navigate([], {
+      relativeTo: this._route,
+      queryParams,
+      replaceUrl: true,
+    });
   }
 
   onSearch(): void {

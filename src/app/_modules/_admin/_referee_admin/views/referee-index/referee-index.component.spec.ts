@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Observable, Subject, of, throwError } from 'rxjs';
 import {
@@ -47,7 +48,8 @@ describe('RefereeIndexComponent', () => {
 
   async function setUp(
     permissions: Record<string, boolean>,
-    referees: RefereeAdmin[]
+    referees: RefereeAdmin[],
+    startUrl = '/'
   ) {
     await TestBed.configureTestingModule({
       imports: [
@@ -113,6 +115,7 @@ describe('RefereeIndexComponent', () => {
       ],
     }).compileComponents();
 
+    await TestBed.inject(Router).navigateByUrl(startUrl);
     fixture = TestBed.createComponent(RefereeIndexComponent);
     fixture.detectChanges();
   }
@@ -459,5 +462,115 @@ describe('RefereeIndexComponent', () => {
     expect(leer.getAttribute('colspan')).toBe(
       String(fixture.componentInstance.sortableColumns.length + 1)
     );
+  });
+
+  // Zurueck aus einem Schiri-Profil soll dieselbe Liste zeigen: sortiert nach
+  // Einsaetzen, gefiltert wie vorher.
+  describe('Filter und Sortierung in der URL', () => {
+    const currentParams = () =>
+      TestBed.inject(Router).routerState.snapshot.root.queryParams;
+
+    it('stellt Filter und Sortierung aus der URL wieder her', async () => {
+      await setUp(
+        { menu_item_referee_admin: true },
+        [referee({ id: 1 })],
+        '/?q=Muster&landesverband=Bayern&lizenzstufe=A&status=aktiv&sort=spiele&richtung=desc'
+      );
+      const c = fixture.componentInstance;
+
+      expect(adminGetAllCalls).toEqual([
+        {
+          q: 'Muster',
+          landesverband: 'Bayern',
+          lizenzstufe: 'A',
+          status: 'aktiv',
+          sort: 'spiele',
+          sort_dir: 'desc',
+        },
+      ]);
+      expect(c.searchQuery).toBe('Muster');
+      expect(c.filterStatus).toBe('aktiv');
+      expect(c.sortBy).toBe('spiele');
+      expect(c.sortDir).toBe('desc');
+    });
+
+    // Ein altes Lesezeichen mit unbekanntem Wert darf keine Anfrage
+    // ausloesen, die die API mit 422 abweist.
+    it('ignoriert unbekannte Sortier- und Statuswerte', async () => {
+      await setUp(
+        { menu_item_referee_admin: true },
+        [referee({ id: 1 })],
+        '/?sort=geburtstag&richtung=quer&status=irgendwas'
+      );
+
+      expect(adminGetAllCalls).toEqual([
+        jasmine.objectContaining({ sort: 'name', sort_dir: 'asc' }),
+      ]);
+      expect(adminGetAllCalls[0]).toEqual(
+        jasmine.objectContaining({ status: undefined })
+      );
+    });
+
+    it('schreibt Sortierung und Filter nach dem Laden in die URL', async () => {
+      await setUp({ menu_item_referee_admin: true }, [referee({ id: 1 })]);
+      fixture.componentInstance.filterStatus = 'abgelaufen';
+
+      sortHeaders()[7].click();
+      await fixture.whenStable();
+
+      expect(currentParams()).toEqual({
+        status: 'abgelaufen',
+        sort: 'spiele',
+        richtung: 'desc',
+      });
+    });
+
+    // Ein getippter, aber nicht abgeschickter Suchbegriff gehoert nicht in
+    // die URL: Sie beschreibt die angezeigte Liste.
+    it('laesst die URL beim Standard leer', async () => {
+      await setUp({ menu_item_referee_admin: true }, [referee({ id: 1 })]);
+      fixture.componentInstance.searchQuery = 'noch nicht gesucht';
+      await fixture.whenStable();
+
+      expect(currentParams()).toEqual({});
+    });
+
+    it('schreibt die URL nicht, wenn der Abruf fehlschlaegt', async () => {
+      await setUp({ menu_item_referee_admin: true }, [referee({ id: 1 })]);
+      adminGetAllResponse = () => throwError(() => new Error('kaputt'));
+
+      sortHeaders()[7].click();
+      await fixture.whenStable();
+
+      expect(currentParams()).toEqual({});
+    });
+
+    it('legt keinen eigenen Verlaufsschritt an', async () => {
+      await setUp({ menu_item_referee_admin: true }, [referee({ id: 1 })]);
+      const navigate = spyOn(
+        TestBed.inject(Router),
+        'navigate'
+      ).and.callThrough();
+
+      sortHeaders()[7].click();
+
+      expect(navigate).toHaveBeenCalledWith(
+        [],
+        jasmine.objectContaining({ replaceUrl: true })
+      );
+    });
+
+    it('setzt die URL beim Zuruecksetzen der Filter zurueck', async () => {
+      await setUp(
+        { menu_item_referee_admin: true },
+        [referee({ id: 1 })],
+        '/?status=beendet&sort=spiele&richtung=desc'
+      );
+
+      fixture.componentInstance.clearFilters();
+      await fixture.whenStable();
+
+      expect(currentParams()).toEqual({});
+    });
   });
 });
