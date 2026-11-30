@@ -70,10 +70,10 @@ export class LeagueService {
           this._associationService.selectSeason(Number(_league.season_id));
         }
       }),
-      // Dieselbe Liga nur einmal melden. Sie kam sonst mehrfach, weil leagues$
-      // bei jedem Aufbau einer Ansicht und beim Nachziehen der Saison erneut
-      // meldet und getLeague dann dieselbe Liga als neues Objekt liefert. Jeder
-      // Abnehmer lud dabei Spielplan, Tabelle und Scorer ein zweites Mal.
+      // Dieselbe Liga nur einmal melden. Sie kam sonst mehrfach: beim
+      // Nachziehen der Saison (Deep-Link in eine alte Saison) meldet leagues$
+      // erneut, und getLeague liefert dieselbe Liga dann als neues Objekt.
+      // Jeder Abnehmer lud dabei Spielplan, Tabelle und Scorer ein zweites Mal.
       // `null` (Liga verlassen) dazwischen lässt die nächste Meldung durch.
       // Hinter dem tap, damit der Saison-Switcher weiter jeder Meldung folgt.
       distinctUntilChanged((a, b) => a?.id === b?.id),

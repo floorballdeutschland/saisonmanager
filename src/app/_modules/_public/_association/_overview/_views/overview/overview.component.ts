@@ -76,10 +76,9 @@ export class OverviewComponent implements OnInit, OnDestroy {
   // MATCH_DAY_PARAM.
   private _pinnedMatchDayNumber?: number;
 
-  // Die Liga, für die zuletzt geladen wurde. selectedLeague$ meldet dieselbe
-  // Liga mehrfach (leagues$ hängt an Verband und Saison, und der
-  // Saison-Switcher zieht bei einem Deep-Link in eine alte Saison nach), ein
-  // Ligawechsel ist das nur, wenn sich die Kennung ändert.
+  // Die Liga, für die zuletzt geladen wurde. Ein Ligawechsel ist eine Meldung
+  // nur, wenn sich die Kennung ändert. selectedLeague$ meldet dieselbe Liga
+  // inzwischen nur einmal (fe#675); die Prüfung bleibt als Absicherung.
   private _loadedLeagueId?: number;
 
   // Turnierbaum statt Tabelle: Pokal und Playoffs/Playdowns. Als Feld, damit
