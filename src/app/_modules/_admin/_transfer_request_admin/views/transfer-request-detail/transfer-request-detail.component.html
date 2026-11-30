@@ -252,11 +252,33 @@
           }}
         </button>
         <p class="text-xs text-fb-gray-500 mt-1">
-          {{
-            "transferRequestAdmin.detail.resendConfirmationHint"
-              | transloco: { days: 14 }
-          }}
+          {{ "transferRequestAdmin.detail.resendConfirmationHint" | transloco }}
+          @if (request.player_confirmation_expires_at) {
+            {{
+              "transferRequestAdmin.detail.resendConfirmationExpires"
+                | transloco
+                  : {
+                      date:
+                        request.player_confirmation_expires_at
+                        | date: "dd.MM.yyyy HH:mm",
+                    }
+            }}
+          }
         </p>
+        @if (request.player_confirmation_resent_at) {
+          <p class="text-xs text-fb-gray-500">
+            {{
+              "transferRequestAdmin.detail.resendConfirmationLast"
+                | transloco
+                  : {
+                      date:
+                        request.player_confirmation_resent_at
+                        | date: "dd.MM.yyyy HH:mm",
+                      name: request.player_confirmation_resent_by_name || "–",
+                    }
+            }}
+          </p>
+        }
       </div>
     }
     <!-- SBK/Admin: laufenden Transfer annullieren -->

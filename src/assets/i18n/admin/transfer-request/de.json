@@ -167,7 +167,9 @@
     "statusScheduled": "Genehmigt – Transfer geplant",
     "statusApproved": "Genehmigt – Transfer vollzogen",
     "resendConfirmation": "Bestätigungsmail erneut senden",
-    "resendConfirmationHint": "Geht an die hinterlegte Adresse der Person, der Link bleibt derselbe. Der Antrag läuft {{ days }} Tage nach der Anlage ab."
+    "resendConfirmationHint": "Geht an die hinterlegte Adresse der Person, der Link bleibt derselbe.",
+    "resendConfirmationExpires": "Zustimmung möglich bis {{ date }}.",
+    "resendConfirmationLast": "Zuletzt erneut gesendet am {{ date }} von {{ name }}."
   },
   "direct": {
     "back": "← Zurück",

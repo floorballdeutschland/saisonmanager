@@ -167,7 +167,9 @@
     "statusScheduled": "Approved – transfer scheduled",
     "statusApproved": "Approved – transfer executed",
     "resendConfirmation": "Resend confirmation email",
-    "resendConfirmationHint": "Goes to the person's stored address; the link stays the same. The request expires {{ days }} days after it was created."
+    "resendConfirmationHint": "Goes to the person's stored address; the link stays the same.",
+    "resendConfirmationExpires": "Consent possible until {{ date }}.",
+    "resendConfirmationLast": "Last resent on {{ date }} by {{ name }}."
   },
   "direct": {
     "back": "← Back",
