@@ -99,17 +99,15 @@
       "fromFreeHit": "aus Freischlag",
       "emptyNet": "leeres Tor",
       "extraAttacker": "ohne eigenen Torhüter",
-      "strength": {
-        "6v5": "6 gegen 5",
-        "6v4": "6 gegen 4",
-        "6v3": "6 gegen 3",
-        "5v5": "5 gegen 5",
-        "5v4": "5 gegen 4",
-        "5v3": "5 gegen 3",
-        "4v5": "4 gegen 5",
-        "4v4": "4 gegen 4",
-        "4v3": "4 gegen 3"
-      }
+      "strengthVs": "{{ own }} gegen {{ opponent }}"
+    },
+    "specialTeams": {
+      "title": "Über- und Unterzahl",
+      "even": "Gleichzahl",
+      "powerplay": "Überzahl",
+      "shorthanded": "Unterzahl",
+      "unknown": "Ohne Spielzeit",
+      "hint": "Über- und Unterzahl ergeben sich aus den Strafen im Spielbericht, die beim Schuss laufen; am Tablet wird dafür nichts ausgewählt. Ein herausgenommener Torhüter ändert die Situation nicht: 6 gegen 5 zählt als Gleichzahl, 6 gegen 4 als Überzahl. Die genaue Spielstärke steht am Schuss im Schussbild. Strafschüsse zählen hier nicht."
     }
   },
   "highlights": {

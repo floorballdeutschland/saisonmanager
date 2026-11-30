@@ -137,7 +137,8 @@
     "lostPasswordSent": "Wenn ein Zugang existiert, erhältst du eine E-Mail. Das kann ein paar Minuten dauern. Bitte nicht erneut anfordern: Ein neuer Link macht den vorigen ungültig.",
     "lostPasswordError": "Fehler beim Zurücksetzen.",
     "passwordSet": "Passwort erfolgreich gesetzt.",
-    "passwordResetError": "Fehler beim Zurücksetzen."
+    "passwordResetError": "Fehler beim Zurücksetzen.",
+    "accountSwitchedInOtherTab": "In einem anderen Tab wurde das Konto gewechselt oder abgemeldet. Diese Seite wurde deshalb neu geladen und zeigt jetzt das aktuell angemeldete Konto."
   },
   "passwordRequirements": {
     "title": "Anforderungen an das Passwort:",

@@ -1,19 +1,32 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { TranslocoService } from '@jsverse/transloco';
 
 import { EmailChangeAnswer, LoginAnswer, User } from '@floorball/types';
 import { environment } from 'src/environments/environment';
-import { Observable, of, ReplaySubject, throwError } from 'rxjs';
-import { catchError, map, startWith, take } from 'rxjs/operators';
+import { Observable, of, ReplaySubject, throwError, timer } from 'rxjs';
+import {
+  catchError,
+  filter,
+  map,
+  startWith,
+  switchMap,
+  take,
+  takeUntil,
+} from 'rxjs/operators';
 import { NotificationService } from './notification.service';
 import { AppLanguage, DEFAULT_LANG } from '../_i18n/lang';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
+
+// Merker im sessionStorage: Dieser Tab wurde neu geladen, weil in einem
+// anderen Tab das Konto gewechselt hat. sessionStorage, weil der Hinweis nur
+// diesem einen Tab gilt.
+const ACCOUNT_SWITCH_NOTICE_KEY = 'session_account_switched_in_other_tab';
 
 @Injectable({
   providedIn: 'root',
 })
-export class SessionService {
+export class SessionService implements OnDestroy {
   public currentUser: User | undefined;
 
   private currentUserSubject = new ReplaySubject<User | null>();
@@ -39,6 +52,10 @@ export class SessionService {
     const stored_user =
       typeof localStorage === 'undefined' ? null : localStorage.getItem('user');
 
+    // Unangemeldet gestartet (z. B. Spielsekretariat per Link): Dieser Tab lädt
+    // bei Kontoänderungen in anderen Tabs nie neu, siehe _onStorageChange.
+    this._startedAnonymous = !stored_user;
+
     if (stored_user) {
       const user: User = JSON.parse(stored_user);
       // currentUser wurde bisher nur von den Update-Methoden gesetzt und war
@@ -48,6 +65,121 @@ export class SessionService {
       this.currentUserSubject.next(user);
       this._transloco.setActiveLang(user.language ?? DEFAULT_LANG);
     }
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('storage', this._storageListener);
+      this._showAccountSwitchNoticeAfterReload();
+    }
+  }
+
+  private _startedAnonymous = true;
+
+  private readonly _storageListener = (event: StorageEvent) =>
+    this._onStorageChange(event);
+
+  ngOnDestroy(): void {
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('storage', this._storageListener);
+    }
+  }
+
+  // Alle Tabs eines Browsers teilen sich das Sitzungs-Cookie. Meldet sich in
+  // Tab 2 ein anderes Konto an, zeigt Tab 1 weiter die Daten des ersten Kontos,
+  // schreibt aber als das zweite (#865: zwei Schiri-Konten, beide
+  // Korrekturanträge landeten bei einem). Der Browser meldet die Änderung am
+  // localStorage nur den ANDEREN Tabs, also genau dem veralteten.
+  private _onStorageChange(event: StorageEvent): void {
+    // key null: localStorage.clear() in einem anderen Tab
+    if (event.key !== 'user' && event.key !== null) return;
+
+    const newUser = this._parseUser(event.newValue);
+    const oldId = this.currentUser?.id;
+
+    if (!newUser && oldId === undefined) return;
+
+    // Unangemeldet gestartet: jede Änderung still übernehmen, auch eine spätere
+    // Abmeldung oder einen weiteren Kontowechsel. Ein solcher Tab hat nie als
+    // jemand anderes geschrieben, und ein Neuladen kostete etwa dem
+    // Spielsekretariat per Link seine Eingaben.
+    if (this._startedAnonymous && !newUser) {
+      this.currentUser = undefined;
+      this.currentUserSubject.next(null);
+      return;
+    }
+
+    // Dasselbe Konto (z. B. Name oder Sprache in einem anderen Tab geändert)
+    // oder ein unangemeldet gestarteter Tab: still übernehmen.
+    if (newUser && (newUser.id === oldId || this._startedAnonymous)) {
+      this.currentUser = newUser;
+      this.currentUserSubject.next(newUser);
+      // Sonst trüge der Tab die neue Sprache im Konto und zeigte die alte.
+      if (
+        newUser.language &&
+        newUser.language !== this._transloco.getActiveLang()
+      ) {
+        this._transloco.setActiveLang(newUser.language);
+      }
+      return;
+    }
+
+    this._rememberAccountSwitch();
+    this._reloadPage();
+  }
+
+  private _parseUser(value: string | null): User | null {
+    if (!value) return null;
+
+    try {
+      return JSON.parse(value) as User;
+    } catch {
+      return null;
+    }
+  }
+
+  private _rememberAccountSwitch(): void {
+    try {
+      sessionStorage.setItem(ACCOUNT_SWITCH_NOTICE_KEY, '1');
+    } catch {
+      // Ohne sessionStorage fehlt nur der Hinweis, das Neuladen gilt trotzdem.
+    }
+  }
+
+  // Die Meldungsleiste abonniert erst beim Aufbau der Oberfläche. Deshalb den
+  // Hinweis bis zur ersten abgeschlossenen Navigation zurückhalten.
+  private _showAccountSwitchNoticeAfterReload(): void {
+    let pending = false;
+    try {
+      pending = sessionStorage.getItem(ACCOUNT_SWITCH_NOTICE_KEY) === '1';
+      sessionStorage.removeItem(ACCOUNT_SWITCH_NOTICE_KEY);
+    } catch {
+      return;
+    }
+    if (!pending) return;
+
+    // Die Meldungsleiste steht erst, wenn init.json geantwortet hat (sie hängt
+    // in app.component.html hinter isLoading$), und der NotificationService
+    // puffert nicht. Deshalb nach der ersten Navigation warten, bis jemand
+    // zuhört, höchstens 20 Sekunden lang.
+    this._router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        take(1),
+        switchMap(() => timer(0, 250)),
+        filter(() => this._notificationService.hasListener()),
+        take(1),
+        takeUntil(timer(20_000))
+      )
+      .subscribe(() => {
+        this._notificationService.warning(
+          this._transloco.translate('session.accountSwitchedInOtherTab'),
+          { autoClose: false }
+        );
+      });
+  }
+
+  // Eigene Methode, damit Specs das Neuladen abfangen können.
+  protected _reloadPage(): void {
+    window.location.reload();
   }
 
   public login(username: string, password: string) {

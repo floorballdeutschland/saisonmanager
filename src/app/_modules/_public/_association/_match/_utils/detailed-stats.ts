@@ -7,6 +7,7 @@ import {
   GoalkeeperStats,
   PlayerShotStats,
   ShotResult,
+  ShotSituation,
   ShotTeam,
   TeamShotStats,
 } from '@floorball/types';
@@ -282,6 +283,60 @@ export function extraAttackerOther(stats: TeamShotStats): number {
     (stats.goals_extra_attacker_other ?? 0) +
     (stats.goals_extra_attacker_unknown ?? 0)
   );
+}
+
+/** Spielsituationen in der Reihenfolge der Tabelle „Über- und Unterzahl“. */
+export const SHOT_SITUATIONS: readonly ShotSituation[] = [
+  'even',
+  'powerplay',
+  'shorthanded',
+  'unknown',
+];
+
+/** Schüsse und Tore eines Teams in einer Spielsituation. */
+export interface SituationCount {
+  shots: number;
+  goals: number;
+}
+
+const SITUATION_FIELD: Record<ShotSituation, string> = {
+  even: 'even_strength',
+  powerplay: 'powerplay',
+  shorthanded: 'shorthanded',
+  unknown: 'unknown_strength',
+};
+
+export function situationCount(
+  stats: TeamShotStats,
+  situation: ShotSituation
+): SituationCount {
+  const name = SITUATION_FIELD[situation];
+  const fields = stats as unknown as Record<string, number | undefined>;
+  return {
+    shots: fields['shots_' + name] ?? 0,
+    goals: fields['goals_' + name] ?? 0,
+  };
+}
+
+/**
+ * Liefert die API Schüsse je Spielsituation (Specialteams)? Ältere Stände
+ * nicht, und ohne Schuss gibt es nichts zu zeigen.
+ */
+export function hasSituationStats(stats: DetailedStats): boolean {
+  return (
+    stats.shots.length > 0 &&
+    (['home', 'guest'] as const).some(
+      (team) => stats.teams?.[team]?.shots_powerplay !== undefined
+    )
+  );
+}
+
+/** '6v4' → { own: 6, opponent: 4 }, `null` bei unlesbarem Wert. */
+export function strengthParts(
+  strength: string | null | undefined
+): { own: number; opponent: number } | null {
+  const match = /^(\d)v(\d)$/.exec(strength ?? '');
+  return match ? { own: Number(match[1]), opponent: Number(match[2]) } : null;
 }
 
 /** Spieler mit den meisten Schüssen zuerst, bei Gleichstand mehr Tore. */

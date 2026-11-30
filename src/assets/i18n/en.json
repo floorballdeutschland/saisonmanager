@@ -137,7 +137,8 @@
     "lostPasswordSent": "If an account exists, you will receive an email. This can take a few minutes. Please do not request it again: a new link invalidates the previous one.",
     "lostPasswordError": "Error while resetting.",
     "passwordSet": "Password set successfully.",
-    "passwordResetError": "Error while resetting."
+    "passwordResetError": "Error while resetting.",
+    "accountSwitchedInOtherTab": "The account was switched or logged out in another tab. This page was reloaded and now shows the account that is currently logged in."
   },
   "passwordRequirements": {
     "title": "Password requirements:",
