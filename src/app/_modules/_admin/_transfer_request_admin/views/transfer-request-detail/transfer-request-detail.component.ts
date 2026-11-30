@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
-import { Subject, switchMap, takeUntil } from 'rxjs';
+import { finalize, Subject, switchMap, takeUntil } from 'rxjs';
 import {
   NotificationService,
   SessionService,
@@ -183,6 +183,54 @@ export class TransferRequestDetailComponent implements OnInit, OnDestroy {
       'pending_lv',
       'scheduled',
     ].includes(this.request.status);
+  }
+
+  // Bestätigungsmail erneut senden (api#916): für Admin, SBK und die VM beider
+  // Vereine, solange der Antrag auf die Person wartet. Gleiche Regel wie die API.
+  get canResendPlayerConfirmation(): boolean {
+    if (!this.request || this.request.status !== 'pending_player') return false;
+    return (
+      this.isAdmin ||
+      this.isSbk ||
+      this.currentUserClubIds.includes(this.request.former_club.id) ||
+      this.currentUserClubIds.includes(this.request.requesting_club.id)
+    );
+  }
+
+  resendPlayerConfirmation(): void {
+    if (!this.request) return;
+    this.actionPending = true;
+    this._transferService
+      .resendPlayerConfirmation(this.request.id)
+      .pipe(
+        finalize(() => {
+          this.actionPending = false;
+          this._cdr.markForCheck();
+        }),
+        takeUntil(this._destroy$)
+      )
+      .subscribe({
+        next: (updated) => {
+          this.request = updated;
+          this._notificationService.success(
+            this._transloco.translate(
+              'transferRequestAdmin.notifications.confirmationResent'
+            )
+          );
+        },
+        // Nur der gescheiterte Versand (502) kommt hierher durch, alles
+        // andere zeigt der ErrorInterceptor schon selbst an.
+        error: (err) => {
+          if (err?.status !== 502) return;
+          this._notificationService.error(
+            err?.error?.error ||
+              this._transloco.translate(
+                'transferRequestAdmin.notifications.confirmationResendError'
+              ),
+            { autoClose: false }
+          );
+        },
+      });
   }
 
   cancelTransfer(): void {

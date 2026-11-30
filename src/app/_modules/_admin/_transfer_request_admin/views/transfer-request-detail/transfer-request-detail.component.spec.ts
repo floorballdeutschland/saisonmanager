@@ -387,4 +387,55 @@ describe('TransferRequestDetailComponent – Chronik', () => {
       ).toContain('Muster, Max (4711)');
     });
   });
+
+  // api#916: Bestätigungsmail an die Person erneut senden.
+  describe('Bestätigungsmail erneut senden', () => {
+    it('steht nur bei „wartet auf Spieler*in“ und nur für Berechtigte', () => {
+      const vm = componentWith({ status: 'pending_player' });
+      vm.currentUserClubIds = [2];
+      expect(vm.canResendPlayerConfirmation).toBeTrue();
+
+      const sbk = componentWith({ status: 'pending_player' });
+      sbk.isSbk = true;
+      expect(sbk.canResendPlayerConfirmation).toBeTrue();
+
+      const fremd = componentWith({ status: 'pending_player' });
+      fremd.currentUserClubIds = [99];
+      expect(fremd.canResendPlayerConfirmation).toBeFalse();
+
+      const anderer = componentWith({ status: 'pending_lv' });
+      anderer.isAdmin = true;
+      expect(anderer.canResendPlayerConfirmation).toBeFalse();
+    });
+
+    it('ruft den Endpunkt auf und übernimmt den Stand', () => {
+      const component = componentWith({ status: 'pending_player' });
+      component.isAdmin = true;
+
+      component.resendPlayerConfirmation();
+      const req = TestBed.inject(HttpTestingController).expectOne((r) =>
+        r.url.includes('admin/transfer_requests/1/resend_player_confirmation')
+      );
+      expect(req.request.method).toBe('POST');
+      req.flush({ ...component.request, club_approved_at: 'neu' });
+
+      expect(component.actionPending).toBeFalse();
+      expect(component.request?.club_approved_at).toBe('neu');
+    });
+
+    it('gibt den Riegel auch nach einem gescheiterten Versand frei', () => {
+      const component = componentWith({ status: 'pending_player' });
+      component.isAdmin = true;
+
+      component.resendPlayerConfirmation();
+      TestBed.inject(HttpTestingController)
+        .expectOne((r) => r.url.includes('resend_player_confirmation'))
+        .flush(
+          { error: 'Die E-Mail konnte nicht versendet werden.' },
+          { status: 502, statusText: 'Bad Gateway' }
+        );
+
+      expect(component.actionPending).toBeFalse();
+    });
+  });
 });

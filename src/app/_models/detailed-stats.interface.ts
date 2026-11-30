@@ -19,21 +19,25 @@ export interface PersonRef {
 }
 
 /**
- * Spielstärke eines Schusses ohne eigenen Torhüter (fe#610): Feldspieler des
- * schießenden Teams gegen die des Gegners, so wie sie auf dem Feld stehen.
- * Die API leitet sie aus den beim Schuss laufenden Strafen ab; Strafen
- * beider Teams heben sich nicht auf (eine je Seite ist '5v4').
+ * Spielstärke eines Schusses: Feldspieler des schießenden Teams gegen die
+ * des Gegners, so wie sie auf dem Feld stehen, etwa '5v4', '6v4' oder '4v6'.
+ * Die API leitet sie aus den beim Schuss laufenden Strafen des Spielberichts
+ * ab, dazu aus „Torwart raus“ und „leeres Tor“ am Schuss (fe#610). Strafen
+ * beider Teams heben sich nicht auf (eine je Seite ist '5v4' mit Torwart
+ * raus).
  */
-export type ExtraAttackerStrength =
-  | '6v5'
-  | '6v4'
-  | '6v3'
-  | '5v5'
-  | '5v4'
-  | '5v3'
-  | '4v5'
-  | '4v4'
-  | '4v3';
+export type ShotStrength = `${number}v${number}`;
+
+/** @deprecated Name aus fe#610, gleich `ShotStrength`. */
+export type ExtraAttackerStrength = ShotStrength;
+
+/**
+ * Spielsituation eines Schusses (Specialteams), nur aus den laufenden
+ * Strafen: `powerplay`, wenn beim Gegner mehr Strafen laufen, `shorthanded`
+ * umgekehrt, sonst `even`. Ein herausgenommener Torhüter ändert sie nicht
+ * (6 gegen 5 ist `even`). `unknown`: der Schuss hat keine Spielzeit.
+ */
+export type ShotSituation = 'even' | 'powerplay' | 'shorthanded' | 'unknown';
 
 export interface DetailedStatsShot {
   team: ShotTeam;
@@ -63,7 +67,14 @@ export interface DetailedStatsShot {
    * Seit fe#610, nur bei `extra_attacker`. `null` ohne Kennung oder wenn der
    * Schuss keine Spielzeit hat; ältere API-Stände liefern das Feld nicht.
    */
-  extra_attacker_strength?: ExtraAttackerStrength | null;
+  extra_attacker_strength?: ShotStrength | null;
+  /**
+   * Spielstärke jedes Schusses (Specialteams). `null` beim Strafschuss und
+   * ohne Spielzeit; ältere API-Stände liefern die Felder nicht.
+   */
+  strength?: ShotStrength | null;
+  /** `null` beim Strafschuss. */
+  situation?: ShotSituation | null;
 }
 
 /**
@@ -106,6 +117,18 @@ export interface TeamShotStats {
   goals_extra_attacker_6v4?: number;
   goals_extra_attacker_other?: number;
   goals_extra_attacker_unknown?: number;
+  /**
+   * Schüsse und Tore je Spielsituation (Specialteams), ältere API-Stände
+   * ohne. Strafschüsse zählen in keiner Situation.
+   */
+  shots_even_strength?: number;
+  goals_even_strength?: number;
+  shots_powerplay?: number;
+  goals_powerplay?: number;
+  shots_shorthanded?: number;
+  goals_shorthanded?: number;
+  shots_unknown_strength?: number;
+  goals_unknown_strength?: number;
 }
 
 export interface TeamDetailedStats extends TeamShotStats {

@@ -20,6 +20,7 @@ import {
 import {
   FieldPoint,
   isPlacedShot,
+  strengthParts,
   toFieldPoint,
 } from '../../_utils/detailed-stats';
 import { personLabel } from '../../_utils/highlights';
@@ -111,25 +112,24 @@ export class ShotChartComponent implements OnChanges {
    * SVG-`<title>` gibt es nur Text, keine Blöcke, deshalb hier übersetzt.
    */
   situationLabel(shot: DetailedStatsShot): string {
-    const keys: string[] = [];
-    if (shot.from_penalty_shot) keys.push('penaltyShot');
-    if (shot.from_free_hit) keys.push('fromFreeHit');
-    if (shot.empty_net) keys.push('emptyNet');
-    // Mit bekannter Spielstärke „6 gegen 4“ usw. (fe#610), sonst neutral.
-    if (shot.extra_attacker) {
-      keys.push(
-        shot.extra_attacker_strength
-          ? 'strength.' + shot.extra_attacker_strength
-          : 'extraAttacker'
-      );
+    const labels: string[] = [];
+    const t = (key: string, params?: Record<string, unknown>) =>
+      this._transloco.translate('match.detailedStats.situation.' + key, params);
+    if (shot.from_penalty_shot) labels.push(t('penaltyShot'));
+    if (shot.from_free_hit) labels.push(t('fromFreeHit'));
+    if (shot.empty_net) labels.push(t('emptyNet'));
+    // Spielstärke „5 gegen 4“, „6 gegen 4“ usw. (fe#610, Specialteams). Die
+    // übliche 5 gegen 5 ohne Torwart raus wäre nur Rauschen. Ohne bekannte
+    // Stärke bleibt bei Torwart raus der neutrale Hinweis.
+    const strength = strengthParts(
+      shot.strength ?? shot.extra_attacker_strength
+    );
+    const plain = strength?.own === 5 && strength.opponent === 5;
+    if (strength && (!plain || shot.extra_attacker)) {
+      labels.push(t('strengthVs', strength));
+    } else if (shot.extra_attacker) {
+      labels.push(t('extraAttacker'));
     }
-    return keys
-      .map(
-        (key) =>
-          '(' +
-          this._transloco.translate('match.detailedStats.situation.' + key) +
-          ')'
-      )
-      .join(' ');
+    return labels.map((label) => '(' + label + ')').join(' ');
   }
 }

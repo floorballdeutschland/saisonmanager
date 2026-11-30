@@ -9,7 +9,11 @@ import {
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { AssociationService, PlayerService } from '@floorball/core';
-import { GameOperation, PlayerStats } from '@floorball/types';
+import {
+  GameOperation,
+  PlayerStats,
+  PlayerStatsSeason,
+} from '@floorball/types';
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({
@@ -75,6 +79,15 @@ export class PlayerStatsComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Ob die Saisonsumme Tore und Vorlagen zeigt. Ligen ohne öffentliche
+   * Scorerliste (U13 und jünger) liefern dort `null`; stehen in einer Saison
+   * nur solche, wäre eine Summe von 0 irreführend.
+   */
+  hasScorer(season: PlayerStatsSeason): boolean {
+    return season.leagues.some((league) => league.goals !== null);
+  }
+
+  /**
    * Verbandspfad für den Link zur Liga.
    *
    * Die Statistik liefert je Liga nur den Kurznamen des Spielbetriebs
@@ -95,12 +108,25 @@ export class PlayerStatsComponent implements OnInit, OnDestroy {
     this._destroy$.complete();
   }
 
-  get totalGoals(): number {
-    return this.stats?.totals.goals ?? 0;
+  /**
+   * Hat der Spieler Einsätze, aber nur in Ligen ohne öffentliche Scorerliste
+   * (typisch U13 und jünger), liefert die API als Summe 0. Die Kacheln zeigen
+   * dann wie die Tabelle einen Strich statt „0 Tore".
+   */
+  private get _scorerHidden(): boolean {
+    const seasons = this.stats?.seasons ?? [];
+    return (
+      seasons.some((season) => season.leagues.length > 0) &&
+      !seasons.some((season) => this.hasScorer(season))
+    );
   }
 
-  get totalAssists(): number {
-    return this.stats?.totals.assists ?? 0;
+  get totalGoals(): number | string {
+    return this._scorerHidden ? '–' : (this.stats?.totals.goals ?? 0);
+  }
+
+  get totalAssists(): number | string {
+    return this._scorerHidden ? '–' : (this.stats?.totals.assists ?? 0);
   }
 
   get totalGames(): number {
@@ -108,6 +134,7 @@ export class PlayerStatsComponent implements OnInit, OnDestroy {
   }
 
   get scorerPerGame(): string {
+    if (this._scorerHidden) return '–';
     return this.stats?.totals.scorer_per_game.toFixed(2) ?? '0.00';
   }
 }
