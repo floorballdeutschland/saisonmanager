@@ -733,7 +733,7 @@
                       {{ "streamingAdmin.keys.choose" | transloco }}
                       <select
                         class="block mt-1 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm max-w-[16rem]"
-                        [disabled]="keyChoiceBusy.has(game.id)"
+                        [disabled]="keyChoiceBusy.has(game.id) || creating"
                         (change)="
                           chooseStreamKey(game, $any($event.target).value)
                         "

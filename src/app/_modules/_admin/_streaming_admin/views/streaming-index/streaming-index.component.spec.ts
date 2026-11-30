@@ -681,6 +681,28 @@ describe('StreamingIndexComponent', () => {
       expect(youtube.bound.length).toBe(1);
     });
 
+    // api#877: Der Server hält genau den Schlüssel fest, an den gebunden wurde.
+    it('meldet die Mannschaft des gebundenen Schlüssels mit', async () => {
+      const pokal = game(1, {
+        stream_key_team: {
+          team_id: 11,
+          team_name: 'Dragons Bonn',
+          league_name: '1. FBL',
+          stream_key_hint: 'abcd',
+        },
+        stream_key_source: 'verein',
+      });
+      start([pokal]);
+      component.toggleAll();
+
+      const lauf = component.createStreams();
+      await settle(lauf, { reloadWith: [pokal] });
+
+      expect(broadcastCalls.map((c) => c['stream_key_team_id'])).toEqual([
+        11, 11,
+      ]);
+    });
+
     // Sonst bekäme jedes Spiel "Streamschlüssel nicht vorhanden" -- eine
     // Meldung, die die Vereinsdaten beschuldigt, obwohl der Kanalzugang schuld ist.
     it('meldet einen Kanal ohne Streamschlüssel einmal statt je Spiel', async () => {

@@ -466,7 +466,12 @@ export class StreamingIndexComponent implements OnInit, OnDestroy {
           this._cdr.markForCheck();
         })
       )
-      .subscribe({ next: () => this.load(true) });
+      .subscribe({
+        next: () => this.load(true),
+        // Die Meldung zeigt der ErrorInterceptor. Neu laden, damit das Feld
+        // nicht den abgelehnten Wert stehen lässt.
+        error: () => this.load(true),
+      });
   }
 
   /** Die Paarungen der Spiele, mit denen sich der Schlüssel überschneidet. */
@@ -1226,6 +1231,10 @@ export class StreamingIndexComponent implements OnInit, OnDestroy {
           title: titel,
           stream_id: streamId,
           bound,
+          // Die Mannschaft, deren Schlüssel gebunden wurde (api#877): Der Server
+          // hält genau diese fest, auch wenn jemand die Auswahl inzwischen
+          // geändert hat.
+          stream_key_team_id: game.stream_key_team?.team_id ?? null,
         })
       );
 

@@ -145,6 +145,8 @@ export interface StreamingBroadcastInput {
    * und der Wächter überspringt sie, beendet sie also auch nie.
    */
   bound?: boolean;
+  /** Mannschaft des gebundenen Schlüssels (api#877), null bei Ligaspielen. */
+  stream_key_team_id?: number | null;
 }
 
 /**
