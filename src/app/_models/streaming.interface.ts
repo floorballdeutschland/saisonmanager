@@ -88,6 +88,21 @@ export interface StreamingGame {
   stream_key: string | null;
   streamable: boolean;
   /**
+   * Seit api#877 je Spiel: Im Pokal spielt ein Ausrichter nacheinander mit
+   * verschiedenen Mannschaften. Die Mannschaft, deren Schlüssel genutzt wird.
+   */
+  stream_key_team?: StreamingKeyTeam | null;
+  /** liga | team | verein | auswahl, oder null ohne Schlüssel. */
+  stream_key_source?: 'liga' | 'team' | 'verein' | 'auswahl' | null;
+  /** Mehrere Schlüssel im Verein: Erst eine Auswahl macht das Spiel anlegbar. */
+  stream_key_choice_required?: boolean;
+  /** Klartext, warum es keinen Schlüssel gibt (z. B. Ausrichter ohne Schlüssel). */
+  stream_key_missing_reason?: string | null;
+  /** Die Auswahl, nur bei mehr als einem Kandidaten. */
+  stream_key_options?: StreamingKeyOption[];
+  /** Spiele derselben Liste, die sich mit diesem den Schlüssel zeitlich teilen. */
+  stream_key_conflicts?: number[];
+  /**
    * Sichtbarkeit, mit der dieses Spiel angelegt wird, wenn niemand etwas
    * anderes einstellt. Je Spiel, weil ein Wochenende beide Fälle enthält.
    */
@@ -95,6 +110,21 @@ export interface StreamingGame {
   game_day: StreamingGameDay | null;
   league: StreamingLeague | null;
   broadcast: StreamingBroadcast | null;
+}
+
+/** Eine Mannschaft, deren Streamschlüssel ein Spiel nutzt (api#877). */
+export interface StreamingKeyTeam {
+  team_id: number;
+  team_name: string;
+  league_name: string | null;
+  /** Die letzten vier Zeichen, nie der ganze Schlüssel. */
+  stream_key_hint: string | null;
+}
+
+export interface StreamingKeyOption extends StreamingKeyTeam {
+  selected: boolean;
+  /** Spiele, mit denen sich der Schlüssel bei dieser Wahl überschnitte. */
+  conflicts: number[];
 }
 
 /** Zuschnitt der Liste: ein Zeitraum oder ein Spieltag einer Liga. */

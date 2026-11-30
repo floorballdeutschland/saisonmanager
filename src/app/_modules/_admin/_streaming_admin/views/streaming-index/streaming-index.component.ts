@@ -6,7 +6,7 @@ import {
   OnInit,
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { catchError, firstValueFrom, of } from 'rxjs';
+import { catchError, finalize, firstValueFrom, of } from 'rxjs';
 import * as Sentry from '@sentry/angular';
 import {
   LeagueService,
@@ -242,7 +242,11 @@ export class StreamingIndexComponent implements OnInit, OnDestroy {
     return this.selectedGames.filter((game) => game.streamable).length;
   }
 
-  public load(): void {
+  /**
+   * `keepSelection`: nach einer Schlüsselwahl (api#877) dieselbe Liste neu laden,
+   * ohne die Auswahl zu verlieren. Bei einem Wechsel des Zuschnitts dagegen nicht.
+   */
+  public load(keepSelection = false): void {
     if (this.mode === 'matchday' && !this.leagueId) return;
 
     this.loading = true;
@@ -260,7 +264,14 @@ export class StreamingIndexComponent implements OnInit, OnDestroy {
         // Auswahl nicht über einen Wechsel des Zuschnitts retten: Sie bezöge
         // sich auf Spiele, die niemand mehr sieht, und die Sammelaktion liefe
         // über etwas anderes als das Angezeigte.
-        this.selected.clear();
+        if (keepSelection) {
+          const ids = new Set(games.map((game) => game.id));
+          for (const id of [...this.selected]) {
+            if (!ids.has(id)) this.selected.delete(id);
+          }
+        } else {
+          this.selected.clear();
+        }
         this.loading = false;
         this.loaded = true;
         this._cdr.markForCheck();
@@ -432,6 +443,49 @@ export class StreamingIndexComponent implements OnInit, OnDestroy {
           this._cdr.markForCheck();
         },
       });
+  }
+
+  // --- Schlüssel je Spiel (api#877) ------------------------------------------
+
+  /** Läuft gerade eine Schlüsselwahl? Sperrt das Auswahlfeld dieses Spiels. */
+  public keyChoiceBusy = new Set<number>();
+
+  /**
+   * Wählt den Schlüssel eines Pokalspiels, wenn der Verein mehrere hat. Danach
+   * wird die Liste neu geladen: Die Wahl verschiebt auch die Überschneidungen
+   * der übrigen Spiele, und die rechnet der Server.
+   */
+  public chooseStreamKey(game: StreamingGame, value: string): void {
+    const teamId = value ? Number(value) : null;
+    this.keyChoiceBusy.add(game.id);
+    this._streamingService
+      .setStreamKeyTeam(game.id, teamId)
+      .pipe(
+        finalize(() => {
+          this.keyChoiceBusy.delete(game.id);
+          this._cdr.markForCheck();
+        })
+      )
+      .subscribe({ next: () => this.load(true) });
+  }
+
+  /** Die Paarungen der Spiele, mit denen sich der Schlüssel überschneidet. */
+  public conflictLabel(ids: number[] | undefined): string {
+    return (ids ?? [])
+      .map((id) => this.games.find((game) => game.id === id))
+      .filter((game): game is StreamingGame => !!game)
+      .map(
+        (game) =>
+          `${game.start_time} ${game.home_team_name} – ${game.guest_team_name}`
+      )
+      .join(', ');
+  }
+
+  /** Spiele der Auswahl, deren Schlüssel sich mit einem anderen überschneidet. */
+  public get creatableWithConflicts(): StreamingGame[] {
+    return this.creatable.filter(
+      (game) => (game.stream_key_conflicts ?? []).length > 0
+    );
   }
 
   // --- Übertragungen anlegen -----------------------------------------------
@@ -838,6 +892,24 @@ export class StreamingIndexComponent implements OnInit, OnDestroy {
       this._notificationService.error(
         'Ohne geladene Titelvorlage werden keine Übertragungen angelegt. Bitte die Seite neu laden.'
       );
+      return;
+    }
+
+    // Ein Schlüssel trägt nur ein Signal (api#877). Überschneiden sich zwei
+    // Spiele über denselben Schlüssel, liefe eines ins Leere -- deshalb vor dem
+    // Anlegen ausdrücklich bestätigen lassen.
+    const konflikte = this.creatableWithConflicts;
+    if (
+      konflikte.length &&
+      !confirm(
+        'Achtung: Ein Streamschlüssel trägt immer nur ein Signal. Bei diesen Spielen ' +
+          'überschneidet sich der Schlüssel zeitlich mit einem anderen Spiel: ' +
+          konflikte
+            .map((game) => `${game.home_team_name} – ${game.guest_team_name}`)
+            .join(', ') +
+          '. Trotzdem anlegen?'
+      )
+    ) {
       return;
     }
 
