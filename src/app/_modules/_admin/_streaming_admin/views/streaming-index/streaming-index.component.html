@@ -590,7 +590,13 @@
           <button
             type="button"
             (click)="createStreams()"
-            [disabled]="creating || busy || !creatable.length || !canCreate"
+            [disabled]="
+              creating ||
+              busy ||
+              keyChoiceBusy.size > 0 ||
+              !creatable.length ||
+              !canCreate
+            "
             class="px-4 py-2 bg-black text-white text-sm font-bold rounded-[5px] hover:bg-fb-gray-500 disabled:opacity-40"
           >
             {{
@@ -727,12 +733,92 @@
                     >
                       {{ "streamingAdmin.status.created" | transloco }}
                     </a>
+                  } @else if (game.stream_key_options?.length) {
+                    <!-- Mehrere Schlüssel im Verein des Ausrichters (api#877) -->
+                    <label class="block text-xs text-fb-gray-500">
+                      {{ "streamingAdmin.keys.choose" | transloco }}
+                      <select
+                        class="block mt-1 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm max-w-[16rem]"
+                        [disabled]="keyChoiceBusy.has(game.id) || creating"
+                        (change)="
+                          chooseStreamKey(game, $any($event.target).value)
+                        "
+                      >
+                        <option value="" [selected]="!game.stream_key_team">
+                          {{
+                            "streamingAdmin.keys.choosePlaceholder" | transloco
+                          }}
+                        </option>
+                        @for (
+                          option of game.stream_key_options;
+                          track option.team_id
+                        ) {
+                          <option
+                            [value]="option.team_id"
+                            [selected]="option.selected"
+                          >
+                            {{ option.conflicts.length ? "⚠ " : ""
+                            }}{{ option.team_name }}
+                            @if (option.league_name) {
+                              ({{ option.league_name }})
+                            }
+                            …{{ option.stream_key_hint }}
+                          </option>
+                        }
+                      </select>
+                    </label>
+                    @for (
+                      option of game.stream_key_options;
+                      track option.team_id
+                    ) {
+                      @if (option.conflicts.length) {
+                        <div class="text-xs mt-1 font-bold text-fb-red-500">
+                          ⚠
+                          {{
+                            "streamingAdmin.keys.optionConflict"
+                              | transloco
+                                : {
+                                    team: option.team_name,
+                                    games: conflictLabel(option.conflicts),
+                                  }
+                          }}
+                        </div>
+                      }
+                    }
                   } @else if (!game.streamable) {
                     <span class="text-fb-gray-500">
-                      {{ "streamingAdmin.status.noKey" | transloco }}
+                      {{
+                        game.stream_key_missing_reason ||
+                          ("streamingAdmin.status.noKey" | transloco)
+                      }}
                     </span>
                   } @else {
                     <span>{{ "streamingAdmin.status.ready" | transloco }}</span>
+                  }
+                  @if (
+                    !game.broadcast &&
+                    !game.stream_key_options?.length &&
+                    game.stream_key_team &&
+                    game.stream_key_source !== "liga"
+                  ) {
+                    <div class="text-xs text-fb-gray-500">
+                      {{
+                        "streamingAdmin.keys.via"
+                          | transloco: { team: game.stream_key_team.team_name }
+                      }}
+                    </div>
+                  }
+                  @if (game.stream_key_conflicts?.length) {
+                    <div class="text-xs mt-1 font-bold text-fb-red-500">
+                      ⚠
+                      {{
+                        "streamingAdmin.keys.conflict"
+                          | transloco
+                            : {
+                                games: conflictLabel(game.stream_key_conflicts),
+                              }
+                      }}
+                    </div>
                   }
                   @if (results.get(game.id); as result) {
                     <div

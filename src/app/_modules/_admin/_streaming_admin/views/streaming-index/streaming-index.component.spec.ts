@@ -681,6 +681,28 @@ describe('StreamingIndexComponent', () => {
       expect(youtube.bound.length).toBe(1);
     });
 
+    // api#877: Der Server hält genau den Schlüssel fest, an den gebunden wurde.
+    it('meldet die Mannschaft des gebundenen Schlüssels mit', async () => {
+      const pokal = game(1, {
+        stream_key_team: {
+          team_id: 11,
+          team_name: 'Dragons Bonn',
+          league_name: '1. FBL',
+          stream_key_hint: 'abcd',
+        },
+        stream_key_source: 'verein',
+      });
+      start([pokal]);
+      component.toggleAll();
+
+      const lauf = component.createStreams();
+      await settle(lauf, { reloadWith: [pokal] });
+
+      expect(broadcastCalls.map((c) => c['stream_key_team_id'])).toEqual([
+        11, 11,
+      ]);
+    });
+
     // Sonst bekäme jedes Spiel "Streamschlüssel nicht vorhanden" -- eine
     // Meldung, die die Vereinsdaten beschuldigt, obwohl der Kanalzugang schuld ist.
     it('meldet einen Kanal ohne Streamschlüssel einmal statt je Spiel', async () => {
@@ -1465,6 +1487,78 @@ describe('StreamingIndexComponent', () => {
 
       expect(component.youtubeError).toBeTrue();
       expect(component.youtubeStatus).toBeNull();
+    });
+  });
+
+  // api#877: Pokalspiele laufen je Spiel über einen eigenen Schlüssel.
+  describe('Schlüssel je Spiel', () => {
+    const option = (teamId: number, conflicts: number[] = []) => ({
+      team_id: teamId,
+      team_name: `Team ${teamId}`,
+      league_name: '1. FBL',
+      stream_key_hint: 'abcd',
+      selected: false,
+      conflicts,
+    });
+
+    it('zeigt bei mehreren Schlüsseln ein Auswahlfeld und lädt nach der Wahl neu, ohne die Auswahl zu verlieren', () => {
+      start([
+        game(1, {
+          streamable: false,
+          stream_key: null,
+          stream_key_choice_required: true,
+          stream_key_options: [option(11), option(12, [2])],
+        }),
+        game(2),
+      ]);
+      component.toggle(component.games[1]);
+      fixture.detectChanges();
+
+      const select = fixture.debugElement.query(By.css('tbody select'));
+      expect(select).toBeTruthy();
+      expect(fixture.nativeElement.textContent).toContain('Team 12');
+
+      component.chooseStreamKey(component.games[0], '12');
+      const request = http.expectOne((req) =>
+        req.url.endsWith('admin/streaming/games/1/stream_key_team')
+      );
+      expect(request.request.method).toBe('PATCH');
+      expect(request.request.body).toEqual({ team_id: 12 });
+      request.flush(game(1));
+      answerGames([game(1), game(2)]);
+
+      expect(component.selected.has(2)).toBeTrue();
+    });
+
+    it('zeigt den Grund, wenn der Ausrichter keinen Schlüssel hat', () => {
+      start([
+        game(1, {
+          streamable: false,
+          stream_key: null,
+          stream_key_missing_reason:
+            'Ausrichter ohne Streamschlüssel – keine Übertragung nötig',
+        }),
+      ]);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain(
+        'keine Übertragung nötig'
+      );
+    });
+
+    it('verlangt vor dem Anlegen eine Bestätigung, wenn sich ein Schlüssel überschneidet', async () => {
+      start([
+        game(1, { stream_key_conflicts: [2] }),
+        game(2, { stream_key_conflicts: [1] }),
+      ]);
+      component.toggleAll();
+      const confirmSpy = spyOn(window, 'confirm').and.returnValue(false);
+      const signIn = spyOn(TestBed.inject(YoutubeService), 'signIn');
+
+      await component.createStreams();
+
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(signIn).not.toHaveBeenCalled();
     });
   });
 });
