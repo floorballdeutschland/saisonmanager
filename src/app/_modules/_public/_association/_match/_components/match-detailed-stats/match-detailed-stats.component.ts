@@ -26,6 +26,7 @@ import {
   GoalkeeperStats,
   PlayerShotStats,
   ShotResult,
+  ShotSituation,
   ShotTeam,
   TeamShotStats,
 } from '@floorball/types';
@@ -38,11 +39,15 @@ import {
   freeHitZoneCounts,
   goalkeeperPeriodStats,
   extraAttackerOther,
+  hasSituationStats,
   hasSpecialSituations,
   isPlacedShot,
   periodsOf,
   savePercentage,
   SHOT_RESULTS,
+  SHOT_SITUATIONS,
+  SituationCount,
+  situationCount,
   sortPlayers,
   teamStatsFor,
   uncapturedPeriods,
@@ -267,6 +272,32 @@ export class MatchDetailedStatsComponent implements OnChanges, OnDestroy {
 
   extraAttackerOther(stats: TeamShotStats): number {
     return extraAttackerOther(stats);
+  }
+
+  // --- Über- und Unterzahl (Specialteams) -----------------------------------
+
+  /**
+   * Tabelle „Über- und Unterzahl“: nur, wenn die API die Situation liefert.
+   * Die Spalte „ohne Spielzeit“ nur, wenn es solche Schüsse gab.
+   */
+  get hasSituationStats(): boolean {
+    return !!this.stats && hasSituationStats(this.stats);
+  }
+
+  get situations(): readonly ShotSituation[] {
+    const withUnknown = this.teams.some(
+      (team) => (this.stats?.teams?.[team]?.shots_unknown_strength ?? 0) > 0
+    );
+    return withUnknown
+      ? SHOT_SITUATIONS
+      : SHOT_SITUATIONS.filter((situation) => situation !== 'unknown');
+  }
+
+  situationCount(
+    stats: TeamShotStats,
+    situation: ShotSituation
+  ): SituationCount {
+    return situationCount(stats, situation);
   }
 
   rowsFor(team: ShotTeam): TeamStatsRow[] {

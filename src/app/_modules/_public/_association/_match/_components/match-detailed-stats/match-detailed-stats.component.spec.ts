@@ -769,4 +769,104 @@ describe('MatchDetailedStatsComponent', () => {
       expect(el().querySelector('[data-test="goalkeeper-period"]')).toBeNull();
     });
   });
+
+  describe('Über- und Unterzahl (Specialteams)', () => {
+    const situationen = (
+      even: [number, number],
+      powerplay: [number, number],
+      shorthanded: [number, number],
+      unknown: [number, number] = [0, 0]
+    ) => ({
+      shots_even_strength: even[0],
+      goals_even_strength: even[1],
+      shots_powerplay: powerplay[0],
+      goals_powerplay: powerplay[1],
+      shots_shorthanded: shorthanded[0],
+      goals_shorthanded: shorthanded[1],
+      shots_unknown_strength: unknown[0],
+      goals_unknown_strength: unknown[1],
+    });
+
+    function specialTeams(unknown: [number, number] = [0, 0]): DetailedStats {
+      const base = stats();
+      return stats({
+        shots: [
+          { ...base.shots[0], strength: '5v4', situation: 'powerplay' },
+          { ...base.shots[1], strength: '5v5', situation: 'even' },
+          { ...base.shots[2], strength: '4v5', situation: 'shorthanded' },
+        ],
+        teams: {
+          home: {
+            ...base.teams.home,
+            ...situationen([1, 0], [1, 1], [0, 0], unknown),
+            by_period: {
+              '1': {
+                ...base.teams.home.by_period['1'],
+                ...situationen([0, 0], [1, 1], [0, 0]),
+              },
+              '2': {
+                ...base.teams.home.by_period['2'],
+                ...situationen([1, 0], [0, 0], [0, 0]),
+              },
+            },
+          },
+          guest: {
+            ...base.teams.guest,
+            ...situationen([0, 0], [0, 0], [1, 0]),
+          },
+        },
+      });
+    }
+
+    const rows = (team: string) =>
+      Array.from(
+        el().querySelectorAll(
+          `[data-test="special-teams-table-${team}"] tbody tr`
+        )
+      ).map((row) => row.textContent?.replace(/\s+/g, ' ').trim());
+
+    it('zählt Schüsse und Tore je Situation, gesamt und je Abschnitt', () => {
+      load(specialTeams());
+
+      const head = el()
+        .querySelector('[data-test="special-teams-table-home"] thead')
+        ?.textContent?.replace(/\s+/g, ' ');
+      expect(head).toContain('Gleichzahl');
+      expect(head).toContain('Überzahl');
+      expect(head).toContain('Unterzahl');
+      expect(head).not.toContain('Ohne Spielzeit');
+      expect(rows('home')).toEqual([
+        'Gesamt 1 0 1 1 0 0',
+        '1. Abschnitt 0 0 1 1 0 0',
+        '2. Abschnitt 1 0 0 0 0 0',
+      ]);
+      expect(rows('guest')[0]).toBe('Gesamt 0 0 0 0 1 0');
+    });
+
+    it('zeigt „Ohne Spielzeit“ nur, wenn es solche Schüsse gab', () => {
+      load(specialTeams([2, 1]));
+
+      expect(
+        el().querySelector('[data-test="special-teams-head-unknown"]')
+      ).toBeTruthy();
+      expect(rows('home')[0]).toBe('Gesamt 1 0 1 1 0 0 2 1');
+    });
+
+    it('fehlt bei älteren API-Ständen ohne Situation', () => {
+      load(stats());
+      expect(el().querySelector('[data-test="special-teams"]')).toBeNull();
+    });
+
+    it('nennt die Spielstärke am Schuss, aber nicht das übliche 5 gegen 5', () => {
+      load(specialTeams());
+
+      const titles = Array.from(
+        el().querySelectorAll(
+          '[data-test="chart-home"] circle[data-result] title'
+        )
+      ).map((title) => title.textContent ?? '');
+      expect(titles.some((t) => t.includes('(5 gegen 4)'))).toBeTrue();
+      expect(titles.some((t) => t.includes('gegen 5'))).toBeFalse();
+    });
+  });
 });
