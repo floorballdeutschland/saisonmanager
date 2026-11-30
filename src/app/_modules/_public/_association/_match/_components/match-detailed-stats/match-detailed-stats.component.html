@@ -374,6 +374,116 @@
       </section>
     }
 
+    <!--
+      Über- und Unterzahl (Specialteams, Beta-Feedback): Die Situation jedes
+      Schusses leitet die API aus den Strafen des Spielberichts ab, am Tablet
+      wird dafür nichts ausgewählt.
+    -->
+    @if (hasSituationStats) {
+      <section class="mb-10" data-test="special-teams">
+        <h3 class="font-bold text-lg lg:text-xl mb-3">
+          {{ "match.detailedStats.specialTeams.title" | transloco }}
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          @for (team of teams; track team) {
+            <div class="min-w-0">
+              <h4
+                class="font-bold text-base lg:text-lg border-b-2 border-fb-gray-200 pb-2 mb-3"
+                [id]="'special-teams-title-' + team"
+              >
+                {{ teamName(team) }}
+              </h4>
+              <div class="overflow-x-auto">
+                <table
+                  class="w-full text-sm"
+                  [attr.data-test]="'special-teams-table-' + team"
+                  [attr.aria-labelledby]="'special-teams-title-' + team"
+                >
+                  <thead>
+                    <tr>
+                      <th
+                        class="text-left font-bold pt-2 pr-3"
+                        rowspan="2"
+                        scope="col"
+                      >
+                        {{ "match.detailedStats.shots.period" | transloco }}
+                      </th>
+                      @for (situation of situations; track situation) {
+                        <th
+                          class="text-center font-bold pt-2 px-2"
+                          colspan="2"
+                          scope="colgroup"
+                          [attr.data-test]="'special-teams-head-' + situation"
+                        >
+                          {{
+                            "match.detailedStats.specialTeams." + situation
+                              | transloco
+                          }}
+                        </th>
+                      }
+                    </tr>
+                    <tr class="border-b border-fb-gray-200">
+                      @for (situation of situations; track situation) {
+                        <th
+                          class="text-right font-normal pb-2 px-2"
+                          scope="col"
+                        >
+                          {{ "match.detailedStats.shots.shots" | transloco }}
+                        </th>
+                        <th
+                          class="text-right font-normal pb-2 px-2"
+                          scope="col"
+                        >
+                          {{ "match.detailedStats.shots.goals" | transloco }}
+                        </th>
+                      }
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of rowsFor(team); track row.period) {
+                      <tr
+                        class="border-b border-fb-gray-200"
+                        [class.font-bold]="row.period === null"
+                      >
+                        <th
+                          class="text-left py-2 pr-3 whitespace-nowrap"
+                          [class.font-normal]="row.period !== null"
+                          [class.font-bold]="row.period === null"
+                          scope="row"
+                        >
+                          @if (row.period === null) {
+                            {{ "match.detailedStats.shots.total" | transloco }}
+                          } @else {
+                            {{
+                              periodTitle(row.period) ??
+                                ("match.detailedStats.periodN"
+                                  | transloco: { n: row.period })
+                            }}
+                          }
+                        </th>
+                        @for (situation of situations; track situation) {
+                          @let count = situationCount(row.stats, situation);
+                          <td class="text-right tabular-nums py-2 px-2">
+                            {{ count.shots }}
+                          </td>
+                          <td class="text-right tabular-nums py-2 px-2">
+                            {{ count.goals }}
+                          </td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }
+        </div>
+        <p class="text-xs text-fb-gray-500 mt-2">
+          {{ "match.detailedStats.specialTeams.hint" | transloco }}
+        </p>
+      </section>
+    }
+
     <!-- Freischläge (fe#589), nur Statistik -->
     @if (hasFreeHits) {
       <section class="mb-10" data-test="free-hits">

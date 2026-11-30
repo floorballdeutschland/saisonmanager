@@ -99,17 +99,15 @@
       "fromFreeHit": "from free hit",
       "emptyNet": "empty net",
       "extraAttacker": "goalie pulled",
-      "strength": {
-        "6v5": "6 on 5",
-        "6v4": "6 on 4",
-        "6v3": "6 on 3",
-        "5v5": "5 on 5",
-        "5v4": "5 on 4",
-        "5v3": "5 on 3",
-        "4v5": "4 on 5",
-        "4v4": "4 on 4",
-        "4v3": "4 on 3"
-      }
+      "strengthVs": "{{ own }} on {{ opponent }}"
+    },
+    "specialTeams": {
+      "title": "Power play and penalty kill",
+      "even": "Even strength",
+      "powerplay": "Power play",
+      "shorthanded": "Short-handed",
+      "unknown": "No game time",
+      "hint": "Power play and short-handed situations follow from the penalties in the match report running at the time of the shot; nothing is selected on the tablet. A pulled goalie does not change the situation: 6 on 5 counts as even strength, 6 on 4 as power play. The exact strength is shown on the shot in the shot chart. Penalty shots are not counted here."
     }
   },
   "highlights": {
