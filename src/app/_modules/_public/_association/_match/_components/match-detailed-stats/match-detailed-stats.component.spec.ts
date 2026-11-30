@@ -852,6 +852,30 @@ describe('MatchDetailedStatsComponent', () => {
       expect(rows('home')[0]).toBe('Gesamt 1 0 1 1 0 0 2 1');
     });
 
+    it('zeigt „Ohne Spielzeit“ auch je Abschnitt', () => {
+      const data = specialTeams([2, 1]);
+      data.teams.home.by_period['1'] = {
+        ...data.teams.home.by_period['1'],
+        shots_unknown_strength: 2,
+        goals_unknown_strength: 1,
+      };
+      load(data);
+
+      expect(rows('home')[1]).toBe('1. Abschnitt 0 0 1 1 0 0 2 1');
+      expect(rows('home')[2]).toBe('2. Abschnitt 1 0 0 0 0 0 0 0');
+    });
+
+    it('nennt 5 gegen 5, wenn der eigene Torhüter draußen ist', () => {
+      const data = specialTeams();
+      data.shots[1] = { ...data.shots[1], extra_attacker: true };
+      load(data);
+
+      const titles = Array.from(
+        el().querySelectorAll('circle[data-result] title')
+      ).map((title) => title.textContent ?? '');
+      expect(titles.some((t) => t.includes('(5 gegen 5)'))).toBeTrue();
+    });
+
     it('fehlt bei älteren API-Ständen ohne Situation', () => {
       load(stats());
       expect(el().querySelector('[data-test="special-teams"]')).toBeNull();
