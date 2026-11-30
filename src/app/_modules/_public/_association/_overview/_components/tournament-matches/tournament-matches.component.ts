@@ -19,9 +19,10 @@ export class TournamentMatchesComponent implements OnInit, OnDestroy {
   private _destroy$ = new Subject<boolean>();
 
   // Sobald jemand die Reiter selbst umgeschaltet hat, hält die Vorauswahl
-  // still. Nötig, weil selectedLeague$ dieselbe Liga mehrfach meldet und jede
-  // Meldung den Spielplan neu lädt – ohne diese Sperre spränge die Ansicht
-  // dabei wieder zurück.
+  // still. Jede Meldung von selectedLeague$ lädt den Spielplan neu; käme
+  // dieselbe Liga noch einmal, spränge die Ansicht ohne diese Sperre zurück.
+  // Seit fe#675 meldet selectedLeague$ dieselbe Liga nur einmal, die Sperre
+  // bleibt als Absicherung.
   private _roundPicked = false;
   private _loadedLeagueId?: number;
 

@@ -180,6 +180,110 @@ describe('LeagueService', () => {
     keepAlive.unsubscribe();
   });
 
+  // Jede Ansicht ruft beim Aufbau selectAssociation auf, und
+  // selectedAssociation$ meldet denselben Verband dann erneut. Das lud die
+  // Ligenliste jedes Mal neu.
+  it('lädt die Ligenliste nicht neu, wenn derselbe Verband erneut gemeldet wird', () => {
+    const association$ = new BehaviorSubject<GameOperation | null>(association);
+    const leagueService = new LeagueService(
+      TestBed.inject(HttpClient),
+      {
+        ...associationServiceMock,
+        selectedAssociation$: association$,
+      } as unknown as AssociationService,
+      routerMock as unknown as Router
+    );
+
+    const sub = leagueService.leagues$.subscribe();
+    httpMock.expectOne(leaguesUrl(18)).flush([currentLeague]);
+
+    association$.next({ ...association });
+    httpMock.expectNone(leaguesUrl(18));
+
+    association$.next({ id: 2, path: 'ost' } as GameOperation);
+    httpMock
+      .expectOne(`${environment.apiURL}game_operations/2/leagues/18.json`)
+      .flush([]);
+
+    sub.unsubscribe();
+  });
+
+  // Dieselbe Liga erneut gemeldet löste bei jedem Abnehmer einen zweiten
+  // Abruf von Spielplan, Tabelle und Scorer aus. Ein Ligawechsel innerhalb
+  // derselben Ansicht (league-host ruft selectLeague je Routenparameter, ohne
+  // clearLeague dazwischen) muss aber durchkommen.
+  it('meldet dieselbe Liga nur einmal, eine andere oder nach dem Verlassen aber wieder', () => {
+    const route = (id: number) =>
+      ({
+        snapshot: { params: { leagueId: String(id) } },
+      }) as unknown as ActivatedRoute;
+    const otherLeague = { id: 1001, name: 'Andere Liga' } as League;
+    const seen: (number | null)[] = [];
+    const sub = service.selectedLeague$.subscribe((l) =>
+      seen.push(l?.id ?? null)
+    );
+
+    service.selectLeague(route(1000));
+    httpMock.expectOne(leaguesUrl(18)).flush([currentLeague, otherLeague]);
+    service.selectLeague(route(1000));
+    expect(seen).toEqual([null, 1000]);
+
+    service.selectLeague(route(1001));
+    expect(seen).toEqual([null, 1000, 1001]);
+
+    service.clearLeague();
+    service.selectLeague(route(1001));
+    expect(seen).toEqual([null, 1000, 1001, null, 1001]);
+
+    sub.unsubscribe();
+  });
+
+  // Deep-Link in eine alte Saison: Die Liga kommt erst einzeln, dann zieht
+  // der tap die Saison nach, und leagues$ liefert dieselbe Liga als NEUES
+  // Objekt. Verglichen wird deshalb die Kennung, nicht die Referenz. Und weil
+  // der tap vor der Entdopplung steht, stellt er den Saison-Switcher auch dann
+  // zurück, wenn die Saison von außen wechselt, während die Liga offen ist.
+  it('meldet beim Deep-Link in eine alte Saison die Liga einmal und hält den Saison-Switcher auf ihr', () => {
+    const season$ = new BehaviorSubject(18);
+    const selectSeason = jasmine
+      .createSpy('selectSeason')
+      .and.callFake((id: number) => season$.next(id));
+    const leagueService = new LeagueService(
+      TestBed.inject(HttpClient),
+      {
+        ...associationServiceMock,
+        selectedSeasonId$: season$,
+        selectSeason,
+      } as unknown as AssociationService,
+      routerMock as unknown as Router
+    );
+    const seen: (number | null)[] = [];
+    const sub = leagueService.selectedLeague$.subscribe((l) =>
+      seen.push(l?.id ?? null)
+    );
+
+    leagueService.selectLeague({
+      snapshot: { params: { leagueId: '944' } },
+    } as unknown as ActivatedRoute);
+    httpMock.expectOne(leaguesUrl(18)).flush([currentLeague]);
+    httpMock.expectOne(singleLeagueUrl).flush(pastLeague);
+    // Der tap hat Saison 12 gewählt, die Liste dieser Saison enthält 944.
+    expect(selectSeason).toHaveBeenCalledWith(12);
+    httpMock.expectOne(leaguesUrl(12)).flush([{ ...pastLeague }]);
+
+    expect(seen).toEqual([null, 944]);
+
+    // Saison springt von außen zurück (z. B. init.json kommt spät).
+    selectSeason.calls.reset();
+    season$.next(18);
+    httpMock.expectOne(leaguesUrl(18)).flush([currentLeague]);
+    expect(selectSeason).toHaveBeenCalledWith(12);
+    httpMock.expectOne(leaguesUrl(12)).flush([{ ...pastLeague }]);
+    expect(seen).toEqual([null, 944]);
+
+    sub.unsubscribe();
+  });
+
   it('changeSeason ohne geöffnete Liga stellt die Saison direkt um', () => {
     service.changeSeason(12);
 
