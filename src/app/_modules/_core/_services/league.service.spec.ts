@@ -180,6 +180,57 @@ describe('LeagueService', () => {
     keepAlive.unsubscribe();
   });
 
+  // Jede Ansicht ruft beim Aufbau selectAssociation auf, und
+  // selectedAssociation$ meldet denselben Verband dann erneut. Das lud die
+  // Ligenliste jedes Mal neu.
+  it('lädt die Ligenliste nicht neu, wenn derselbe Verband erneut gemeldet wird', () => {
+    const association$ = new BehaviorSubject<GameOperation | null>(association);
+    const leagueService = new LeagueService(
+      TestBed.inject(HttpClient),
+      {
+        ...associationServiceMock,
+        selectedAssociation$: association$,
+      } as unknown as AssociationService,
+      routerMock as unknown as Router
+    );
+
+    const sub = leagueService.leagues$.subscribe();
+    httpMock.expectOne(leaguesUrl(18)).flush([currentLeague]);
+
+    association$.next({ ...association });
+    httpMock.expectNone(leaguesUrl(18));
+
+    association$.next({ id: 2, path: 'ost' } as GameOperation);
+    httpMock
+      .expectOne(`${environment.apiURL}game_operations/2/leagues/18.json`)
+      .flush([]);
+
+    sub.unsubscribe();
+  });
+
+  // Dieselbe Liga als neues Objekt löste bei jedem Abnehmer einen zweiten
+  // Abruf von Spielplan, Tabelle und Scorer aus.
+  it('meldet dieselbe Liga nur einmal, nach dem Verlassen aber wieder', () => {
+    const route = {
+      snapshot: { params: { leagueId: '1000' } },
+    } as unknown as ActivatedRoute;
+    const seen: (number | null)[] = [];
+    const sub = service.selectedLeague$.subscribe((l) =>
+      seen.push(l?.id ?? null)
+    );
+
+    service.selectLeague(route);
+    httpMock.expectOne(leaguesUrl(18)).flush([currentLeague]);
+    service.selectLeague(route);
+    expect(seen).toEqual([null, 1000]);
+
+    service.clearLeague();
+    service.selectLeague(route);
+    expect(seen).toEqual([null, 1000, null, 1000]);
+
+    sub.unsubscribe();
+  });
+
   it('changeSeason ohne geöffnete Liga stellt die Saison direkt um', () => {
     service.changeSeason(12);
 
