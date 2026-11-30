@@ -237,6 +237,28 @@
         </button>
       </div>
     }
+    <!-- Bestätigungsmail an die Person erneut senden (api#916) -->
+    @if (canResendPlayerConfirmation) {
+      <div class="mb-4">
+        <button
+          (click)="resendPlayerConfirmation()"
+          [disabled]="actionPending"
+          class="border border-primary text-primary px-4 py-2 rounded text-sm font-medium hover:bg-primary hover:text-white transition-colors disabled:opacity-50"
+        >
+          {{
+            actionPending
+              ? ("transferRequestAdmin.detail.processing" | transloco)
+              : ("transferRequestAdmin.detail.resendConfirmation" | transloco)
+          }}
+        </button>
+        <p class="text-xs text-fb-gray-500 mt-1">
+          {{
+            "transferRequestAdmin.detail.resendConfirmationHint"
+              | transloco: { days: 14 }
+          }}
+        </p>
+      </div>
+    }
     <!-- SBK/Admin: laufenden Transfer annullieren -->
     @if (canCancel && !showRejectForm) {
       <div class="mb-4">
