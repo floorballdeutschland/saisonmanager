@@ -84,7 +84,12 @@
       "key": "Schlüssel eintragen"
     },
     "clearTitle": "Streamschlüssel entfernen?",
-    "clearContent": "Für {{team}} lässt sich danach keine Übertragung mehr anlegen, bis wieder ein Schlüssel eingetragen ist."
+    "clearContent": "Für {{team}} lässt sich danach keine Übertragung mehr anlegen, bis wieder ein Schlüssel eingetragen ist.",
+    "choose": "Streamschlüssel wählen",
+    "choosePlaceholder": "– bitte wählen –",
+    "via": "über den Schlüssel von {{team}}",
+    "conflict": "Schlüssel überschneidet sich zeitlich mit: {{games}}",
+    "optionConflict": "{{team}} ist zur selben Zeit belegt: {{games}}"
   },
   "youtube": {
     "heading": "YouTube-Verbindung des Wächters",

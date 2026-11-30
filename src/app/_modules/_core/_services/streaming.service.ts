@@ -164,6 +164,20 @@ export class StreamingService {
   }
 
   /**
+   * Wählt, über welchen Schlüssel ein Spiel läuft, wenn der Verein des
+   * Ausrichters mehrere hat (api#877). `null` nimmt die Wahl zurück.
+   */
+  public setStreamKeyTeam(
+    gameId: number,
+    teamId: number | null
+  ): Observable<StreamingGame> {
+    return this.http.patch<StreamingGame>(
+      `${environment.apiURL}admin/streaming/games/${gameId}/stream_key_team`,
+      { team_id: teamId }
+    );
+  }
+
+  /**
    * Meldet eine bei YouTube angelegte Übertragung zurück.
    *
    * Der Server hält sie fest (damit der Wächter sie kennt) und schreibt den Link
