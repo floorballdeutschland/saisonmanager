@@ -52,6 +52,10 @@ export class SessionService implements OnDestroy {
     const stored_user =
       typeof localStorage === 'undefined' ? null : localStorage.getItem('user');
 
+    // Unangemeldet gestartet (z. B. Spielsekretariat per Link): Dieser Tab lädt
+    // bei Kontoänderungen in anderen Tabs nie neu, siehe _onStorageChange.
+    this._startedAnonymous = !stored_user;
+
     if (stored_user) {
       const user: User = JSON.parse(stored_user);
       // currentUser wurde bisher nur von den Update-Methoden gesetzt und war
@@ -67,6 +71,8 @@ export class SessionService implements OnDestroy {
       this._showAccountSwitchNoticeAfterReload();
     }
   }
+
+  private _startedAnonymous = true;
 
   private readonly _storageListener = (event: StorageEvent) =>
     this._onStorageChange(event);
@@ -91,11 +97,19 @@ export class SessionService implements OnDestroy {
 
     if (!newUser && oldId === undefined) return;
 
+    // Unangemeldet gestartet: jede Änderung still übernehmen, auch eine spätere
+    // Abmeldung oder einen weiteren Kontowechsel. Ein solcher Tab hat nie als
+    // jemand anderes geschrieben, und ein Neuladen kostete etwa dem
+    // Spielsekretariat per Link seine Eingaben.
+    if (this._startedAnonymous && !newUser) {
+      this.currentUser = undefined;
+      this.currentUserSubject.next(null);
+      return;
+    }
+
     // Dasselbe Konto (z. B. Name oder Sprache in einem anderen Tab geändert)
-    // oder dieser Tab war gar nicht angemeldet: still übernehmen, ohne neu zu
-    // laden. Ein unangemeldeter Tab hat nie als jemand anderes geschrieben, und
-    // ein Neuladen kostete etwa dem Spielsekretariat per Link seine Eingaben.
-    if (newUser && (newUser.id === oldId || oldId === undefined)) {
+    // oder ein unangemeldet gestarteter Tab: still übernehmen.
+    if (newUser && (newUser.id === oldId || this._startedAnonymous)) {
       this.currentUser = newUser;
       this.currentUserSubject.next(newUser);
       // Sonst trüge der Tab die neue Sprache im Konto und zeigte die alte.

@@ -122,6 +122,18 @@ describe('SessionService: Kontowechsel in einem anderen Tab (#865)', () => {
     expect(service.currentUser?.id).toBe(2);
   });
 
+  it('lädt einen unangemeldet gestarteten Tab auch bei späterer Abmeldung oder Kontowechsel nicht neu', () => {
+    const service = createService();
+
+    storageEvent('user', JSON.stringify(user(2)));
+    storageEvent('user', JSON.stringify(user(3)));
+    expect(service.currentUser?.id).toBe(3);
+    storageEvent('user', null);
+
+    expect(reload).not.toHaveBeenCalled();
+    expect(service.currentUser).toBeUndefined();
+  });
+
   it('zeigt nach dem Neuladen einmal den Hinweis', async () => {
     sessionStorage.setItem(NOTICE_KEY, '1');
     const warning = spyOn(TestBed.inject(NotificationService), 'warning');
