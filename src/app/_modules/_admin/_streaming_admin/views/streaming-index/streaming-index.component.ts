@@ -891,7 +891,15 @@ export class StreamingIndexComponent implements OnInit, OnDestroy {
    */
   public async createStreams(): Promise<void> {
     const auswahl = this.creatable;
-    if (this.creating || this.busy || !auswahl.length) return;
+    // Auch nicht, solange eine Schlüsselwahl läuft: Angelegt würde sonst mit
+    // dem Schlüssel von vor der Wahl (api#877, zweites Review).
+    if (
+      this.creating ||
+      this.busy ||
+      this.keyChoiceBusy.size ||
+      !auswahl.length
+    )
+      return;
 
     if (!this.canCreate) {
       this._notificationService.error(

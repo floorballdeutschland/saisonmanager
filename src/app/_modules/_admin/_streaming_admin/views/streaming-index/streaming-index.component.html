@@ -590,7 +590,13 @@
           <button
             type="button"
             (click)="createStreams()"
-            [disabled]="creating || busy || !creatable.length || !canCreate"
+            [disabled]="
+              creating ||
+              busy ||
+              keyChoiceBusy.size > 0 ||
+              !creatable.length ||
+              !canCreate
+            "
             class="px-4 py-2 bg-black text-white text-sm font-bold rounded-[5px] hover:bg-fb-gray-500 disabled:opacity-40"
           >
             {{
