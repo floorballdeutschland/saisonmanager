@@ -97,13 +97,24 @@
                     {{ league.team_name }}
                   </td>
                   <td class="py-2 pr-4 text-center">{{ league.games }}</td>
-                  <td class="py-2 pr-4 text-center font-bold">
-                    {{ league.goals }}
-                  </td>
-                  <td class="py-2 pr-4 text-center">{{ league.assists }}</td>
-                  <td class="py-2 pr-4 text-center font-bold">
-                    {{ league.goals + league.assists }}
-                  </td>
+                  @if (league.goals !== null && league.assists !== null) {
+                    <td class="py-2 pr-4 text-center font-bold">
+                      {{ league.goals }}
+                    </td>
+                    <td class="py-2 pr-4 text-center">{{ league.assists }}</td>
+                    <td class="py-2 pr-4 text-center font-bold">
+                      {{ league.goals + league.assists }}
+                    </td>
+                  } @else {
+                    <!-- Liga ohne öffentliche Scorerliste (U13 und jünger) -->
+                    <td
+                      class="py-2 pr-4 text-center text-fb-gray-400"
+                      colspan="3"
+                      title="In dieser Liga werden keine Scorer veröffentlicht"
+                    >
+                      –
+                    </td>
+                  }
                   <td class="py-2 text-center">
                     {{ league.penalty_minutes }}'
                   </td>
@@ -122,18 +133,22 @@
                   <td class="py-2 pr-4 text-center">
                     {{ season.leagues | sumField: "games" }}
                   </td>
-                  <td class="py-2 pr-4 text-center">
-                    {{ season.leagues | sumField: "goals" }}
-                  </td>
-                  <td class="py-2 pr-4 text-center">
-                    {{ season.leagues | sumField: "assists" }}
-                  </td>
-                  <td class="py-2 pr-4 text-center">
-                    {{
-                      (season.leagues | sumField: "goals") +
-                        (season.leagues | sumField: "assists")
-                    }}
-                  </td>
+                  @if (hasScorer(season)) {
+                    <td class="py-2 pr-4 text-center">
+                      {{ season.leagues | sumField: "goals" }}
+                    </td>
+                    <td class="py-2 pr-4 text-center">
+                      {{ season.leagues | sumField: "assists" }}
+                    </td>
+                    <td class="py-2 pr-4 text-center">
+                      {{
+                        (season.leagues | sumField: "goals") +
+                          (season.leagues | sumField: "assists")
+                      }}
+                    </td>
+                  } @else {
+                    <td class="py-2 pr-4 text-center" colspan="3">–</td>
+                  }
                   <td class="py-2 text-center">
                     {{ season.leagues | sumField: "penalty_minutes" }}'
                   </td>
