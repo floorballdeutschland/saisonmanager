@@ -4,8 +4,16 @@ import { TranslocoService } from '@jsverse/transloco';
 
 import { EmailChangeAnswer, LoginAnswer, User } from '@floorball/types';
 import { environment } from 'src/environments/environment';
-import { Observable, of, ReplaySubject, throwError } from 'rxjs';
-import { catchError, filter, map, startWith, take } from 'rxjs/operators';
+import { Observable, of, ReplaySubject, throwError, timer } from 'rxjs';
+import {
+  catchError,
+  filter,
+  map,
+  startWith,
+  switchMap,
+  take,
+  takeUntil,
+} from 'rxjs/operators';
 import { NotificationService } from './notification.service';
 import { AppLanguage, DEFAULT_LANG } from '../_i18n/lang';
 import { NavigationEnd, Router } from '@angular/router';
@@ -83,11 +91,20 @@ export class SessionService implements OnDestroy {
 
     if (!newUser && oldId === undefined) return;
 
-    // Dasselbe Konto (z. B. Name oder Sprache in einem anderen Tab geändert):
-    // still übernehmen, ohne die Seite neu zu laden.
-    if (newUser && newUser.id === oldId) {
+    // Dasselbe Konto (z. B. Name oder Sprache in einem anderen Tab geändert)
+    // oder dieser Tab war gar nicht angemeldet: still übernehmen, ohne neu zu
+    // laden. Ein unangemeldeter Tab hat nie als jemand anderes geschrieben, und
+    // ein Neuladen kostete etwa dem Spielsekretariat per Link seine Eingaben.
+    if (newUser && (newUser.id === oldId || oldId === undefined)) {
       this.currentUser = newUser;
       this.currentUserSubject.next(newUser);
+      // Sonst trüge der Tab die neue Sprache im Konto und zeigte die alte.
+      if (
+        newUser.language &&
+        newUser.language !== this._transloco.getActiveLang()
+      ) {
+        this._transloco.setActiveLang(newUser.language);
+      }
       return;
     }
 
@@ -125,10 +142,18 @@ export class SessionService implements OnDestroy {
     }
     if (!pending) return;
 
+    // Die Meldungsleiste steht erst, wenn init.json geantwortet hat (sie hängt
+    // in app.component.html hinter isLoading$), und der NotificationService
+    // puffert nicht. Deshalb nach der ersten Navigation warten, bis jemand
+    // zuhört, höchstens 20 Sekunden lang.
     this._router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
-        take(1)
+        take(1),
+        switchMap(() => timer(0, 250)),
+        filter(() => this._notificationService.hasListener()),
+        take(1),
+        takeUntil(timer(20_000))
       )
       .subscribe(() => {
         this._notificationService.warning(

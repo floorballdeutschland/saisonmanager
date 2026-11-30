@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
 import { Component } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
 
 import { User } from '@floorball/types';
 import { getTranslocoTestingModule } from '../_i18n/transloco-testing';
@@ -83,6 +84,7 @@ describe('SessionService: Kontowechsel in einem anderen Tab (#865)', () => {
 
       expect(reload).not.toHaveBeenCalled();
       expect(service.currentUser?.language).toBe('en');
+      expect(TestBed.inject(TranslocoService).getActiveLang()).toBe('en');
       expect(latest!.language).toBe('en');
     });
 
@@ -109,12 +111,15 @@ describe('SessionService: Kontowechsel in einem anderen Tab (#865)', () => {
     expect(reload).not.toHaveBeenCalled();
   });
 
-  it('lädt neu, wenn sich im anderen Tab erstmals jemand anmeldet', () => {
-    createService();
+  // Ein unangemeldeter Tab (z. B. Spielsekretariat per Link) hat nie als
+  // jemand anderes geschrieben; ein Neuladen kostete ihn nur seine Eingaben.
+  it('übernimmt eine Anmeldung in einem anderen Tab ohne Neuladen, wenn dieser Tab nicht angemeldet war', () => {
+    const service = createService();
 
     storageEvent('user', JSON.stringify(user(2)));
 
-    expect(reload).toHaveBeenCalledTimes(1);
+    expect(reload).not.toHaveBeenCalled();
+    expect(service.currentUser?.id).toBe(2);
   });
 
   it('zeigt nach dem Neuladen einmal den Hinweis', async () => {
@@ -127,7 +132,14 @@ describe('SessionService: Kontowechsel in einem anderen Tab (#865)', () => {
 
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/');
-    await router.navigateByUrl('/');
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    // Die Meldungsleiste steht noch nicht: nichts senden, sonst ginge es verloren.
+    expect(warning).not.toHaveBeenCalled();
+
+    const leiste =
+      TestBed.inject(NotificationService).notification$.subscribe();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    leiste.unsubscribe();
 
     expect(warning).toHaveBeenCalledTimes(1);
     expect(warning.calls.mostRecent().args[1]).toEqual({ autoClose: false });
