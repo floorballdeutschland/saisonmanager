@@ -26,6 +26,7 @@ import {
   BehaviorSubject,
   catchError,
   combineLatest,
+  distinctUntilChanged,
   Observable,
   of,
   shareReplay,
@@ -69,20 +70,41 @@ export class LeagueService {
           this._associationService.selectSeason(Number(_league.season_id));
         }
       }),
-      shareReplay()
+      // Dieselbe Liga nur einmal melden. Sie kam sonst mehrfach: beim
+      // Nachziehen der Saison (z. B. Deep-Link in eine alte Saison) meldet leagues$
+      // erneut, und getLeague liefert dieselbe Liga dann als neues Objekt.
+      // Jeder Abnehmer lud dabei Spielplan, Tabelle und Scorer ein zweites Mal.
+      // `null` (Liga verlassen) dazwischen lässt die nächste Meldung durch.
+      // Hinter dem tap, damit der Saison-Switcher weiter jeder Meldung folgt.
+      distinctUntilChanged((a, b) => a?.id === b?.id),
+      // Nur die aktuelle Liga nachspielen. `shareReplay()` ohne Puffergröße
+      // hielt den ganzen Verlauf der Sitzung, und jede neu aufgebaute Ansicht
+      // lud für jede je gewählte Liga Spielplan, Liga und Tabelle nach, alle in
+      // derselben Millisekunde (SAISONMANAGER-2D: 429 nach mehrmaligem Wechsel
+      // zwischen Liga und Spiel).
+      shareReplay(1)
     );
 
     this.leagues$ = combineLatest([
       this._associationService.selectedAssociation$,
       this._associationService.selectedSeasonId$,
     ]).pipe(
+      // Host und Übersicht rufen selectAssociation erneut auf (Routenparameter,
+      // Neuaufbau der Übersicht), und selectedAssociation$ meldet dann denselben
+      // Verband noch einmal. Ohne Entdopplung lud
+      // das die Ligenliste jedes Mal neu und meldete über getLeague die
+      // angezeigte Liga ein zweites Mal.
+      distinctUntilChanged(
+        ([a1, s1], [a2, s2]) => a1?.id === a2?.id && s1 === s2
+      ),
       switchMap(([association, selectedSeasonId]) => {
         if (!association || !selectedSeasonId) {
           return of(null);
         }
         return this.getLeagues(association.id, selectedSeasonId);
       }),
-      shareReplay()
+      // Wie selectedLeague$: nur die aktuelle Liste, nicht jede bisherige.
+      shareReplay(1)
     );
   }
 
