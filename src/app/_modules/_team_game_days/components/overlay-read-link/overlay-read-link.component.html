@@ -1,0 +1,142 @@
+<div class="mt-3">
+  <button
+    type="button"
+    class="text-xs font-bold text-fb-gray-500 hover:text-black"
+    [attr.aria-expanded]="open"
+    (click)="toggle()"
+  >
+    {{ open ? "▾" : "▸" }} Eigenes Overlay für die Übertragung
+  </button>
+
+  @if (open) {
+    <div class="border border-fb-gray-600 rounded-[5px] p-3 mt-2 text-xs">
+      <p class="text-fb-gray-500 mb-3">
+        Für Vereine, die ihre Spiele mit einem eigenen Overlay übertragen. Der
+        Lesezugang liefert Spielstand, Abschnitt, Tore und Strafen der Spiele
+        dieses Spieltags ohne Verzögerung, aber nicht die Einblendungen des
+        Ausrichters. Dazu gehören die laufende Spieluhr und die Restzeit der
+        Strafen, die gibt es nur am Bedienfeld des Ausrichters. Er kann nichts
+        verändern. Er gilt für euren Verein und diesen Spieltag, ab 7 Tagen
+        vorher bis zum Ende des Folgetags. Neu erzeugen macht den bisherigen
+        Zugang ungültig, auch den, den eine andere Mannschaft eures Vereins oder
+        eurer Spielgemeinschaft an diesem Spieltag erzeugt hat.
+      </p>
+
+      @if (loading) {
+        <div class="text-fb-gray-500">Lade…</div>
+      } @else if (loadFailed) {
+        <div class="flex items-center gap-2">
+          <span class="text-red-700"
+            >Der Status des Zugangs ließ sich nicht laden.</span
+          >
+          <fb-button size="small" (handleClick)="retry()"
+            >Erneut versuchen</fb-button
+          >
+        </div>
+      } @else {
+        @if (state?.active && !created) {
+          <p class="mb-3">
+            Ein Zugang ist aktiv
+            @if (state?.valid_from) {
+              <span>, gilt ab {{ formatDateTime(state?.valid_from) }}</span>
+            }
+            @if (state?.expires_at) {
+              <span>bis {{ formatDateTime(state?.expires_at) }}</span>
+            }
+            @if (state?.created_by) {
+              <span>, erzeugt von {{ state?.created_by }}</span>
+            }
+            . Die Adresse wird nur beim Erzeugen angezeigt.
+          </p>
+        }
+
+        @if (created) {
+          <div class="flex flex-col gap-3 mb-3">
+            @for (game of created.games; track game.id) {
+              <div>
+                <div class="font-bold mb-1">
+                  {{ game.start_time || "" }} {{ game.home_team }} –
+                  {{ game.guest_team }}
+                </div>
+                <div class="flex items-center gap-2 mb-1">
+                  <input
+                    class="flex-1 border border-fb-gray-600 rounded-[5px] px-2 py-1 font-mono"
+                    readonly
+                    [value]="game.overlay_url"
+                    [attr.aria-label]="
+                      'Overlay-Adresse ' +
+                      game.home_team +
+                      ' – ' +
+                      game.guest_team
+                    "
+                  />
+                  <fb-button
+                    size="small"
+                    (handleClick)="copy('o' + game.id, game.overlay_url)"
+                    >{{
+                      copied === "o" + game.id
+                        ? "Kopiert"
+                        : copyFailed === "o" + game.id
+                          ? "Bitte von Hand markieren"
+                          : "Kopieren"
+                    }}</fb-button
+                  >
+                </div>
+                <div class="flex items-center gap-2">
+                  <input
+                    class="flex-1 border border-fb-gray-600 rounded-[5px] px-2 py-1 font-mono"
+                    readonly
+                    [value]="game.live_url"
+                    [attr.aria-label]="
+                      'Daten-Adresse für ein eigenes Overlay ' +
+                      game.home_team +
+                      ' – ' +
+                      game.guest_team
+                    "
+                  />
+                  <fb-button
+                    size="small"
+                    (handleClick)="copy('l' + game.id, game.live_url)"
+                    >{{
+                      copied === "l" + game.id
+                        ? "Kopiert"
+                        : copyFailed === "l" + game.id
+                          ? "Bitte von Hand markieren"
+                          : "Kopieren"
+                    }}</fb-button
+                  >
+                </div>
+              </div>
+            }
+            <p class="text-fb-gray-500">
+              Die erste Adresse ist die fertige Anzeigetafel als Browser-Quelle
+              für OBS oder Streamlabs, die zweite liefert die Daten als JSON für
+              ein eigenes Overlay. Die Adressen werden nur jetzt angezeigt.
+            </p>
+          </div>
+        }
+
+        <div class="flex gap-2">
+          <fb-button
+            size="small"
+            variant="success"
+            [disabled]="busy || !state"
+            (handleClick)="create()"
+          >
+            {{ state?.active ? "Neu erzeugen" : "Lesezugang erzeugen" }}
+          </fb-button>
+          @if (state?.active) {
+            <fb-button
+              size="small"
+              variant="error"
+              [disabled]="busy"
+              (handleClick)="revoke()"
+            >
+              Zurückziehen
+            </fb-button>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

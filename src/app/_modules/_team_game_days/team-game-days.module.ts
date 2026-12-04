@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { UikitCommonModule } from '@floorball/uikit/common';
 
 import * as Views from './views';
+import { OverlayReadLinkComponent } from './components/overlay-read-link/overlay-read-link.component';
 
 /**
  * Auswaertsspieltage: dem Spieltagsbericht widersprechen oder ihn bestaetigen,
@@ -12,7 +13,7 @@ import * as Views from './views';
  */
 @NgModule({
   imports: [CommonModule, FormsModule, UikitCommonModule],
-  declarations: [Views.TeamGameDaysComponent],
+  declarations: [Views.TeamGameDaysComponent, OverlayReadLinkComponent],
   exports: [Views.TeamGameDaysComponent],
 })
 export class TeamGameDaysModule {}

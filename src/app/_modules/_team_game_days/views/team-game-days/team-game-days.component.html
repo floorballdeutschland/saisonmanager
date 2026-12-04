@@ -115,6 +115,13 @@
                   </div>
                 }
               </div>
+              <!-- Lesezugang für ein eigenes Overlay (feedback#82) -->
+              @if (isUpcoming(gd)) {
+                <fb-overlay-read-link
+                  [gameDayId]="gd.id"
+                  [teamId]="team.team_id"
+                ></fb-overlay-read-link>
+              }
               <!-- "Nicht ordnungsgemäß": Checkliste beantworten -->
               @if (rejectingKey === key(gd, team)) {
                 <div
