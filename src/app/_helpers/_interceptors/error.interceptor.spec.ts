@@ -298,6 +298,22 @@ describe('ErrorInterceptor', () => {
     expect(errorSpy).not.toHaveBeenCalled();
   });
 
+  // SILENT_REFRESH hängt auch an den Schreibwegen der Tablet-Schusserfassung.
+  // Die stellt bei 429 das automatische Senden ein, der Toast nennt den Grund.
+  it('still reports the rate limit on a silent write', () => {
+    http
+      .post(uploadUrl, {}, { context: refreshContext(true) })
+      .subscribe({ next: () => undefined, error: () => undefined });
+    httpMock
+      .expectOne(uploadUrl)
+      .flush(
+        { message: 'Zu viele Anfragen' },
+        { status: 429, statusText: 'Too Many Requests' }
+      );
+
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+  });
+
   // Ein 429 auf eine Aktion, die jemand selbst ausgelöst hat, bleibt sichtbar:
   // Sonst tut der Knopf scheinbar nichts.
   it('still reports the rate limit on a request the user triggered', () => {

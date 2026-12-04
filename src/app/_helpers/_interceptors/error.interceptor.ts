@@ -794,7 +794,12 @@ export class ErrorInterceptor implements HttpInterceptor {
         // gilt je Netz, in einem vollen Hallen-WLAN kann sie greifen, ohne dass
         // der Zuschauer etwas falsch gemacht hätte. Der nächste Takt holt die
         // Daten nach, ein stehenbleibender Fehler-Toast hülfe niemandem.
-        const throttledRefresh = err.status === 429 && silentRefresh;
+        //
+        // Nur lesende Abrufe: SILENT_REFRESH hängt auch an den Schreibwegen der
+        // Tablet-Schusserfassung. Die hört bei einem 429 auf, automatisch zu
+        // senden; dort muss der Toast den Grund nennen.
+        const throttledRefresh =
+          err.status === 429 && silentRefresh && request.method === 'GET';
         if (
           err.status >= 400 &&
           err.status < 500 &&
