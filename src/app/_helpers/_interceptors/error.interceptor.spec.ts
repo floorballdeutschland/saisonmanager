@@ -281,6 +281,39 @@ describe('ErrorInterceptor', () => {
     expect(errorSpy).not.toHaveBeenCalled();
   });
 
+  // Die Abrufgrenze der API gilt je Netz. In einem vollen Hallen-WLAN kann sie
+  // greifen, ohne dass die Zuschauerin etwas getan hätte; der nächste Takt holt
+  // den Stand nach.
+  it('stays silent when a background refresh hits the rate limit', () => {
+    http
+      .get(uploadUrl, { context: refreshContext(true) })
+      .subscribe({ next: () => undefined, error: () => undefined });
+    httpMock
+      .expectOne(uploadUrl)
+      .flush(
+        { message: 'Zu viele Anfragen' },
+        { status: 429, statusText: 'Too Many Requests' }
+      );
+
+    expect(errorSpy).not.toHaveBeenCalled();
+  });
+
+  // Ein 429 auf eine Aktion, die jemand selbst ausgelöst hat, bleibt sichtbar:
+  // Sonst tut der Knopf scheinbar nichts.
+  it('still reports the rate limit on a request the user triggered', () => {
+    http
+      .get(uploadUrl)
+      .subscribe({ next: () => undefined, error: () => undefined });
+    httpMock
+      .expectOne(uploadUrl)
+      .flush(
+        { message: 'Zu viele Anfragen' },
+        { status: 429, statusText: 'Too Many Requests' }
+      );
+
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+  });
+
   // Die Ausnahme gilt dem Transport, nicht der Berechtigung: Eine im
   // Hintergrund abgelaufene Sitzung muss weiterhin auffallen.
   // Die Ausnahme gilt dem Transport, nicht der Anmeldung. Der Spielbericht

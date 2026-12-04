@@ -789,10 +789,17 @@ export class ErrorInterceptor implements HttpInterceptor {
         // Übrige 4xx (z. B. 400, 409, 422) sichtbar machen. Bisher wurden diese
         // stillschweigend verschluckt ("der Button tut nichts"). 401/403/404
         // sind oben bereits gesondert behandelt.
+        //
+        // Ein 429 beim Nachladen im Takt bleibt still: Die Abrufgrenze der API
+        // gilt je Netz, in einem vollen Hallen-WLAN kann sie greifen, ohne dass
+        // der Zuschauer etwas falsch gemacht hätte. Der nächste Takt holt die
+        // Daten nach, ein stehenbleibender Fehler-Toast hülfe niemandem.
+        const throttledRefresh = err.status === 429 && silentRefresh;
         if (
           err.status >= 400 &&
           err.status < 500 &&
-          ![401, 403, 404].includes(err.status)
+          ![401, 403, 404].includes(err.status) &&
+          !throttledRefresh
         ) {
           this._notificationService.error(
             this.errorDetail(err) ||
