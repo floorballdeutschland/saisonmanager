@@ -604,9 +604,14 @@ export class ErrorInterceptor implements HttpInterceptor {
         // mitten aus dem Bericht heraus, ohne je einen Knopf gedrückt zu haben.
         // Mit dem Abschnitt in der Sekretariats-Übersicht steht die Komponente
         // zusätzlich je Spieltag in einer Liste, dort wäre es dasselbe Bild.
-        const overlayLinkRequest = /user\/game_days\/\d+\/overlay_link/.test(
-          request.url
-        );
+        //
+        // Dasselbe gilt für den Lesezugang je Mannschaft
+        // (`user/game_days/:id/teams/:team_id/overlay_read_link`, feedback#82):
+        // Ein 403 dort heißt „dieser Zugang nicht", nicht „diese Seite nicht".
+        const overlayLinkRequest =
+          /user\/game_days\/\d+\/(teams\/\d+\/)?overlay(_read)?_link/.test(
+            request.url
+          );
 
         // Anlegen, Deaktivieren und Reaktivieren einer Person sind Aktionen aus
         // einer bereits geöffneten Arbeitsfläche heraus: aus der Zeile der

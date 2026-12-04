@@ -31,12 +31,16 @@ export class OverlayReadLinkComponent implements OnDestroy {
 
   open = false;
   loading = false;
+  // Status nicht abrufbar: Dann ist unbekannt, ob ein Zugang aktiv ist, und
+  // „Lesezugang erzeugen" würde ihn womöglich still ersetzen.
+  loadFailed = false;
   busy = false;
   state: OverlayReadLinkState | null = null;
   // Klartext-URLs gibt es nur direkt nach dem Erzeugen, serverseitig liegt
   // bloß der Digest.
   created: OverlayReadLinkCreated | null = null;
   copied: string | null = null;
+  copyFailed: string | null = null;
 
   private _destroy$ = new Subject<void>();
   private _copyTimer = 0;
@@ -55,6 +59,10 @@ export class OverlayReadLinkComponent implements OnDestroy {
   toggle(): void {
     this.open = !this.open;
     if (this.open && !this.state && !this.loading) this._loadState();
+  }
+
+  retry(): void {
+    if (!this.loading) this._loadState();
   }
 
   create(): void {
@@ -101,15 +109,19 @@ export class OverlayReadLinkComponent implements OnDestroy {
       if (!navigator.clipboard) throw new Error('clipboard unavailable');
       await navigator.clipboard.writeText(text);
       this.copied = key;
+      this.copyFailed = null;
     } catch {
       // Ohne Zwischenablage (unsicherer Kontext, alter Browser) bleibt die
-      // Adresse im Feld stehen und lässt sich von Hand markieren.
+      // Adresse im Feld stehen und lässt sich von Hand markieren; der Knopf
+      // sagt das, statt still nichts zu tun.
       this.copied = null;
+      this.copyFailed = key;
     }
     this._cdr.markForCheck();
     window.clearTimeout(this._copyTimer);
     this._copyTimer = window.setTimeout(() => {
       this.copied = null;
+      this.copyFailed = null;
       this._cdr.markForCheck();
     }, 2000);
   }
@@ -127,6 +139,7 @@ export class OverlayReadLinkComponent implements OnDestroy {
 
   private _loadState(): void {
     this.loading = true;
+    this.loadFailed = false;
     this._teamService
       .getOverlayReadLink(this.gameDayId, this.teamId)
       .pipe(takeUntil(this._destroy$))
@@ -138,6 +151,7 @@ export class OverlayReadLinkComponent implements OnDestroy {
         },
         error: () => {
           this.loading = false;
+          this.loadFailed = true;
           this._cdr.markForCheck();
         },
       });

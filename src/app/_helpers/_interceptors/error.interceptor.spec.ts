@@ -521,6 +521,22 @@ describe('ErrorInterceptor', () => {
     expect(navigateSpy).not.toHaveBeenCalled();
   });
 
+  // Der Lesezugang je Mannschaft (feedback#82) liegt in der Spieltagsliste
+  // der Mannschaft. Ein 403 beim Erzeugen darf dort nicht auf die Startseite
+  // werfen.
+  it('leaves the page alone when the overlay read link is forbidden', () => {
+    const router = TestBed.inject(Router);
+    const navigateSpy = spyOn(router, 'navigate');
+
+    failWith(
+      { error: 'Nicht berechtigt.' },
+      403,
+      `${environment.apiURL}user/game_days/512/teams/70/overlay_read_link`
+    );
+
+    expect(navigateSpy).not.toHaveBeenCalled();
+  });
+
   // Spieler ist sichtbar, seine Unterlagen aber nicht. Geprüft wird beides —
   // kein Toast UND keine Navigation, denn der Rauswurf war das eigentliche
   // Ärgernis, nicht die Meldung.

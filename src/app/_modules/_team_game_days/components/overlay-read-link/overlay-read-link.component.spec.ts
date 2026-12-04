@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CommonModule } from '@angular/common';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { TeamService } from '@floorball/core';
 import { OverlayReadLinkCreated } from '@floorball/types';
 
@@ -87,5 +87,35 @@ describe('OverlayReadLinkComponent', () => {
     expect(teamService.deleteOverlayReadLink).toHaveBeenCalledWith(7, 70);
     expect(component.created).toBeNull();
     expect(fixture.nativeElement.querySelectorAll('input').length).toBe(0);
+  });
+
+  it('bietet nach einem Ladefehler „Erneut versuchen" statt Erzeugen an', () => {
+    teamService.getOverlayReadLink.and.returnValue(
+      throwError(() => new Error('500'))
+    );
+    component.toggle();
+    fixture.detectChanges();
+
+    expect(component.loadFailed).toBeTrue();
+    expect(fixture.nativeElement.textContent).toContain('Erneut versuchen');
+    expect(fixture.nativeElement.textContent).not.toContain(
+      'Lesezugang erzeugen'
+    );
+
+    teamService.getOverlayReadLink.and.returnValue(of({ active: false }));
+    component.retry();
+    fixture.detectChanges();
+
+    expect(component.loadFailed).toBeFalse();
+    expect(fixture.nativeElement.textContent).toContain('Lesezugang erzeugen');
+  });
+
+  it('meldet, wenn das Kopieren nicht geht', async () => {
+    spyOn(navigator.clipboard, 'writeText').and.rejectWith(new Error('nope'));
+
+    await component.copy('o5', 'x');
+
+    expect(component.copyFailed).toBe('o5');
+    expect(component.copied).toBeNull();
   });
 });
