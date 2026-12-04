@@ -12,6 +12,7 @@ import {
   PublicCoursesResponse,
   PublicRegistrationLinkInfo,
   RefereeCourseOffer,
+  RegistrationLinkKind,
 } from '@floorball/types';
 import { environment } from 'src/environments/environment';
 
@@ -157,13 +158,13 @@ export class RefereeCourseSignupService {
     );
   }
 
-  registrationLink(kind: 'confirm' | 'cancel', token: string) {
+  registrationLink(kind: RegistrationLinkKind, token: string) {
     return this.http.get<PublicRegistrationLinkInfo>(
       `${API}public/course_registrations/${kind}/${encodeURIComponent(token)}`
     );
   }
 
-  submitRegistrationLink(kind: 'confirm' | 'cancel', token: string) {
+  submitRegistrationLink(kind: RegistrationLinkKind, token: string) {
     return this.http.post<{ status: string; late_cancellation?: boolean }>(
       `${API}public/course_registrations/${kind}/${encodeURIComponent(token)}`,
       {}

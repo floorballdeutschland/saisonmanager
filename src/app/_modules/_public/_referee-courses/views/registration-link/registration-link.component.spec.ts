@@ -8,7 +8,7 @@ import {
 import { RegistrationLinkComponent } from './registration-link.component';
 
 describe('RegistrationLinkComponent', () => {
-  function render(kind: 'confirm' | 'cancel', late = false) {
+  function render(kind: 'confirm' | 'cancel' | 'claim', late = false) {
     const service = jasmine.createSpyObj('RefereeCourseSignupService', [
       'registrationLink',
       'submitRegistrationLink',
@@ -59,6 +59,22 @@ describe('RegistrationLinkComponent', () => {
       'tok'
     );
     expect(el(fixture.nativeElement, 'done')).not.toBeNull();
+  });
+
+  it('ordnet ueber den Zuordnungslink erst auf Knopfdruck zu', () => {
+    const { fixture, service } = render('claim');
+    const root: HTMLElement = fixture.nativeElement;
+    expect(fixture.componentInstance.kind).toBe('claim');
+    expect(service.registrationLink).toHaveBeenCalledWith('claim', 'tok');
+    expect(service.submitRegistrationLink).not.toHaveBeenCalled();
+    expect(el(root, 'submit')?.textContent).toContain('link.claim.button');
+    service.submitRegistrationLink.and.returnValue(
+      of({ status: 'registered' })
+    );
+    (el(root, 'submit') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(service.submitRegistrationLink).toHaveBeenCalledWith('claim', 'tok');
+    expect(el(root, 'done')).not.toBeNull();
   });
 
   it('warnt bei der Abmeldung nach der Frist', () => {

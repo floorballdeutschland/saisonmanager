@@ -9,11 +9,16 @@ import {
 import { ActivatedRoute } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { RefereeCourseSignupService } from '@floorball/core';
-import { PublicRegistrationLinkInfo } from '@floorball/types';
+import {
+  PublicRegistrationLinkInfo,
+  RegistrationLinkKind,
+} from '@floorball/types';
 
 /**
- * Bestätigen oder Abmelden über den Link aus der Mail. Das Laden ändert nichts,
- * weil Mailprogramme Links vorab abrufen; erst der Knopf handelt.
+ * Bestätigen, Abmelden oder (Link an die hinterlegte Adresse eines Schiris)
+ * die Anmeldung dem eigenen Profil zuordnen, jeweils über den Link aus der
+ * Mail. Das Laden ändert nichts, weil Mailprogramme Links vorab abrufen; erst
+ * der Knopf handelt.
  */
 @Component({
   templateUrl: './registration-link.component.html',
@@ -22,7 +27,7 @@ import { PublicRegistrationLinkInfo } from '@floorball/types';
   standalone: false,
 })
 export class RegistrationLinkComponent implements OnInit, OnDestroy {
-  kind: 'confirm' | 'cancel' = 'confirm';
+  kind: RegistrationLinkKind = 'confirm';
   info: PublicRegistrationLinkInfo | null = null;
   state: 'loading' | 'open' | 'done' | 'invalid' | 'maybeDone' | 'failed' =
     'loading';
@@ -41,8 +46,8 @@ export class RegistrationLinkComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.kind =
-      this._route.snapshot.data['kind'] === 'cancel' ? 'cancel' : 'confirm';
+    const kind = this._route.snapshot.data['kind'];
+    this.kind = kind === 'cancel' || kind === 'claim' ? kind : 'confirm';
     this._token = this._route.snapshot.paramMap.get('token') ?? '';
     this._service
       .registrationLink(this.kind, this._token)

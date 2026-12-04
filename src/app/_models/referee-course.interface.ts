@@ -426,6 +426,9 @@ export interface PublicCourseRegistrationInput extends CourseSignupAnswers {
 }
 
 /** Was die Links aus den Mails (bestätigen, abmelden) anzeigen. */
+/** Links aus den Anmeldemails: bestätigen, abmelden, dem eigenen Profil zuordnen. */
+export type RegistrationLinkKind = 'confirm' | 'cancel' | 'claim';
+
 export interface PublicRegistrationLinkInfo {
   name: string;
   status: RefereeCourseRegistrationStatus;

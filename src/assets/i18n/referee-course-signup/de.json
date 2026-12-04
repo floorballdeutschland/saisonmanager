@@ -157,7 +157,13 @@
       "doneLate": "Die Abmeldung ist erledigt. Weil die Abmeldefrist vorbei war, bleibt die Kursgebühr fällig.",
       "maybeDone": "Die Abmeldung ist vermutlich schon beim ersten Versuch durchgegangen, der Link ist inzwischen verbraucht. Bitte schau in dein E-Mail-Postfach; kommt keine Bestätigung, wende dich an die Kursorganisation."
     },
-    "failed": "Das hat gerade nicht geklappt, der Link ist aber weiter gültig. Bitte gleich noch einmal versuchen."
+    "failed": "Das hat gerade nicht geklappt, der Link ist aber weiter gültig. Bitte gleich noch einmal versuchen.",
+    "claim": {
+      "title": "Kursanmeldung zuordnen",
+      "intro": "Die Anmeldung zum Kurs „{{course}}“ deinem Schiedsrichterprofil ({{name}}) zuordnen? Mach das nur, wenn du dich selbst angemeldet hast.",
+      "button": "Das war ich, Anmeldung meinem Profil zuordnen",
+      "maybeDone": "Die Zuordnung ist vermutlich schon beim ersten Versuch durchgegangen, der Link ist inzwischen verbraucht. Bitte schau in dein E-Mail-Postfach; kommt keine Bestätigung, wende dich an die Kursorganisation."
+    }
   },
   "confirmCancelPersonLate": "Die Abmeldefrist ist vorbei: Die Kursgebühr bleibt fällig und wird dem Verein berechnet. {{name}} trotzdem vom Kurs „{{course}}“ abmelden?",
   "pendingClub": "Angemeldet. Dein Verein übernimmt die Gebühr und muss die Anmeldung noch bestätigen; danach bekommst du eine Mail.",

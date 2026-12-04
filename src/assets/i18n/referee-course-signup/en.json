@@ -157,7 +157,13 @@
       "doneLate": "You have been deregistered. As the cancellation deadline had passed, the course fee remains due.",
       "maybeDone": "The cancellation probably went through on the first attempt, so the link has been used up. Please check your inbox; if no confirmation arrives, contact the course organisers."
     },
-    "failed": "That did not work just now, but the link is still valid. Please try again shortly."
+    "failed": "That did not work just now, but the link is still valid. Please try again shortly.",
+    "claim": {
+      "title": "Assign course registration",
+      "intro": "Assign the registration for „{{course}}“ to your referee profile ({{name}})? Only do this if you registered yourself.",
+      "button": "That was me, assign the registration to my profile",
+      "maybeDone": "The assignment probably went through on the first attempt, so the link has been used up. Please check your inbox; if no confirmation arrives, contact the course organisers."
+    }
   },
   "confirmCancelPersonLate": "The cancellation deadline has passed: the course fee remains due and is invoiced to the club. Deregister {{name}} from „{{course}}“ anyway?",
   "pendingClub": "Registered. Your club pays the fee and still has to confirm the registration; you will get an e-mail afterwards.",
