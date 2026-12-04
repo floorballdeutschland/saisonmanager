@@ -4,6 +4,9 @@ import {
   TransferRequest,
   TransferRequestType,
   PlayerSearchResult,
+  PlayerConfirmationDecision,
+  PlayerConfirmationPreview,
+  PlayerConfirmationResult,
 } from '@floorball/types';
 import { environment } from 'src/environments/environment';
 
@@ -12,6 +15,25 @@ export class TransferRequestService {
   private base = environment.apiURL + 'admin/transfer_requests';
 
   constructor(private http: HttpClient) {}
+
+  /**
+   * Bestätigungslink der Person, ohne Anmeldung. Die Vorschau entscheidet
+   * nichts: Mail-Scanner rufen Links vorab ab, wirksam ist erst der POST aus
+   * #confirmByPlayer nach dem Klick.
+   */
+  getPlayerConfirmation(token: string) {
+    return this.http.get<PlayerConfirmationPreview>(
+      `${this.base}/player_confirmation.json`,
+      { params: { token } }
+    );
+  }
+
+  confirmByPlayer(token: string, decision: PlayerConfirmationDecision) {
+    return this.http.post<PlayerConfirmationResult>(
+      `${this.base}/player_confirmation.json`,
+      { token, decision }
+    );
+  }
 
   /**
    * Standardmäßig nur die laufende Saison. Beide Listen kannten vorher keinen
