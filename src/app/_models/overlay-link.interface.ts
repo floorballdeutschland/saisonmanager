@@ -15,3 +15,26 @@ export interface OverlayLinkState {
   expires_at?: string | null;
   created_by?: string | null;
 }
+
+/**
+ * Lesetoken eines Vereins für eigene Overlays (GameDayOverlayReadLink,
+ * feedback#82). Liest dieselben Daten wie der Overlay-Zugang des Ausrichters,
+ * aber ohne dessen Steuerzustand, und schreibt nichts.
+ */
+export interface OverlayReadLinkState extends OverlayLinkState {
+  club?: string;
+}
+
+/** Antwort auf das Erzeugen: der Klartext existiert nur hier. */
+export interface OverlayReadLinkCreated extends OverlayReadLinkState {
+  token: string;
+  overlay_url: string;
+  games: {
+    id: number;
+    start_time?: string | null;
+    home_team?: string | null;
+    guest_team?: string | null;
+    overlay_url: string;
+    live_url: string;
+  }[];
+}

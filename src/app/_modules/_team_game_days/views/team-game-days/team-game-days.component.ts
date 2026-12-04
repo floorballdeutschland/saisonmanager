@@ -124,6 +124,21 @@ export class TeamGameDaysComponent implements OnInit, OnDestroy {
     });
   }
 
+  /**
+   * Heute oder später: Nur dann gibt es noch etwas zu übertragen. Das
+   * Spieltagsdatum ist ein Kalendertag ohne Zeit, verglichen wird deshalb als
+   * Zeichenkette mit dem lokalen Datum.
+   */
+  isUpcoming(gd: TeamGameDay): boolean {
+    const now = new Date();
+    const today = [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, '0'),
+      String(now.getDate()).padStart(2, '0'),
+    ].join('-');
+    return gd.date >= today;
+  }
+
   formatDateTime(iso: string): string {
     return new Date(iso).toLocaleString('de-DE', {
       day: '2-digit',
