@@ -84,11 +84,16 @@
     // Antwort des ligaweiten Abrufs (Tabelle, Torschuetzen oder Spielplan),
     // je nach Szene. Nur im Vollbild belegt.
     league: null,
-    // Was in der Strafenzeile zuletzt stand. Sie wird zehnmal je Sekunde
-    // geprueft, der Inhalt aendert sich aber hoechstens einmal je Sekunde --
-    // ohne diesen Vergleich baute die Buehne die Zeile einen Abend lang
-    // hunderttausendfach neu auf.
+    // Welche Strafen in der Zeile stehen (Seite und Ereignis, ohne Restzeit).
+    // Nur wenn sich DAS aendert, wird die Zeile neu aufgebaut; die
+    // herunterlaufende Zeit wird in den bestehenden Knoten geschrieben
+    // (feedback#80: der sekuendliche Neuaufbau flackerte auf Sendung).
     penaltySignature: null,
+    // Die Zeitfelder der aufgebauten Zeile, in derselben Reihenfolge wie die
+    // Eintraege, aus denen sie entstanden sind.
+    penaltyTimeNodes: [],
+    // Zuletzt angewandte eigene Farben samt Wettbewerb, siehe applyColors.
+    appliedColors: null,
   };
 
   var el = {
@@ -275,11 +280,15 @@
 
   function applyCompetitionTheme() {
     var key = competitionKey(currentLeague());
+    var root = document.documentElement;
 
+    // Einmal je Abruf gerufen; nur bei einem Wechsel schreiben (feedback#80).
     if (key) {
-      document.documentElement.setAttribute("data-competition", key);
-    } else {
-      document.documentElement.removeAttribute("data-competition");
+      if (root.getAttribute("data-competition") !== key) {
+        root.setAttribute("data-competition", key);
+      }
+    } else if (root.hasAttribute("data-competition")) {
+      root.removeAttribute("data-competition");
     }
   }
 
@@ -368,8 +377,8 @@
     var home = override ? override.home_goals : result.home_goals;
     var guest = override ? override.guest_goals : result.guest_goals;
 
-    el.homeGoals.textContent = numberOr(home, 0);
-    el.guestGoals.textContent = numberOr(guest, 0);
+    setText(el.homeGoals, String(numberOr(home, 0)));
+    setText(el.guestGoals, String(numberOr(guest, 0)));
   }
 
   // Das Zeichen des Wettbewerbs, an BEIDEN Stellen: Anzeigetafel und Vollbild.
@@ -651,6 +660,19 @@
     var colors = state.control.colors || {};
     var style = el.stage.style;
 
+    // Laeuft mit jedem Abruf, also einmal je Sekunde. Unveraendert nichts
+    // anfassen: Das Entfernen und Neusetzen der Akzentfarbe unten stoesst
+    // sonst jede Sekunde ein Neuzeichnen von allem an, was sie traegt, darunter
+    // die Strafenzeile (feedback#80). Die Farbwelt des Wettbewerbs gehoert in
+    // den Schluessel, weil die abgeleiteten Werte von ihr abhaengen.
+    var key = [
+      colors.accent,
+      colors.accent_alt,
+      document.documentElement.getAttribute("data-competition"),
+    ].join("|");
+    if (key === state.appliedColors) return;
+    state.appliedColors = key;
+
     // ZUERST alles Eigene entfernen, DANN die Farben des Wettbewerbs ablesen.
     // Ohne diese Reihenfolge läse der nächste Durchlauf die eigene Farbe des
     // vorigen als "Basis" und die Ligafarbe käme nie wieder zurück. Beides
@@ -757,7 +779,7 @@
     el.clock.classList.remove("ov-hidden");
     // „läuft" ohne Anker wäre eine stehende Uhr, die sich als laufend gibt.
     el.clock.classList.toggle("ov-clock--stopped", !clock.running || !anchored);
-    el.clock.textContent = formatClock(elapsed);
+    setText(el.clock, formatClock(elapsed));
   }
 
   function formatClock(ms) {
@@ -794,28 +816,43 @@
     if (!el.penalties || !el.penHome || !el.penGuest) return;
 
     var entries = penaltyEntries();
+    // Nummer gehoert mit hinein: Wird die Trikotnummer im Spielbericht
+    // berichtigt, muss die Zeile sie zeigen, obwohl das Ereignis dasselbe ist.
     var signature = entries
       .map(function (entry) {
         return (
           entry.side +
+          ":" +
           entry.event_id +
-          window.SmPenalties.restText(entry.remaining_ms)
+          ":" +
+          window.SmPenalties.nummerText(entry)
         );
       })
       .join("|");
 
-    if (signature === state.penaltySignature) return;
-    state.penaltySignature = signature;
+    if (signature !== state.penaltySignature) {
+      state.penaltySignature = signature;
+      state.penaltyTimeNodes = [];
 
-    el.penHome.textContent = "";
-    el.penGuest.textContent = "";
+      el.penHome.textContent = "";
+      el.penGuest.textContent = "";
 
-    for (var i = 0; i < entries.length; i++) {
-      var side = entries[i].side === "home" ? el.penHome : el.penGuest;
-      side.appendChild(penaltyNode(entries[i]));
+      for (var i = 0; i < entries.length; i++) {
+        var side = entries[i].side === "home" ? el.penHome : el.penGuest;
+        side.appendChild(penaltyNode(entries[i]));
+      }
+
+      el.penalties.classList.toggle("ov-hidden", entries.length === 0);
     }
 
-    el.penalties.classList.toggle("ov-hidden", entries.length === 0);
+    // Zehnmal je Sekunde gerufen, die Zeit aendert sich hoechstens einmal je
+    // Sekunde: nur schreiben, was sich wirklich aendert.
+    for (var j = 0; j < entries.length; j++) {
+      setText(
+        state.penaltyTimeNodes[j],
+        window.SmPenalties.restText(entries[j].remaining_ms)
+      );
+    }
   }
 
   function penaltyNode(entry) {
@@ -823,14 +860,29 @@
     box.appendChild(
       node("span", "ov-pen-number", window.SmPenalties.nummerText(entry))
     );
-    box.appendChild(
-      node(
-        "span",
-        "ov-pen-time",
-        window.SmPenalties.restText(entry.remaining_ms)
-      )
+    var time = node(
+      "span",
+      "ov-pen-time",
+      window.SmPenalties.restText(entry.remaining_ms)
     );
+    state.penaltyTimeNodes.push(time);
+    box.appendChild(time);
     return box;
+  }
+
+  // Schreibt Text nur, wenn er sich aendert. Auch ein gleichlautendes
+  // `textContent =` ersetzt den Textknoten und loest Layout und Neuzeichnen
+  // aus; in der Browser-Quelle von OBS ist das als Flackern zu sehen.
+  function setText(target, text) {
+    if (!target || target.textContent === text) return;
+    // Steht schon genau ein Textknoten drin, nur dessen Wert aendern, statt
+    // ihn auszutauschen.
+    var only = target.firstChild;
+    if (only && only === target.lastChild && only.nodeType === 3) {
+      only.nodeValue = text;
+    } else {
+      target.textContent = text;
+    }
   }
 
   // ── Bauchbinde ──────────────────────────────────────────────────────────
@@ -846,9 +898,11 @@
 
     // textContent, nicht innerHTML: Namen und Freitext kommen aus der
     // Datenbank beziehungsweise aus dem Dock.
-    el.ltKicker.textContent = content.kicker || "";
-    el.ltMain.textContent = content.main || "";
-    el.ltSub.textContent = content.sub || "";
+    // Mit jedem Abruf (einmal je Sekunde) neu gerufen, meist mit demselben
+    // Inhalt: setText schreibt nur bei Aenderung (feedback#80).
+    setText(el.ltKicker, content.kicker || "");
+    setText(el.ltMain, content.main || "");
+    setText(el.ltSub, content.sub || "");
     el.ltSub.classList.toggle("ov-hidden", !content.sub);
     el.lowerThird.classList.remove("ov-lt-hidden");
   }
