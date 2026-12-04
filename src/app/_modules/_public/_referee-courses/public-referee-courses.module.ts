@@ -39,6 +39,12 @@ import { RegistrationLinkComponent } from './views/registration-link/registratio
         data: { scrollTop: true, kind: 'confirm' },
       },
       {
+        path: 'kurs-anmeldung/zuordnen/:token',
+        pathMatch: 'full',
+        component: RegistrationLinkComponent,
+        data: { scrollTop: true, kind: 'claim' },
+      },
+      {
         path: 'kurs-anmeldung/abmelden/:token',
         pathMatch: 'full',
         component: RegistrationLinkComponent,
