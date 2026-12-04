@@ -162,7 +162,12 @@
       "title": "Assign course registration",
       "intro": "Assign the registration for „{{course}}“ to your referee profile ({{name}})? Only do this if you registered yourself.",
       "button": "That was me, assign the registration to my profile",
-      "maybeDone": "The assignment probably went through on the first attempt, so the link has been used up. Please check your inbox; if no confirmation arrives, contact the course organisers."
+      "maybeDone": "The assignment probably went through on the first attempt, so the link has been used up. Please check your inbox; if no confirmation arrives, contact the course organisers.",
+      "rejected": "The registration cannot be assigned. Please contact the course organisers.",
+      "takeoverIntro": "The following details from the registration will be kept:",
+      "desiredLevel": "Desired licence level",
+      "remarks": "Remarks",
+      "takeoverNone": "no further details"
     }
   },
   "confirmCancelPersonLate": "The cancellation deadline has passed: the course fee remains due and is invoiced to the club. Deregister {{name}} from „{{course}}“ anyway?",

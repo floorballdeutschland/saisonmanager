@@ -162,7 +162,12 @@
       "title": "Kursanmeldung zuordnen",
       "intro": "Die Anmeldung zum Kurs „{{course}}“ deinem Schiedsrichterprofil ({{name}}) zuordnen? Mach das nur, wenn du dich selbst angemeldet hast.",
       "button": "Das war ich, Anmeldung meinem Profil zuordnen",
-      "maybeDone": "Die Zuordnung ist vermutlich schon beim ersten Versuch durchgegangen, der Link ist inzwischen verbraucht. Bitte schau in dein E-Mail-Postfach; kommt keine Bestätigung, wende dich an die Kursorganisation."
+      "maybeDone": "Die Zuordnung ist vermutlich schon beim ersten Versuch durchgegangen, der Link ist inzwischen verbraucht. Bitte schau in dein E-Mail-Postfach; kommt keine Bestätigung, wende dich an die Kursorganisation.",
+      "rejected": "Die Anmeldung lässt sich nicht zuordnen. Bitte wende dich an die Kursorganisation.",
+      "takeoverIntro": "Aus der Anmeldung werden übernommen:",
+      "desiredLevel": "Gewünschte Lizenzstufe",
+      "remarks": "Bemerkung",
+      "takeoverNone": "keine weiteren Angaben"
     }
   },
   "confirmCancelPersonLate": "Die Abmeldefrist ist vorbei: Die Kursgebühr bleibt fällig und wird dem Verein berechnet. {{name}} trotzdem vom Kurs „{{course}}“ abmelden?",

@@ -425,14 +425,25 @@ export interface PublicCourseRegistrationInput extends CourseSignupAnswers {
   consent: boolean;
 }
 
-/** Was die Links aus den Mails (bestätigen, abmelden) anzeigen. */
 /** Links aus den Anmeldemails: bestätigen, abmelden, dem eigenen Profil zuordnen. */
 export type RegistrationLinkKind = 'confirm' | 'cancel' | 'claim';
 
+/**
+ * Was der Zuordnungslink vor dem Klick zeigt: die Angaben aus dem Formular,
+ * die beim Zuordnen auf die Anmeldung des Schiris übergehen.
+ */
+export interface RegistrationClaimTakeover {
+  remarks: string | null;
+  desired_license_level: string | null;
+  answers: { label: string; value: unknown }[];
+}
+
+/** Was die Links aus den Mails (bestätigen, abmelden, zuordnen) anzeigen. */
 export interface PublicRegistrationLinkInfo {
   name: string;
   status: RefereeCourseRegistrationStatus;
   late?: boolean;
+  takeover?: RegistrationClaimTakeover;
   course: Pick<
     RefereeCourseOffer,
     | 'id'

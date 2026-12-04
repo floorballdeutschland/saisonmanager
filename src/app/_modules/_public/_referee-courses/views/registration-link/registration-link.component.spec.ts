@@ -77,6 +77,45 @@ describe('RegistrationLinkComponent', () => {
     expect(el(root, 'done')).not.toBeNull();
   });
 
+  it('zeigt vor dem Zuordnen, was aus der Anmeldung uebernommen wird', () => {
+    const { fixture, service } = render('claim');
+    service.registrationLink.and.returnValue(
+      of({
+        name: 'Ada Muster',
+        status: 'pending_email',
+        course: { id: 7, title: 'G-Kurs', sessions: [] },
+        takeover: {
+          remarks: 'vegetarisch',
+          desired_license_level: 'G',
+          answers: [{ label: 'Trikot', value: ['L', 'XL'] }],
+        },
+      })
+    );
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(el(root, 'takeover-remarks')?.textContent).toContain('vegetarisch');
+    expect(el(root, 'takeover-level')?.textContent).toContain('G');
+    expect(el(root, 'takeover-answer')?.textContent).toContain('Trikot: L, XL');
+  });
+
+  it('zeigt die Begruendung, wenn die Zuordnung abgelehnt wird, statt „ungueltig“', () => {
+    const { fixture, service } = render('claim');
+    const root: HTMLElement = fixture.nativeElement;
+    service.submitRegistrationLink.and.returnValue(
+      throwError(() => ({
+        status: 422,
+        error: {
+          error: 'Für diesen Kurs liegt schon eine Anmeldung von dir vor',
+        },
+      }))
+    );
+    (el(root, 'submit') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el(root, 'invalid')).toBeNull();
+    expect(el(root, 'rejected')?.textContent).toContain('schon eine Anmeldung');
+  });
+
   it('warnt bei der Abmeldung nach der Frist', () => {
     const { fixture } = render('cancel', true);
     expect(el(fixture.nativeElement, 'late')).not.toBeNull();
