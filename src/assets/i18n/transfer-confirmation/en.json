@@ -1,0 +1,40 @@
+{
+  "home": "Back to the home page",
+  "loading": "Checking the link …",
+  "prompt": {
+    "titleTransfer": "Transfer: your consent is needed",
+    "titleRelease": "Player release: your consent is needed",
+    "greeting": "Hello {{name}},",
+    "transfer": "{{to}} would like to take you over from {{from}}. Your current club has already agreed.",
+    "release": "{{to}} would like to add you with an additional licence. Your home club {{from}} has already agreed.",
+    "date": "Date: {{date}}",
+    "dateAsap": "Date: as soon as possible",
+    "chosenApprove": "You chose “Approve” in the email. Your decision is only saved once you click one of the buttons.",
+    "chosenReject": "You chose “Decline” in the email. Your decision is only saved once you click one of the buttons.",
+    "approve": "Approve",
+    "reject": "Decline",
+    "sendFailed": "Your decision could not be saved. Please try again in a moment."
+  },
+  "results": {
+    "approved": {
+      "title": "Thank you, consent saved",
+      "message": "You have agreed. The request will now be reviewed by the state association. There is nothing else you need to do."
+    },
+    "rejected": {
+      "title": "Refusal saved",
+      "message": "You have declined. The clubs involved have been informed."
+    },
+    "already_approved": {
+      "title": "Already confirmed",
+      "message": "This request has already been confirmed. There is nothing else to do."
+    },
+    "already_rejected": {
+      "title": "Already declined",
+      "message": "This request has already been declined."
+    },
+    "error": {
+      "title": "Link no longer valid",
+      "message": "This confirmation link can no longer be used. Either it has already been used, or the request has since been closed, in which case you received an email about it. If the confirmation email was sent to you again, only the link from the newest email is valid. If you have questions, the club that made the request or your state association can help."
+    }
+  }
+}

@@ -2,32 +2,115 @@
   <div
     class="max-w-md w-full bg-white rounded-[5px] border border-fb-gray-600 p-8 text-center"
   >
-    <div
-      class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full text-2xl"
-      [ngClass]="{
-        'bg-green-100 text-green-700': view.variant === 'success',
-        'bg-blue-100 text-blue-700': view.variant === 'info',
-        'bg-red-100 text-red-700': view.variant === 'error',
-      }"
-    >
-      @if (view.variant === "success") {
-        <span>✓</span>
+    @if (loading) {
+      <p class="text-sm text-fb-gray-500" data-test="loading">
+        {{ "transferConfirmation.loading" | transloco }}
+      </p>
+    } @else if (preview) {
+      <h1 class="text-xl font-bold mb-4" data-test="prompt-title">
+        {{
+          (isRelease
+            ? "transferConfirmation.prompt.titleRelease"
+            : "transferConfirmation.prompt.titleTransfer"
+          ) | transloco
+        }}
+      </h1>
+      <p class="text-sm mb-2">
+        {{
+          "transferConfirmation.prompt.greeting"
+            | transloco: { name: preview.player_first_name }
+        }}
+      </p>
+      <p class="text-sm mb-2" data-test="prompt-text">
+        {{
+          (isRelease
+            ? "transferConfirmation.prompt.release"
+            : "transferConfirmation.prompt.transfer"
+          )
+            | transloco
+              : {
+                  to: preview.requesting_club_name,
+                  from: preview.former_club_name,
+                }
+        }}
+      </p>
+      <p class="text-sm mb-4">
+        @if (preview.effective_date) {
+          {{
+            "transferConfirmation.prompt.date"
+              | transloco: { date: formatDate(preview.effective_date) }
+          }}
+        } @else {
+          {{ "transferConfirmation.prompt.dateAsap" | transloco }}
+        }
+      </p>
+      @if (decision) {
+        <p class="text-sm text-fb-gray-500 mb-4" data-test="chosen">
+          {{
+            (decision === "approve"
+              ? "transferConfirmation.prompt.chosenApprove"
+              : "transferConfirmation.prompt.chosenReject"
+            ) | transloco
+          }}
+        </p>
       }
-      @if (view.variant === "info") {
-        <span>i</span>
+      <div class="flex justify-center gap-3">
+        <fb-button
+          variant="success"
+          [disabled]="sending"
+          (handleClick)="decide('approve')"
+          data-test="approve"
+          >{{ "transferConfirmation.prompt.approve" | transloco }}</fb-button
+        >
+        <fb-button
+          variant="error"
+          [disabled]="sending"
+          (handleClick)="decide('reject')"
+          data-test="reject"
+          >{{ "transferConfirmation.prompt.reject" | transloco }}</fb-button
+        >
+      </div>
+      @if (sendFailed) {
+        <p class="text-sm text-red-700 mt-4" data-test="send-failed">
+          {{ "transferConfirmation.prompt.sendFailed" | transloco }}
+        </p>
       }
-      @if (view.variant === "error") {
-        <span>!</span>
-      }
-    </div>
+    } @else if (result) {
+      <div
+        class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full text-2xl"
+        [ngClass]="{
+          'bg-green-100 text-green-700': variant === 'success',
+          'bg-blue-100 text-blue-700': variant === 'info',
+          'bg-red-100 text-red-700': variant === 'error',
+        }"
+      >
+        @if (variant === "success") {
+          <span>✓</span>
+        }
+        @if (variant === "info") {
+          <span>i</span>
+        }
+        @if (variant === "error") {
+          <span>!</span>
+        }
+      </div>
 
-    <h1 class="text-xl font-bold mb-2">{{ view.title }}</h1>
-    <p class="text-sm text-fb-gray-500">{{ view.message }}</p>
+      <h1 class="text-xl font-bold mb-2" data-test="result-title">
+        {{
+          "transferConfirmation.results." + result.code + ".title" | transloco
+        }}
+      </h1>
+      <p class="text-sm text-fb-gray-500" data-test="result-message">
+        {{
+          "transferConfirmation.results." + result.code + ".message" | transloco
+        }}
+      </p>
+    }
 
     <a
       [routerLink]="['/']"
       class="inline-block mt-6 text-sm font-bold text-fb-gray-500 hover:text-black"
-      >Zur Startseite</a
+      >{{ "transferConfirmation.home" | transloco }}</a
     >
   </div>
 </div>

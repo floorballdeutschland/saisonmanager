@@ -1,70 +1,189 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnDestroy,
+  OnInit,
+} from '@angular/core';
+import { Meta } from '@angular/platform-browser';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
+import { TransferRequestService } from '@floorball/core';
+import {
+  PlayerConfirmationDecision,
+  PlayerConfirmationPreview,
+} from '@floorball/types';
 
 type ResultVariant = 'success' | 'info' | 'error';
 
-interface ResultView {
-  variant: ResultVariant;
-  title: string;
-  message: string;
-}
+type ResultCode =
+  | 'approved'
+  | 'rejected'
+  | 'already_approved'
+  | 'already_rejected'
+  | 'error';
 
+/**
+ * Zustimmung der Person zu Transfer oder Spielerfreigabe, über den Link aus
+ * ihrer Mail und ohne Anmeldung.
+ *
+ * Der Link entscheidet nichts: Mail-Scanner und Link-Vorschauen rufen Links
+ * vorab ab und hätten sonst ohne Zutun der Person zugestimmt. Mit `token` und
+ * `decision` in der Adresse lädt die Seite nur die Vorschau; erst ein Klick auf
+ * „Zustimmen" oder „Ablehnen" schickt die Entscheidung. Das Token verlässt
+ * dabei sofort die Adresszeile (Verlauf, geteilte Bildschirme) und lebt nur im
+ * Zustand der Komponente weiter.
+ *
+ * Ohne Token zeigt die Seite wie bisher nur das Ergebnis aus `?result=…`. Das
+ * ist der Weg, den die API vor der Umstellung ging, und bleibt für Altfälle.
+ */
 @Component({
   templateUrl: './transfer-confirmation.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
-export class TransferConfirmationComponent implements OnInit {
-  view: ResultView = TransferConfirmationComponent.VIEWS['error'];
-
-  // Ergebnis-Codes, die der API-Endpunkt (player_approve/player_reject) als
-  // ?result=… an diese Seite weiterleitet.
-  private static readonly VIEWS: Record<string, ResultView> = {
-    approved: {
-      variant: 'success',
-      title: 'Vielen Dank – Zustimmung gespeichert',
-      message:
-        'Du hast dem Vorgang zugestimmt. Der Antrag wird nun vom Landesverband geprüft. Du musst nichts weiter tun.',
-    },
-    rejected: {
-      variant: 'info',
-      title: 'Ablehnung gespeichert',
-      message:
-        'Du hast den Vorgang abgelehnt. Die beteiligten Vereine wurden informiert.',
-    },
-    already_approved: {
-      variant: 'info',
-      title: 'Bereits bestätigt',
-      message:
-        'Dieser Vorgang wurde bereits bestätigt. Es ist nichts weiter zu tun.',
-    },
-    already_rejected: {
-      variant: 'info',
-      title: 'Bereits abgelehnt',
-      message: 'Dieser Vorgang wurde bereits abgelehnt.',
-    },
-    // Sammelfall, und er trifft mehr als einen kaputten Link: Sobald ein Antrag
-    // beendet ist, wird sein Bestätigungs-Token geleert (Rückzug, Annullierung,
-    // Fristablauf, und seit api#529 auch die Deaktivierung des aufnehmenden
-    // Vereins). Der alte Link aus der Zustimmungs-Mail findet den Antrag dann
-    // nicht mehr und landet hier. „Link ungültig" war deshalb irreführend, und
-    // der Rat, sich an „deinen Verein" zu wenden, führte im
-    // Deaktivierungsfall an einen Verein, den es nicht mehr gibt. Über einen
-    // beendeten Antrag informiert eine eigene E-Mail.
-    error: {
-      variant: 'error',
-      title: 'Link nicht mehr gültig',
-      message:
-        'Dieser Bestätigungslink lässt sich nicht mehr verwenden. Entweder wurde er bereits benutzt, oder der Vorgang ist inzwischen beendet – dann hast du dazu eine E-Mail bekommen. Bei Fragen hilft dir der Verein weiter, der den Antrag gestellt hat, oder dein Landesverband.',
-    },
+export class TransferConfirmationComponent implements OnInit, OnDestroy {
+  private static readonly VARIANTS: Record<ResultCode, ResultVariant> = {
+    approved: 'success',
+    rejected: 'info',
+    already_approved: 'info',
+    already_rejected: 'info',
+    // Sammelfall, und er trifft mehr als einen kaputten Link: Sobald ein
+    // Antrag beendet ist, wird sein Bestätigungslink entwertet (Rückzug,
+    // Annullierung, Fristablauf, Deaktivierung des aufnehmenden Vereins). Der
+    // Text erklärt den Link deshalb nicht für ungültig und verweist nicht an
+    // „deinen Verein", den es nach einer Deaktivierung nicht mehr gibt.
+    error: 'error',
   };
 
-  constructor(private _route: ActivatedRoute) {}
+  /** Ergebnisansicht; `null`, solange die Entscheidung aussteht. */
+  result: { code: ResultCode; variant: ResultVariant } | null = null;
+  loading = false;
+  sending = false;
+  sendFailed = false;
+  preview: PlayerConfirmationPreview | null = null;
+  decision: PlayerConfirmationDecision | null = null;
+
+  private _token = '';
+  private _destroy$ = new Subject<void>();
+
+  constructor(
+    private _route: ActivatedRoute,
+    private _router: Router,
+    private _transferRequestService: TransferRequestService,
+    private _meta: Meta,
+    private _cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
-    const result = this._route.snapshot.queryParamMap.get('result') ?? 'error';
-    this.view =
-      TransferConfirmationComponent.VIEWS[result] ??
-      TransferConfirmationComponent.VIEWS['error'];
+    const params = this._route.snapshot.queryParamMap;
+    const token = params.get('token');
+
+    if (!token) {
+      this._showResult(params.get('result'));
+      return;
+    }
+
+    // Persönlicher Link: gehört in keine Suchmaschine.
+    this._meta.updateTag({ name: 'robots', content: 'noindex, nofollow' });
+    this._token = token;
+    const decision = params.get('decision');
+    this.decision =
+      decision === 'approve' || decision === 'reject' ? decision : null;
+    this._router.navigate([], {
+      relativeTo: this._route,
+      queryParams: { token: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+    this._loadPreview();
+  }
+
+  ngOnDestroy(): void {
+    this._meta.removeTag("name='robots'");
+    this._destroy$.next();
+    this._destroy$.complete();
+  }
+
+  get variant(): ResultVariant {
+    return this.result?.variant ?? 'error';
+  }
+
+  get isRelease(): boolean {
+    return this.preview?.request_type === 'release';
+  }
+
+  formatDate(iso: string): string {
+    const [year, month, day] = iso.split('-');
+    return `${day}.${month}.${year}`;
+  }
+
+  decide(decision: PlayerConfirmationDecision): void {
+    if (this.sending || !this._token) return;
+
+    this.sending = true;
+    this.sendFailed = false;
+    this._transferRequestService
+      .confirmByPlayer(this._token, decision)
+      .pipe(takeUntil(this._destroy$))
+      .subscribe({
+        next: (response) => {
+          this.sending = false;
+          this._showResult(response.result);
+          this._cdr.markForCheck();
+        },
+        error: (err) => {
+          this.sending = false;
+          const code = err?.error?.result;
+          // Ein Ergebniscode heißt: Der Server hat entschieden (unbekannter
+          // Link, schon entschiedener Antrag). Ohne Code war es die Leitung
+          // oder der Server selbst; dann bleiben die Knöpfe für einen zweiten
+          // Versuch stehen.
+          if (code) {
+            this._showResult(code);
+          } else {
+            this.sendFailed = true;
+          }
+          this._cdr.markForCheck();
+        },
+      });
+  }
+
+  private _loadPreview(): void {
+    this.loading = true;
+    this._transferRequestService
+      .getPlayerConfirmation(this._token)
+      .pipe(takeUntil(this._destroy$))
+      .subscribe({
+        next: (preview) => {
+          this.loading = false;
+          if (preview.state === 'pending') {
+            this.preview = preview;
+          } else {
+            this._showResult(preview.state);
+          }
+          this._cdr.markForCheck();
+        },
+        error: () => {
+          this.loading = false;
+          this._showResult('error');
+          this._cdr.markForCheck();
+        },
+      });
+  }
+
+  private _showResult(code: string | null): void {
+    const known =
+      code !== null &&
+      Object.prototype.hasOwnProperty.call(
+        TransferConfirmationComponent.VARIANTS,
+        code
+      );
+    const resultCode = (known ? code : 'error') as ResultCode;
+    this.preview = null;
+    this.result = {
+      code: resultCode,
+      variant: TransferConfirmationComponent.VARIANTS[resultCode],
+    };
   }
 }

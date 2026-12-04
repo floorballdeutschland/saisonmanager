@@ -1,0 +1,40 @@
+{
+  "home": "Zur Startseite",
+  "loading": "Der Link wird geprüft …",
+  "prompt": {
+    "titleTransfer": "Transfer: Deine Zustimmung wird benötigt",
+    "titleRelease": "Spielerfreigabe: Deine Zustimmung wird benötigt",
+    "greeting": "Hallo {{name}},",
+    "transfer": "{{to}} möchte dich von {{from}} übernehmen. Dein bisheriger Verein hat bereits zugestimmt.",
+    "release": "{{to}} möchte dich mit einer Zusatzlizenz aufnehmen. Dein Heimverein {{from}} hat bereits zugestimmt.",
+    "date": "Datum: {{date}}",
+    "dateAsap": "Datum: nächstmöglich",
+    "chosenApprove": "Du hast in der E-Mail „Zustimmen“ gewählt. Gespeichert wird deine Entscheidung erst mit einem Klick auf einen der Knöpfe.",
+    "chosenReject": "Du hast in der E-Mail „Ablehnen“ gewählt. Gespeichert wird deine Entscheidung erst mit einem Klick auf einen der Knöpfe.",
+    "approve": "Zustimmen",
+    "reject": "Ablehnen",
+    "sendFailed": "Deine Entscheidung konnte nicht gespeichert werden. Bitte versuche es gleich noch einmal."
+  },
+  "results": {
+    "approved": {
+      "title": "Vielen Dank, Zustimmung gespeichert",
+      "message": "Du hast dem Vorgang zugestimmt. Der Antrag wird nun vom Landesverband geprüft. Du musst nichts weiter tun."
+    },
+    "rejected": {
+      "title": "Ablehnung gespeichert",
+      "message": "Du hast den Vorgang abgelehnt. Die beteiligten Vereine wurden informiert."
+    },
+    "already_approved": {
+      "title": "Bereits bestätigt",
+      "message": "Dieser Vorgang wurde bereits bestätigt. Es ist nichts weiter zu tun."
+    },
+    "already_rejected": {
+      "title": "Bereits abgelehnt",
+      "message": "Dieser Vorgang wurde bereits abgelehnt."
+    },
+    "error": {
+      "title": "Link nicht mehr gültig",
+      "message": "Dieser Bestätigungslink lässt sich nicht mehr verwenden. Entweder wurde er bereits benutzt, oder der Vorgang ist inzwischen beendet. Dann hast du dazu eine E-Mail bekommen. Wurde dir die Bestätigungsmail erneut geschickt, gilt nur der Link aus der neuesten E-Mail. Bei Fragen hilft dir der Verein weiter, der den Antrag gestellt hat, oder dein Landesverband."
+    }
+  }
+}

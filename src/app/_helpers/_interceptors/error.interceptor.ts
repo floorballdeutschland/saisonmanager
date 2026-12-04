@@ -223,6 +223,19 @@ export class ErrorInterceptor implements HttpInterceptor {
           return throwError(() => err);
         }
 
+        // Die Bestätigungsseite für Transfer und Freigabe
+        // (/transfer-bestaetigung) läuft ohne Konto und zeigt einen
+        // unbekannten Link (404) oder einen schon entschiedenen Antrag (409)
+        // selbst an. Als Pfadvergleich, damit die übrigen Transfer-Endpunkte
+        // der Verwaltung weiter melden.
+        if (
+          /\/admin\/transfer_requests\/player_confirmation(\.json)?$/.test(
+            request.url.split('?')[0]
+          )
+        ) {
+          return throwError(() => err);
+        }
+
         // Das Spielsekretariat per Einmal-Link (/spielsekretariat?token=…)
         // rendert jeden Fehlerzustand als eigene Ansicht, genau wie das
         // Schiri-Feedback oben. Ohne diese Ausnahme käme zum abgelaufenen Link
