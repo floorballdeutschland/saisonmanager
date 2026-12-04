@@ -228,7 +228,7 @@
             "Der Overlay-Zugang ist abgelaufen oder wurde zurückgezogen."
           );
         }
-        // Noch nicht gültig: Der Zugang gilt ab 72 Stunden vor dem Spieltag.
+        // Noch nicht gültig: Der Zugang gilt ab 7 Tagen vor dem Spieltag.
         // Bewusst NICHT endgültig, das Dock fragt weiter und springt am
         // Spieltag von selbst an. Die Meldung des Servers nennt den Beginn.
         if (res.status === 403) {

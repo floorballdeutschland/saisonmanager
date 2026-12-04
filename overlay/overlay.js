@@ -84,7 +84,8 @@
     // Antwort des ligaweiten Abrufs (Tabelle, Torschuetzen oder Spielplan),
     // je nach Szene. Nur im Vollbild belegt.
     league: null,
-    // Welche Strafen in der Zeile stehen (Seite und Ereignis, ohne Restzeit).
+    // Welche Strafen in der Zeile stehen (Seite, Ereignis und Nummer, ohne
+    // Restzeit).
     // Nur wenn sich DAS aendert, wird die Zeile neu aufgebaut; die
     // herunterlaufende Zeit wird in den bestehenden Knoten geschrieben
     // (feedback#80: der sekuendliche Neuaufbau flackerte auf Sendung).
@@ -188,7 +189,7 @@
           state.terminal = true;
           throw new Error("HTTP " + response.status);
         }
-        // 403 heißt „noch nicht gültig" (ab 72 Stunden vor dem Spieltag) und
+        // 403 heißt „noch nicht gültig" (ab 7 Tagen vor dem Spieltag) und
         // läuft absichtlich in den allgemeinen Fehlerzweig: Die Bühne fragt
         // weiter und zeigt am Spieltag von selbst an, ohne dass jemand die
         // Browser-Quelle in OBS neu laden muss.
@@ -282,7 +283,7 @@
     var key = competitionKey(currentLeague());
     var root = document.documentElement;
 
-    // Einmal je Abruf gerufen; nur bei einem Wechsel schreiben (feedback#80).
+    // Mit jedem Abruf gerufen; nur bei einem Wechsel schreiben (feedback#80).
     if (key) {
       if (root.getAttribute("data-competition") !== key) {
         root.setAttribute("data-competition", key);
@@ -584,7 +585,7 @@
     // Weißliste verhindern soll. Der Steuerzustand ist frei beschreibbar.
     var erlaubt = Object.prototype.hasOwnProperty.call(POSITIONS, wanted);
 
-    el.stage.setAttribute("data-position", erlaubt ? wanted : "bottom-left");
+    setAttr(el.stage, "data-position", erlaubt ? wanted : "bottom-left");
   }
 
   // Kompakte Anzeigetafel ohne Logos, Abschnitt und Ligazeichen (siehe
@@ -593,9 +594,9 @@
   // Tafel vollständig.
   function applyScoreboardSize() {
     if (state.control.scoreboard_compact === true) {
-      el.stage.setAttribute("data-size", "compact");
+      setAttr(el.stage, "data-size", "compact");
     } else {
-      el.stage.removeAttribute("data-size");
+      setAttr(el.stage, "data-size", null);
     }
   }
 
@@ -660,8 +661,8 @@
     var colors = state.control.colors || {};
     var style = el.stage.style;
 
-    // Laeuft mit jedem Abruf, also einmal je Sekunde. Unveraendert nichts
-    // anfassen: Das Entfernen und Neusetzen der Akzentfarbe unten stoesst
+    // Laeuft mit jedem Abruf (auf der Buehne einmal je Sekunde). Unveraendert
+    // nichts anfassen: Das Entfernen und Neusetzen der Akzentfarbe unten stoesst
     // sonst jede Sekunde ein Neuzeichnen von allem an, was sie traegt, darunter
     // die Strafenzeile (feedback#80). Die Farbwelt des Wettbewerbs gehoert in
     // den Schluessel, weil die abgeleiteten Werte von ihr abhaengen.
@@ -871,8 +872,18 @@
   }
 
   // Schreibt Text nur, wenn er sich aendert. Auch ein gleichlautendes
-  // `textContent =` ersetzt den Textknoten und loest Layout und Neuzeichnen
-  // aus; in der Browser-Quelle von OBS ist das als Flackern zu sehen.
+  // `textContent =` ersetzt den Textknoten und kann Layout und Neuzeichnen
+  // ausloesen; vermutete Ursache des Flackerns in OBS (feedback#80).
+  // Wie setText fuer Attribute; `null` entfernt. Laufen ebenfalls mit jedem
+  // Abruf und stehen in Attributselektoren der Buehne.
+  function setAttr(target, name, value) {
+    if (value === null) {
+      if (target.hasAttribute(name)) target.removeAttribute(name);
+    } else if (target.getAttribute(name) !== value) {
+      target.setAttribute(name, value);
+    }
+  }
+
   function setText(target, text) {
     if (!target || target.textContent === text) return;
     // Steht schon genau ein Textknoten drin, nur dessen Wert aendern, statt
