@@ -1,5 +1,7 @@
 {
   "home": "Zur Startseite",
+  "previewFailed": "Der Link konnte gerade nicht geprüft werden. Bitte versuche es in einem Moment noch einmal.",
+  "retry": "Erneut versuchen",
   "loading": "Der Link wird geprüft …",
   "prompt": {
     "titleTransfer": "Transfer: Deine Zustimmung wird benötigt",

@@ -183,6 +183,31 @@ describe('TransferConfirmationComponent', () => {
       expect(component.result?.code).toBe('error');
     });
 
+    // Ein Server- oder Leitungsfehler sagt nichts über den Link. Die Seite
+    // darf ihn dann nicht für ungültig erklären.
+    for (const status of [0, 429, 500]) {
+      it(`erklärt den Link bei Status ${status} nicht für ungültig und bietet einen neuen Versuch`, () => {
+        build({ token: 'tok' });
+        service.getPlayerConfirmation.and.returnValues(
+          throwError(() => ({ status, error: null })),
+          of(pending)
+        );
+
+        fixture.detectChanges(); // ngOnInit
+
+        expect(component.result).toBeNull();
+        expect(component.previewFailed).toBeTrue();
+        expect(text('[data-test="preview-failed"]')).toBe(de.previewFailed);
+
+        component.retryPreview();
+        fixture.detectChanges();
+
+        expect(service.getPlayerConfirmation).toHaveBeenCalledTimes(2);
+        expect(component.previewFailed).toBeFalse();
+        expect(component.preview).toEqual(pending);
+      });
+    }
+
     it('übernimmt den Ergebniscode aus einer Fehlerantwort', () => {
       build({ token: 'tok' });
       service.getPlayerConfirmation.and.returnValue(of(pending));

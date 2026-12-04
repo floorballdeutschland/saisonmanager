@@ -61,6 +61,8 @@ export class TransferConfirmationComponent implements OnInit, OnDestroy {
   loading = false;
   sending = false;
   sendFailed = false;
+  /** Vorschau nicht geladen (Server, Drossel, Leitung): kein Urteil über den Link. */
+  previewFailed = false;
   preview: PlayerConfirmationPreview | null = null;
   decision: PlayerConfirmationDecision | null = null;
 
@@ -149,8 +151,14 @@ export class TransferConfirmationComponent implements OnInit, OnDestroy {
       });
   }
 
+  retryPreview(): void {
+    if (this.loading || !this._token) return;
+    this._loadPreview();
+  }
+
   private _loadPreview(): void {
     this.loading = true;
+    this.previewFailed = false;
     this._transferRequestService
       .getPlayerConfirmation(this._token)
       .pipe(takeUntil(this._destroy$))
@@ -164,9 +172,18 @@ export class TransferConfirmationComponent implements OnInit, OnDestroy {
           }
           this._cdr.markForCheck();
         },
-        error: () => {
+        error: (err) => {
           this.loading = false;
-          this._showResult('error');
+          // Nur ein unbekannter Link (404) oder ein Ergebniscode des Servers
+          // sagt etwas über den Link. Ein 5xx, die Drossel (429) oder eine
+          // abgerissene Verbindung nicht: Dann den Link nicht für ungültig
+          // erklären, sondern einen neuen Versuch anbieten.
+          const code = err?.error?.result;
+          if (code || err?.status === 404) {
+            this._showResult(code ?? 'error');
+          } else {
+            this.previewFailed = true;
+          }
           this._cdr.markForCheck();
         },
       });

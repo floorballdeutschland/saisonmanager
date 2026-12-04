@@ -1,5 +1,7 @@
 {
   "home": "Back to the home page",
+  "previewFailed": "The link could not be checked right now. Please try again in a moment.",
+  "retry": "Try again",
   "loading": "Checking the link …",
   "prompt": {
     "titleTransfer": "Transfer: your consent is needed",

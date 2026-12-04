@@ -6,6 +6,13 @@
       <p class="text-sm text-fb-gray-500" data-test="loading">
         {{ "transferConfirmation.loading" | transloco }}
       </p>
+    } @else if (previewFailed) {
+      <p class="text-sm text-fb-gray-500 mb-4" data-test="preview-failed">
+        {{ "transferConfirmation.previewFailed" | transloco }}
+      </p>
+      <fb-button (handleClick)="retryPreview()" data-test="retry">{{
+        "transferConfirmation.retry" | transloco
+      }}</fb-button>
     } @else if (preview) {
       <h1 class="text-xl font-bold mb-4" data-test="prompt-title">
         {{
