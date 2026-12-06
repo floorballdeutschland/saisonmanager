@@ -8,7 +8,7 @@ import {
 import { RegistrationLinkComponent } from './registration-link.component';
 
 describe('RegistrationLinkComponent', () => {
-  function render(kind: 'confirm' | 'cancel', late = false) {
+  function render(kind: 'confirm' | 'cancel' | 'claim', late = false) {
     const service = jasmine.createSpyObj('RefereeCourseSignupService', [
       'registrationLink',
       'submitRegistrationLink',
@@ -59,6 +59,61 @@ describe('RegistrationLinkComponent', () => {
       'tok'
     );
     expect(el(fixture.nativeElement, 'done')).not.toBeNull();
+  });
+
+  it('ordnet ueber den Zuordnungslink erst auf Knopfdruck zu', () => {
+    const { fixture, service } = render('claim');
+    const root: HTMLElement = fixture.nativeElement;
+    expect(fixture.componentInstance.kind).toBe('claim');
+    expect(service.registrationLink).toHaveBeenCalledWith('claim', 'tok');
+    expect(service.submitRegistrationLink).not.toHaveBeenCalled();
+    expect(el(root, 'submit')?.textContent).toContain('link.claim.button');
+    service.submitRegistrationLink.and.returnValue(
+      of({ status: 'registered' })
+    );
+    (el(root, 'submit') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(service.submitRegistrationLink).toHaveBeenCalledWith('claim', 'tok');
+    expect(el(root, 'done')).not.toBeNull();
+  });
+
+  it('zeigt vor dem Zuordnen, was aus der Anmeldung uebernommen wird', () => {
+    const { fixture, service } = render('claim');
+    service.registrationLink.and.returnValue(
+      of({
+        name: 'Ada Muster',
+        status: 'pending_email',
+        course: { id: 7, title: 'G-Kurs', sessions: [] },
+        takeover: {
+          remarks: 'vegetarisch',
+          desired_license_level: 'G',
+          answers: [{ label: 'Trikot', value: ['L', 'XL'] }],
+        },
+      })
+    );
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(el(root, 'takeover-remarks')?.textContent).toContain('vegetarisch');
+    expect(el(root, 'takeover-level')?.textContent).toContain('G');
+    expect(el(root, 'takeover-answer')?.textContent).toContain('Trikot: L, XL');
+  });
+
+  it('zeigt die Begruendung, wenn die Zuordnung abgelehnt wird, statt „ungueltig“', () => {
+    const { fixture, service } = render('claim');
+    const root: HTMLElement = fixture.nativeElement;
+    service.submitRegistrationLink.and.returnValue(
+      throwError(() => ({
+        status: 422,
+        error: {
+          error: 'Für diesen Kurs liegt schon eine Anmeldung von dir vor',
+        },
+      }))
+    );
+    (el(root, 'submit') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el(root, 'invalid')).toBeNull();
+    expect(el(root, 'rejected')?.textContent).toContain('schon eine Anmeldung');
   });
 
   it('warnt bei der Abmeldung nach der Frist', () => {

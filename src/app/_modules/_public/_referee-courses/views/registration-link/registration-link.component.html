@@ -12,6 +12,13 @@
     @case ("invalid") {
       <p data-test="invalid">{{ "courseSignup.link.invalid" | transloco }}</p>
     }
+    @case ("rejected") {
+      <p data-test="rejected">
+        {{
+          rejectedMessage || ("courseSignup.link.claim.rejected" | transloco)
+        }}
+      </p>
+    }
     @case ("maybeDone") {
       <p data-test="maybe-done">
         {{ "courseSignup.link." + kind + ".maybeDone" | transloco }}
@@ -58,6 +65,41 @@
             </li>
           }
         </ul>
+        @if (kind === "claim" && info.takeover) {
+          <div class="mb-4 text-sm" data-test="takeover">
+            <p class="mb-1">
+              {{ "courseSignup.link.claim.takeoverIntro" | transloco }}
+            </p>
+            <ul class="list-disc pl-5">
+              @if (info.takeover.desired_license_level) {
+                <li data-test="takeover-level">
+                  {{ "courseSignup.link.claim.desiredLevel" | transloco }}:
+                  {{ info.takeover.desired_license_level }}
+                </li>
+              }
+              @for (answer of info.takeover.answers; track $index) {
+                <li data-test="takeover-answer">
+                  {{ answer.label }}: {{ answerText(answer.value) }}
+                </li>
+              }
+              @if (info.takeover.remarks) {
+                <li data-test="takeover-remarks">
+                  {{ "courseSignup.link.claim.remarks" | transloco }}:
+                  {{ info.takeover.remarks }}
+                </li>
+              }
+              @if (
+                !info.takeover.desired_license_level &&
+                !info.takeover.answers.length &&
+                !info.takeover.remarks
+              ) {
+                <li>
+                  {{ "courseSignup.link.claim.takeoverNone" | transloco }}
+                </li>
+              }
+            </ul>
+          </div>
+        }
         @if (kind === "cancel" && info.late) {
           <p class="text-sm text-red-700 mb-4" data-test="late">
             {{ "courseSignup.link.cancel.late" | transloco }}

@@ -9,11 +9,16 @@ import {
 import { ActivatedRoute } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { RefereeCourseSignupService } from '@floorball/core';
-import { PublicRegistrationLinkInfo } from '@floorball/types';
+import {
+  PublicRegistrationLinkInfo,
+  RegistrationLinkKind,
+} from '@floorball/types';
 
 /**
- * Bestätigen oder Abmelden über den Link aus der Mail. Das Laden ändert nichts,
- * weil Mailprogramme Links vorab abrufen; erst der Knopf handelt.
+ * Bestätigen, Abmelden oder (Link an die hinterlegte Adresse eines Schiris)
+ * die Anmeldung dem eigenen Profil zuordnen, jeweils über den Link aus der
+ * Mail. Das Laden ändert nichts, weil Mailprogramme Links vorab abrufen; erst
+ * der Knopf handelt.
  */
 @Component({
   templateUrl: './registration-link.component.html',
@@ -22,10 +27,18 @@ import { PublicRegistrationLinkInfo } from '@floorball/types';
   standalone: false,
 })
 export class RegistrationLinkComponent implements OnInit, OnDestroy {
-  kind: 'confirm' | 'cancel' = 'confirm';
+  kind: RegistrationLinkKind = 'confirm';
   info: PublicRegistrationLinkInfo | null = null;
-  state: 'loading' | 'open' | 'done' | 'invalid' | 'maybeDone' | 'failed' =
-    'loading';
+  state:
+    | 'loading'
+    | 'open'
+    | 'done'
+    | 'invalid'
+    | 'maybeDone'
+    | 'failed'
+    | 'rejected' = 'loading';
+  /** Begründung des Servers, wenn er die Zuordnung ablehnt (422). */
+  rejectedMessage: string | null = null;
   failedSubmit = false;
   resultStatus: string | null = null;
   lateCancellation = false;
@@ -41,8 +54,8 @@ export class RegistrationLinkComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.kind =
-      this._route.snapshot.data['kind'] === 'cancel' ? 'cancel' : 'confirm';
+    const kind = this._route.snapshot.data['kind'];
+    this.kind = kind === 'cancel' || kind === 'claim' ? kind : 'confirm';
     this._token = this._route.snapshot.paramMap.get('token') ?? '';
     this._service
       .registrationLink(this.kind, this._token)
@@ -65,6 +78,13 @@ export class RegistrationLinkComponent implements OnInit, OnDestroy {
     this._destroy$.complete();
   }
 
+  /** Antwort auf eine Zusatzfrage als Text (Mehrfachauswahl, Ja/Nein). */
+  answerText(value: unknown): string {
+    if (Array.isArray(value)) return value.join(', ');
+    if (value === true) return '✓';
+    return value == null ? '' : String(value);
+  }
+
   submit(): void {
     if (this.busy) return;
     this.busy = true;
@@ -82,9 +102,14 @@ export class RegistrationLinkComponent implements OnInit, OnDestroy {
         // Nur 404/422 heißt „Link ungültig“; sonst bleibt der Knopf zum
         // erneuten Versuch stehen. Kommt „ungültig“ erst beim erneuten
         // Versuch, ging der erste womöglich durch und nur die Antwort verloren.
-        error: (err: { status?: number }) => {
+        error: (err: { status?: number; error?: { error?: string } }) => {
           this.busy = false;
-          if (isInvalidLink(err))
+          // Die Zuordnung lehnt der Server mit 422 und eigener Begründung ab
+          // (z. B. schon angemeldet); ein ungültiger Link ist dort eine 404.
+          if (this.kind === 'claim' && err?.status === 422) {
+            this.rejectedMessage = err.error?.error ?? null;
+            this.state = 'rejected';
+          } else if (isInvalidLink(err))
             this.state = this.failedSubmit ? 'maybeDone' : 'invalid';
           else this.failedSubmit = true;
           this._cdr.markForCheck();
