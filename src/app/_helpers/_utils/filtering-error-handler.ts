@@ -27,11 +27,21 @@ import {
  * anders auf: Die Anfragen der Oberfläche selbst schlagen dann ebenfalls fehl,
  * und die melden weiter.
  *
- * Bewusst NICHT gefiltert: 404 und die übrigen 4xx sowie 5xx. Ein 404 kann eine
- * falsche Annahme im Frontend sein, und ein 502 sieht nur der Browser – die API
- * meldet ihn nicht selbst, weil sie ihn gar nicht erzeugt hat.
+ * `422` ist eine fachliche Absage der API („Spieler bereits vorhanden",
+ * „keine Lizenz für diese Mannschaft"). Der ErrorInterceptor zeigt ihren Text
+ * im generischen 4xx-Zweig an, der Nutzer erfährt also, was los ist. Gemeldet
+ * wurde sie trotzdem, sobald die Komponente keinen `error`-Zweig hatte: Allein
+ * das Hinzufügen zum Kader (`lineup/<seite>/add_player`) machte nach 2.10.0
+ * vier von fünf Meldungen in SAISONMANAGER-2D aus. Weil Sentry alle
+ * „Http failure response"-Fehler mangels Stacktrace in dieses eine Issue
+ * gruppiert, verdeckten sie dort die übrigen Status.
+ *
+ * Bewusst NICHT gefiltert: 403, 404 und die übrigen 4xx sowie 5xx. Ein 403 oder
+ * 404 kann eine falsche Annahme im Frontend sein (ein Menüpunkt, den die Rolle
+ * nicht nutzen darf, eine veraltete ID), und ein 502 sieht nur der Browser –
+ * die API meldet ihn nicht selbst, weil sie ihn gar nicht erzeugt hat.
  */
-const IGNORED_HTTP_STATUS = [0, 401];
+const IGNORED_HTTP_STATUS = [0, 401, 422];
 
 /**
  * Packt die Ausnahme aus, die Angular über zone.js eingewickelt hat.
