@@ -70,3 +70,7 @@ produktivdaten/
 # Lokale Agenten-Anweisungen (maschinenspezifische Pfade, nicht geteilt)
 CLAUDE.md
 src/environments/.google-client-id
+
+# curl-Cookie-Dateien (Sitzungscookies, nie einchecken)
+cookies.txt
+*.cookies.txt
