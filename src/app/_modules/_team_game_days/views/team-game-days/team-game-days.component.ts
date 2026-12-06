@@ -124,6 +124,26 @@ export class TeamGameDaysComponent implements OnInit, OnDestroy {
     });
   }
 
+  /**
+   * Gestern oder später: Der Lesezugang für ein eigenes Overlay gilt bis zum
+   * Ende des Folgetags, am Tag nach dem Spieltag lässt er sich also noch
+   * zurückziehen oder neu erzeugen. Das Spieltagsdatum ist ein Kalendertag
+   * ohne Zeit, verglichen wird deshalb als Zeichenkette mit dem lokalen Datum.
+   */
+  isUpcoming(gd: TeamGameDay, now: Date = new Date()): boolean {
+    const yesterday = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() - 1
+    );
+    const cutoff = [
+      yesterday.getFullYear(),
+      String(yesterday.getMonth() + 1).padStart(2, '0'),
+      String(yesterday.getDate()).padStart(2, '0'),
+    ].join('-');
+    return gd.date >= cutoff;
+  }
+
   formatDateTime(iso: string): string {
     return new Date(iso).toLocaleString('de-DE', {
       day: '2-digit',

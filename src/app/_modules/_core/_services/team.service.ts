@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import {
+  OverlayReadLinkCreated,
+  OverlayReadLinkState,
   TeamGameDay,
   TeamGameDayConfirmResponse,
   TeamStats,
@@ -43,6 +45,38 @@ export class TeamService {
         teamId +
         '/confirm',
       body
+    );
+  }
+
+  // Lesetoken des Vereins für eigene Overlays an diesem Spieltag
+  // (feedback#82). Je Mannschaft aufgerufen, gespeichert je Verein.
+  private _overlayReadLinkUrl(gameDayId: number, teamId: number): string {
+    return (
+      environment.apiURL +
+      'user/game_days/' +
+      gameDayId +
+      '/teams/' +
+      teamId +
+      '/overlay_read_link'
+    );
+  }
+
+  public getOverlayReadLink(gameDayId: number, teamId: number) {
+    return this.http.get<OverlayReadLinkState>(
+      this._overlayReadLinkUrl(gameDayId, teamId)
+    );
+  }
+
+  public createOverlayReadLink(gameDayId: number, teamId: number) {
+    return this.http.post<OverlayReadLinkCreated>(
+      this._overlayReadLinkUrl(gameDayId, teamId),
+      {}
+    );
+  }
+
+  public deleteOverlayReadLink(gameDayId: number, teamId: number) {
+    return this.http.delete<OverlayReadLinkState>(
+      this._overlayReadLinkUrl(gameDayId, teamId)
     );
   }
 }

@@ -126,6 +126,22 @@ describe('TeamGameDaysComponent', () => {
     expect(component.gameDays.map((gd) => gd.id)).toEqual([21, 20]);
   });
 
+  // Der Lesezugang (feedback#82) gilt bis zum Ende des Folgetags; am Tag
+  // danach muss er sich noch zurückziehen lassen.
+  it('zeigt den Overlay-Abschnitt bis einschließlich zum Folgetag', () => {
+    const now = new Date(2026, 11, 7, 10, 0);
+    const gd = (date: string) => ({ date }) as never;
+
+    expect(component.isUpcoming(gd('2026-12-08'), now)).toBeTrue();
+    expect(component.isUpcoming(gd('2026-12-07'), now)).toBeTrue();
+    expect(component.isUpcoming(gd('2026-12-06'), now)).toBeTrue();
+    expect(component.isUpcoming(gd('2026-12-05'), now)).toBeFalse();
+    // Monatswechsel
+    expect(
+      component.isUpcoming(gd('2026-11-30'), new Date(2026, 11, 1))
+    ).toBeTrue();
+  });
+
   describe('Anmerkung zum Einspruch', () => {
     const day = (): TeamGameDay => ({
       ...openGameDay(5, '2026-02-01'),
