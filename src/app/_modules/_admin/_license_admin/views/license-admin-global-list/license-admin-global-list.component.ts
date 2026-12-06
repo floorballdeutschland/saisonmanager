@@ -869,7 +869,8 @@ export class LicenseAdminGlobalListComponent implements OnInit, OnDestroy {
         // "shows the server message for a 422 so a component needs no own
         // toast"), eine zweite Meldung stapelte sich nur darueber. Und ohne
         // eigenen Zweig laeuft der Fehlschlag weiter in Angulars ErrorHandler,
-        // wo ihn der FilteringErrorHandler an Sentry gibt -- genau die
+        // wo ihn der FilteringErrorHandler an Sentry gibt (403, 404, 5xx;
+        // eine 422 zeigt nur der Interceptor an) -- genau die
         // Sichtbarkeit, die ein Rechte-Fehler auf diesem Weg braucht. Die
         // Rueckfrage bleibt dabei offen, der zweite Versuch geht sofort.
       });

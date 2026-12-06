@@ -50,13 +50,23 @@ describe('FilteringErrorHandler', () => {
     expect(delegate.handleError).not.toHaveBeenCalled();
   });
 
-  // Ein 404 kann eine falsche Annahme im Frontend sein, ein 502 sieht nur der
-  // Browser — die API meldet ihn nicht selbst, weil sie ihn nicht erzeugt hat.
-  it('meldet 404 und 5xx weiter', () => {
+  // Fachliche Absage der API; den Text zeigt der ErrorInterceptor an
+  // (SAISONMANAGER-2D, Kader-Hinzufügen).
+  it('meldet eine fachliche Absage (422) nicht weiter', () => {
+    handler.handleError(new HttpErrorResponse({ status: 422 }));
+
+    expect(delegate.handleError).not.toHaveBeenCalled();
+  });
+
+  // Ein 403/404 kann eine falsche Annahme im Frontend sein, ein 502 sieht nur
+  // der Browser — die API meldet ihn nicht selbst, weil sie ihn nicht erzeugt
+  // hat.
+  it('meldet 403, 404 und 5xx weiter', () => {
+    handler.handleError(new HttpErrorResponse({ status: 403 }));
     handler.handleError(new HttpErrorResponse({ status: 404 }));
     handler.handleError(new HttpErrorResponse({ status: 502 }));
 
-    expect(delegate.handleError).toHaveBeenCalledTimes(2);
+    expect(delegate.handleError).toHaveBeenCalledTimes(3);
   });
 
   it('meldet gewöhnliche Fehler weiter', () => {
