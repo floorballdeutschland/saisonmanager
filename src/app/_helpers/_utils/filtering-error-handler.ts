@@ -9,7 +9,8 @@ import {
 } from './chunk-load-recovery';
 
 /**
- * HTTP-Antwortstatus, die nichts über den Code aussagen.
+ * HTTP-Antwortstatus, die nicht an Sentry gehen, weil der Nutzer sie schon
+ * sieht oder sie nichts über den Code aussagen.
  *
  * `0` heißt: Die Anfrage kam nie an oder wurde abgebrochen – Funkloch, Wechsel
  * des Netzes, oder die Seite wurde während des Ladens verlassen. `401` ist der
@@ -27,11 +28,29 @@ import {
  * anders auf: Die Anfragen der Oberfläche selbst schlagen dann ebenfalls fehl,
  * und die melden weiter.
  *
- * Bewusst NICHT gefiltert: 404 und die übrigen 4xx sowie 5xx. Ein 404 kann eine
- * falsche Annahme im Frontend sein, und ein 502 sieht nur der Browser – die API
- * meldet ihn nicht selbst, weil sie ihn gar nicht erzeugt hat.
+ * `422` ist eine Absage der API mit Begründung, beim Kader etwa „Spieler
+ * bereits vorhanden", „Kein Lizenzantrag für … im aufstellenden Team" oder
+ * „Kader voll: …". Der ErrorInterceptor zeigt den Text im generischen
+ * 4xx-Zweig an. Wo er für einen Endpunkt eine Ausnahme macht (Highlight-Editor,
+ * Transfersuche, Spielplanimport, Sperren u. a.), zeigt ihn die Komponente
+ * selbst; jede dieser Komponenten hat dafür einen eigenen `error`-Zweig
+ * (geprüft für fe#706). Gemeldet wurde die 422 trotzdem, sobald die Komponente
+ * keinen `error`-Zweig hatte: Allein das Hinzufügen zum Kader
+ * (`lineup/<seite>/add_player`) machte im Dezember 2026, nach 2.10.0, vier
+ * von fünf Meldungen in SAISONMANAGER-2D aus. Weil Sentry alle
+ * „Http failure response"-Fehler mangels Stacktrace in dieses eine Issue
+ * gruppiert, verdeckten sie dort die übrigen Status.
+ *
+ * In Kauf genommen: Eine 422 kann auch ein Frontendfehler sein (unbekannte
+ * Seite, ungültige Parameter). Den Text sieht der Nutzer dann trotzdem, und
+ * die API protokolliert die Anfrage.
+ *
+ * Bewusst NICHT gefiltert: 403, 404 und die übrigen 4xx sowie 5xx. Ein 403 oder
+ * 404 kann eine falsche Annahme im Frontend sein (ein Menüpunkt, den die Rolle
+ * nicht nutzen darf, eine veraltete ID), und ein 502 sieht nur der Browser –
+ * die API meldet ihn nicht selbst, weil sie ihn gar nicht erzeugt hat.
  */
-const IGNORED_HTTP_STATUS = [0, 401];
+const IGNORED_HTTP_STATUS = [0, 401, 422];
 
 /**
  * Packt die Ausnahme aus, die Angular über zone.js eingewickelt hat.
@@ -46,7 +65,10 @@ function unwrap(error: unknown): unknown {
   return wrapped?.ngOriginalError ?? error;
 }
 
-/** Bereits behandelter Netz- oder Anmeldezustand, also keine Meldung wert. */
+/**
+ * Bereits behandelter Netz- oder Anmeldezustand oder Absage mit Begründung
+ * (422), also keine Meldung wert.
+ */
 export function isHandledHttpNoise(error: unknown): boolean {
   const original = unwrap(error);
   return (
