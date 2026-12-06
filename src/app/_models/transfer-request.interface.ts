@@ -134,3 +134,34 @@ export interface TransferRequest {
    */
   club_addresses?: TransferRequestClubAddresses | null;
 }
+
+/** Entscheidung der Person über ihren Bestätigungslink. */
+export type PlayerConfirmationDecision = 'approve' | 'reject';
+
+/**
+ * Stand des Bestätigungslinks: `pending` wartet auf die Entscheidung der
+ * Person, die übrigen Werte sind zugleich Ergebniscodes der Bestätigungsseite.
+ */
+export type PlayerConfirmationState =
+  | 'pending'
+  | 'already_approved'
+  | 'already_rejected'
+  | 'error';
+
+/**
+ * Vorschau für die Bestätigungsseite (GET player_confirmation). Bewusst knapp:
+ * kein Geburtsdatum, keine Adressen.
+ */
+export interface PlayerConfirmationPreview {
+  state: PlayerConfirmationState;
+  request_type: TransferRequestType;
+  player_first_name: string;
+  former_club_name: string;
+  requesting_club_name: string;
+  effective_date: string | null;
+}
+
+/** Antwort auf die Entscheidung (POST player_confirmation). */
+export interface PlayerConfirmationResult {
+  result: string;
+}
