@@ -472,8 +472,8 @@ export class ErrorInterceptor implements HttpInterceptor {
         // Bewusst NICHT 401 und 403: Die Abmeldung und die Umleitung bei einem
         // fremden Verein sind genau das, was hier passieren soll, und die
         // Ansicht ist danach zerstört. Die Komponente meldet die übrigen
-        // Fehlschläge selbst an Sentry, weil ihr `catchError` sie aus Angulars
-        // ErrorHandler nimmt.
+        // Fehlschläge (außer 422, siehe isHandledHttpNoise) selbst an Sentry,
+        // weil ihr `catchError` sie aus Angulars ErrorHandler nimmt.
         if (
           ![401, 403].includes(err.status) &&
           request.url.includes('admin/player_statistics')

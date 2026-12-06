@@ -557,8 +557,9 @@ export class PlayerStatisticsComponent implements OnInit, OnDestroy {
 
   /**
    * Der `catchError` nimmt den Fehler aus Angulars `ErrorHandler` und damit aus
-   * Sentry. Fuer die Status, die das Projekt gemeldet haben will (404 und 5xx,
-   * siehe `FilteringErrorHandler`), wird er deshalb hier von Hand gemeldet.
+   * Sentry. Fuer die Status, die das Projekt gemeldet haben will (alle ausser
+   * 0, 401 und 422, siehe `isHandledHttpNoise`), wird er deshalb hier von Hand
+   * gemeldet.
    *
    * Ausgenommen der 503 dieses Endpunkts: Den meldet die API selbst mit
    * Stapelspur (`Sentry.capture_exception` in `PlayerStatisticsController`),
