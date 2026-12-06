@@ -11914,29 +11914,95 @@ https://saisonmanager.de/overlay/index.html?token=DEIN_TOKEN&amp;only=fullscreen
               <span class="proc-icon">🌐</span>
               <div>
                 <div class="proc-title">Eigene Grafik im Browser</div>
-                <div class="proc-sub">Hier gibt es eine Hürde</div>
+                <div class="proc-sub">Lesen geht von jeder Adresse aus</div>
               </div>
               <span class="proc-chev">▾</span>
             </summary>
             <div class="proc-body">
               <p class="proc-text">
-                Die Endpunkte sind nicht für den Aufruf aus fremden Web-Adressen
-                freigegeben (CORS). Eine selbstgebaute Grafik, die im Browser
-                läuft und von einer anderen Adresse als
-                <code>saisonmanager.de</code> geladen wird, kann sie deshalb
-                nicht direkt abfragen: Der Browser verwirft die Antwort. Das
-                gilt auch für eine lokale HTML-Datei, die du in OBS als
-                Browser-Quelle einbindest.
+                Die lesenden Endpunkte unter
+                <code>/api/v2/public/overlay/</code> sind für Abrufe von fremden
+                Web-Adressen freigegeben (CORS). Eine selbstgebaute Grafik auf
+                der Vereinswebsite oder eine lokale HTML-Datei, die du in OBS
+                oder Streamlabs als Browser-Quelle einbindest, kann die Daten
+                also direkt abfragen. Ein Hilfsprogramm dazwischen brauchst du
+                dafür nicht mehr.
               </p>
               <p class="proc-text">
-                Werkzeuge außerhalb des Browsers kennen diese Regel nicht und
-                sind nicht betroffen, also vMix, ein eigenes Hilfsprogramm oder
-                ein Server, der die Daten für dich abholt. Wer eine
-                Browser-Grafik bauen will, legt sich genau dieses Hilfsprogramm
-                dazwischen und lässt es die Daten auf dem Regierechner
-                bereitstellen. Wenn dir das im Weg steht, melde dich bei der
-                Geschäftsstelle.
+                Das gilt nur fürs Lesen. Den Steuerzustand des Bedienfelds kann
+                eine fremde Seite nicht setzen, der Browser verweigert das. Wer
+                ihn aus einem eigenen Werkzeug heraus schreiben will, macht das
+                außerhalb des Browsers und schickt ihn als JSON.
               </p>
+            </div>
+          </details>
+          <details class="proc">
+            <summary>
+              <span class="proc-icon">🔑</span>
+              <div>
+                <div class="proc-title">Lesezugang für Auswärtsspiele</div>
+                <div class="proc-sub">
+                  Eigenes Overlay, wenn ein anderer Verein ausrichtet
+                </div>
+              </div>
+              <span class="proc-chev">▾</span>
+            </summary>
+            <div class="proc-body">
+              <p class="proc-text">
+                Das Overlay-Token gibt es nur einmal je Spieltag, und es steuert
+                die Einblendungen des Ausrichters. Wer es neu erzeugt, macht den
+                Link des Ausrichters ungültig, mitten in dessen Vorbereitung.
+                Überträgst du ein Spiel deiner Mannschaft auswärts mit deinem
+                eigenen Overlay, erzeugst du dir deshalb einen
+                <strong>Lesezugang</strong>. Er liefert Spielstand, Abschnitt,
+                Tore und Strafen der Spiele dieses Spieltags ohne Verzögerung,
+                genau wie das Token des Ausrichters.
+              </p>
+              <p class="proc-text">
+                <strong>Wo:</strong> unter <em>Meine Auswärtsspieltage</em> beim
+                jeweiligen Spieltag, Punkt
+                <em>Eigenes Overlay für die Übertragung</em>, dann
+                <em>Lesezugang erzeugen</em>. Erzeugen dürfen der Teammanager
+                der Mannschaft, der Vereinsmanager ihres Vereins (bei einer
+                Spielgemeinschaft auch der des Partnervereins), der SBK des
+                Spielbetriebs und Admins.
+              </p>
+              <p class="proc-text">
+                Du bekommst je Spiel deiner Mannschaft zwei Adressen: die
+                fertige Anzeigetafel als Browser-Quelle für OBS oder Streamlabs
+                und die Daten als JSON für ein eigenes Overlay
+                (<code>/api/v2/public/overlay/live?token=…&amp;game_id=…</code>).
+                <strong
+                  >Die Adressen werden nur beim Erzeugen angezeigt.</strong
+                >
+                Sichere sie gleich. Später zeigt die Seite nur noch, dass ein
+                Zugang aktiv ist, wer ihn erzeugt hat und wie lange er gilt.
+              </p>
+              <ul>
+                <li>
+                  <strong>Gültig</strong> ab sieben Tagen vor dem Spieltag bis
+                  zum Ende des Folgetags.
+                </li>
+                <li>
+                  <strong>Einer je Verein und Spieltag.</strong> Neu erzeugen
+                  macht den bisherigen Zugang ungültig, auch den, den eine
+                  andere Mannschaft deines Vereins oder deiner Spielgemeinschaft
+                  an diesem Spieltag erzeugt hat. Sprecht euch im Verein ab, wer
+                  ihn erzeugt.
+                </li>
+                <li>
+                  <strong>Nur lesen.</strong> Der Lesezugang kann nichts
+                  verändern und liefert nicht die Einblendungen des Ausrichters.
+                  Dazu gehören die laufende Spieluhr und die Restzeit der
+                  Strafen, die gibt es nur am Bedienfeld des Ausrichters. Die
+                  Zeiten musst du in deinem Overlay selbst aus den Daten
+                  rechnen.
+                </li>
+                <li>
+                  <em>Zurückziehen</em> entwertet den Zugang sofort, etwa wenn
+                  die Adresse in falsche Hände geraten ist.
+                </li>
+              </ul>
             </div>
           </details>
           <div class="note">
@@ -11946,7 +12012,8 @@ https://saisonmanager.de/overlay/index.html?token=DEIN_TOKEN&amp;only=fullscreen
             Steuerzustand deiner Overlays überschreiben. Gib es nur an Leute
             weiter, die an deiner Übertragung mitarbeiten. Ist es doch
             abhandengekommen, hilft im Spielbericht
-            <em>Zugang zurückziehen</em>.
+            <em>Zugang zurückziehen</em>. Für den Lesezugang gilt dasselbe, nur
+            dass er nichts überschreiben kann.
           </div>
           <div class="sec">
             <span class="num">11</span>
@@ -12492,19 +12559,26 @@ curl "https://saisonmanager.de/api/v2/public/overlay/live?token=DEIN_TOKEN&amp;g
             <code>Cache-Control</code>-Zeiten.
           </div>
           <div class="note">
-            <strong>Kein Aufruf aus fremden Web-Adressen (CORS).</strong> Aus
-            einem Browser heraus, der die eigene Grafik von einer anderen
-            Adresse als <code>saisonmanager.de</code> geladen hat (auch aus
-            einer Datei auf dem eigenen Rechner), verwirft der Browser die
-            Antwort. Alles außerhalb des Browsers ist davon nicht betroffen,
-            also ein eigenes Programm, ein Server oder eine Grafiksoftware wie
-            vMix.
+            <strong>Lesen auch aus fremden Web-Adressen (CORS).</strong> Die
+            lesenden Endpunkte (<code>GET</code>) antworten jeder Herkunft, ohne
+            Cookies. Eine Grafik auf der Vereinswebsite oder eine lokale Datei
+            als Browser-Quelle kann sie also direkt abfragen.
+            <code>POST state</code> ist davon ausgenommen und nimmt nur JSON an;
+            aus einem fremden Browser heraus lässt er sich nicht aufrufen.
+          </div>
+          <div class="note">
+            <strong>Lesezugang je Verein.</strong> Neben dem Token des
+            Ausrichters gibt es ein Lesetoken, das ein Verein für einen Spieltag
+            mit eigener Beteiligung erzeugt (unter
+            <em>Meine Auswärtsspieltage</em>). Es funktioniert an denselben
+            lesenden Endpunkten, liefert aber keinen Steuerzustand des
+            Ausrichters und wird bei <code>POST state</code> mit 403 abgewiesen.
           </div>
         </section>
 
         <footer class="page-foot">
           <span>Saisonmanager · Rollenhandbuch</span>
-          <span>Stand: August 2026</span>
+          <span>Stand: Dezember 2026</span>
         </footer>
       </div>
     </div>
