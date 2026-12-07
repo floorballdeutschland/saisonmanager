@@ -9630,10 +9630,10 @@
             <p>
               Der Saisonmanager stellt fertige Grafiken für OBS Studio bereit:
               eine Anzeigetafel mit Spielstand und Abschnitt, Bauchbinden für
-              Torschützen, Strafen, Paarung und Interviews, elf Vollbilder für
+              Torschützen, Strafen, Paarung und Interviews, zwölf Vollbilder für
               Startbild, Aufstellungen, Drittelpause, Endstand, Tabelle,
-              Torschützen der Liga, Tore des Spiels, nächste Spiele, Spieltag
-              und Formkurve, dazu ein Bedienfeld, über das du im Spiel alles
+              Torschützen der Liga, Tore des Spiels, nächste Spiele, Spieltag,
+              Formkurve und Schussbild, dazu ein Bedienfeld, über das du im Spiel alles
               steuerst. Alles speist sich aus dem digitalen Spielbericht,
               niemand muss also nebenher Zahlen abtippen. Du brauchst weder ein
               Zusatzprogramm noch eine Installation, es genügt, was der
@@ -9741,7 +9741,7 @@
                 </tr>
                 <tr>
                   <td><strong>Szenensammlung herunterladen</strong></td>
-                  <td>Eine JSON-Datei mit allen elf Szenen</td>
+                  <td>Eine JSON-Datei mit allen dreizehn Szenen</td>
                   <td>Ja, wenn du den bequemen Weg gehst</td>
                 </tr>
               </tbody>
@@ -9848,13 +9848,13 @@
               <p class="proc-text">
                 Deine bisherige Szenensammlung bleibt unangetastet. Der Import
                 legt eine zusätzliche an, du kannst also jederzeit
-                zurückwechseln. Was du danach hast, sind elf Szenen mit je einer
+                zurückwechseln. Was du danach hast, sind dreizehn Szenen mit je einer
                 Browser-Quelle in <code>1920 × 1080</code>.
                 <strong>In der Sammlung sind nur die Grafiken</strong>, Kamera
                 und Ton fehlen und ergänzt du selbst.
               </p>
               <div class="note">
-                Bei den elf Vollbildern ist
+                Bei den zwölf Vollbildern ist
                 <em>Quelle beenden, wenn nicht sichtbar</em> bereits gesetzt,
                 sonst fragen alle inaktiven Szenen die ganze Zeit mit. Bei der
                 Bühne ist es absichtlich nicht gesetzt: Sie soll beim
@@ -9992,7 +9992,7 @@ https://saisonmanager.de/overlay/index.html?token=DEIN_TOKEN&amp;only=fullscreen
                 Bauchbinde ein, etwa <em>Paarung</em>, und schau parallel auf
                 die Bühnen-Szene in OBS. Taucht sie im Programmbild auf, ist
                 alles verbunden. Danach wieder <em>Ausblenden</em>. Zum Schluss
-                einmal durch alle elf Szenen klicken und prüfen, ob jede lädt.
+                einmal durch alle dreizehn Szenen klicken und prüfen, ob jede lädt.
                 Vollbilder brauchen beim ersten Aufruf manchmal einen Moment.
               </p>
             </div>
@@ -10000,7 +10000,7 @@ https://saisonmanager.de/overlay/index.html?token=DEIN_TOKEN&amp;only=fullscreen
 
           <div class="sec">
             <span class="num">04</span>
-            <h2>Die elf Szenen</h2>
+            <h2>Die dreizehn Szenen</h2>
           </div>
           <p class="proc-text">
             Alle Overlays folgen demselben Aufbau: dunkelblauer Hintergrund mit
@@ -10551,6 +10551,49 @@ https://saisonmanager.de/overlay/index.html?token=DEIN_TOKEN&amp;only=fullscreen
                 Spieltag ist sie ein guter Pausenfüller, weil sie ohne
                 Kommentarvorbereitung eine Aussage über beide Mannschaften
                 trägt.
+              </p>
+            </div>
+          </details>
+          <details class="proc">
+            <summary>
+              <span class="proc-icon">🎯</span>
+              <div>
+                <div class="proc-title">Vollbild: Schussbild</div>
+                <div class="proc-sub">
+                  Nur bei Spielen, die im Tabletmodus erfasst werden
+                </div>
+              </div>
+              <span class="proc-chev">▾</span>
+            </summary>
+            <div class="proc-body">
+              <p class="proc-text">
+                Szene <code>schussbild</code>, gedacht für die Drittelpause.
+                Zeigt alle im Tabletmodus erfassten Schüsse auf dem Spielfeld,
+                farbig nach Ergebnis: Tor, gehalten, Pfosten, geblockt,
+                daneben. Strafschüsse tragen einen weißen Ring. Die
+                Heimmannschaft steht links und schießt auf das linke Tor, die
+                Gastmannschaft rechts auf das rechte, wie in der Anzeigetafel.
+                Daneben stehen je Mannschaft die Zahl der Schüsse, der Schüsse
+                aufs Tor und der geblockten Schüsse. Groß- oder Kleinfeld
+                richtet sich nach der Liga.
+              </p>
+              <p class="proc-text">
+                <strong>Zeitraum:</strong> Im Bedienfeld schaltest du im Block
+                <em>Schussbild</em> zwischen <em>Ganzes Spiel</em> und
+                <em>Letzter Abschnitt</em> um. In der Drittelpause ist das der
+                gerade beendete Abschnitt, im laufenden Spiel der aktuelle. Mit
+                einem Lesetoken gibt es kein Bedienfeld; hänge dann
+                <code>&amp;zeitraum=abschnitt</code> an die Adresse, wenn du nur
+                den letzten Abschnitt zeigen willst.
+              </p>
+              <p class="proc-text">
+                Das Bild aktualisiert sich alle zehn Sekunden. Wird das Spiel
+                nicht im Tabletmodus erfasst, steht dort nur ein Hinweis; die
+                Szene springt von selbst um, sobald jemand mit der Erfassung
+                beginnt. Wer die Szenensammlung schon vorher heruntergeladen
+                hat, lädt sie neu oder legt die Szene von Hand an (Adresse wie
+                bei den übrigen Vollbildern, mit
+                <code>scene=schussbild</code>).
               </p>
             </div>
           </details>
@@ -11831,6 +11874,18 @@ https://saisonmanager.de/overlay/index.html?token=DEIN_TOKEN&amp;only=fullscreen
                     <tr>
                       <td><code>formkurve</code></td>
                       <td>Formkurve</td>
+                    </tr>
+                    <tr>
+                      <td><code>schussbild</code></td>
+                      <td>
+                        Schussbild: alle im Tabletmodus erfassten Schüsse auf
+                        dem Spielfeld, für die Drittelpause. Ob das ganze Spiel
+                        oder nur der letzte Abschnitt zu sehen ist, stellst du
+                        im Bedienfeld unter „Schussbild“ um; ohne Bedienfeld
+                        (Lesetoken) hängst du dafür
+                        <code>&amp;zeitraum=abschnitt</code> an. Ohne
+                        Tabletmodus zeigt das Bild nur einen Hinweis.
+                      </td>
                     </tr>
                   </tbody>
                 </table>
