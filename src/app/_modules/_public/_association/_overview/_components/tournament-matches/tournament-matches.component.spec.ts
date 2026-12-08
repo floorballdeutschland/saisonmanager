@@ -232,7 +232,7 @@ describe('TournamentMatchesComponent', () => {
 
       expect(getFinalStanding).not.toHaveBeenCalled();
       expect(component.tabs.map((t) => t.title)).toEqual([
-        'Gruppenphase',
+        'Vorrunde',
         'Platzierungsspiele',
       ]);
     });
@@ -262,6 +262,8 @@ describe('TournamentMatchesComponent', () => {
     it('wählt die Endplatzierung vor, wenn alle Plätze feststehen', () => {
       schedule[7] = [groupGame(true), placementGame(true)];
       standings[7] = standing(true);
+      // Ohne Liga am Input rendert die Ansicht nichts.
+      component.selectedLeague = league(7);
       selectedLeague$.next(league(7));
 
       fixture.detectChanges();

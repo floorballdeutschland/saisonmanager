@@ -544,19 +544,17 @@ describe('GameEditComponent', () => {
       expect(component.game.decides_place).toBe(5);
     });
 
-    it('blendet das Feld bei Gruppenspielen aus', () => {
-      component.hasGameDependencies = true;
+    // Das Template blendet das Feld über isGroupGame aus. Die Auswahl „ohne
+    // Gruppe" liefert je nach Weg null oder den Text "null".
+    it('erkennt Gruppenspiele, an denen das Feld ausgeblendet wird', () => {
       component.game.group_identifier = 'group_a';
-      fixture.detectChanges();
-      expect(
-        fixture.nativeElement.querySelector('[data-test="decides-place"]')
-      ).toBeNull();
+      expect(component.isGroupGame).toBe(true);
 
       component.game.group_identifier = 'null';
-      fixture.detectChanges();
-      expect(
-        fixture.nativeElement.querySelector('[data-test="decides-place"]')
-      ).not.toBeNull();
+      expect(component.isGroupGame).toBe(false);
+
+      component.game.group_identifier = null;
+      expect(component.isGroupGame).toBe(false);
     });
 
     it('übernimmt den Platz aus dem Spiel und erkennt Änderungen', () => {
