@@ -30,6 +30,22 @@ export class TournamentMatchesGroupComponent implements OnInit, OnDestroy {
   @Input()
   selectedLeague?: League;
 
+  // Überschrift statt „Gruppe A", wenn das Turnier nur eine Gruppe hat (#712).
+  // Die Elternkomponente entscheidet anhand des Spielplans, ob das „Tabelle"
+  // oder „Tabelle Vorrunde" ist.
+  @Input()
+  singleGroupTitle: string | null = null;
+
+  // Das Raster legt je zwei Gruppen nebeneinander. Eine einzelne Gruppe nimmt
+  // die ganze Breite ein, sonst bliebe die rechte Hälfte leer.
+  get singleGroup(): boolean {
+    return this.teamRanking.length === 1;
+  }
+
+  groupName(group: GroupedTableEntry): string {
+    return (this.singleGroup && this.singleGroupTitle) || group.name;
+  }
+
   /* eslint-disable @typescript-eslint/no-explicit-any */
   @Input()
   matches$?: Observable<any>; // TODO: please provide a type
@@ -56,7 +72,6 @@ export class TournamentMatchesGroupComponent implements OnInit, OnDestroy {
     this._leagueService.selectedLeague$
       .pipe(
         tap((league) => {
-          console.log(league?.id);
           if (league?.id) {
             this.getTeamRanking(league.id);
           }
