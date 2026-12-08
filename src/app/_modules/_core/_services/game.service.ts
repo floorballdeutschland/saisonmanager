@@ -226,6 +226,13 @@ export class GameService {
     });
   }
 
+  // Nur „Entscheidet Platz" (api#998), auch bei angepfiffenen Spielen.
+  // `null` heißt: entscheidet keinen Platz.
+  public updateGameDecidesPlace(gameId: number, place: number | null) {
+    const path = environment.apiURL + 'games/' + gameId + '.json';
+    return this.http.put<{ success: boolean }>(path, { decides_place: place });
+  }
+
   public deleteGame(game: GameInput) {
     const path = environment.apiURL + 'games/' + (game.id ?? 0) + '.json';
     return this.http.delete<{ success: boolean }>(path);
