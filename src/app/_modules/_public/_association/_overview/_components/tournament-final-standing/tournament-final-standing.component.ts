@@ -52,19 +52,6 @@ export class TournamentFinalStandingComponent implements OnInit, OnDestroy {
     this._destroy$.complete();
   }
 
-  // Ein geteilter Platz steht nur in der ersten Zeile seines Bereichs, wie
-  // in einer Tabelle mit Gleichstand.
-  showLabel(index: number): boolean {
-    const places = this.standing?.places ?? [];
-    const place = places[index];
-    const previous = places[index - 1];
-    return (
-      !previous ||
-      previous.place_from !== place.place_from ||
-      previous.place_to !== place.place_to
-    );
-  }
-
   /**
    * Zweite Zeile unter dem Team. Das Ergebnis steht aus Sicht des Teams
    * („8:7 gegen …“), damit der Sieger nicht neben einem scheinbar verlorenen

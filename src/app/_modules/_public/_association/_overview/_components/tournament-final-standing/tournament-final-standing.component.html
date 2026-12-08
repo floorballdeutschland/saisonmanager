@@ -6,17 +6,19 @@
       </p>
     }
     <ol class="divide-y divide-fb-gray-200">
-      @for (place of standing.places; track $index; let i = $index) {
+      @for (place of standing.places; track $index) {
         <li
           class="flex items-center gap-3 md:gap-4 py-3"
           [class.text-fb-gray-400]="!place.team_id"
           data-test="place"
         >
+          <!-- Ein geteilter Platz steht in jeder Zeile: Nur in der ersten
+               sah es im Fachtest aus, als fehle dem zweiten Team der Platz. -->
           <span
             class="w-12 md:w-16 shrink-0 text-right font-bold tabular-nums"
             data-test="place-label"
           >
-            {{ showLabel(i) ? place.place_label : "" }}
+            {{ place.place_label }}
           </span>
           @if (place.team_id) {
             <span class="h-8 w-8 shrink-0">

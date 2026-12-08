@@ -125,7 +125,7 @@ describe('TournamentFinalStandingComponent', () => {
     expect(texts('source')).toEqual(['Spiel um Platz 3 · 7:8 n.V.']);
   });
 
-  it('schreibt einen geteilten Platz nur einmal', () => {
+  it('schreibt einen geteilten Platz in jede Zeile', () => {
     const shared = { place_from: 5, place_to: 6, place_label: '5.–6.' };
     component.standing = standing({
       places: [
@@ -136,7 +136,7 @@ describe('TournamentFinalStandingComponent', () => {
     });
     fixture.detectChanges();
 
-    expect(texts('place-label')).toEqual(['5.–6.', '', '7.']);
+    expect(texts('place-label')).toEqual(['5.–6.', '5.–6.', '7.']);
   });
 
   it('zeigt offene Plätze als Strich und den Hinweis auf fehlende Entscheidungen', () => {
