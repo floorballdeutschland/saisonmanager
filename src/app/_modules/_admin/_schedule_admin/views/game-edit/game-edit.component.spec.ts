@@ -593,5 +593,75 @@ describe('GameEditComponent', () => {
       component.updateGame();
       expect(update.calls.mostRecent().args[0].decides_place).toBeNull();
     });
+
+    // Gespielte Spiele: Nur „Entscheidet Platz" lässt sich noch speichern, und
+    // nur dieses Feld geht an die API (Fachtest Staging, Liga 2001).
+    describe('bei angepfiffenen Spielen', () => {
+      beforeEach(() => {
+        component.existingGame = {
+          id: 7,
+          started: true,
+          ended: true,
+          game_day_id: 0,
+          series_title: 'Finale',
+          decides_place: null,
+        } as unknown as typeof component.existingGame;
+        component.gameDayId = 0;
+        component.resetGame();
+      });
+
+      it('bietet Speichern an, wenn sich nur der Platz ändert', () => {
+        expect(component.canSave).toBe(false);
+
+        component.game.decides_place = 1;
+
+        expect(component.canSave).toBe(true);
+      });
+
+      it('bietet kein Speichern an, wenn sich noch etwas anderes ändert', () => {
+        component.game.decides_place = 1;
+        component.game.series_title = 'Endspiel';
+
+        expect(component.hasChanges()).toBe(true);
+        expect(component.canSave).toBe(false);
+      });
+
+      it('wertet ein geleertes Feld nicht als Änderung', () => {
+        component.game.decides_place = '' as unknown as number;
+
+        expect(component.hasChanges()).toBe(false);
+      });
+
+      it('schickt nur den Platz und übernimmt ihn danach', () => {
+        const gameService = TestBed.inject(GameService);
+        const single = spyOn(
+          gameService,
+          'updateGameDecidesPlace'
+        ).and.returnValue(of({ success: true }));
+        const full = spyOn(gameService, 'updateGame');
+        component.game.decides_place = '3' as unknown as number;
+
+        component.updateGame();
+
+        expect(full).not.toHaveBeenCalled();
+        expect(single).toHaveBeenCalledOnceWith(7, 3);
+        expect(component.existingGame?.decides_place).toBe(3);
+        expect(component.game.decides_place).toBe(3);
+        expect(component.hasChanges()).toBe(false);
+      });
+
+      it('speichert nichts, wenn sich noch etwas anderes geändert hat', () => {
+        const gameService = TestBed.inject(GameService);
+        const single = spyOn(gameService, 'updateGameDecidesPlace');
+        const full = spyOn(gameService, 'updateGame');
+        component.game.decides_place = 1;
+        component.game.series_title = 'Endspiel';
+
+        component.updateGame();
+
+        expect(single).not.toHaveBeenCalled();
+        expect(full).not.toHaveBeenCalled();
+      });
+    });
   });
 });
