@@ -1,0 +1,62 @@
+@if (standing) {
+  <div class="mt-4 lg:mt-8">
+    <h3 class="mb-2 font-bold text-lg lg:text-xl">Endplatzierung</h3>
+    @if (!standing.complete) {
+      <p class="text-sm text-fb-gray-400 mb-4" data-test="not-complete">
+        Noch nicht alle Plätze entschieden.
+      </p>
+    }
+    <ol class="divide-y divide-fb-gray-200">
+      @for (place of standing.places; track $index; let i = $index) {
+        <li
+          class="flex items-center gap-4 py-3"
+          [class.text-fb-gray-400]="!place.team_id"
+          data-test="place"
+        >
+          <span
+            class="w-16 shrink-0 text-right font-bold tabular-nums"
+            data-test="place-label"
+          >
+            {{ showLabel(i) ? place.place_label : "" }}
+          </span>
+          @if (place.team_id) {
+            @if (place.team_logo_small) {
+              <img
+                [src]="place.team_logo_small"
+                alt=""
+                class="h-8 w-8 object-contain shrink-0"
+              />
+            }
+            <span class="font-medium" data-test="team-name">{{
+              place.team_name
+            }}</span>
+            <span
+              class="ml-auto text-sm text-fb-gray-400 text-right"
+              data-test="source"
+            >
+              {{ sourceText(place) }}
+              @if (place.under_reserve) {
+                <span class="block text-fb-red-500">unter Vorbehalt</span>
+              }
+            </span>
+          } @else {
+            <span data-test="team-name">–</span>
+          }
+        </li>
+      }
+    </ol>
+    @if (canSeeIssues && standing.issues.length) {
+      <div
+        class="mt-6 p-4 border border-yellow-400 bg-yellow-50 rounded text-sm"
+        data-test="issues"
+      >
+        <div class="font-bold mb-1">Hinweise für die Spielleitung</div>
+        <ul class="list-disc ml-5">
+          @for (issue of standing.issues; track $index) {
+            <li>{{ issue.message }}</li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+}

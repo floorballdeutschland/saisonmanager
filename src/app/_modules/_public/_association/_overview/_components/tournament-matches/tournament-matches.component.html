@@ -4,14 +4,14 @@
       @if (showTabs) {
         <div class="overflow-x-auto -mx-3">
           <ul class="flex gap-1 items-center text-xl lg:text-2xl font-bold">
-            @for (r of [0, 1]; track r) {
+            @for (tab of tabs; track tab.round) {
               <li>
                 <button
                   class="transition hover:bg-fb-gray-200 rounded px-3 whitespace-nowrap"
-                  [ngClass]="{ 'bg-fb-gray-200': round === r }"
-                  (click)="selectRound(r)"
+                  [ngClass]="{ 'bg-fb-gray-200': round === tab.round }"
+                  (click)="selectRound(tab.round)"
                 >
-                  {{ r === 0 ? groupRoundTitle : "Platzierungsspiele" }}
+                  {{ tab.title }}
                 </button>
               </li>
             }
@@ -30,6 +30,11 @@
         <fb-tournament-matches-final
           [matches$]="matches$"
         ></fb-tournament-matches-final>
+      }
+      @if (round === 2) {
+        <fb-tournament-final-standing
+          [standing]="finalStanding"
+        ></fb-tournament-final-standing>
       }
     </div>
   </div>
