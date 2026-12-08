@@ -53,6 +53,9 @@ export class TournamentMatchesComponent implements OnInit, OnDestroy {
   groupCount = 0;
   hasFinalGames = false;
   hasStartedFinalGame = false;
+  // Zuletzt geladener Spielplan; die Endplatzierung liest daraus Gegner und
+  // Ergebnis der entscheidenden Spiele.
+  matches: GameScheduleEntry[] = [];
 
   // Endplatzierung aus der API (api#998); null, solange kein Spiel einen Platz
   // entscheidet oder die Antwort aussteht.
@@ -82,6 +85,7 @@ export class TournamentMatchesComponent implements OnInit, OnDestroy {
       this.hasFinalGames = false;
       this.hasStartedFinalGame = false;
       this.finalStanding = null;
+      this.matches = [];
     }
 
     this.matches$ = this._leagueService.getGameSchedule(leagueNumber).pipe(
@@ -143,6 +147,7 @@ export class TournamentMatchesComponent implements OnInit, OnDestroy {
       matches.map((m) => m.group_identifier).filter((g) => !!g)
     ).size;
     this.hasFinalGames = matches.some((m) => !m.group_identifier);
+    this.matches = matches;
     this.hasStartedFinalGame = matches.some(
       (m) => !m.group_identifier && m.started
     );

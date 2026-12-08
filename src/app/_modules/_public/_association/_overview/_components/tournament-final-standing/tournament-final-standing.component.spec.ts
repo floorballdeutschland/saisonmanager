@@ -4,7 +4,12 @@ import { BehaviorSubject } from 'rxjs';
 
 import { TournamentFinalStandingComponent } from './tournament-final-standing.component';
 import { SessionService } from '@floorball/core';
-import { FinalStanding, FinalStandingPlace, User } from '@floorball/types';
+import {
+  FinalStanding,
+  FinalStandingPlace,
+  GameScheduleEntry,
+  User,
+} from '@floorball/types';
 
 describe('TournamentFinalStandingComponent', () => {
   let fixture: ComponentFixture<TournamentFinalStandingComponent>;
@@ -32,6 +37,31 @@ describe('TournamentFinalStandingComponent', () => {
     ...partial,
   });
 
+  // Spiel um Platz 3: MFBC (Heim, 11) 7:8 n.V. Griedel (Gast, 12).
+  const match = (partial: Partial<GameScheduleEntry> = {}) =>
+    ({
+      game_id: 1,
+      home_team_id: 11,
+      home_team_name: 'MFBC',
+      guest_team_id: 12,
+      guest_team_name: 'Griedel',
+      ended: true,
+      result: {
+        home_goals: 7,
+        guest_goals: 8,
+        postfix: { short: 'n.V.', long: 'nach Verlängerung' },
+      },
+      ...partial,
+    }) as unknown as GameScheduleEntry;
+
+  const gameSource = {
+    kind: 'game' as const,
+    game_id: 1,
+    game_number: '17',
+    title: 'Spiel um Platz 3',
+    result_string: '7:8 n.V.',
+  };
+
   const texts = (selector: string) =>
     fixture.debugElement
       .queryAll(By.css(`[data-test="${selector}"]`))
@@ -48,26 +78,51 @@ describe('TournamentFinalStandingComponent', () => {
     component = fixture.componentInstance;
   });
 
-  it('nennt je Platz das entscheidende Spiel mit Ergebnis', () => {
+  it('zeigt das Ergebnis aus Sicht des Teams mit Gegner', () => {
+    component.matches = [match()];
     component.standing = standing({
       places: [
+        place({ team_id: 12, team_name: 'Griedel', source: gameSource }),
         place({
-          team_name: 'Gast',
-          source: {
-            kind: 'game',
-            game_id: 1,
-            game_number: '12',
-            title: 'Finale',
-            result_string: '3:5',
-          },
+          place_from: 4,
+          place_to: 4,
+          place_label: '4.',
+          team_id: 11,
+          team_name: 'MFBC',
+          source: gameSource,
         }),
       ],
     });
     fixture.detectChanges();
 
-    expect(texts('place-label')).toEqual(['1.']);
-    expect(texts('team-name')).toEqual(['Gast']);
-    expect(texts('source')).toEqual(['Finale, 3:5']);
+    expect(texts('team-name')).toEqual(['Griedel', 'MFBC']);
+    expect(texts('source')).toEqual([
+      'Spiel um Platz 3 · 8:7 n.V. gegen MFBC',
+      'Spiel um Platz 3 · 7:8 n.V. gegen Griedel',
+    ]);
+  });
+
+  it('nennt bei einem offenen Spiel den Gegner und „noch offen"', () => {
+    component.matches = [match({ ended: false, result: undefined })];
+    component.standing = standing({
+      complete: false,
+      places: [place({ team_id: 11, provisional: true, source: gameSource })],
+    });
+    fixture.detectChanges();
+
+    expect(texts('source')).toEqual([
+      'Spiel um Platz 3 gegen Griedel · noch offen',
+    ]);
+  });
+
+  it('fällt ohne Spielplan-Eintrag auf die Angabe der API zurück', () => {
+    component.matches = [];
+    component.standing = standing({
+      places: [place({ team_id: 12, source: gameSource })],
+    });
+    fixture.detectChanges();
+
+    expect(texts('source')).toEqual(['Spiel um Platz 3 · 7:8 n.V.']);
   });
 
   it('schreibt einen geteilten Platz nur einmal', () => {
@@ -95,29 +150,14 @@ describe('TournamentFinalStandingComponent', () => {
     expect(texts('not-complete').length).toBe(1);
   });
 
-  it('kennzeichnet einen Platz unter Vorbehalt und vorläufige Plätze', () => {
-    const source = {
-      kind: 'game' as const,
-      game_id: 1,
-      game_number: '12',
-      title: 'Spiel um Platz 5',
-      result_string: null,
-    };
+  it('kennzeichnet einen Platz unter Vorbehalt', () => {
+    component.matches = [match()];
     component.standing = standing({
-      complete: false,
-      places: [
-        place({
-          under_reserve: true,
-          source: { ...source, result_string: '2:1' },
-        }),
-        place({ provisional: true, source }),
-      ],
+      places: [place({ team_id: 12, under_reserve: true, source: gameSource })],
     });
     fixture.detectChanges();
 
-    const sources = texts('source');
-    expect(sources[0]).toContain('unter Vorbehalt');
-    expect(sources[1]).toBe('Spiel um Platz 5 – noch nicht entschieden');
+    expect(texts('source')[0]).toContain('unter Vorbehalt');
   });
 
   it('nennt den Gruppenplatz, bei einer Gruppe als Vorrunde', () => {
@@ -130,7 +170,7 @@ describe('TournamentFinalStandingComponent', () => {
     });
     fixture.detectChanges();
 
-    expect(texts('source')).toEqual(['Vorrunde, Platz 4']);
+    expect(texts('source')).toEqual(['Vorrunde, 4. Platz']);
   });
 
   it('nennt bei mehreren Gruppen die Gruppe', () => {
@@ -146,7 +186,10 @@ describe('TournamentFinalStandingComponent', () => {
     });
     fixture.detectChanges();
 
-    expect(texts('source')).toEqual(['Gruppe A, Platz 3', 'Gruppe B, Platz 3']);
+    expect(texts('source')).toEqual([
+      'Gruppe A, 3. Platz',
+      'Gruppe B, 3. Platz',
+    ]);
   });
 
   describe('Hinweise für die Spielleitung', () => {
