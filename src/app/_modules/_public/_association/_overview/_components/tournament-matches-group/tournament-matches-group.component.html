@@ -3,8 +3,10 @@
 >
   @if (teamRanking.length) {
     @for (group of teamRanking; track group; let i = $index) {
-      <div class="2xl:col-span-3">
-        <h3 class="mb-2 font-bold text-lg lg:text-xl">{{ group.name }}</h3>
+      <div [ngClass]="singleGroup ? '2xl:col-span-full' : '2xl:col-span-3'">
+        <h3 class="mb-2 font-bold text-lg lg:text-xl">
+          {{ groupName(group) }}
+        </h3>
         @if (group.table) {
           <div>
             @if (group.table.length) {
@@ -41,7 +43,7 @@
           <fb-skeleton-match-pairing-list></fb-skeleton-match-pairing-list>
         }
       </div>
-      @if (i % 2 === 0) {
+      @if (!singleGroup && i % 2 === 0) {
         <div class="flex xl:h-auto xl:block bg-fb-gray-200"></div>
       }
     }

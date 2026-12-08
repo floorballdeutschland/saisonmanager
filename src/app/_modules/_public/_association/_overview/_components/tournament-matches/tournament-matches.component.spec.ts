@@ -140,4 +140,64 @@ describe('TournamentMatchesComponent', () => {
 
     expect(component.round).toBe(0);
   });
+
+  describe('Aufbau des Turniers (#712)', () => {
+    const tabLabels = () =>
+      fixture.debugElement
+        .queryAll(By.css('button'))
+        .map((b) => (b.nativeElement as HTMLElement).textContent?.trim());
+
+    const groupTable = () =>
+      fixture.debugElement.query(By.css('fb-tournament-matches-group'));
+
+    it('zeigt bei einer Gruppe ohne Platzierungsspiele keine Reiter und die Überschrift „Tabelle"', () => {
+      schedule[7] = [groupGame(true), groupGame(false)];
+      component.selectedLeague = league(7);
+      selectedLeague$.next(league(7));
+      fixture.detectChanges();
+
+      expect(component.showTabs).toBeFalse();
+      expect(tabLabels()).toEqual([]);
+      expect(component.round).toBe(0);
+      expect(groupTable()).not.toBeNull();
+      expect(component.singleGroupTitle).toBe('Tabelle');
+    });
+
+    it('nennt die einzige Gruppe „Vorrunde", wenn es Platzierungsspiele gibt', () => {
+      schedule[7] = [groupGame(true), finalGame(false)];
+      component.selectedLeague = league(7);
+      selectedLeague$.next(league(7));
+      fixture.detectChanges();
+
+      expect(tabLabels()).toEqual(['Vorrunde', 'Platzierungsspiele']);
+      expect(component.singleGroupTitle).toBe('Tabelle Vorrunde');
+    });
+
+    it('bleibt bei mehreren Gruppen bei „Gruppenphase" und den Gruppennamen', () => {
+      schedule[7] = [
+        entry({ group_identifier: 'a', started: true }),
+        entry({ group_identifier: 'b', started: true }),
+        finalGame(false),
+      ];
+      component.selectedLeague = league(7);
+      selectedLeague$.next(league(7));
+      fixture.detectChanges();
+
+      expect(tabLabels()).toEqual(['Gruppenphase', 'Platzierungsspiele']);
+      expect(component.singleGroupTitle).toBeNull();
+    });
+
+    it('zeigt ohne Gruppenspiele direkt die Platzierungsspiele, ohne Reiter', () => {
+      schedule[7] = [finalGame(false), finalGame(false)];
+      component.selectedLeague = league(7);
+      selectedLeague$.next(league(7));
+      fixture.detectChanges();
+
+      expect(tabLabels()).toEqual([]);
+      expect(component.round).toBe(1);
+      expect(
+        fixture.debugElement.query(By.css('fb-tournament-matches-final'))
+      ).not.toBeNull();
+    });
+  });
 });
