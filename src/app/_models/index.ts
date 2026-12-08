@@ -6,6 +6,12 @@ export { TableEntry } from './table-entry.interface';
 export { GroupedTableEntry } from './table-entry.interface';
 export { GroupedTable } from './table-entry.interface';
 export {
+  FinalStanding,
+  FinalStandingPlace,
+  FinalStandingSource,
+  FinalStandingIssue,
+} from './final-standing.interface';
+export {
   TablePointCorrections,
   TablePreroundTransfer,
 } from './table-entry.interface';

@@ -6,6 +6,7 @@ import {
   AdminLicenseEntry,
   Arena,
   Club,
+  FinalStanding,
   Gameday,
   GamedayInput,
   GamedayWithGames,
@@ -187,6 +188,13 @@ export class LeagueService {
     const path =
       environment.apiURL + 'leagues/' + league + '/grouped_table.json';
     return this.http.get<GroupedTable>(path);
+  }
+
+  // Endplatzierung eines Turniers aus den Platzierungsspielen (api#998).
+  public getFinalStanding(league: number) {
+    const path =
+      environment.apiURL + 'leagues/' + league + '/final_standing.json';
+    return this.http.get<FinalStanding>(path);
   }
 
   public getScorer(league: number) {
