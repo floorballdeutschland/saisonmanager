@@ -79,7 +79,7 @@ describe('TournamentFinalStandingComponent', () => {
   });
 
   it('zeigt das Ergebnis aus Sicht des Teams mit Gegner', () => {
-    component.matches = [match()];
+    component.games = [match()];
     component.standing = standing({
       places: [
         place({ team_id: 12, team_name: 'Griedel', source: gameSource }),
@@ -103,7 +103,7 @@ describe('TournamentFinalStandingComponent', () => {
   });
 
   it('nennt bei einem offenen Spiel den Gegner und „noch offen"', () => {
-    component.matches = [match({ ended: false, result: undefined })];
+    component.games = [match({ ended: false, result: undefined })];
     component.standing = standing({
       complete: false,
       places: [place({ team_id: 11, provisional: true, source: gameSource })],
@@ -116,7 +116,7 @@ describe('TournamentFinalStandingComponent', () => {
   });
 
   it('fällt ohne Spielplan-Eintrag auf die Angabe der API zurück', () => {
-    component.matches = [];
+    component.games = [];
     component.standing = standing({
       places: [place({ team_id: 12, source: gameSource })],
     });
@@ -151,7 +151,7 @@ describe('TournamentFinalStandingComponent', () => {
   });
 
   it('kennzeichnet einen Platz unter Vorbehalt', () => {
-    component.matches = [match()];
+    component.games = [match()];
     component.standing = standing({
       places: [place({ team_id: 12, under_reserve: true, source: gameSource })],
     });

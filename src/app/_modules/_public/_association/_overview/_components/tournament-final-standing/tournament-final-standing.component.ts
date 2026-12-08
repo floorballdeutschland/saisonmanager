@@ -30,8 +30,11 @@ export class TournamentFinalStandingComponent implements OnInit, OnDestroy {
 
   @Input() standing?: FinalStanding | null;
 
-  // Spielplan der Liga: Gegner und Ergebnis der entscheidenden Spiele.
-  @Input() matches: GameScheduleEntry[] = [];
+  // Spielplan der Liga: Gegner und Ergebnis der entscheidenden Spiele. Nicht
+  // `matches` genannt: Das ist eine DOM-Methode (Element.matches), und ein
+  // gleichnamiges Binding überschreibt sie, wo die Komponente nicht deklariert
+  // ist (Tests mit NO_ERRORS_SCHEMA).
+  @Input() games: GameScheduleEntry[] = [];
 
   // Hinweise zu Widersprüchen sind Arbeitshinweise für die Spielleitung, nichts
   // für die Öffentlichkeit: nur für angemeldete Admins und SBK.
@@ -67,7 +70,7 @@ export class TournamentFinalStandingComponent implements OnInit, OnDestroy {
       return `${where}, ${source.position}. Platz`;
     }
 
-    const match = this.matches.find((m) => m.game_id === source.game_id);
+    const match = this.games.find((m) => m.game_id === source.game_id);
     const view = match ? this._teamView(match, place.team_id) : null;
     if (!view) {
       // Ohne Spielplan-Eintrag bleibt es bei der Angabe der API.
