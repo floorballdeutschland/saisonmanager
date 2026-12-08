@@ -267,8 +267,13 @@ export class GameEditComponent implements OnInit, OnChanges {
   // einen Platz bei einem Gruppenspiel ab.
   private decidesPlaceForSave(): number | null {
     if (this.isGroupGame) return null;
-    const value = Number(this.game.decides_place);
-    return Number.isInteger(value) && value > 0 ? value : null;
+    return GameEditComponent.normalizePlace(this.game.decides_place);
+  }
+
+  public static normalizePlace(value: unknown): number | null {
+    if (value === null || value === undefined || value === '') return null;
+    const place = Number(value);
+    return Number.isInteger(place) && place > 0 ? place : null;
   }
 
   public newGame() {
@@ -307,6 +312,31 @@ export class GameEditComponent implements OnInit, OnChanges {
       return false;
     }
 
+    return this._otherFieldsChanged() || this._decidesPlaceChanged();
+  }
+
+  // Speichern ist bei angepfiffenen Spielen gesperrt: Anpfiff, Teams und
+  // Rundenangaben eines gespielten Spiels ändert die Maske nicht. „Entscheidet
+  // Platz" ist die Ausnahme, weil er oft erst nach dem Turnier oder für ein
+  // bereits gespieltes Turnier nachgetragen wird (fe#714).
+  public get canSave(): boolean {
+    if (!this.existingGame || !this.hasChanges()) return false;
+    if (!this.existingGame.started) return true;
+    return !this._otherFieldsChanged();
+  }
+
+  private _decidesPlaceChanged(): boolean {
+    return (
+      GameEditComponent.normalizePlace(this.game.decides_place) !==
+      GameEditComponent.normalizePlace(this.existingGame?.decides_place)
+    );
+  }
+
+  private _otherFieldsChanged(): boolean {
+    if (!this.existingGame) {
+      return false;
+    }
+
     return (
       this.game.game_day_id !== this.gameDayId ||
       this.game.forfait !== this.existingGame.forfait ||
@@ -323,8 +353,6 @@ export class GameEditComponent implements OnInit, OnChanges {
       this.game.group_identifier !== this.existingGame.group_identifier ||
       this.game.series_title !== this.existingGame.series_title ||
       this.game.series_number !== this.existingGame.series_number ||
-      (this.game.decides_place ?? null) !==
-        (this.existingGame.decides_place ?? null) ||
       this.game.home_team_filling_rule !==
         this.existingGame.home_team_filling_rule ||
       this.game.home_team_filling_parameter !==
@@ -377,8 +405,43 @@ export class GameEditComponent implements OnInit, OnChanges {
     });
   }
 
+  // Bei angepfiffenen Spielen geht nur „Entscheidet Platz" an die API, nicht
+  // das ganze Spiel: Ein Speichern darf an einem gewerteten Spiel nichts
+  // anderes verändern. Hat sich noch etwas anderes geändert, wird nichts
+  // gespeichert (die Maske bietet dann auch keinen Knopf an).
+  private _updateDecidesPlaceOnly() {
+    const gameId = this.existingGame?.id;
+    if (!gameId || this._otherFieldsChanged()) {
+      return;
+    }
+
+    this.processing = true;
+    this._cdr.markForCheck();
+
+    const place = this.decidesPlaceForSave();
+    this._gameService.updateGameDecidesPlace(gameId, place).subscribe({
+      next: () => {
+        this._notificationService.success('Spiel erfolgreich gespeichert', {
+          autoClose: true,
+          keepAfterRouteChange: true,
+        });
+        Object.assign(this.existingGame!, { decides_place: place });
+        this.resetGame();
+      },
+      error: () => {
+        this.processing = false;
+        this._cdr.markForCheck();
+      },
+    });
+  }
+
   public updateGame() {
     if (!this.hasChanges()) {
+      return;
+    }
+
+    if (this.existingGame?.started) {
+      this._updateDecidesPlaceOnly();
       return;
     }
 
@@ -411,6 +474,7 @@ export class GameEditComponent implements OnInit, OnChanges {
             group_identifier: this.game.group_identifier,
             series_title: this.game.series_title,
             series_number: this.game.series_number,
+            decides_place: this.game.decides_place,
             home_team_filling_rule: this.game.home_team_filling_rule,
             home_team_filling_parameter: this.game.home_team_filling_parameter,
             guest_team_filling_rule: this.game.guest_team_filling_rule,
