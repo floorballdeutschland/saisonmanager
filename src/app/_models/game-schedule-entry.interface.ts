@@ -13,6 +13,10 @@ export interface GameScheduleEntry {
   game_day_id: number;
   date: string;
   time: string;
+  // Liefert die API seit jeher mit, im Frontend erst für die Endplatzierung
+  // gebraucht (fe#714).
+  home_team_id?: number | null;
+  guest_team_id?: number | null;
   home_team_name: string;
   home_team_logo: string;
   home_team_small_logo: string;
