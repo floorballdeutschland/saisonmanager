@@ -593,6 +593,40 @@
                         </option>
                       </select>
                     </div>
+                    @if (league.league_modus === "champ") {
+                      <div class="font-bold">
+                        {{
+                          "leagueAdmin.edit.finalStandingTiebreak" | transloco
+                        }}
+                      </div>
+                      <div>
+                        <select
+                          class="w-full"
+                          name="final_standing_tiebreak"
+                          data-testid="final-standing-tiebreak"
+                          [(ngModel)]="league.final_standing_tiebreak"
+                        >
+                          <option [ngValue]="'shared'">
+                            {{
+                              "leagueAdmin.edit.finalStandingTiebreakShared"
+                                | transloco
+                            }}
+                          </option>
+                          <option [ngValue]="'compare'">
+                            {{
+                              "leagueAdmin.edit.finalStandingTiebreakCompare"
+                                | transloco
+                            }}
+                          </option>
+                        </select>
+                        <p class="text-xs text-fb-gray-600 mt-1">
+                          {{
+                            "leagueAdmin.edit.finalStandingTiebreakHint"
+                              | transloco
+                          }}
+                        </p>
+                      </div>
+                    }
                   </div>
                 </div>
                 <!-- Vorrundeneinstellungen -->

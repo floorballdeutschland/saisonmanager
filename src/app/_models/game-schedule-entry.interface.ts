@@ -32,6 +32,8 @@ export interface GameScheduleEntry {
   group_identifier?: string | null;
   series_title?: string | null;
   series_number?: string | null;
+  // Platzierungsspiel: Platz des Siegers (api#998).
+  decides_place?: number | null;
 
   home_team_filling_rule?: string | null;
   home_team_filling_title?: string | null;

@@ -12,6 +12,7 @@ import { UikitLoadingSkeletonsModule } from '@floorball/uikit/skeletons';
 import { TournamentMatchesComponent } from './_components/tournament-matches/tournament-matches.component';
 import { TournamentMatchesFinalComponent } from './_components/tournament-matches-final/tournament-matches-final.component';
 import { TournamentMatchesGroupComponent } from './_components/tournament-matches-group/tournament-matches-group.component';
+import { TournamentFinalStandingComponent } from './_components/tournament-final-standing/tournament-final-standing.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -28,6 +29,7 @@ import { TournamentMatchesGroupComponent } from './_components/tournament-matche
     TournamentMatchesComponent,
     TournamentMatchesFinalComponent,
     TournamentMatchesGroupComponent,
+    TournamentFinalStandingComponent,
   ],
 })
 export class PublicAssociationOverviewModule {}

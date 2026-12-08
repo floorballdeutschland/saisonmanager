@@ -521,6 +521,7 @@ export class LeagueEditComponent implements OnInit, OnDestroy {
       period_length: 20,
       overtime_length: 10,
       direct_comparison: false,
+      final_standing_tiebreak: 'shared',
       parental_consent_required: false,
       referee_feedback_enabled: false,
     };

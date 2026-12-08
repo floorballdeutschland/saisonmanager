@@ -271,6 +271,9 @@ export interface Game {
   group_identifier?: string | null;
   series_title?: string | null;
   series_number?: string | null;
+  // Platzierungsspiel: Platz des Siegers, der Verlierer erhält den nächsten
+  // (api#998). Optional, weil Frontend und API getrennt ausgerollt werden.
+  decides_place?: number | null;
 
   home_team_filling_rule?: string | null;
   home_team_filling_title?: string | null;
@@ -314,6 +317,7 @@ export interface GameInput {
   group_identifier?: string | null;
   series_title?: string | null;
   series_number?: string | null;
+  decides_place?: number | null;
 
   home_team_filling_rule?: string | null;
   home_team_filling_parameter?: number | null;

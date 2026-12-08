@@ -5,7 +5,7 @@ import { BehaviorSubject, Subject, of } from 'rxjs';
 
 import { TournamentMatchesComponent } from './tournament-matches.component';
 import { LeagueService } from '@floorball/core';
-import { GameScheduleEntry, League } from '@floorball/types';
+import { FinalStanding, GameScheduleEntry, League } from '@floorball/types';
 
 describe('TournamentMatchesComponent', () => {
   let component: TournamentMatchesComponent;
@@ -13,6 +13,8 @@ describe('TournamentMatchesComponent', () => {
   let selectedLeague$: BehaviorSubject<League | null>;
   let schedule: Record<number, GameScheduleEntry[]>;
   let getGameSchedule: jasmine.Spy;
+  let standings: Record<number, FinalStanding>;
+  let getFinalStanding: jasmine.Spy;
 
   const league = (id: number) => ({ id }) as League;
   const entry = (partial: Partial<GameScheduleEntry>) =>
@@ -29,6 +31,10 @@ describe('TournamentMatchesComponent', () => {
     getGameSchedule = jasmine
       .createSpy('getGameSchedule')
       .and.callFake((id: number) => of(schedule[id] ?? []));
+    standings = {};
+    getFinalStanding = jasmine
+      .createSpy('getFinalStanding')
+      .and.callFake((id: number) => of(standings[id]));
 
     await TestBed.configureTestingModule({
       // Die beiden Kindkomponenten sind hier nicht deklariert; ohne dieses
@@ -38,7 +44,7 @@ describe('TournamentMatchesComponent', () => {
       providers: [
         {
           provide: LeagueService,
-          useValue: { selectedLeague$, getGameSchedule },
+          useValue: { selectedLeague$, getGameSchedule, getFinalStanding },
         },
       ],
     }).compileComponents();
@@ -198,6 +204,102 @@ describe('TournamentMatchesComponent', () => {
       expect(
         fixture.debugElement.query(By.css('fb-tournament-matches-final'))
       ).not.toBeNull();
+    });
+  });
+
+  // Endplatzierung (fe#714, api#998)
+  describe('Endplatzierung', () => {
+    const placementGame = (started: boolean) =>
+      entry({
+        group_identifier: null,
+        series_title: 'Finale',
+        decides_place: 1,
+        started,
+      });
+    const standing = (complete: boolean): FinalStanding => ({
+      available: true,
+      complete,
+      teams_count: 2,
+      places: [],
+      issues: [],
+    });
+
+    it('fragt nicht, solange kein Spiel einen Platz entscheidet', () => {
+      schedule[7] = [groupGame(true), finalGame(true)];
+      selectedLeague$.next(league(7));
+
+      fixture.detectChanges();
+
+      expect(getFinalStanding).not.toHaveBeenCalled();
+      expect(component.tabs.map((t) => t.title)).toEqual([
+        'Gruppenphase',
+        'Platzierungsspiele',
+      ]);
+    });
+
+    it('zeigt den Reiter erst, wenn ein Platzierungsspiel angepfiffen ist', () => {
+      schedule[7] = [groupGame(true), placementGame(false)];
+      standings[7] = standing(false);
+      selectedLeague$.next(league(7));
+
+      fixture.detectChanges();
+
+      expect(component.showFinalStanding).toBe(false);
+      expect(component.tabs.length).toBe(2);
+    });
+
+    it('zeigt den Reiter, wählt ihn aber nicht vor, solange nicht alles entschieden ist', () => {
+      schedule[7] = [groupGame(true), placementGame(true)];
+      standings[7] = standing(false);
+      selectedLeague$.next(league(7));
+
+      fixture.detectChanges();
+
+      expect(component.tabs.map((t) => t.title)).toContain('Endplatzierung');
+      expect(component.round).toBe(1);
+    });
+
+    it('wählt die Endplatzierung vor, wenn alle Plätze feststehen', () => {
+      schedule[7] = [groupGame(true), placementGame(true)];
+      standings[7] = standing(true);
+      selectedLeague$.next(league(7));
+
+      fixture.detectChanges();
+
+      expect(component.round).toBe(2);
+      expect(
+        fixture.debugElement.query(By.css('fb-tournament-final-standing'))
+      ).not.toBeNull();
+    });
+
+    // Die Endplatzierung kommt in einer eigenen Anfrage nach dem Spielplan.
+    // Hat jemand in der Zwischenzeit umgeschaltet, bleibt es dabei.
+    it('übergeht eine Auswahl von Hand nicht', () => {
+      const late$ = new Subject<FinalStanding>();
+      getFinalStanding.and.returnValue(late$);
+      schedule[7] = [groupGame(true), placementGame(true)];
+      selectedLeague$.next(league(7));
+      fixture.detectChanges();
+
+      component.selectRound(0);
+      late$.next(standing(true));
+
+      expect(component.round).toBe(0);
+      expect(component.showFinalStanding).toBe(true);
+    });
+
+    it('zeigt ohne Gruppenspiele Platzierungsspiele und Endplatzierung als Reiter', () => {
+      schedule[7] = [placementGame(true)];
+      standings[7] = standing(false);
+      selectedLeague$.next(league(7));
+
+      fixture.detectChanges();
+
+      expect(component.tabs.map((t) => t.title)).toEqual([
+        'Platzierungsspiele',
+        'Endplatzierung',
+      ]);
+      expect(component.showTabs).toBe(true);
     });
   });
 });
