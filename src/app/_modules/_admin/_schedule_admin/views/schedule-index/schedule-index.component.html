@@ -179,6 +179,12 @@
                         "scheduleAdmin.index.gameDayLabel"
                           | transloco: { number: gameDay.number }
                       }}
+                      @if (gameDay.stage) {
+                        {{
+                          "scheduleAdmin.stages." + gameDay.stage
+                            | transloco: { number: gameDay.number }
+                        }},
+                      }
                       {{ gameDay.date | date: "dd.MM.yyyy" }}
                       @if (gameDay.games.length) {
                         <span class="ml-1 font-normal normal-case"

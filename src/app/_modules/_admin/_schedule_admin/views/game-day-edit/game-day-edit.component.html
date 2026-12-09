@@ -56,6 +56,38 @@
                   />
                 </div>
                 <div class="font-bold">
+                  {{ "scheduleAdmin.gameDayEdit.stage" | transloco }}
+                </div>
+                <div>
+                  <select
+                    class="w-full"
+                    name="stage"
+                    data-testid="game-day-stage"
+                    [(ngModel)]="gameday.stage"
+                  >
+                    <option [ngValue]="null">
+                      {{
+                        "scheduleAdmin.gameDayEdit.stageNone"
+                          | transloco: { number: gameday.number || "N" }
+                      }}
+                    </option>
+                    @for (stage of stages; track stage) {
+                      <option [ngValue]="stage">
+                        {{
+                          "scheduleAdmin.stages." + stage
+                            | transloco: { number: gameday.number || "N" }
+                        }}
+                      </option>
+                    }
+                  </select>
+                  <p class="text-xs text-fb-gray-600 mt-1">
+                    {{
+                      "scheduleAdmin.gameDayEdit.stageHint"
+                        | transloco: { number: gameday.number || "N" }
+                    }}
+                  </p>
+                </div>
+                <div class="font-bold">
                   {{ "scheduleAdmin.gameDayEdit.date" | transloco }}
                 </div>
                 <div>
