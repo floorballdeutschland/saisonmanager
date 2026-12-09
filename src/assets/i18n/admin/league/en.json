@@ -205,7 +205,9 @@
     "removeLogo": "Remove logo",
     "leagueGroup": "Group in the navigation",
     "leagueGroupNone": "no group",
-    "leagueGroupHint": "Display only; groups are managed in the league list under \"League groups\"."
+    "leagueGroupHint": "Display only; groups are managed in the league list under \"League groups\".",
+    "groupLabel": "Label within the group",
+    "groupLabelHint": "Optional, sidebar only, e.g. \"Division North/West\". Empty: the league name without the group name in front, \"Main round\" if both are equal. The league name itself stays complete everywhere else."
   },
   "notifications": {
     "orderSaved": "Order saved.",

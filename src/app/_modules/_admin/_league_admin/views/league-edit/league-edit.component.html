@@ -144,6 +144,28 @@
                         {{ "leagueAdmin.edit.leagueGroupHint" | transloco }}
                       </p>
                     </div>
+                    @if (league.league_group_id) {
+                      <div class="font-bold">
+                        <label for="group_label">{{
+                          "leagueAdmin.edit.groupLabel" | transloco
+                        }}</label>
+                      </div>
+                      <div>
+                        <input
+                          type="text"
+                          id="group_label"
+                          name="group_label"
+                          class="w-full"
+                          maxlength="60"
+                          data-testid="group-label-input"
+                          [(ngModel)]="league.group_label"
+                          [placeholder]="groupLabelPlaceholder(league)"
+                        />
+                        <p class="text-xs text-gray-500 mt-1">
+                          {{ "leagueAdmin.edit.groupLabelHint" | transloco }}
+                        </p>
+                      </div>
+                    }
                     <div class="font-bold">
                       {{ "leagueAdmin.edit.leagueModus" | transloco }}
                     </div>

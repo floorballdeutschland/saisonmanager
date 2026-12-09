@@ -39,6 +39,7 @@ const BUNDESLIGA_CLASSES = ['1fbl', '2fbl'];
 // Reiter der Ansicht, in denen Pflichtfelder stehen (siehe tabInvalid).
 type LeagueEditTab = 'liga' | 'regeln';
 
+import { shortLabelInGroup } from 'src/app/_helpers/_utils/league-navigation-tree';
 @Component({
   templateUrl: './league-edit.component.html',
   encapsulation: ViewEncapsulation.None,
@@ -800,6 +801,21 @@ export class LeagueEditComponent implements OnInit, OnDestroy {
       this.permittedGameOperations.find((go) => go.id === goId)
         ?.league_groups ?? []
     );
+  }
+
+  // Vorschau der automatischen Bezeichnung in der Gruppe (fe#724): So sieht
+  // die Liga in der Navigation aus, solange das Feld leer bleibt.
+  public groupLabelPlaceholder(league: League): string {
+    const group = this.leagueGroupOptions(league).find(
+      (g) => g.id === league.league_group_id
+    );
+    const auto = shortLabelInGroup(
+      { name: league.name, group_label: null },
+      group?.name
+    );
+    return auto.mainRound
+      ? this._transloco.translate('nav.mainRound')
+      : auto.label;
   }
 
   // Eine Gruppe gehört zu genau einem Spielbetrieb. Nach dem Wechsel stünde

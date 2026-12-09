@@ -205,7 +205,9 @@
     "removeLogo": "Logo entfernen",
     "leagueGroup": "Gruppe in der Navigation",
     "leagueGroupNone": "keine Gruppe",
-    "leagueGroupHint": "Nur für die Darstellung in der Seitenleiste; Gruppen werden in der Ligenliste unter „Ligagruppen“ gepflegt."
+    "leagueGroupHint": "Nur für die Darstellung in der Seitenleiste; Gruppen werden in der Ligenliste unter „Ligagruppen“ gepflegt.",
+    "groupLabel": "Bezeichnung in der Gruppe",
+    "groupLabelHint": "Optional, nur für die Seitenleiste, z. B. „Staffel Nord/West“. Leer: der Liganame ohne den Gruppennamen davor, bei gleichem Namen „Hauptrunde“. Der Liganame selbst bleibt überall sonst vollständig."
   },
   "notifications": {
     "orderSaved": "Reihenfolge gespeichert.",

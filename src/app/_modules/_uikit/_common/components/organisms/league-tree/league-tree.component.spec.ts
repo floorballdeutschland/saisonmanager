@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SimpleChange } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { League } from '@floorball/types';
+import { getTranslocoTestingModule } from '@floorball/core';
 import { NormalizeLeagueRoutePipe } from '../../../pipes/normalize-league-route.pipe';
 import { LeagueTreeComponent } from './league-tree.component';
 
@@ -28,7 +29,7 @@ describe('LeagueTreeComponent (fe#724)', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
+      imports: [RouterTestingModule, getTranslocoTestingModule()],
       declarations: [LeagueTreeComponent, NormalizeLeagueRoutePipe],
     }).compileComponents();
     fixture = TestBed.createComponent(LeagueTreeComponent);
@@ -104,5 +105,27 @@ describe('LeagueTreeComponent (fe#724)', () => {
     });
     expect(component.isOpen(1)).toBeTrue();
     expect(component.isOpen(2)).toBeTrue();
+  });
+
+  it('zeigt in der Gruppe die Kurzbezeichnung klein, den vollen Namen als Titel', () => {
+    render(15);
+    const link = el().querySelector(
+      '[data-testid="league-nav-league-15"] a'
+    ) as HTMLElement;
+    expect(link.textContent?.trim()).toBe('Playoffs');
+    expect(link.getAttribute('title')).toBe('1. FBL Herren Playoffs');
+    expect(link.classList).toContain('text-sm');
+
+    const main = el().querySelector(
+      '[data-testid="league-nav-league-11"] a'
+    ) as HTMLElement;
+    expect(main.classList).toContain('text-sm');
+    expect(main.textContent?.trim()).not.toBe('1. FBL Herren');
+
+    const flat = el().querySelector(
+      '[data-testid="league-nav-league-12"] a'
+    ) as HTMLElement;
+    expect(flat.classList).toContain('text-base');
+    expect(flat.textContent?.trim()).toBe('FD-Pokal');
   });
 });
