@@ -1,6 +1,11 @@
-import { GameResult, PeriodTitles, Referee } from './game.interface';
+import {
+  GameResult,
+  GameSeriesInfo,
+  PeriodTitles,
+  Referee,
+} from './game.interface';
 
-export interface GameScheduleEntry {
+export interface GameScheduleEntry extends GameSeriesInfo {
   game_id: number;
   game_number: number;
   game_day: number;
@@ -14,9 +19,12 @@ export interface GameScheduleEntry {
   date: string;
   time: string;
   home_team_name: string;
+  /** Liefert die API seit jeher mit (Game#schedule_item). */
+  home_team_id?: number | null;
   home_team_logo: string;
   home_team_small_logo: string;
   guest_team_name: string;
+  guest_team_id?: number | null;
   guest_team_logo: string;
   guest_team_small_logo: string;
   nominated_referee_string: string;

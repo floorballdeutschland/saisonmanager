@@ -5,6 +5,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { GameScheduleEntry } from '@floorball/types';
+import { seriesGameLabel } from 'src/app/_helpers/_utils/game-series';
 
 @Component({
   selector: 'fb-match-encounter',
@@ -31,4 +32,9 @@ export class MatchEncounterComponent {
 
   @Input()
   widthTreeView?: boolean;
+
+  /** „Halbfinale 1 · Spiel 2 von 3“ für Spiele einer Playoff-Serie. */
+  get seriesLabel(): string | null {
+    return this.match ? seriesGameLabel(this.match) : null;
+  }
 }
