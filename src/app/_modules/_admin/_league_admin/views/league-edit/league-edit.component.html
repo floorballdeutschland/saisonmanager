@@ -480,6 +480,27 @@
                         required
                       />
                     </div>
+                    <div class="font-bold">
+                      {{ "leagueAdmin.edit.gameDuration" | transloco }}
+                    </div>
+                    <div>
+                      <input
+                        [(ngModel)]="league.game_duration_minutes"
+                        type="number"
+                        min="15"
+                        max="600"
+                        class="w-full"
+                        data-testid="game-duration"
+                        [placeholder]="
+                          'leagueAdmin.edit.gameDurationPlaceholder'
+                            | transloco
+                              : { minutes: fallbackGameDuration(league) }
+                        "
+                      />
+                      <p class="text-xs text-fb-gray-600 mt-1">
+                        {{ "leagueAdmin.edit.gameDurationHint" | transloco }}
+                      </p>
+                    </div>
                   </div>
                 </div>
                 <!-- Dokumente für Lizenzantrag -->

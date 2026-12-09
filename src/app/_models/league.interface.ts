@@ -82,6 +82,13 @@ export interface League {
   periods: number;
   period_length: number;
   overtime_length: number;
+  /**
+   * Angenommene Spieldauer inkl. Puffer in Minuten für die Hallenkonflikt-
+   * Warnung und die Länge der Kalendertermine. null = Vorgabe: die allgemeine
+   * Einstellung, sonst 120 Minuten bei mehr als 2 Abschnitten und 60 bei 2
+   * (League#effective_game_duration_minutes in der API).
+   */
+  game_duration_minutes?: number | null;
 
   game_day_numbers: number[];
   game_day_titles: Array<{ game_day_number: number; title: string }>;
