@@ -37,6 +37,10 @@ export class LeagueNavigationComponent {
   @Input()
   selectedSeasonId: number | null = null;
 
+  /** Gewählte Liga; ihre Gruppe steht in der Liste offen (fe#724). */
+  @Input()
+  selectedLeagueId: number | null = null;
+
   @Output()
   seasonChange = new EventEmitter<number>();
 

@@ -12,6 +12,7 @@ import {
   GameOperationWithLeagues,
   GameScheduleEntry,
   League,
+  LeagueGroup,
   LeagueQualification,
   LeagueWithTeams,
   Penalty,
@@ -505,5 +506,36 @@ export class LeagueService {
       logo_url: string | null;
       logo_source: string | null;
     }>(`${environment.apiURL}admin/leagues/${leagueId}/logo.json`);
+  }
+
+  // Ligagruppen der Navigation je Spielbetrieb (api#1012, fe#724).
+  public adminGetLeagueGroups(gameOperationId: number) {
+    return this.http.get<LeagueGroup[]>(
+      `${environment.apiURL}admin/game_operations/${gameOperationId}/league_groups.json`
+    );
+  }
+
+  public adminCreateLeagueGroup(gameOperationId: number, name: string) {
+    return this.http.post<LeagueGroup>(
+      `${environment.apiURL}admin/game_operations/${gameOperationId}/league_groups.json`,
+      { league_group: { name } }
+    );
+  }
+
+  public adminRenameLeagueGroup(
+    gameOperationId: number,
+    groupId: number,
+    name: string
+  ) {
+    return this.http.patch<LeagueGroup>(
+      `${environment.apiURL}admin/game_operations/${gameOperationId}/league_groups/${groupId}.json`,
+      { league_group: { name } }
+    );
+  }
+
+  public adminDeleteLeagueGroup(gameOperationId: number, groupId: number) {
+    return this.http.delete(
+      `${environment.apiURL}admin/game_operations/${gameOperationId}/league_groups/${groupId}.json`
+    );
   }
 }

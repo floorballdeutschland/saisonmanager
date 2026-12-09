@@ -58,6 +58,7 @@
                         class="w-full"
                         name="game_operation_id"
                         [(ngModel)]="league.game_operation_id"
+                        (ngModelChange)="onGameOperationChange(league)"
                       >
                         @for (go of permittedGameOperations; track go) {
                           <option [value]="go.id">
@@ -115,6 +116,33 @@
                         class="w-full"
                         required
                       />
+                    </div>
+                    <div class="font-bold">
+                      <label for="league_group_id">{{
+                        "leagueAdmin.edit.leagueGroup" | transloco
+                      }}</label>
+                    </div>
+                    <div>
+                      <select
+                        class="w-full"
+                        id="league_group_id"
+                        name="league_group_id"
+                        data-testid="league-group-select"
+                        [(ngModel)]="league.league_group_id"
+                      >
+                        <option [ngValue]="null">
+                          {{ "leagueAdmin.edit.leagueGroupNone" | transloco }}
+                        </option>
+                        @for (
+                          group of leagueGroupOptions(league);
+                          track group.id
+                        ) {
+                          <option [ngValue]="group.id">{{ group.name }}</option>
+                        }
+                      </select>
+                      <p class="text-xs text-gray-500 mt-1">
+                        {{ "leagueAdmin.edit.leagueGroupHint" | transloco }}
+                      </p>
                     </div>
                     <div class="font-bold">
                       {{ "leagueAdmin.edit.leagueModus" | transloco }}

@@ -416,4 +416,52 @@ describe('LeagueEditComponent', () => {
       );
     });
   });
+
+  // Ligagruppen der Navigation (fe#724): nur die des gewählten Spielbetriebs,
+  // und beim Wechsel des Spielbetriebs fällt eine fremde Gruppe heraus.
+  describe('Ligagruppe', () => {
+    function setup() {
+      const component =
+        TestBed.createComponent(LeagueEditComponent).componentInstance;
+      component.permittedGameOperations = [
+        {
+          id: 1,
+          leagues: [],
+          league_groups: [
+            { id: 10, game_operation_id: 1, name: 'Trophys', league_count: 0 },
+          ],
+        },
+        { id: 2, leagues: [], league_groups: [] },
+      ] as unknown as typeof component.permittedGameOperations;
+      return component;
+    }
+
+    it('bietet die Gruppen des gewählten Spielbetriebs an', () => {
+      const component = setup();
+      const league = { game_operation_id: '1' } as unknown as League;
+      expect(component.leagueGroupOptions(league).map((g) => g.id)).toEqual([
+        10,
+      ]);
+    });
+
+    it('leert die Gruppe beim Wechsel in einen anderen Spielbetrieb', () => {
+      const component = setup();
+      const league = {
+        game_operation_id: 2,
+        league_group_id: 10,
+      } as unknown as League;
+      component.onGameOperationChange(league);
+      expect(league.league_group_id).toBeNull();
+    });
+
+    it('behält die Gruppe, wenn sie zum Spielbetrieb passt', () => {
+      const component = setup();
+      const league = {
+        game_operation_id: 1,
+        league_group_id: 10,
+      } as unknown as League;
+      component.onGameOperationChange(league);
+      expect(league.league_group_id).toBe(10);
+    });
+  });
 });

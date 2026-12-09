@@ -19,6 +19,7 @@ import {
   GameOperation,
   GameOperationWithLeagues,
   League,
+  LeagueGroup,
   LeagueQualification,
   LeagueQualificationType,
 } from '@floorball/types';
@@ -789,5 +790,27 @@ export class LeagueEditComponent implements OnInit, OnDestroy {
         );
       },
     });
+  }
+
+  // Ligagruppen des gewählten Spielbetriebs für das Auswahlfeld (fe#724,
+  // api#1012). Die Admin-Ligenliste liefert sie je Spielbetrieb mit.
+  public leagueGroupOptions(league: League): LeagueGroup[] {
+    const goId = Number(league.game_operation_id);
+    return (
+      this.permittedGameOperations.find((go) => go.id === goId)
+        ?.league_groups ?? []
+    );
+  }
+
+  // Eine Gruppe gehört zu genau einem Spielbetrieb. Nach dem Wechsel stünde
+  // sonst eine fremde Gruppe in der Liga, die die API ablehnt.
+  public onGameOperationChange(league: League): void {
+    const groupId = league.league_group_id;
+    if (
+      groupId != null &&
+      !this.leagueGroupOptions(league).some((group) => group.id === groupId)
+    ) {
+      league.league_group_id = null;
+    }
   }
 }
