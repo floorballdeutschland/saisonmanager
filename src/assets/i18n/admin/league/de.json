@@ -77,6 +77,8 @@
     "parentalConsentHint": "Wenn minderjährige Spieler*innen bei der Lizenzbeantragung für diese Liga eine Elternzustimmung hochladen und bestätigen müssen, dass die Eltern über etwaige Datenverarbeitungen informiert wurden, bitte aktivieren.",
     "refereeFeedbackEnabled": "Schiri-Feedback aktiv",
     "refereeFeedbackHint": "Wenn aktiv, müssen die Mannschaften nach jedem Spiel dieser Liga ein verpflichtendes Schiri-Feedback abgeben.",
+    "licenseFeeExempt": "Lizenzen kostenfrei",
+    "licenseFeeExemptHint": "Nur für bundesweite Admins sichtbar. Lizenzen dieser Liga werden nicht berechnet, etwa bei Auswahlturnieren wie der U17 Trophy. Sie erscheinen in der Abrechnung gesondert als kostenfrei. Wird beim Kopieren der Liga übernommen.",
     "directComparison": "Was zählt mehr?",
     "directComparisonOff": "Tordifferenz",
     "directComparisonOn": "Direkter Vergleich",

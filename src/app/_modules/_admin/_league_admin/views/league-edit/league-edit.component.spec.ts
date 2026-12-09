@@ -8,15 +8,16 @@ import {
   RouterTestingHarness,
   RouterTestingModule,
 } from '@angular/router/testing';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import {
   AssociationService,
   DocumentTypeService,
   getTranslocoTestingModule,
   LeagueService,
+  SessionService,
 } from '@floorball/core';
 import { UikitCommonModule } from '@floorball/uikit/common';
-import { League } from '@floorball/types';
+import { League, User } from '@floorball/types';
 import { LeagueEditComponent } from './league-edit.component';
 
 describe('LeagueEditComponent', () => {
@@ -74,6 +75,48 @@ describe('LeagueEditComponent', () => {
       expect(component.fallbackGameDuration(league)).toBe(120);
       league.periods = 2;
       expect(component.fallbackGameDuration(league)).toBe(60);
+    });
+  });
+
+  // „Lizenzen kostenfrei“ (api#1005) kommt nur über die Verwaltungsliste und
+  // nur für bundesweite Admins. Die öffentliche Liga-Antwort hat es nicht.
+  describe('Lizenzen kostenfrei', () => {
+    function component() {
+      return TestBed.createComponent(LeagueEditComponent).componentInstance;
+    }
+
+    it('übernimmt den Wert aus der Verwaltungsliste', () => {
+      const c = component();
+      c.allLeagues = [{ id: 7, license_fee_exempt: true } as League];
+      const league = c.withAdminOnlyFields({ id: 7 } as League);
+      expect(league.license_fee_exempt).toBeTrue();
+    });
+
+    it('lässt das Feld weg, wenn die Liste es nicht liefert (kein Admin)', () => {
+      const c = component();
+      c.allLeagues = [{ id: 7 } as League];
+      const league = c.withAdminOnlyFields({ id: 7 } as League);
+      expect('license_fee_exempt' in league).toBeFalse();
+    });
+
+    it('zeigt das Feld nur bundesweiten Admins', () => {
+      const user$ = new BehaviorSubject<User | null>(null);
+      TestBed.overrideProvider(SessionService, {
+        useValue: { currentUser$: user$ } as unknown as SessionService,
+      });
+      const c = component();
+      c.ngOnInit();
+      expect(c.isFederalAdmin).toBeFalse();
+
+      user$.next({
+        permissions: { menu_item_league_admin: true },
+      } as unknown as User);
+      expect(c.isFederalAdmin).toBeFalse();
+
+      user$.next({
+        permissions: { menu_item_game_operation_admin: true },
+      } as unknown as User);
+      expect(c.isFederalAdmin).toBeTrue();
     });
   });
 

@@ -13,6 +13,7 @@ import {
   DocumentTypeService,
   LeagueService,
   NotificationService,
+  SessionService,
 } from '@floorball/core';
 import {
   DocumentType,
@@ -26,7 +27,16 @@ import {
   IMAGE_UPLOAD_ACCEPT,
   isAllowedImageType,
 } from 'src/app/_helpers/_utils/image-upload';
-import { Observable, of, share, Subject, take, takeUntil, tap } from 'rxjs';
+import {
+  map,
+  Observable,
+  of,
+  share,
+  Subject,
+  take,
+  takeUntil,
+  tap,
+} from 'rxjs';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
@@ -63,6 +73,10 @@ export class LeagueEditComponent implements OnInit, OnDestroy {
   // bekaeme sonst Hochladen angeboten und darauf den 403.
   private _persistedLeagueClassId = '';
   isBuliPermitted = false;
+  // „Lizenzen kostenfrei“ (api#1005) sehen und setzen nur bundesweite Admins,
+  // damit keine Anfragen nach kostenfreien Ligen kommen. Die API verwirft den
+  // Wert von allen anderen ohnehin.
+  isFederalAdmin = false;
 
   private _destroy$ = new Subject<boolean>();
 
@@ -268,7 +282,8 @@ export class LeagueEditComponent implements OnInit, OnDestroy {
     private _route: ActivatedRoute,
     private _cdr: ChangeDetectorRef,
     private _metaTitle: Title,
-    private _transloco: TranslocoService
+    private _transloco: TranslocoService,
+    private _sessionService: SessionService
   ) {
     this.associations$ = this._associationService.associations$;
     this._metaTitle.setTitle('Floorball Saisonmanager');
@@ -311,6 +326,14 @@ export class LeagueEditComponent implements OnInit, OnDestroy {
   }
 
   public ngOnInit(): void {
+    this._sessionService.currentUser$
+      .pipe(takeUntil(this._destroy$))
+      .subscribe((user) => {
+        this.isFederalAdmin =
+          !!user?.permissions?.['menu_item_game_operation_admin'];
+        this._cdr.markForCheck();
+      });
+
     // Dokumentarten-Katalog für die Pflichtdokument-Auswahl (admin/SBK).
     this._documentTypeService
       .adminGetDocumentTypes()
@@ -474,9 +497,10 @@ export class LeagueEditComponent implements OnInit, OnDestroy {
   private _minimumAgeInput?: ElementRef<HTMLInputElement>;
 
   public getLeague(id: string) {
-    this.league$ = this._leagueService
-      .getSingleLeague(parseInt(id))
-      .pipe(share());
+    this.league$ = this._leagueService.getSingleLeague(parseInt(id)).pipe(
+      map((league) => this.withAdminOnlyFields(league)),
+      share()
+    );
 
     this.league$
       .pipe(
@@ -494,6 +518,18 @@ export class LeagueEditComponent implements OnInit, OnDestroy {
       )
       .subscribe();
     this._cdr.markForCheck();
+  }
+
+  // Die öffentliche Liga-Antwort, aus der das Formular lädt, enthält
+  // `license_fee_exempt` nicht. Den Wert liefert nur die Verwaltungsliste, und
+  // die nur bundesweiten Admins.
+  public withAdminOnlyFields(league: League): League {
+    if (!league) return league;
+    const adminLeague = this.allLeagues.find((l) => l.id === league.id);
+    if (adminLeague?.license_fee_exempt !== undefined) {
+      league.license_fee_exempt = adminLeague.license_fee_exempt;
+    }
+    return league;
   }
 
   public newLeague() {
