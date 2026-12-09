@@ -344,6 +344,33 @@
                         </option>
                       </select>
                     </div>
+                    @if (isFederalAdmin) {
+                      <div>
+                        <div class="font-bold">
+                          {{ "leagueAdmin.edit.licenseFeeExempt" | transloco }}
+                        </div>
+                        <div class="text-sm text-fb-gray-400 mt-1">
+                          {{
+                            "leagueAdmin.edit.licenseFeeExemptHint" | transloco
+                          }}
+                        </div>
+                      </div>
+                      <div>
+                        <select
+                          class="w-full"
+                          name="license_fee_exempt"
+                          data-testid="license-fee-exempt"
+                          [(ngModel)]="league.license_fee_exempt"
+                        >
+                          <option [ngValue]="true">
+                            {{ "leagueAdmin.edit.yes" | transloco }}
+                          </option>
+                          <option [ngValue]="false">
+                            {{ "leagueAdmin.edit.no" | transloco }}
+                          </option>
+                        </select>
+                      </div>
+                    }
                   </div>
                 </div>
               </ng-template>
