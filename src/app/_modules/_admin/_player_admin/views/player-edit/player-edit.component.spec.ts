@@ -1438,6 +1438,48 @@ describe('PlayerEditComponent', () => {
       req.flush({});
     });
 
+    // fe#708: Eine Absage beim Aufheben blieb ohne Meldung.
+    it('meldet die Absage der API beim Aufheben einer Sperre', () => {
+      const component = build();
+      const http = TestBed.inject(HttpTestingController);
+      const notify = spyOn(TestBed.inject(NotificationService), 'error');
+
+      component.liftSuspension({ id: 5 } as unknown as Parameters<
+        PlayerEditComponent['liftSuspension']
+      >[0]);
+
+      http
+        .expectOne(
+          (r) => r.method === 'DELETE' && r.url.includes('/suspensions/5')
+        )
+        .flush(
+          { message: 'Keine Berechtigung.' },
+          { status: 403, statusText: 'Forbidden' }
+        );
+      expect(notify).toHaveBeenCalledWith(
+        'Keine Berechtigung.',
+        jasmine.objectContaining({ autoClose: false })
+      );
+    });
+
+    it('meldet eine Absage ohne Text mit eigenem Hinweis', () => {
+      const component = build();
+      const http = TestBed.inject(HttpTestingController);
+      const notify = spyOn(TestBed.inject(NotificationService), 'error');
+
+      component.liftSuspension({ id: 6 } as unknown as Parameters<
+        PlayerEditComponent['liftSuspension']
+      >[0]);
+
+      http
+        .expectOne((r) => r.method === 'DELETE')
+        .flush(null, { status: 422, statusText: 'Unprocessable' });
+      expect(notify).toHaveBeenCalledWith(
+        'Die Sperre konnte nicht aufgehoben werden.',
+        jasmine.any(Object)
+      );
+    });
+
     it('erkennt eine Wettbewerbssperre auf einer Lizenz, nicht nur die Mannschaft', () => {
       // Vor fe#395 verglich die Anzeige allein die team_id und uebersah damit
       // jede Sperre, die einen ganzen Wettbewerb erfasst.
