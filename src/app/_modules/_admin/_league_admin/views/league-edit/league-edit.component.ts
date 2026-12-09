@@ -286,6 +286,13 @@ export class LeagueEditComponent implements OnInit, OnDestroy {
     'U5 Juniorinnen',
   ]);
 
+  // Vorgabe der API ohne allgemeine Einstellung (League#effective_game_
+  // duration_minutes): mehr als 2 Abschnitte 120 Minuten, sonst 60. Ist
+  // allgemein etwas gepflegt, gilt das; der Hinweis unter dem Feld sagt es.
+  public fallbackGameDuration(league: League): number {
+    return Number(league.periods) > 2 ? 120 : 60;
+  }
+
   public femaleFromAgeGroup(ageGroup: string): boolean {
     return LeagueEditComponent._femaleAgeGroups.has(ageGroup);
   }
@@ -570,6 +577,18 @@ export class LeagueEditComponent implements OnInit, OnDestroy {
     }
     if (!league.overtime_length || !(league.overtime_length > 0)) {
       add('errOvertimeLength', 'regeln');
+    }
+
+    // Spieldauer ist optional (leer = Vorgabe). Ist sie gesetzt, muss sie als
+    // Zeitfenster taugen: 0 hieße „belegt die Halle gar nicht“, und die
+    // Konfliktwarnung schwiege.
+    const duration = league.game_duration_minutes;
+    if (
+      duration !== null &&
+      duration !== undefined &&
+      (!Number.isInteger(duration) || duration < 15 || duration > 600)
+    ) {
+      add('errGameDuration', 'regeln');
     }
 
     if (!league.age_group) add('errAgeGroup', 'liga');
