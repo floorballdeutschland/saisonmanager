@@ -24,6 +24,29 @@ describe('GameDayEditComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
+  // api#1007: Phase je Spieltag. Leer heißt „N. Spieltag“, die Reihenfolge
+  // der Auswahl folgt dem Turnierverlauf.
+  describe('Phase', () => {
+    it('bietet die Phasen in Turnierreihenfolge an', () => {
+      const component =
+        TestBed.createComponent(GameDayEditComponent).componentInstance;
+      expect([...component.stages]).toEqual([
+        'round',
+        'round_of_16',
+        'quarterfinal',
+        'semifinal',
+        'final',
+      ]);
+    });
+
+    it('legt einen neuen Spieltag ohne Phase an', () => {
+      const component =
+        TestBed.createComponent(GameDayEditComponent).componentInstance;
+      component.newGameday();
+      expect(component.gameday.stage).toBeNull();
+    });
+  });
+
   // fe#318: Der Ausrichter wird hier zugewiesen, ein deaktivierter Verein
   // gehört also nicht in die Trefferliste. Der bereits eingetragene bleibt
   // stehen, damit ein Bestands-Spieltag seinen Verein behält.

@@ -12,7 +12,7 @@ import {
   LeagueService,
   NotificationService,
 } from '@floorball/core';
-import { Arena, Club, GamedayInput } from '@floorball/types';
+import { Arena, Club, GAME_DAY_STAGES, GamedayInput } from '@floorball/types';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
@@ -25,6 +25,7 @@ import { TranslocoService } from '@jsverse/transloco';
 })
 export class GameDayEditComponent implements OnInit {
   public gameday!: GamedayInput;
+  public readonly stages = GAME_DAY_STAGES;
   public leagueId?: number;
   public editMode = true;
 
@@ -114,6 +115,7 @@ export class GameDayEditComponent implements OnInit {
       arena_id: 0,
       club_id: 0,
       league_id: 0,
+      stage: null,
     };
 
     this._cdr.markForCheck();
