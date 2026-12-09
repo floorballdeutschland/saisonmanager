@@ -129,6 +129,10 @@ describe('TeamGameDaysComponent', () => {
   // Der Lesezugang (feedback#82) gilt bis zum Ende des Folgetags; am Tag
   // danach muss er sich noch zurückziehen lassen.
   it('zeigt den Overlay-Abschnitt bis einschließlich zum Folgetag', () => {
+    // Eigene Komponente: Ohne setup() nutzte der Test die eines vorherigen
+    // Tests und scheiterte, wenn Jasmine ihn in zufälliger Reihenfolge zuerst
+    // ausführte (undefined.isUpcoming).
+    setup([]);
     const now = new Date(2026, 11, 7, 10, 0);
     const gd = (date: string) => ({ date }) as never;
 
