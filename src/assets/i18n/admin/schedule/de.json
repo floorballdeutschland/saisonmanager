@@ -35,6 +35,9 @@
     "gameDayId": "Spieltags ID",
     "gameDayIdPlaceholder": "Wird nach dem Anlegen festgelegt",
     "gameDayNumber": "Spieltagsnummer",
+    "stage": "Phase",
+    "stageNone": "– ({{ number }}. Spieltag)",
+    "stageHint": "Beschriftet den Reiter im Spielplan statt „N. Spieltag“. Gilt für alle Spieltage dieser Liga mit der Nummer {{ number }}, etwa ein Viertelfinale in mehreren Hallen.",
     "date": "Datum",
     "venue": "Austragungsort",
     "venuePlaceholder": "Austragungsort wählen…",
@@ -166,5 +169,12 @@
     "forfaitBothSaved": "Forfait beide gespeichert",
     "ratingRegularSaved": "Reguläre-Wertung gespeichert",
     "importSuccess": "Import erfolgreich"
+  },
+  "stages": {
+    "round": "Runde {{ number }}",
+    "round_of_16": "Achtelfinale",
+    "quarterfinal": "Viertelfinale",
+    "semifinal": "Halbfinale",
+    "final": "Finale"
   }
 }

@@ -35,6 +35,9 @@
     "gameDayId": "Game day ID",
     "gameDayIdPlaceholder": "Assigned after creation",
     "gameDayNumber": "Game day number",
+    "stage": "Stage",
+    "stageNone": "– (match day {{ number }})",
+    "stageHint": "Labels the tab in the schedule instead of “match day N”. Applies to all match days of this league numbered {{ number }}, e.g. a quarter-final in several venues.",
     "date": "Date",
     "venue": "Venue",
     "venuePlaceholder": "Select venue…",
@@ -166,5 +169,12 @@
     "forfaitBothSaved": "Forfait both saved",
     "ratingRegularSaved": "Regular rating saved",
     "importSuccess": "Import successful"
+  },
+  "stages": {
+    "round": "Round {{ number }}",
+    "round_of_16": "Round of 16",
+    "quarterfinal": "Quarter-final",
+    "semifinal": "Semi-final",
+    "final": "Final"
   }
 }
