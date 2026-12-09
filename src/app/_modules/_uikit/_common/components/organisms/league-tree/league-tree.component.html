@@ -10,11 +10,11 @@
       [routerLinkActive]="'!text-black'"
       [routerLink]="['/', associationPath, entry.league | normalizeLeagueRoute]"
       class="font-bold text-fb-gray-500 hover:text-black"
-      [class.text-base]="entry.depth === 0"
-      [class.text-sm]="entry.depth > 0"
+      [class.text-base]="!inGroup && entry.depth === 0"
+      [class.text-sm]="inGroup || entry.depth > 0"
       title="{{ entry.league.name }}"
       (click)="leagueClick.emit(entry.league)"
-      >{{ entry.league.name }}</a
+      >{{ entry.mainRound ? ("nav.mainRound" | transloco) : entry.label }}</a
     >
   </li>
 </ng-template>
@@ -25,7 +25,7 @@
       <li class="mt-4 mb-4" [attr.data-testid]="'league-nav-group-' + item.id">
         <button
           type="button"
-          class="flex w-full items-center justify-between gap-2 text-left font-bold text-base hover:text-black"
+          class="group inline-flex items-center gap-1.5 text-left font-bold text-base hover:text-black"
           [class.text-black]="containsSelected(item)"
           [class.text-fb-gray-500]="!containsSelected(item)"
           [attr.aria-expanded]="isOpen(item.id)"
@@ -33,12 +33,20 @@
           (click)="toggle(item.id)"
         >
           <span>{{ item.name }}</span>
-          <span
+          <!-- Chevron direkt hinter dem Namen: zu › , offen ⌄ -->
+          <svg
             aria-hidden="true"
-            class="inline-block text-xs transition-transform"
+            viewBox="0 0 16 16"
+            class="h-3.5 w-3.5 shrink-0 text-fb-gray-100 transition-transform duration-150 group-hover:text-black"
             [class.rotate-90]="isOpen(item.id)"
-            >▶</span
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
           >
+            <path d="M6 3.5 10.5 8 6 12.5" />
+          </svg>
         </button>
         @if (isOpen(item.id)) {
           <ul

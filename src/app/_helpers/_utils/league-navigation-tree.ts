@@ -4,6 +4,49 @@ import { League } from 'src/app/_models/league.interface';
 export interface LeagueNavEntry {
   league: League;
   depth: number;
+  /** Angezeigter Text; in einer Gruppe ohne den doppelten Gruppennamen. */
+  label: string;
+  /** Liga heißt wie ihre Gruppe: als „Hauptrunde“ anzeigen (übersetzt). */
+  mainRound: boolean;
+}
+
+/**
+ * Bezeichnung einer Liga unter ihrem Gruppenkopf (fe#724). Der Liganame bleibt
+ * überall sonst vollständig; nur in der aufgeklappten Gruppe wäre er doppelt:
+ *
+ * - gepflegte Bezeichnung (`group_label`), wenn gesetzt,
+ * - sonst der Name ohne den Gruppennamen davor („2. FBL Herren Nord/West“ in
+ *   „2. FBL Herren“ → „Nord/West“),
+ * - heißt die Liga genau wie die Gruppe: Hauptrunde,
+ * - passt der Name nicht zur Gruppe: der volle Name.
+ */
+export function shortLabelInGroup(
+  league: Pick<League, 'name' | 'group_label'>,
+  groupName: string | null | undefined
+): { label: string; mainRound: boolean } {
+  const name = (league.name ?? '').trim();
+  const custom = league.group_label?.trim();
+  if (custom) return { label: custom, mainRound: false };
+
+  const group = (groupName ?? '').trim();
+  if (!group) return { label: name, mainRound: false };
+
+  const lowerName = name.toLocaleLowerCase('de');
+  const lowerGroup = group.toLocaleLowerCase('de');
+  if (lowerName === lowerGroup) return { label: '', mainRound: true };
+
+  // Nur an einer Wortgrenze kürzen: „1. FBL Herren“ steckt zwar in
+  // „1. FBL Herrenpokal“, die Liga heißt deshalb aber nicht „pokal“.
+  if (lowerName.startsWith(lowerGroup)) {
+    const rest = name.slice(group.length);
+    if (/^[\s\-–—:,/(]/.test(rest)) {
+      const trimmed = rest.replace(/^[\s\-–—:,/]+/, '').trim();
+      return trimmed
+        ? { label: trimmed, mainRound: false }
+        : { label: '', mainRound: true };
+    }
+  }
+  return { label: name, mainRound: false };
 }
 
 /**
@@ -74,7 +117,7 @@ export function buildLeagueNavigation(leagues: League[]): LeagueNavItem[] {
   }
 
   for (const [id, group] of groups) {
-    const entries = orderWithFollowers(group.members, index);
+    const ordered = orderWithFollowers(group.members, index);
     const anchor = Math.min(
       ...group.members.map((league) => index.get(league.id) ?? 0)
     );
@@ -83,9 +126,17 @@ export function buildLeagueNavigation(leagues: League[]): LeagueNavItem[] {
     anchored.push({
       anchor,
       item:
-        entries.length === 1
-          ? { kind: 'leagues', entries }
-          : { kind: 'group', id, name: group.name, entries },
+        ordered.length === 1
+          ? { kind: 'leagues', entries: ordered }
+          : {
+              kind: 'group',
+              id,
+              name: group.name,
+              entries: ordered.map((entry) => ({
+                ...entry,
+                ...shortLabelInGroup(entry.league, group.name),
+              })),
+            },
     });
   }
 
@@ -120,7 +171,12 @@ function orderWithFollowers(
   const visit = (league: League, depth: number) => {
     if (visited.has(league.id)) return;
     visited.add(league.id);
-    result.push({ league, depth: Math.min(depth, LEAGUE_NAV_MAX_DEPTH) });
+    result.push({
+      league,
+      depth: Math.min(depth, LEAGUE_NAV_MAX_DEPTH),
+      label: league.name,
+      mainRound: false,
+    });
     for (const child of children.get(league.id) ?? []) {
       visit(child, depth + 1);
     }
