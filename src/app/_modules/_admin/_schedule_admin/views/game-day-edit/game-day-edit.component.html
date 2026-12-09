@@ -52,6 +52,7 @@
                     class="w-full"
                     type="number"
                     [(ngModel)]="gameday.number"
+                    (ngModelChange)="onNumberChange()"
                     required
                   />
                 </div>
@@ -64,6 +65,7 @@
                     name="stage"
                     data-testid="game-day-stage"
                     [(ngModel)]="gameday.stage"
+                    (ngModelChange)="onStageChange()"
                   >
                     <option [ngValue]="null">
                       {{
@@ -86,6 +88,37 @@
                         | transloco: { number: gameday.number || "N" }
                     }}
                   </p>
+                  @if (sameNumberGameDays.length) {
+                    <div
+                      class="text-xs text-fb-gray-600 mt-1"
+                      data-testid="game-day-stage-siblings"
+                    >
+                      {{
+                        (sameNumberGameDays.length === 1
+                          ? "scheduleAdmin.gameDayEdit.stageSiblingsOne"
+                          : "scheduleAdmin.gameDayEdit.stageSiblingsMany"
+                        ) | transloco: { count: sameNumberGameDays.length }
+                      }}
+                      <ul class="list-disc ml-4">
+                        @for (gd of sameNumberGameDays; track gd.id) {
+                          <li>
+                            {{ gd.date | date: "dd.MM.yyyy" }}
+                            @if (arenaLabel(gd)) {
+                              · {{ arenaLabel(gd) }}
+                            }
+                            ·
+                            {{
+                              gd.stage
+                                ? ("scheduleAdmin.stages." + gd.stage
+                                  | transloco: { number: gd.number })
+                                : ("scheduleAdmin.gameDayEdit.stageEmpty"
+                                  | transloco)
+                            }}
+                          </li>
+                        }
+                      </ul>
+                    </div>
+                  }
                 </div>
                 <div class="font-bold">
                   {{ "scheduleAdmin.gameDayEdit.date" | transloco }}

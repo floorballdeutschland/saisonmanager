@@ -12,7 +12,13 @@ import {
   LeagueService,
   NotificationService,
 } from '@floorball/core';
-import { Arena, Club, GAME_DAY_STAGES, GamedayInput } from '@floorball/types';
+import {
+  Arena,
+  Club,
+  GAME_DAY_STAGES,
+  GamedayInput,
+  GamedayWithGames,
+} from '@floorball/types';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
@@ -26,6 +32,10 @@ import { TranslocoService } from '@jsverse/transloco';
 export class GameDayEditComponent implements OnInit {
   public gameday!: GamedayInput;
   public readonly stages = GAME_DAY_STAGES;
+  /** Alle Spieltage der Liga, für den Hinweis, welche die Phase teilen. */
+  public leagueGameDays: GamedayWithGames[] = [];
+  /** Hat jemand die Phase in diesem Formular selbst gewählt? */
+  private _stageTouched = false;
   public leagueId?: number;
   public editMode = true;
 
@@ -64,6 +74,12 @@ export class GameDayEditComponent implements OnInit {
     this._route.params.subscribe((params) => {
       if (params['leagueId']) {
         this.leagueId = params['leagueId'];
+        this._leagueService.getAdminGameSchedule(params['leagueId']).subscribe({
+          next: (gameDays) => {
+            this.leagueGameDays = gameDays;
+            this._cdr.markForCheck();
+          },
+        });
         this._leagueService
           .getAdminLeagueAdditionalReferences(params['leagueId'])
           .subscribe({
@@ -105,6 +121,39 @@ export class GameDayEditComponent implements OnInit {
         this.newGameday();
       }
     });
+  }
+
+  /**
+   * Die anderen Spieltage der Liga mit derselben Nummer (api#1007): Die Phase
+   * gilt für sie mit, das Formular zeigt sie deshalb an.
+   */
+  public get sameNumberGameDays(): GamedayWithGames[] {
+    const number = Number(this.gameday?.number);
+    if (!number) return [];
+
+    return this.leagueGameDays.filter(
+      (gd) => gd.number === number && gd.id !== this.gameday.id
+    );
+  }
+
+  public arenaLabel(gameDay: GamedayWithGames): string {
+    return gameDay.arena?.schedule_item || gameDay.arena?.name || '';
+  }
+
+  public onStageChange(): void {
+    this._stageTouched = true;
+  }
+
+  /**
+   * Wer nur die Nummer ändert, sortiert den Spieltag in eine bestehende Runde
+   * ein: Hat die neue Nummer eine Phase, übernimmt die Auswahl sie, wie es
+   * die API beim Speichern ohnehin tut. Eine selbst gewählte Phase bleibt.
+   */
+  public onNumberChange(): void {
+    if (this._stageTouched) return;
+
+    const target = this.sameNumberGameDays.find((gd) => gd.stage)?.stage;
+    if (target) this.gameday.stage = target;
   }
 
   public newGameday() {
