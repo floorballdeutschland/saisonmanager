@@ -72,6 +72,15 @@
                       >
                         {{ league.name }} ({{ league.id }})
                       </a>
+                      @if (league.league_group_name) {
+                        <span
+                          class="shrink-0 rounded bg-fb-gray-200 px-2 py-0.5 text-xs text-fb-gray-500"
+                          [title]="
+                            'leagueAdmin.index.groupBadgeTitle' | transloco
+                          "
+                          >{{ league.league_group_name }}</span
+                        >
+                      }
                     </div>
                     <div class="flex items-center mb-4 mt-1 pl-7">
                       <a
@@ -177,7 +186,106 @@
                   {{ "leagueAdmin.index.copyFromPreviousSeason" | transloco }}
                 </button>
               }
+              <button
+                type="button"
+                class="font-bold text-black leading-[17px] text-sm px-5 py-2.5 border bg-white hover:bg-fb-gray-200 border-fb-gray-600 rounded-[5px] cursor-pointer"
+                [attr.aria-expanded]="groupPanelGoId === gameOperation.id"
+                [attr.data-testid]="'league-groups-toggle-' + gameOperation.id"
+                (click)="toggleGroupPanel(gameOperation.id)"
+              >
+                {{ "leagueAdmin.index.groupsButton" | transloco }}
+              </button>
             </div>
+            @if (groupPanelGoId === gameOperation.id) {
+              <!-- Ligagruppen der Navigation (fe#724, api#1012) -->
+              <div
+                class="bg-white mt-[5px] py-[15px] px-[30px]"
+                [attr.data-testid]="'league-groups-panel-' + gameOperation.id"
+              >
+                <div class="uppercase font-bold text-gray-400 text-sm mb-2">
+                  {{ "leagueAdmin.index.groupsTitle" | transloco }}
+                </div>
+                <p class="text-sm text-fb-gray-500 mb-4">
+                  {{ "leagueAdmin.index.groupsHint" | transloco }}
+                </p>
+                @for (
+                  group of gameOperation.league_groups ?? [];
+                  track group.id
+                ) {
+                  <div
+                    class="flex flex-wrap items-center gap-2 mb-2"
+                    [attr.data-testid]="'league-group-row-' + group.id"
+                  >
+                    <input
+                      type="text"
+                      class="flex-1 min-w-[180px]"
+                      maxlength="60"
+                      [attr.aria-label]="
+                        'leagueAdmin.index.groupNameLabel' | transloco
+                      "
+                      [(ngModel)]="groupNames[group.id]"
+                      (keydown.enter)="renameGroup(gameOperation, group)"
+                    />
+                    <span class="text-xs text-fb-gray-500">
+                      {{
+                        "leagueAdmin.index.groupLeagueCount"
+                          | transloco: { count: group.league_count }
+                      }}
+                    </span>
+                    <fb-button
+                      [disabled]="groupBusy || !groupNameChanged(group)"
+                      (handleClick)="renameGroup(gameOperation, group)"
+                    >
+                      {{ "leagueAdmin.index.groupRename" | transloco }}
+                    </fb-button>
+                    <fb-confirmation
+                      [title]="'leagueAdmin.index.groupDeleteTitle' | transloco"
+                      [content]="
+                        'leagueAdmin.index.groupDeleteContent'
+                          | transloco: { name: group.name }
+                      "
+                      [submitButtonTitle]="
+                        'leagueAdmin.index.groupDeleteSubmit' | transloco
+                      "
+                      buttonVariant="error"
+                      (handleSubmit)="deleteGroup(gameOperation, group)"
+                    >
+                      <button
+                        type="button"
+                        [disabled]="groupBusy"
+                        class="font-bold text-white leading-[17px] text-sm px-5 py-2.5 border bg-red-400 hover:bg-fb-gray-200 border-fb-gray-600 rounded-[5px] cursor-pointer disabled:opacity-50"
+                      >
+                        {{ "leagueAdmin.index.groupDelete" | transloco }}
+                      </button>
+                    </fb-confirmation>
+                  </div>
+                } @empty {
+                  <p class="text-sm text-fb-gray-500 mb-4">
+                    {{ "leagueAdmin.index.groupsEmpty" | transloco }}
+                  </p>
+                }
+                <div class="flex flex-wrap items-center gap-2 mt-4">
+                  <input
+                    type="text"
+                    class="flex-1 min-w-[180px]"
+                    maxlength="60"
+                    data-testid="league-group-new-name"
+                    [placeholder]="
+                      'leagueAdmin.index.groupNewPlaceholder' | transloco
+                    "
+                    [(ngModel)]="newGroupName"
+                    (keydown.enter)="createGroup(gameOperation)"
+                  />
+                  <fb-button
+                    variant="success"
+                    [disabled]="groupBusy || !newGroupName.trim()"
+                    (handleClick)="createGroup(gameOperation)"
+                  >
+                    {{ "leagueAdmin.index.groupAdd" | transloco }}
+                  </fb-button>
+                </div>
+              </div>
+            }
             @if (previousSeason && copyPanelGoId === gameOperation.id) {
               <div class="bg-white mt-[5px] py-[15px] px-[30px]">
                 <div class="uppercase font-bold text-gray-400 text-sm mb-5">

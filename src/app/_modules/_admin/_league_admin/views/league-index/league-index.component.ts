@@ -14,6 +14,7 @@ import {
   GameOperation,
   GameOperationWithLeagues,
   League,
+  LeagueGroup,
   Season,
   Team,
 } from '@floorball/types';
@@ -47,6 +48,12 @@ export class LeagueIndexComponent implements OnInit {
   copying = false;
 
   deletingLeagueId: number | null = null;
+
+  // Ligagruppen der Navigation (fe#724, api#1012)
+  groupPanelGoId: number | null = null;
+  groupNames: Record<number, string> = {};
+  newGroupName = '';
+  groupBusy = false;
 
   constructor(
     private _associationService: AssociationService,
@@ -277,5 +284,109 @@ export class LeagueIndexComponent implements OnInit {
           );
         },
       });
+  }
+
+  toggleGroupPanel(goId: number): void {
+    if (this.groupPanelGoId === goId) {
+      this.groupPanelGoId = null;
+      return;
+    }
+    this.groupPanelGoId = goId;
+    this.newGroupName = '';
+    const go = this.goLeagueItems.find((g) => g.id === goId);
+    this.groupNames = {};
+    (go?.league_groups ?? []).forEach(
+      (group) => (this.groupNames[group.id] = group.name)
+    );
+  }
+
+  groupNameChanged(group: LeagueGroup): boolean {
+    const name = (this.groupNames[group.id] ?? '').trim();
+    return name !== '' && name !== group.name;
+  }
+
+  createGroup(go: GameOperationWithLeagues): void {
+    const name = this.newGroupName.trim();
+    if (!name || this.groupBusy) return;
+
+    this.groupBusy = true;
+    this._leagueService.adminCreateLeagueGroup(go.id, name).subscribe({
+      next: (group) => {
+        go.league_groups = this._sortGroups([
+          ...(go.league_groups ?? []),
+          group,
+        ]);
+        this.groupNames[group.id] = group.name;
+        this.newGroupName = '';
+        this.groupBusy = false;
+        this._cdr.markForCheck();
+      },
+      // Die Begründung (z. B. Name schon vergeben) zeigt der ErrorInterceptor.
+      error: () => {
+        this.groupBusy = false;
+        this._cdr.markForCheck();
+      },
+    });
+  }
+
+  renameGroup(go: GameOperationWithLeagues, group: LeagueGroup): void {
+    if (!this.groupNameChanged(group) || this.groupBusy) return;
+
+    this.groupBusy = true;
+    const name = this.groupNames[group.id].trim();
+    this._leagueService
+      .adminRenameLeagueGroup(go.id, group.id, name)
+      .subscribe({
+        next: (updated) => {
+          go.league_groups = this._sortGroups(
+            (go.league_groups ?? []).map((g) =>
+              g.id === updated.id ? updated : g
+            )
+          );
+          this.groupNames[updated.id] = updated.name;
+          go.leagues.forEach((league) => {
+            if (league.league_group_id === updated.id) {
+              league.league_group_name = updated.name;
+            }
+          });
+          this.groupBusy = false;
+          this._cdr.markForCheck();
+        },
+        error: () => {
+          this.groupBusy = false;
+          this._cdr.markForCheck();
+        },
+      });
+  }
+
+  deleteGroup(go: GameOperationWithLeagues, group: LeagueGroup): void {
+    if (this.groupBusy) return;
+
+    this.groupBusy = true;
+    this._leagueService.adminDeleteLeagueGroup(go.id, group.id).subscribe({
+      next: () => {
+        go.league_groups = (go.league_groups ?? []).filter(
+          (g) => g.id !== group.id
+        );
+        delete this.groupNames[group.id];
+        // Die API leert die Zuordnung; die Ligen bleiben, nur ungruppiert.
+        go.leagues.forEach((league) => {
+          if (league.league_group_id === group.id) {
+            league.league_group_id = null;
+            league.league_group_name = null;
+          }
+        });
+        this.groupBusy = false;
+        this._cdr.markForCheck();
+      },
+      error: () => {
+        this.groupBusy = false;
+        this._cdr.markForCheck();
+      },
+    });
+  }
+
+  private _sortGroups(groups: LeagueGroup[]): LeagueGroup[] {
+    return [...groups].sort((a, b) => a.name.localeCompare(b.name, 'de'));
   }
 }

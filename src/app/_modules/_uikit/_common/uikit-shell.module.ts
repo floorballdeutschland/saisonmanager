@@ -6,6 +6,7 @@ import { LogoComponent } from './components/atoms/logo/logo.component';
 import { SidebarComponent } from './components/organisms/sidebar/sidebar.component';
 import { NotificationComponent } from './components/organisms/notification/notification.component';
 import { LeagueNavigationComponent } from './components/organisms/league-navigation/league-navigation.component';
+import { LeagueTreeComponent } from './components/organisms/league-tree/league-tree.component';
 import { FavoritesNavigationComponent } from './components/organisms/favorites-navigation/favorites-navigation.component';
 import { MetanavigationComponent } from './components/organisms/metanavigation/metanavigation.component';
 import { NormalizeLeagueRoutePipe } from './pipes/normalize-league-route.pipe';
@@ -28,6 +29,7 @@ import { NormalizeLeagueRoutePipe } from './pipes/normalize-league-route.pipe';
     SidebarComponent,
     NotificationComponent,
     LeagueNavigationComponent,
+    LeagueTreeComponent,
     FavoritesNavigationComponent,
     MetanavigationComponent,
     NormalizeLeagueRoutePipe,
@@ -38,6 +40,7 @@ import { NormalizeLeagueRoutePipe } from './pipes/normalize-league-route.pipe';
     SidebarComponent,
     NotificationComponent,
     LeagueNavigationComponent,
+    LeagueTreeComponent,
     FavoritesNavigationComponent,
     MetanavigationComponent,
     NormalizeLeagueRoutePipe,

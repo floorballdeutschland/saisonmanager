@@ -61,6 +61,7 @@ registerLocaleData(localeEn);
 export class AppComponent implements OnInit {
   isLoading$!: Observable<boolean>;
   leagues$!: Observable<League[] | null>;
+  selectedLeague$!: Observable<League | null>;
   associations$!: Observable<GameOperation[]>;
   // Nur auf der Startseite UND nur für nicht eingeloggte Besucher sollen die
   // Spielbetriebe im Seitenmenü erscheinen – eingeloggte Nutzer (z.B.
@@ -125,6 +126,7 @@ export class AppComponent implements OnInit {
 
     this.isLoading$ = this._associationService.associationsIsLoading$;
     this.leagues$ = this._leagueService.leagues$;
+    this.selectedLeague$ = this._leagueService.selectedLeague$;
     this.associations$ = this._associationService.associations$;
     this.isHome$ = combineLatest([
       this._router.events.pipe(
