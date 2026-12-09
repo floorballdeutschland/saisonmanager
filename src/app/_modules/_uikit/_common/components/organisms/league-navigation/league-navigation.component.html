@@ -14,22 +14,13 @@
   }
 
   <nav>
+    <!-- Ligagruppen aufklappbar, Folgeligen eingerückt (fe#724). -->
+    <fb-league-tree
+      [leagues]="leagues"
+      [associationPath]="selectedAssociation.path"
+      [selectedLeagueId]="selectedLeagueId"
+    ></fb-league-tree>
     <ul>
-      @for (item of leagues; track item) {
-        <li class="mt-4 mb-4">
-          <a
-            [routerLinkActive]="'!text-black'"
-            [routerLink]="[
-              '/',
-              selectedAssociation.path,
-              item | normalizeLeagueRoute,
-            ]"
-            class="font-bold text-fb-gray-500 hover:text-black text-base"
-            title="{{ item.name }}"
-            >{{ item.name }}</a
-          >
-        </li>
-      }
       <!-- „Heute live": Welche Spiele heute uebertragen werden, ligauebergreifend.
            Steht ueber dem Spielbetriebswechsel, weil es zum Zuschauen gehoert
            und nicht zur Navigation. -->

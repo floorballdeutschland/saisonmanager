@@ -1,4 +1,5 @@
 export * from './league-navigation/league-navigation.component';
+export * from './league-tree/league-tree.component';
 export * from './sidebar/sidebar.component';
 export * from './metanavigation/metanavigation.component';
 export * from './header/header.component';

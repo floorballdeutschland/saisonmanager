@@ -43,6 +43,7 @@
           [selectedAssociation]="selectedAssociation$ | async"
           [seasons]="(seasons$ | async) ?? []"
           [selectedSeasonId]="(selectedSeasonId$ | async) ?? null"
+          [selectedLeagueId]="(selectedLeague$ | async)?.id ?? null"
           (seasonChange)="onSeasonChange($event)"
           class="hidden lg:block"
         ></fb-league-navigation>

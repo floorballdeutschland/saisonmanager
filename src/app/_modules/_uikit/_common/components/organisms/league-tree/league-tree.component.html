@@ -1,0 +1,67 @@
+<ng-template #leagueLink let-entry let-inGroup="inGroup">
+  <li
+    [class.my-4]="!inGroup"
+    [class.my-2]="inGroup"
+    [class.pl-4]="entry.depth === 1"
+    [class.pl-8]="entry.depth >= 2"
+    [attr.data-testid]="'league-nav-league-' + entry.league.id"
+  >
+    <a
+      [routerLinkActive]="'!text-black'"
+      [routerLink]="['/', associationPath, entry.league | normalizeLeagueRoute]"
+      class="font-bold text-fb-gray-500 hover:text-black"
+      [class.text-base]="entry.depth === 0"
+      [class.text-sm]="entry.depth > 0"
+      title="{{ entry.league.name }}"
+      (click)="leagueClick.emit(entry.league)"
+      >{{ entry.league.name }}</a
+    >
+  </li>
+</ng-template>
+
+<ul>
+  @for (item of items; track $index) {
+    @if (item.kind === "group") {
+      <li class="mt-4 mb-4" [attr.data-testid]="'league-nav-group-' + item.id">
+        <button
+          type="button"
+          class="flex w-full items-center justify-between gap-2 text-left font-bold text-base hover:text-black"
+          [class.text-black]="containsSelected(item)"
+          [class.text-fb-gray-500]="!containsSelected(item)"
+          [attr.aria-expanded]="isOpen(item.id)"
+          [attr.aria-controls]="'league-nav-group-list-' + item.id"
+          (click)="toggle(item.id)"
+        >
+          <span>{{ item.name }}</span>
+          <span
+            aria-hidden="true"
+            class="inline-block text-xs transition-transform"
+            [class.rotate-90]="isOpen(item.id)"
+            >▶</span
+          >
+        </button>
+        @if (isOpen(item.id)) {
+          <ul
+            [id]="'league-nav-group-list-' + item.id"
+            class="border-l-2 border-fb-gray-600 pl-3 mt-1"
+          >
+            @for (entry of item.entries; track entry.league.id) {
+              <ng-container
+                *ngTemplateOutlet="
+                  leagueLink;
+                  context: { $implicit: entry, inGroup: true }
+                "
+              ></ng-container>
+            }
+          </ul>
+        }
+      </li>
+    } @else {
+      @for (entry of item.entries; track entry.league.id) {
+        <ng-container
+          *ngTemplateOutlet="leagueLink; context: { $implicit: entry }"
+        ></ng-container>
+      }
+    }
+  }
+</ul>

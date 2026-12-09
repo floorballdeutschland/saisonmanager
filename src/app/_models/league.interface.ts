@@ -49,6 +49,12 @@ export interface League {
   league_id_preround?: number | null;
   /** Alle Vorrunden-Ligen, aus denen die Tabelle übernimmt (z. B. Staffel A und B). */
   league_ids_preround?: number[];
+  /**
+   * Gruppe in der Navigation (api#1012, fe#724), z. B. „1. FBL Herren“ oder
+   * „Trophys“. Reine Darstellung, unabhängig vom Modus; null = ungruppiert.
+   */
+  league_group_id?: number | null;
+  league_group_name?: string | null;
   has_preround: boolean;
   preround_point_modus?: string | null;
   /**
@@ -122,3 +128,12 @@ export interface LeagueWithTeams extends League {
 }
 
 export type PreroundTransferScope = 'points' | 'goals' | 'full';
+
+/** Ligagruppe eines Spielbetriebs (api#1012), wie die Verwaltung sie pflegt. */
+export interface LeagueGroup {
+  id: number;
+  game_operation_id: number;
+  name: string;
+  /** Ligen aller Saisons in dieser Gruppe. */
+  league_count: number;
+}

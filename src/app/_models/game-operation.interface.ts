@@ -1,5 +1,5 @@
 import { Club } from './club.interface';
-import { League } from './league.interface';
+import { League, LeagueGroup } from './league.interface';
 
 export interface GameOperation {
   id: number;
@@ -56,6 +56,8 @@ export interface GameOperationDependencies {
 
 export interface GameOperationWithLeagues extends GameOperation {
   leagues: League[];
+  /** Ligagruppen des Spielbetriebs (api#1012). */
+  league_groups?: LeagueGroup[];
 }
 
 // Gruppe der Vereinsverwaltung: ein Landesverband mit seinen Vereinen.

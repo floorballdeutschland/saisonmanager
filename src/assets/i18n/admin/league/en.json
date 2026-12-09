@@ -25,7 +25,21 @@
     "copyNoTeams": "This league has no teams.",
     "copyTeamsHint": "If none are selected, only the league is copied. Copied teams are created unconfirmed; please review team manager assignments as well as promoted and relegated teams manually afterwards.",
     "copySubmit": "Copy",
-    "copyCancel": "Cancel"
+    "copyCancel": "Cancel",
+    "groupBadgeTitle": "Group in the navigation",
+    "groupsButton": "League groups",
+    "groupsTitle": "League groups in the navigation",
+    "groupsHint": "Groups combine leagues in the sidebar, e.g. \"1. FBL Men\" (main round and playoffs), \"Trophies\" or \"German Championships\". They apply to all seasons of this game operation. Leagues are assigned in the league form; a group is placed where its first league is.",
+    "groupNameLabel": "Group name",
+    "groupLeagueCount": "{{ count }} league(s), all seasons",
+    "groupRename": "Rename",
+    "groupDeleteTitle": "Delete league group",
+    "groupDeleteContent": "Delete the group {{ name }}? Its leagues are kept and appear without a group in the navigation.",
+    "groupDeleteSubmit": "Delete group",
+    "groupDelete": "Delete",
+    "groupsEmpty": "No league group yet. Without groups the league list stays flat.",
+    "groupNewPlaceholder": "New group, e.g. Trophies",
+    "groupAdd": "Add group"
   },
   "edit": {
     "tabs": {
@@ -197,7 +211,10 @@
     "logoTransparencyHint": "Ideally upload a cut-out image, i.e. a PNG with a transparent background. The logo will also appear on dark backgrounds, for example in livestream overlays.",
     "logoBuliOnly": "The mark of a national league is maintained by Floorball Deutschland.",
     "removingLogo": "Removing…",
-    "removeLogo": "Remove logo"
+    "removeLogo": "Remove logo",
+    "leagueGroup": "Group in the navigation",
+    "leagueGroupNone": "no group",
+    "leagueGroupHint": "Display only; groups are managed in the league list under \"League groups\"."
   },
   "notifications": {
     "orderSaved": "Order saved.",
