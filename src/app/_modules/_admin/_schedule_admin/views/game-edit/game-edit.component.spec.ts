@@ -787,4 +787,52 @@ describe('GameEditComponent', () => {
       expect(warnings).toHaveBeenCalledWith([]);
     });
   });
+
+  // „ohne Gruppe" kam als Text "null" in der API an und erschien als
+  // „Gruppe NULL" (api#1044). Die Auswahl muss echtes null liefern.
+  describe('Gruppenauswahl', () => {
+    const groupSelect = (): HTMLSelectElement => {
+      const selects: HTMLSelectElement[] = Array.from(
+        fixture.nativeElement.querySelectorAll('select')
+      );
+      return selects.find((s) =>
+        Array.from(s.options).some((o) =>
+          o.textContent?.includes('withoutGroup')
+        )
+      ) as HTMLSelectElement;
+    };
+
+    beforeEach(async () => {
+      component.hasGameDependencies = true;
+      component.game.group_identifier = 'group_a';
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    });
+
+    it('liefert für „ohne Gruppe" null statt des Textes "null"', () => {
+      const select = groupSelect();
+      expect(select).toBeTruthy();
+      const index = Array.from(select.options).findIndex((o) =>
+        o.textContent?.includes('withoutGroup')
+      );
+
+      select.selectedIndex = index;
+      select.dispatchEvent(new Event('change'));
+
+      expect(component.game.group_identifier).toBeNull();
+    });
+
+    it('liefert für eine Gruppe deren Kennung', () => {
+      const select = groupSelect();
+      const index = Array.from(select.options).findIndex((o) =>
+        o.textContent?.includes('groupB')
+      );
+
+      select.selectedIndex = index;
+      select.dispatchEvent(new Event('change'));
+
+      expect(component.game.group_identifier).toBe('group_b');
+    });
+  });
 });
