@@ -5,7 +5,10 @@ import {
 } from '@angular/common/http/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { getTranslocoTestingModule } from '@floorball/core';
+import {
+  getTranslocoTestingModule,
+  NotificationService,
+} from '@floorball/core';
 import { LeagueIndexComponent } from './league-index.component';
 
 describe('LeagueIndexComponent', () => {
@@ -72,6 +75,26 @@ describe('LeagueIndexComponent', () => {
       99,
       'bearbeiten',
     ]);
+  });
+
+  // Altkürzel über 8 Zeichen übernimmt die API nicht und meldet sie. Der
+  // Hinweis muss den Wechsel in die Bearbeitungsansicht überstehen.
+  it('zeigt Hinweise der Kopie zu nicht übernommenen Kürzeln', () => {
+    const fixture = TestBed.createComponent(LeagueIndexComponent);
+    const component = fixture.componentInstance;
+    const httpMock = TestBed.inject(HttpTestingController);
+    spyOn(TestBed.inject(Router), 'navigate');
+    const warnings = spyOn(TestBed.inject(NotificationService), 'saveWarnings');
+
+    component.copySourceLeagueId = 5;
+    component.copySelectedTeamIds = new Set([11]);
+    component.submitCopy();
+
+    httpMock
+      .expectOne((r) => r.url.endsWith('admin/leagues/5/copy.json'))
+      .flush({ id: 99, warnings: ['Kürzel zu lang'] });
+
+    expect(warnings).toHaveBeenCalledWith(['Kürzel zu lang']);
   });
 
   it('deletes a league and removes it from the local list only', () => {
