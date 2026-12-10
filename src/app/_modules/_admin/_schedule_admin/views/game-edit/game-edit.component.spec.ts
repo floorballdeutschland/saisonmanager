@@ -354,16 +354,35 @@ describe('GameEditComponent', () => {
       expect(q('[data-testid="game-menu-move"]')).toBeNull();
     });
 
-    it('zeigt bei begonnenen Spielen nur die Wertung', () => {
+    // fe#734: Gruppe und Serienangaben lassen sich nach dem Anpfiff noch
+    // nachtragen, der Bereich muss sich also auch dann öffnen lassen.
+    it('zeigt bei begonnenen Spielen Wertung und Playoff-Angaben', () => {
       showExisting({ started: true });
       openMenu();
 
       expect(q('[data-testid="game-menu-delete"]')).toBeNull();
-      expect(q('[data-testid="game-menu-playoff"]')).toBeNull();
+      expect(q('[data-testid="game-menu-playoff"]')).not.toBeNull();
       expect(q('[data-testid="game-menu-move"]')).toBeNull();
       expect(q('[data-testid="game-menu"]')!.textContent).toContain(
         'scheduleAdmin.gameEdit.forfaitHome'
       );
+    });
+
+    it('blendet die Playoff-Angaben begonnener Spiele nur aus, ohne zu leeren', () => {
+      showExisting({
+        started: true,
+        group_identifier: 'group_a',
+        home_team_filling_rule: 'game_winner',
+        home_team_filling_parameter: 3,
+      } as Partial<Game>);
+      expect(component.hasGameDependencies).toBe(true);
+
+      component.toggleGameDependencies();
+
+      expect(component.hasGameDependencies).toBe(false);
+      expect(component.game.group_identifier).toBe('group_a');
+      expect(component.game.home_team_filling_rule).toBe('game_winner');
+      expect(component.hasChanges()).toBe(false);
     });
   });
 
@@ -628,6 +647,19 @@ describe('GameEditComponent', () => {
         expect(component.canSave).toBe(true);
       });
 
+      it('bietet Speichern an, wenn sich nur die Gruppe ändert', () => {
+        component.game.group_identifier = 'group_b';
+
+        expect(component.canSave).toBe(true);
+      });
+
+      it('bietet kein Speichern an, wenn sich die Autobelegung ändert', () => {
+        component.game.home_team_filling_rule = 'game_winner';
+
+        expect(component.hasChanges()).toBe(true);
+        expect(component.canSave).toBe(false);
+      });
+
       it('bietet kein Speichern an, wenn sich noch etwas anderes ändert', () => {
         component.game.decides_place = 1;
         component.game.game_number = '13';
@@ -680,6 +712,22 @@ describe('GameEditComponent', () => {
         });
         expect(component.existingGame?.series_title).toBe('Halbfinale');
         expect(component.existingGame?.series_number).toBe('1');
+        expect(component.hasChanges()).toBe(false);
+      });
+
+      it('schickt nur die geänderte Gruppe, „ohne Gruppe“ als null', () => {
+        const gameService = TestBed.inject(GameService);
+        const single = spyOn(
+          gameService,
+          'updateGameAfterKickoff'
+        ).and.returnValue(of({ success: true }));
+        component.existingGame!.group_identifier = 'group_a';
+        component.resetGame();
+        component.game.group_identifier = 'null';
+
+        component.updateGame();
+
+        expect(single).toHaveBeenCalledOnceWith(7, { group_identifier: null });
         expect(component.hasChanges()).toBe(false);
       });
 

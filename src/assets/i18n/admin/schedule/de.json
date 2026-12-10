@@ -104,11 +104,14 @@
     "groupD": "Gruppe D",
     "seriesTitleLabel": "Serien-Titel",
     "seriesTitlePlaceholder": "(z.B. Finale, Halbfinale, Spiel um Platz 3)",
-    "seriesNumberLabel": "Nummer in Serie",
+    "seriesTitleHint": "Runde, z. B. Viertelfinale. Alle Spiele einer Best-of-Serie brauchen denselben Titel und dieselbe Nummer der Serie.",
+    "seriesNumberLabel": "Nummer der Serie",
+    "seriesNumberHint": "Unterscheidet parallele Serien derselben Runde, z. B. 1 für „Viertelfinale 1“. Welches Spiel der Serie es ist, zählt das System selbst.",
     "decidesPlaceLabel": "Entscheidet Platz",
     "decidesPlacePlaceholder": "(z.B. 1 beim Finale, 3 beim Spiel um Platz 3)",
     "decidesPlaceSuggestion": "Vorschlag übernehmen: Platz {{place}}",
     "decidesPlaceHint": "Sieger erhält diesen Platz, Verlierer den nächsten. Leer bei Halbfinale o. Ä.",
+    "fillingAfterKickoffHint": "Die Autobelegung trägt die Teams nur vor dem Anpfiff ein und lässt sich danach nicht mehr ändern.",
     "seriesNumberPlaceholder": "(z.B. \"1\" für \"Halbfinale 1\")",
     "homeFillingLabel": "Autobelegung Heimteam",
     "guestFillingLabel": "Autobelegung Gastteam",
@@ -143,6 +146,7 @@
     "titleMoveGameDay": "Spieltag wechseln",
     "titleMoreActions": "Weitere Aktionen",
     "removePlayoff": "Playoff-Abhängigkeiten / Gruppe entfernen",
+    "hidePlayoff": "Playoff-Abhängigkeiten / Gruppe ausblenden",
     "cancelMoveGameDay": "Spieltag doch nicht wechseln"
   },
   "importGameDays": {

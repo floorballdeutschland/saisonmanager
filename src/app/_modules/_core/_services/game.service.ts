@@ -163,6 +163,7 @@ export interface GameSchedulingConflict {
 /** Felder, die sich auch nach dem Anpfiff noch ändern lassen. */
 export interface GameAfterKickoffAttrs {
   decides_place?: number | null;
+  group_identifier?: string | null;
   series_title?: string | null;
   series_number?: string | null;
 }
@@ -234,7 +235,8 @@ export class GameService {
   }
 
   // Teil-Update für angepfiffene Spiele: nur „Entscheidet Platz" (api#998)
-  // sowie Serien-Titel und -Nummer (fe#734), nur die übergebenen Felder.
+  // sowie Gruppe, Serien-Titel und Nummer der Serie (fe#734), nur die
+  // übergebenen Felder.
   // `decides_place: null` heißt: entscheidet keinen Platz.
   public updateGameAfterKickoff(gameId: number, attrs: GameAfterKickoffAttrs) {
     const path = environment.apiURL + 'games/' + gameId + '.json';
