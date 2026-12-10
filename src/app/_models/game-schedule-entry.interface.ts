@@ -1,6 +1,11 @@
-import { GameResult, PeriodTitles, Referee } from './game.interface';
+import {
+  GameResult,
+  GameSeriesInfo,
+  PeriodTitles,
+  Referee,
+} from './game.interface';
 
-export interface GameScheduleEntry {
+export interface GameScheduleEntry extends GameSeriesInfo {
   game_id: number;
   game_number: number;
   game_day: number;

@@ -17,7 +17,7 @@
       }
 
       <div class="flex flex-row xl:flex-col gap-[10px]">
-        <p class="xl:flex-1">
+        <p class="xl:flex-1" [class.line-through]="match.series_game_obsolete">
           @if (match.notice_type | gameNoticeVisibility: "date") {
             {{ match.date | date }}
           }
@@ -70,6 +70,19 @@
     <div
       class="text-center font-bold tracking-widest order-4 row-span-2 md:row-span-1"
     >
+      @if (match.series_game_obsolete && !match.notice_type) {
+        <div
+          class="absolute tracking-[0.5px] w-[150px] md:w-[170px] top-1/2 right-0 md:right-auto md:left-1/2 md:-translate-x-1/2 -translate-y-1/2 px-2 py-1.5 rounded border border-fb-gray-400 bg-fb-gray-200 text-fb-gray-100"
+        >
+          <div class="uppercase text-[13px] leading-none whitespace-nowrap">
+            Entfällt
+          </div>
+          <div class="text-[10px] font-medium leading-none mt-1">
+            Serie entschieden
+          </div>
+        </div>
+      }
+
       @if (match.notice_type) {
         <div
           class="absolute drop-shadow-lg tracking-[0.5px] w-[150px] md:w-[170px] top-1/2 right-0 md:right-auto md:left-1/2 md:-translate-x-1/2 -translate-y-1/2 px-2 py-1.5 rounded border border-red-500 bg-red-200"
@@ -86,7 +99,9 @@
       }
 
       @if (
-        !match.started && (match.notice_type | gameNoticeVisibility: "time")
+        !match.started &&
+        !match.series_game_obsolete &&
+        (match.notice_type | gameNoticeVisibility: "time")
       ) {
         @if (match.time && !match.result) {
           <p class="text-base whitespace-nowrap">{{ match.time }} Uhr</p>
@@ -175,6 +190,13 @@
           class="hidden md:block text-right text-sm text-fb-gray-400 font-bold"
         >
           Viertelfinale {{ currentIndex }}
+        </div>
+      }
+      @if (seriesLabel) {
+        <div
+          class="hidden md:block text-right text-sm text-fb-gray-400 font-bold"
+        >
+          {{ seriesLabel }}
         </div>
       }
       @if (match.game_number) {
