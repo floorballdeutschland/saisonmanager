@@ -160,6 +160,13 @@ export interface GameSchedulingConflict {
   league_name: string;
 }
 
+/** Felder, die sich auch nach dem Anpfiff noch ändern lassen. */
+export interface GameAfterKickoffAttrs {
+  decides_place?: number | null;
+  series_title?: string | null;
+  series_number?: string | null;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -226,11 +233,12 @@ export class GameService {
     });
   }
 
-  // Nur „Entscheidet Platz" (api#998), auch bei angepfiffenen Spielen.
-  // `null` heißt: entscheidet keinen Platz.
-  public updateGameDecidesPlace(gameId: number, place: number | null) {
+  // Teil-Update für angepfiffene Spiele: nur „Entscheidet Platz" (api#998)
+  // sowie Serien-Titel und -Nummer (fe#734), nur die übergebenen Felder.
+  // `decides_place: null` heißt: entscheidet keinen Platz.
+  public updateGameAfterKickoff(gameId: number, attrs: GameAfterKickoffAttrs) {
     const path = environment.apiURL + 'games/' + gameId + '.json';
-    return this.http.put<{ success: boolean }>(path, { decides_place: place });
+    return this.http.put<{ success: boolean }>(path, attrs);
   }
 
   public deleteGame(game: GameInput) {

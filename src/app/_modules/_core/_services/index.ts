@@ -4,6 +4,7 @@ export { MetaService } from './meta.service';
 export { GameService } from './game.service';
 export { GameShotService } from './game-shot.service';
 export type {
+  GameAfterKickoffAttrs,
   GameSchedulingConflict,
   SecretaryLicenseList,
   SecretaryPayload,

@@ -594,8 +594,9 @@ describe('GameEditComponent', () => {
       expect(update.calls.mostRecent().args[0].decides_place).toBeNull();
     });
 
-    // Gespielte Spiele: Nur „Entscheidet Platz" lässt sich noch speichern, und
-    // nur dieses Feld geht an die API (Fachtest Staging, Liga 2001).
+    // Gespielte Spiele: Nur „Entscheidet Platz" (Fachtest Staging, Liga 2001)
+    // sowie Serien-Titel und -Nummer (fe#734) lassen sich noch speichern, und
+    // nur diese Felder gehen an die API.
     describe('bei angepfiffenen Spielen', () => {
       beforeEach(() => {
         component.existingGame = {
@@ -603,7 +604,9 @@ describe('GameEditComponent', () => {
           started: true,
           ended: true,
           game_day_id: 0,
+          game_number: '12',
           series_title: 'Finale',
+          series_number: null,
           decides_place: null,
         } as unknown as typeof component.existingGame;
         component.gameDayId = 0;
@@ -618,16 +621,24 @@ describe('GameEditComponent', () => {
         expect(component.canSave).toBe(true);
       });
 
+      it('bietet Speichern an, wenn sich nur die Serienangaben ändern', () => {
+        component.game.series_title = 'Halbfinale';
+        component.game.series_number = '1';
+
+        expect(component.canSave).toBe(true);
+      });
+
       it('bietet kein Speichern an, wenn sich noch etwas anderes ändert', () => {
         component.game.decides_place = 1;
-        component.game.series_title = 'Endspiel';
+        component.game.game_number = '13';
 
         expect(component.hasChanges()).toBe(true);
         expect(component.canSave).toBe(false);
       });
 
-      it('wertet ein geleertes Feld nicht als Änderung', () => {
+      it('wertet geleerte Felder nicht als Änderung', () => {
         component.game.decides_place = '' as unknown as number;
+        component.game.series_number = '  ';
 
         expect(component.hasChanges()).toBe(false);
       });
@@ -636,7 +647,7 @@ describe('GameEditComponent', () => {
         const gameService = TestBed.inject(GameService);
         const single = spyOn(
           gameService,
-          'updateGameDecidesPlace'
+          'updateGameAfterKickoff'
         ).and.returnValue(of({ success: true }));
         const full = spyOn(gameService, 'updateGame');
         component.game.decides_place = '3' as unknown as number;
@@ -644,18 +655,40 @@ describe('GameEditComponent', () => {
         component.updateGame();
 
         expect(full).not.toHaveBeenCalled();
-        expect(single).toHaveBeenCalledOnceWith(7, 3);
+        expect(single).toHaveBeenCalledOnceWith(7, { decides_place: 3 });
         expect(component.existingGame?.decides_place).toBe(3);
         expect(component.game.decides_place).toBe(3);
         expect(component.hasChanges()).toBe(false);
       });
 
+      it('schickt nur die geänderten Serienangaben, ohne Leerzeichen', () => {
+        const gameService = TestBed.inject(GameService);
+        const single = spyOn(
+          gameService,
+          'updateGameAfterKickoff'
+        ).and.returnValue(of({ success: true }));
+        const full = spyOn(gameService, 'updateGame');
+        component.game.series_title = ' Halbfinale ';
+        component.game.series_number = '1';
+
+        component.updateGame();
+
+        expect(full).not.toHaveBeenCalled();
+        expect(single).toHaveBeenCalledOnceWith(7, {
+          series_title: 'Halbfinale',
+          series_number: '1',
+        });
+        expect(component.existingGame?.series_title).toBe('Halbfinale');
+        expect(component.existingGame?.series_number).toBe('1');
+        expect(component.hasChanges()).toBe(false);
+      });
+
       it('speichert nichts, wenn sich noch etwas anderes geändert hat', () => {
         const gameService = TestBed.inject(GameService);
-        const single = spyOn(gameService, 'updateGameDecidesPlace');
+        const single = spyOn(gameService, 'updateGameAfterKickoff');
         const full = spyOn(gameService, 'updateGame');
-        component.game.decides_place = 1;
-        component.game.series_title = 'Endspiel';
+        component.game.series_title = 'Halbfinale';
+        component.game.game_number = '13';
 
         component.updateGame();
 
