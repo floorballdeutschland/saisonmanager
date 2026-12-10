@@ -2759,6 +2759,31 @@
                 Fußnote, ebenso ein Hinweis, wenn Direktbegegnungen aus der
                 Hinrunde eingerechnet sind.
               </p>
+              <div class="proc-h">Playoff-Serien</div>
+              <p class="proc-text">
+                In Ligen mit dem Ligamodus „Playoffs/Playdowns“ steht jede
+                <strong>Best-of-Serie</strong> im Reiter ihres Spieltags als
+                eigener Block: oben Serien-Titel und „Best of 3“ (bzw. 5 oder
+                7), die beiden Teams und der Stand der Serie, darunter ihre
+                Spiele. Ist die Serie entschieden, steht dort „Serie
+                entschieden“ und das unterlegene Team ist grau, sonst „Stand der
+                Serie“. Spiele ohne Serie folgen gesammelt unter „Weitere
+                Spiele“. Für den Stand zählen nur beendete oder kampflos
+                gewertete Spiele mit einem Sieger; laufende Spiele und
+                Unentschieden zählen nicht. Die Spielseite nennt zusätzlich etwa
+                „Halbfinale 1 · Spiel 2 von 3“ mit dem Stand aus Sicht des
+                Heimteams.
+              </p>
+              <p class="proc-text">
+                Spiele einer entschiedenen Serie, die nicht mehr nötig sind,
+                bleiben im Spielplan stehen und sind als
+                <strong>„Entfällt“</strong> gekennzeichnet: Datum
+                durchgestrichen, ohne Uhrzeit und Halle. In der Leiste der
+                nächsten Spiele auf der Ligaseite, bei den kommenden Spielen der
+                Team-Seite und in der Liste der nächsten Spiele im Overlay
+                fehlen sie. In den Kalender-Abos stehen sie als abgesagt, mit
+                „Entfällt (Serie entschieden)“ vorn im Titel.
+              </p>
               <div class="note">
                 Ergebnisse laufender Spiele werden für Ticker-Partner ohne
                 Echtzeit-Freigabe ausgeblendet. Öffentliche Ansichten sind zur
@@ -5177,7 +5202,11 @@
                   <strong>Serien-Titel</strong> (etwa „Viertelfinale") und
                   <strong>Nummer in Serie</strong>. Die Nummer bezeichnet die
                   parallele Paarung innerhalb der Runde. Die Liga-Vorlage
-                  enthält dafür ein eigenes Beispielblatt.
+                  enthält dafür ein eigenes Beispielblatt. Für Best-of-Serien
+                  brauchen <strong>alle Spiele einer Serie</strong> denselben
+                  Titel und dieselbe Nummer, sonst erkennt der Saisonmanager die
+                  Serie nicht (siehe „Playoff-Serien“ unter Spielbetrieb &amp;
+                  Saison).
                 </dd>
                 <dt>Wiederholbar</dt>
                 <dd>Beliebig oft, bis das erste Spiel begonnen hat.</dd>
@@ -5651,6 +5680,107 @@
                 <strong>alle</strong> Gruppenspiele abgeschlossen sind, damit
                 niemand aus einer noch unfertigen Tabelle eingesetzt wird.
               </p>
+              <div class="roles-inline">
+                <span class="rb admin">Admin</span>
+                <span class="rb sbk">SBK</span>
+              </div>
+            </div>
+          </details>
+
+          <!-- Playoff-Serien -->
+          <details class="proc">
+            <summary>
+              <span class="proc-icon">🔁</span>
+              <div>
+                <div class="proc-title">Playoff-Serien (Best of)</div>
+                <div class="proc-sub">
+                  Serien erkennen, Stand und entfallende Spiele
+                </div>
+              </div>
+              <span class="proc-chev">▾</span>
+            </summary>
+            <div class="proc-body">
+              <p class="proc-text">
+                Eine Best-of-Serie erkennt der Saisonmanager selbst, einen
+                eigenen Schalter gibt es nicht. Wie sie öffentlich erscheint,
+                steht unter „Spielplan, Tabelle &amp; Scorer“. Dafür muss
+                Folgendes zusammenkommen:
+              </p>
+              <dl class="kv">
+                <dt>Liga</dt>
+                <dd>Ligamodus „Playoffs/Playdowns“.</dd>
+                <dt>Spiele</dt>
+                <dd>
+                  Dieselben zwei Teams, derselbe
+                  <strong>Serien-Titel</strong> und dieselbe
+                  <strong>Nummer in Serie</strong> an jedem Spiel der Serie.
+                  Groß- und Kleinschreibung spielen keine Rolle. Die Nummer
+                  trennt parallele Serien derselben Runde, etwa „Halbfinale 1“
+                  und „Halbfinale 2“.
+                </dd>
+                <dt>Anzahl</dt>
+                <dd>
+                  Ungerade und mindestens drei Spiele: Best of 3, 5 oder 7. Bei
+                  gerader Anzahl entsteht keine Serie.
+                </dd>
+              </dl>
+              <p class="proc-text">
+                Titel und Nummer kommen über den Spielplan-Import oder werden in
+                der Spielplanverwaltung am einzelnen Spiel eingetragen, auch
+                noch <strong>nach dem Anpfiff</strong>. Bei begonnenen Spielen
+                lassen sich dort nur noch „Entscheidet Platz“, Serien-Titel und
+                Nummer in Serie ändern.
+              </p>
+              <p class="proc-text">
+                Ist eine Serie entschieden, werden die übrigen Spiele nicht
+                gelöscht, sondern nur als „Entfällt“ gekennzeichnet. Das ergibt
+                sich bei jedem Aufruf aus den Ergebnissen: Wird ein Ergebnis
+                korrigiert und die Serie ist wieder offen, gelten die Spiele
+                wieder als normale Spiele.
+              </p>
+              <div class="proc-h">
+                Was ein entfallendes Spiel nicht mehr auslöst
+              </div>
+              <p class="proc-text">
+                Ein entfallendes Spiel findet nicht statt. Der Saisonmanager
+                behandelt es deshalb nicht mehr wie ein offenes Spiel:
+              </p>
+              <dl class="kv">
+                <dt>Mails</dt>
+                <dd>
+                  Keine Erinnerung an den Coach zum Beobachtungsbogen und keine
+                  Lizenzliste an Schiedsrichter und Coach. Die Scan-Erinnerung
+                  und die Mail „Schiedsrichter stehen fest“ an den Ausrichter
+                  warten nicht auf das Spiel und führen es nicht auf.
+                </dd>
+                <dt>Listen</dt>
+                <dd>
+                  Das Spiel fehlt in der Spielberichts-Übersicht der SBK und in
+                  der Spielauswahl des Coachs. Unter „Meine Spieltage“ von
+                  Schiedsrichtern und Gastmannschaften fehlt ein Spieltag, an
+                  dem man nur entfallende Spiele hat; sonst richtet sich der
+                  Zeitpunkt der Bestätigung nur nach den stattfindenden Spielen.
+                </dd>
+                <dt>Zugänge</dt>
+                <dd>
+                  Ein Spieltag nur mit entfallenden Spielen bekommt keinen
+                  Sekretariatscode. Die Sekretariatsseite zeigt das Spiel nicht,
+                  und der Code erlaubt dafür keine Eingaben. Im Overlay steht es
+                  nicht in der Spielauswahl und wird nicht vorgewählt; ein Team,
+                  das nur dieses Spiel hat, bekommt keinen Lese-Link.
+                </dd>
+                <dt>Ansetzung</dt>
+                <dd>
+                  In der Liste des Ansetzers bleibt das Spiel stehen, damit sich
+                  eine schon veröffentlichte Ansetzung zurücknehmen lässt.
+                  Angesetzte Schiedsrichter werden nicht eigens benachrichtigt.
+                  Wer sie offiziell abmelden will, sagt das Spiel wie bisher ab.
+                </dd>
+              </dl>
+              <div class="note">
+                Ohne Serien-Titel gibt es keine Serie. Playoff-Spiele älterer
+                Saisons ohne diese Angaben erscheinen weiter als normale Liste.
+              </div>
               <div class="roles-inline">
                 <span class="rb admin">Admin</span>
                 <span class="rb sbk">SBK</span>
