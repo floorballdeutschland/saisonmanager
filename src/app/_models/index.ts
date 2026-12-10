@@ -85,6 +85,7 @@ export { GameFields } from './game-fields.interface';
 export { Gameday } from './gameday.interface';
 export { Arena } from './arena.interface';
 export * from './user.interface';
+export * from './save-response.interface';
 export * from './user-notification.interface';
 export * from './league.interface';
 export * from './normalized-event.interface';
