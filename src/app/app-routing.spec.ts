@@ -176,6 +176,11 @@ describe('App-Routing', () => {
       afterEach(() => (config.onUnhandledError = previousHandler));
 
       it('überlässt /gibtsnicht dem Spielbetriebs-Host', async () => {
+        // Das Host-Modul vorab laden: Läuft dieser Test (zufällige
+        // Reihenfolge) vor allen anderen, die es laden, kostet der dynamische
+        // Import auf der CI mehr Zeit, als die Schleife unten früher wartete
+        // (50 Runden). Dann fehlte der zweite Abruf, „Expected 0 to be 1“.
+        await moduleNameOf(routes.length - 2);
         TestBed.inject(AssociationService);
         httpMock
           .expectOne(initRequest)
@@ -184,9 +189,12 @@ describe('App-Routing', () => {
         // Nach dem Fehler hält shareReplay nichts vor, die Prüfung stellt einen
         // neuen Request. Auch der scheitert.
         const leaf = await recognizedLeaf('/gibtsnicht', async () => {
+          // Nach Zeit statt nach Runden warten, mit Luft bis zum
+          // Jasmine-Timeout von 5 s.
           let retry = httpMock.match(initRequest);
-          for (let i = 0; retry.length === 0 && i < 50; i++) {
-            await new Promise((resolve) => setTimeout(resolve));
+          const deadline = Date.now() + 3000;
+          while (retry.length === 0 && Date.now() < deadline) {
+            await new Promise((resolve) => setTimeout(resolve, 10));
             retry = httpMock.match(initRequest);
           }
           expect(retry.length).toBe(1);
