@@ -536,19 +536,19 @@
           [(ngModel)]="game.group_identifier"
           [ngModelOptions]="{ standalone: true }"
         >
-          <option [value]="null">
+          <option [ngValue]="null">
             {{ "scheduleAdmin.gameEdit.withoutGroup" | transloco }}
           </option>
-          <option [value]="'group_a'">
+          <option [ngValue]="'group_a'">
             {{ "scheduleAdmin.gameEdit.groupA" | transloco }}
           </option>
-          <option [value]="'group_b'">
+          <option [ngValue]="'group_b'">
             {{ "scheduleAdmin.gameEdit.groupB" | transloco }}
           </option>
-          <option [value]="'group_c'">
+          <option [ngValue]="'group_c'">
             {{ "scheduleAdmin.gameEdit.groupC" | transloco }}
           </option>
-          <option [value]="'group_d'">
+          <option [ngValue]="'group_d'">
             {{ "scheduleAdmin.gameEdit.groupD" | transloco }}
           </option>
         </select>
