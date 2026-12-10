@@ -22,10 +22,10 @@
   </div>
   <div class="container mx-auto px-4 lg:px-8">
     @if (matches$ | async; as matches) {
-      <fb-match-encounter-list
+      <fb-match-series-list
         [matches]="matches"
         [baseRoute]="['./']"
-      ></fb-match-encounter-list>
+      ></fb-match-series-list>
     }
   </div>
 }
