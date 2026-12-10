@@ -316,15 +316,19 @@ export class GameEditComponent implements OnInit, OnChanges {
     return (
       this._otherFieldsChanged() ||
       this._decidesPlaceChanged() ||
+      this._groupChanged() ||
       this._seriesChanged()
     );
   }
 
   // Speichern ist bei angepfiffenen Spielen gesperrt: Anpfiff, Teams und
-  // Gruppe eines gespielten Spiels ändert die Maske nicht. Ausnahmen sind
+  // Autobelegung eines gespielten Spiels ändert die Maske nicht (die
+  // Autobelegung wirkt ohnehin nur vor dem Anpfiff). Ausnahmen sind
   // „Entscheidet Platz", der oft erst nach dem Turnier nachgetragen wird
-  // (fe#714), sowie Serien-Titel und -Nummer: Erst wenn alle Spiele einer
-  // Best-of-Serie sie tragen, erkennt die API die Serie (fe#734).
+  // (fe#714), die Gruppe, weil eine falsche Gruppe die Gruppentabelle
+  // verfälscht und oft erst nach dem Spiel auffällt, sowie Serien-Titel und
+  // Nummer der Serie: Erst wenn alle Spiele einer Best-of-Serie sie tragen,
+  // erkennt die API die Serie (fe#734).
   public get canSave(): boolean {
     if (!this.existingGame || !this.hasChanges()) return false;
     if (!this.existingGame.started) return true;
@@ -358,6 +362,20 @@ export class GameEditComponent implements OnInit, OnChanges {
     );
   }
 
+  // Die Option „ohne Gruppe“ ist mit [value] gebunden und liefert deshalb den
+  // Text "null". Leer, null und "null" heißen alle: keine Gruppe.
+  public static normalizeGroup(value: unknown): string | null {
+    const text = typeof value === 'string' ? value.trim() : '';
+    return text === '' || text === 'null' ? null : text;
+  }
+
+  private _groupChanged(): boolean {
+    return (
+      GameEditComponent.normalizeGroup(this.game.group_identifier) !==
+      GameEditComponent.normalizeGroup(this.existingGame?.group_identifier)
+    );
+  }
+
   private _seriesChanged(): boolean {
     return this._seriesTitleChanged() || this._seriesNumberChanged();
   }
@@ -380,7 +398,6 @@ export class GameEditComponent implements OnInit, OnChanges {
         this.existingGame.nominated_referees ||
       this.game.person_level_assignment !==
         (this.existingGame.person_level_assignment ?? false) ||
-      this.game.group_identifier !== this.existingGame.group_identifier ||
       this.game.home_team_filling_rule !==
         this.existingGame.home_team_filling_rule ||
       this.game.home_team_filling_parameter !==
@@ -433,8 +450,8 @@ export class GameEditComponent implements OnInit, OnChanges {
     });
   }
 
-  // Bei angepfiffenen Spielen gehen nur „Entscheidet Platz" und die
-  // Serienangaben an die API, und nur die geänderten: Ein Speichern darf an
+  // Bei angepfiffenen Spielen gehen nur „Entscheidet Platz", die Gruppe und
+  // die Serienangaben an die API, und nur die geänderten: Ein Speichern darf an
   // einem gewerteten Spiel nichts anderes verändern. Hat sich noch etwas
   // anderes geändert, wird nichts gespeichert (die Maske bietet dann auch
   // keinen Knopf an).
@@ -447,6 +464,11 @@ export class GameEditComponent implements OnInit, OnChanges {
     const attrs: GameAfterKickoffAttrs = {};
     if (this._decidesPlaceChanged()) {
       attrs.decides_place = this.decidesPlaceForSave();
+    }
+    if (this._groupChanged()) {
+      attrs.group_identifier = GameEditComponent.normalizeGroup(
+        this.game.group_identifier
+      );
     }
     if (this._seriesTitleChanged()) {
       attrs.series_title = GameEditComponent.normalizeText(
@@ -756,8 +778,11 @@ export class GameEditComponent implements OnInit, OnChanges {
     this._cdr.markForCheck();
   }
 
+  // Bei begonnenen Spielen blendet der Menüpunkt den Bereich nur ein und aus:
+  // Leeren hieße dort, Gruppe und Autobelegung eines gespielten Spiels zu
+  // ändern, und die Autobelegung lässt sich danach nicht mehr speichern.
   public toggleGameDependencies() {
-    if (this.hasGameDependencies) {
+    if (this.hasGameDependencies && !this.existingGame?.started) {
       this.game.group_identifier = null;
       this.game.home_team_filling_rule = null;
       this.game.home_team_filling_parameter = null;
