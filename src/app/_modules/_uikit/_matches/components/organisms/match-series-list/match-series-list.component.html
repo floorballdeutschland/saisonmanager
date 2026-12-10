@@ -36,9 +36,18 @@
       ></fb-match-encounter-list>
     </section>
   } @else {
-    <fb-match-encounter-list
-      [matches]="block.games"
-      [baseRoute]="baseRoute"
-    ></fb-match-encounter-list>
+    <section class="mt-6 first:mt-0">
+      @if (!$first) {
+        <header class="border-b-2 border-fb-gray-600 px-2.5 py-2 xl:px-5">
+          <p class="text-xs font-bold uppercase tracking-wide text-fb-gray-400">
+            Weitere Spiele
+          </p>
+        </header>
+      }
+      <fb-match-encounter-list
+        [matches]="block.games"
+        [baseRoute]="baseRoute"
+      ></fb-match-encounter-list>
+    </section>
   }
 }
