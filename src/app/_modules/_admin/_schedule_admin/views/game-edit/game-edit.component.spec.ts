@@ -802,12 +802,22 @@ describe('GameEditComponent', () => {
       ) as HTMLSelectElement;
     };
 
+    // Wie in der App: ein bestehendes Spiel mit Gruppe, der Bereich ist damit
+    // offen (resetGame setzt hasGameDependencies).
     beforeEach(async () => {
-      component.hasGameDependencies = true;
-      component.game.group_identifier = 'group_a';
+      component.gameDayId = 5;
+      component.allGameDays = [
+        { id: 5 },
+      ] as unknown as typeof component.allGameDays;
+      component.existingGame = {
+        id: 7,
+        forfait: 0,
+        started: false,
+        group_identifier: 'group_a',
+      } as unknown as Game;
+      component.resetGame();
       fixture.detectChanges();
       await fixture.whenStable();
-      fixture.detectChanges();
     });
 
     it('liefert für „ohne Gruppe" null statt des Textes "null"', () => {
