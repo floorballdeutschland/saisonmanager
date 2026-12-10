@@ -268,6 +268,7 @@ export class LeagueIndexComponent implements OnInit {
           this._notificationService.success(
             this._transloco.translate('leagueAdmin.notifications.copySuccess')
           );
+          this._notificationService.saveWarnings(league.warnings);
           this._router.navigate([
             '/',
             'verwaltung',
