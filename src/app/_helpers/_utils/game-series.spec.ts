@@ -37,7 +37,7 @@ function seriesGame(
 }
 
 describe('game-series', () => {
-  it('fasst die Spiele einer Serie zu einem Block an der Stelle ihres ersten Spiels', () => {
+  it('stellt die Serien voran und sammelt die übrigen Spiele in einem Block', () => {
     const blocks = groupBySeries([
       game(10, { home_team_id: 7, guest_team_id: 8 }),
       seriesGame(1, { series_game_index: 1 }),
@@ -52,8 +52,9 @@ describe('game-series', () => {
       seriesGame(3, { series_game_index: 3, series_game_obsolete: true }),
     ]);
 
-    expect(blocks.map((b) => b.kind)).toEqual(['games', 'series', 'games']);
-    const series = blocks[1];
+    expect(blocks.map((b) => b.kind)).toEqual(['series', 'games']);
+    expect(blocks[1].games.map((g) => g.game_id)).toEqual([10, 11]);
+    const series = blocks[0];
     if (series.kind !== 'series') {
       throw new Error('Serienblock erwartet');
     }

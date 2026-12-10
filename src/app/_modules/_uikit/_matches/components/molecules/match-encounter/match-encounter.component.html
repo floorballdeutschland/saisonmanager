@@ -26,7 +26,7 @@
           }
         </p>
         <span class="hidden md:inline lg:hidden">-</span>
-        @if (!match.started) {
+        @if (!match.started && !match.series_game_obsolete) {
           <p class="hidden md:block">
             {{ match.arena_short }}
           </p>
