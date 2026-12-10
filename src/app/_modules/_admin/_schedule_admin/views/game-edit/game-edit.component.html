@@ -127,7 +127,7 @@
             </svg>
           </button>
         }
-        @if (existingGame && !existingGame.started && hasChanges()) {
+        @if (canSave) {
           <button
             class="px-3 md:px-1"
             [title]="'scheduleAdmin.gameEdit.titleSaveChanges' | transloco"
@@ -150,7 +150,7 @@
             </svg>
           </button>
         }
-        @if (existingGame && !existingGame.started && hasChanges()) {
+        @if (canSave) {
           <button
             type="button"
             (click)="resetGame()"
