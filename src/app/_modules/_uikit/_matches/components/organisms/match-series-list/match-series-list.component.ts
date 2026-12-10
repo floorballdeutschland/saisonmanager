@@ -14,7 +14,8 @@ import {
 /**
  * Begegnungen eines Reiters, Playoff-Serien als Block (fe#219): Überschrift
  * mit Teams und Serienstand, darunter die Spiele der Serie. Spiele ohne Serie
- * stehen wie in `fb-match-encounter-list`.
+ * folgen gesammelt darunter, nach Serien mit einer Überschrift „Weitere
+ * Spiele“; ohne Serien stehen sie wie in `fb-match-encounter-list`.
  */
 @Component({
   selector: 'fb-match-series-list',
