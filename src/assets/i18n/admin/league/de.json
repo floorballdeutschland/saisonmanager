@@ -25,7 +25,21 @@
     "copyNoTeams": "Diese Liga hat keine Teams.",
     "copyTeamsHint": "Ohne Auswahl wird nur die Liga kopiert. Übernommene Teams werden unbestätigt angelegt; Teammanager-Zuordnungen sowie Auf- und Absteiger bitte anschließend manuell prüfen.",
     "copySubmit": "Kopieren",
-    "copyCancel": "Abbrechen"
+    "copyCancel": "Abbrechen",
+    "groupBadgeTitle": "Gruppe in der Navigation",
+    "groupsButton": "Ligagruppen",
+    "groupsTitle": "Ligagruppen der Navigation",
+    "groupsHint": "Gruppen fassen Ligen in der Seitenleiste zusammen, z. B. „1. FBL Herren“ (Hauptrunde und Playoffs), „Trophys“ oder „Deutsche Meisterschaften“. Sie gelten für alle Saisons dieses Spielbetriebs. Die Zuordnung erfolgt in der Liga-Bearbeitung; eine Gruppe steht dort, wo ihre erste Liga steht.",
+    "groupNameLabel": "Name der Gruppe",
+    "groupLeagueCount": "{{ count }} Liga(en), alle Saisons",
+    "groupRename": "Umbenennen",
+    "groupDeleteTitle": "Ligagruppe löschen",
+    "groupDeleteContent": "Soll die Gruppe {{ name }} gelöscht werden? Ihre Ligen bleiben erhalten und stehen danach ohne Gruppe in der Navigation.",
+    "groupDeleteSubmit": "Gruppe löschen",
+    "groupDelete": "Löschen",
+    "groupsEmpty": "Noch keine Ligagruppe angelegt. Ohne Gruppen bleibt die Ligenliste flach.",
+    "groupNewPlaceholder": "Neue Gruppe, z. B. Trophys",
+    "groupAdd": "Gruppe anlegen"
   },
   "edit": {
     "tabs": {
@@ -197,7 +211,10 @@
     "logoTransparencyHint": "Am besten freigestellt hochladen, also ein PNG mit transparentem Hintergrund. Das Logo wird künftig auch auf dunklem Grund erscheinen, etwa in Livestream-Einblendungen.",
     "logoBuliOnly": "Das Zeichen einer Bundesliga pflegt Floorball Deutschland.",
     "removingLogo": "Wird entfernt…",
-    "removeLogo": "Logo entfernen"
+    "removeLogo": "Logo entfernen",
+    "leagueGroup": "Gruppe in der Navigation",
+    "leagueGroupNone": "keine Gruppe",
+    "leagueGroupHint": "Nur für die Darstellung in der Seitenleiste; Gruppen werden in der Ligenliste unter „Ligagruppen“ gepflegt."
   },
   "notifications": {
     "orderSaved": "Reihenfolge gespeichert.",

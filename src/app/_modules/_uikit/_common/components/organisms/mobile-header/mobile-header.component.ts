@@ -33,6 +33,7 @@ import { BehaviorSubject, combineLatest, map, Observable, Subject } from 'rxjs';
 export class MobileHeaderComponent implements OnInit {
   isLoading$!: Observable<boolean>;
   leagues$!: Observable<League[] | null>;
+  selectedLeague$!: Observable<League | null>;
   seasons$!: Observable<Season[]>;
   selectedSeasonId$!: Observable<number | null>;
   selectedAssociation$!: Observable<GameOperation | null>;
@@ -58,6 +59,7 @@ export class MobileHeaderComponent implements OnInit {
   ngOnInit(): void {
     this.isLoading$ = this._associationService.associationsIsLoading$;
     this.leagues$ = this._leagueService.leagues$;
+    this.selectedLeague$ = this._leagueService.selectedLeague$;
     this.seasons$ = this._associationService.seasons$;
     this.selectedSeasonId$ = this._associationService.selectedSeasonId$;
     this.selectedAssociation$ = this._associationService.selectedAssociation$;
