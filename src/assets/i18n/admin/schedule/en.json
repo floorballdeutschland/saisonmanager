@@ -104,11 +104,14 @@
     "groupD": "Group D",
     "seriesTitleLabel": "Series title",
     "seriesTitlePlaceholder": "(e.g. final, semi-final, third-place match)",
-    "seriesNumberLabel": "Number in series",
+    "seriesTitleHint": "Round, e.g. quarter-final. All games of a best-of series need the same title and the same series number.",
+    "seriesNumberLabel": "Series number",
+    "seriesNumberHint": "Tells parallel series of the same round apart, e.g. 1 for \"Quarter-final 1\". Which game of the series it is, the system counts itself.",
     "decidesPlaceLabel": "Decides place",
     "decidesPlacePlaceholder": "(e.g. 1 for the final, 3 for the third-place match)",
     "decidesPlaceSuggestion": "Use suggestion: place {{place}}",
     "decidesPlaceHint": "The winner gets this place, the loser the next one. Leave empty for semi-finals etc.",
+    "fillingAfterKickoffHint": "Auto-assignment only fills in the teams before kick-off and can no longer be changed afterwards.",
     "seriesNumberPlaceholder": "(e.g. \"1\" for \"Semi-final 1\")",
     "homeFillingLabel": "Auto-fill home team",
     "guestFillingLabel": "Auto-fill guest team",
@@ -143,6 +146,7 @@
     "titleMoveGameDay": "Move match day",
     "titleMoreActions": "More actions",
     "removePlayoff": "Remove playoff dependencies / group",
+    "hidePlayoff": "Hide playoff dependencies / group",
     "cancelMoveGameDay": "Keep current match day"
   },
   "importGameDays": {
