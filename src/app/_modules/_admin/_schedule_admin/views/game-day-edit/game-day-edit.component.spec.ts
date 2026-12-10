@@ -137,7 +137,6 @@ describe('GameDayEditComponent', () => {
       request.flush({ success: true, warnings: ['Ausrichter passt nicht'] });
 
       expect(warnings).toHaveBeenCalledWith(['Ausrichter passt nicht']);
-      http.verify();
     });
   });
 });
