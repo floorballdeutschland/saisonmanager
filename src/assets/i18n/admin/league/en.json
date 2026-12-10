@@ -77,6 +77,8 @@
     "parentalConsentHint": "Enable this if underage players must upload parental consent when applying for a license for this league and confirm that their legal guardians have been informed about any data processing.",
     "refereeFeedbackEnabled": "Referee feedback active",
     "refereeFeedbackHint": "If active, teams must submit mandatory referee feedback after every game in this league.",
+    "licenseFeeExempt": "Licences free of charge",
+    "licenseFeeExemptHint": "Visible to national admins only. Licences in this league are not billed, e.g. for selection tournaments such as the U17 Trophy. They are listed separately as free of charge in the billing. Copied along with the league.",
     "directComparison": "What counts more?",
     "directComparisonOff": "Goal difference",
     "directComparisonOn": "Head-to-head comparison",

@@ -96,6 +96,12 @@ export interface League {
    * (League#effective_game_duration_minutes in der API).
    */
   game_duration_minutes?: number | null;
+  /**
+   * Lizenzen dieser Liga kostenfrei (api#1005), etwa bei Auswahlturnieren.
+   * Kommt nur für bundesweite Admins aus der Verwaltungsliste
+   * (admin/leagues.json); die öffentliche Liga-Antwort enthält es nicht.
+   */
+  license_fee_exempt?: boolean;
 
   game_day_numbers: number[];
   game_day_titles: Array<{ game_day_number: number; title: string }>;
