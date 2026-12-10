@@ -22,6 +22,7 @@ import {
   TableEntry,
   Team,
   TeamWithPlayers,
+  SaveResponseWithWarnings,
 } from '@floorball/types';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
@@ -253,12 +254,13 @@ export class LeagueService {
 
   public adminCreateGameDay(gameday: GamedayInput) {
     const path = environment.apiURL + 'game_days.json';
-    return this.http.post<{ success: boolean }>(path, gameday);
+    return this.http.post<SaveResponseWithWarnings>(path, gameday);
   }
 
   public adminUpdateGameDay(gameday: GamedayInput) {
-    const path = environment.apiURL + 'game_days/' + gameday.id || 0 + '.json';
-    return this.http.put<{ success: boolean }>(path, gameday);
+    const path =
+      environment.apiURL + 'game_days/' + (gameday.id ?? 0) + '.json';
+    return this.http.put<SaveResponseWithWarnings>(path, gameday);
   }
 
   public adminDestroyGameDay(gamedayId: number) {

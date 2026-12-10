@@ -1,6 +1,11 @@
 import { getTranslocoTestingModule } from '@floorball/core';
 import { TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import {
+  HttpClientTestingModule,
+  HttpTestingController,
+} from '@angular/common/http/testing';
+import { Router } from '@angular/router';
+import { NotificationService } from '@floorball/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { GameDayEditComponent } from './game-day-edit.component';
 import { Club, GamedayInput, GamedayWithGames } from '@floorball/models';
@@ -105,6 +110,34 @@ describe('GameDayEditComponent', () => {
 
     it('behält den bereits eingetragenen Ausrichter', () => {
       expect(build(2).filteredClubs.map((c) => c.id)).toEqual([1, 2]);
+    });
+  });
+
+  // #921: Ein neuer Ausrichter, der nicht zu den Mannschaften passt, kommt als
+  // Hinweis aus der API. Er muss den Rücksprung zum Spielplan überstehen.
+  describe('Speichern', () => {
+    it('ruft die richtige Adresse auf und zeigt Hinweise der API', () => {
+      const component =
+        TestBed.createComponent(GameDayEditComponent).componentInstance;
+      const http = TestBed.inject(HttpTestingController);
+      const warnings = spyOn(
+        TestBed.inject(NotificationService),
+        'saveWarnings'
+      );
+      spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+      component.leagueId = 5;
+      component.editMode = true;
+      component.gameday = { id: 3, number: 1 } as GamedayInput;
+
+      component.submit();
+
+      // Vorher fehlten Klammern, die Adresse endete ohne `.json`.
+      const request = http.expectOne((r) => r.url.endsWith('game_days/3.json'));
+      expect(request.request.method).toBe('PUT');
+      request.flush({ success: true, warnings: ['Ausrichter passt nicht'] });
+
+      expect(warnings).toHaveBeenCalledWith(['Ausrichter passt nicht']);
+      http.verify();
     });
   });
 });

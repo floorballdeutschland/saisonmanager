@@ -52,6 +52,18 @@ export class NotificationService {
   }
 
   /**
+   * Hinweise aus einer Speicher-Antwort (`warnings`, z. B. ein Ausrichter, der
+   * nicht mehr zu den Mannschaften passt, #921). Sie schließen sich nicht von
+   * selbst und überstehen den nächsten Seitenwechsel, damit sie nach dem
+   * Zurückspringen zum Spielplan noch zu sehen sind.
+   */
+  public saveWarnings(messages?: string[] | null) {
+    (messages ?? []).forEach((message) =>
+      this.warning(message, { autoClose: false, keepAfterRouteChange: true })
+    );
+  }
+
+  /**
    * Hört schon jemand zu (die Meldungsleiste)? Das Subject puffert nicht: Eine
    * Meldung vor dem Aufbau der Leiste geht verloren. Für Meldungen, die beim
    * Start entstehen (SessionService nach einem Kontowechsel in einem anderen Tab).

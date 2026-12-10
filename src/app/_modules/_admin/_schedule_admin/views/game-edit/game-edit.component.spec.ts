@@ -1,4 +1,8 @@
-import { GameService, getTranslocoTestingModule } from '@floorball/core';
+import {
+  GameService,
+  getTranslocoTestingModule,
+  NotificationService,
+} from '@floorball/core';
 import { Game } from '@floorball/types';
 import { of, Subject } from 'rxjs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -743,6 +747,44 @@ describe('GameEditComponent', () => {
         expect(single).not.toHaveBeenCalled();
         expect(full).not.toHaveBeenCalled();
       });
+    });
+  });
+
+  // #921: Bringt eine Änderung den Ausrichter aus dem Spiel, schickt die API
+  // einen Hinweis mit. Gespeichert ist trotzdem, der Hinweis bleibt stehen.
+  describe('Hinweise der API beim Speichern', () => {
+    it('zeigt sie nach dem Ändern eines Spiels', () => {
+      const gameService = TestBed.inject(GameService);
+      const notifications = TestBed.inject(NotificationService);
+      const warnings = spyOn(notifications, 'saveWarnings');
+      spyOn(gameService, 'updateGame').and.returnValue(
+        of({ success: true, warnings: ['Ausrichter passt nicht'] })
+      );
+      component.existingGame = {
+        id: 7,
+        home_team_id: 1,
+        guest_team_id: 2,
+      } as unknown as typeof component.existingGame;
+      component.game.id = 7;
+      component.game.home_team_id = 2;
+      component.game.guest_team_id = 1;
+
+      component.updateGame();
+
+      expect(warnings).toHaveBeenCalledWith(['Ausrichter passt nicht']);
+    });
+
+    it('reicht sie nach dem Anlegen eines Spiels weiter', () => {
+      const gameService = TestBed.inject(GameService);
+      const notifications = TestBed.inject(NotificationService);
+      const warnings = spyOn(notifications, 'saveWarnings');
+      spyOn(gameService, 'createGame').and.returnValue(
+        of({ success: true, warnings: [] })
+      );
+
+      component.createGame();
+
+      expect(warnings).toHaveBeenCalledWith([]);
     });
   });
 });
