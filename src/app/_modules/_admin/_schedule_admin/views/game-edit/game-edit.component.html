@@ -558,7 +558,6 @@
             'scheduleAdmin.gameEdit.seriesTitlePlaceholder' | transloco
           "
           [(ngModel)]="game.series_title"
-          [disabled]="existingGame?.started || false"
           [ngModelOptions]="{ standalone: true }"
         />
       </div>
@@ -577,7 +576,6 @@
           type="text"
           placeholder='(z.B. "1" für "Halbfinale 1")'
           [(ngModel)]="game.series_number"
-          [disabled]="existingGame?.started || false"
           [ngModelOptions]="{ standalone: true }"
         />
       </div>
