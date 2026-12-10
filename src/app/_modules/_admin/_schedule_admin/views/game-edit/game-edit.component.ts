@@ -19,6 +19,7 @@ import {
   Team,
 } from '@floorball/types';
 import {
+  GameAfterKickoffAttrs,
   GameSchedulingConflict,
   GameService,
   NotificationService,
@@ -312,13 +313,18 @@ export class GameEditComponent implements OnInit, OnChanges {
       return false;
     }
 
-    return this._otherFieldsChanged() || this._decidesPlaceChanged();
+    return (
+      this._otherFieldsChanged() ||
+      this._decidesPlaceChanged() ||
+      this._seriesChanged()
+    );
   }
 
   // Speichern ist bei angepfiffenen Spielen gesperrt: Anpfiff, Teams und
-  // Rundenangaben eines gespielten Spiels ändert die Maske nicht. „Entscheidet
-  // Platz" ist die Ausnahme, weil er oft erst nach dem Turnier oder für ein
-  // bereits gespieltes Turnier nachgetragen wird (fe#714).
+  // Gruppe eines gespielten Spiels ändert die Maske nicht. Ausnahmen sind
+  // „Entscheidet Platz", der oft erst nach dem Turnier nachgetragen wird
+  // (fe#714), sowie Serien-Titel und -Nummer: Erst wenn alle Spiele einer
+  // Best-of-Serie sie tragen, erkennt die API die Serie (fe#734).
   public get canSave(): boolean {
     if (!this.existingGame || !this.hasChanges()) return false;
     if (!this.existingGame.started) return true;
@@ -330,6 +336,30 @@ export class GameEditComponent implements OnInit, OnChanges {
       GameEditComponent.normalizePlace(this.game.decides_place) !==
       GameEditComponent.normalizePlace(this.existingGame?.decides_place)
     );
+  }
+
+  // Leere Eingabe und fehlender Wert gelten als gleich.
+  public static normalizeText(value: unknown): string | null {
+    const text = typeof value === 'string' ? value.trim() : '';
+    return text === '' ? null : text;
+  }
+
+  private _seriesTitleChanged(): boolean {
+    return (
+      GameEditComponent.normalizeText(this.game.series_title) !==
+      GameEditComponent.normalizeText(this.existingGame?.series_title)
+    );
+  }
+
+  private _seriesNumberChanged(): boolean {
+    return (
+      GameEditComponent.normalizeText(this.game.series_number) !==
+      GameEditComponent.normalizeText(this.existingGame?.series_number)
+    );
+  }
+
+  private _seriesChanged(): boolean {
+    return this._seriesTitleChanged() || this._seriesNumberChanged();
   }
 
   private _otherFieldsChanged(): boolean {
@@ -351,8 +381,6 @@ export class GameEditComponent implements OnInit, OnChanges {
       this.game.person_level_assignment !==
         (this.existingGame.person_level_assignment ?? false) ||
       this.game.group_identifier !== this.existingGame.group_identifier ||
-      this.game.series_title !== this.existingGame.series_title ||
-      this.game.series_number !== this.existingGame.series_number ||
       this.game.home_team_filling_rule !==
         this.existingGame.home_team_filling_rule ||
       this.game.home_team_filling_parameter !==
@@ -405,27 +433,42 @@ export class GameEditComponent implements OnInit, OnChanges {
     });
   }
 
-  // Bei angepfiffenen Spielen geht nur „Entscheidet Platz" an die API, nicht
-  // das ganze Spiel: Ein Speichern darf an einem gewerteten Spiel nichts
-  // anderes verändern. Hat sich noch etwas anderes geändert, wird nichts
-  // gespeichert (die Maske bietet dann auch keinen Knopf an).
-  private _updateDecidesPlaceOnly() {
+  // Bei angepfiffenen Spielen gehen nur „Entscheidet Platz" und die
+  // Serienangaben an die API, und nur die geänderten: Ein Speichern darf an
+  // einem gewerteten Spiel nichts anderes verändern. Hat sich noch etwas
+  // anderes geändert, wird nichts gespeichert (die Maske bietet dann auch
+  // keinen Knopf an).
+  private _updateAfterKickoff() {
     const gameId = this.existingGame?.id;
     if (!gameId || this._otherFieldsChanged()) {
       return;
     }
 
+    const attrs: GameAfterKickoffAttrs = {};
+    if (this._decidesPlaceChanged()) {
+      attrs.decides_place = this.decidesPlaceForSave();
+    }
+    if (this._seriesTitleChanged()) {
+      attrs.series_title = GameEditComponent.normalizeText(
+        this.game.series_title
+      );
+    }
+    if (this._seriesNumberChanged()) {
+      attrs.series_number = GameEditComponent.normalizeText(
+        this.game.series_number
+      );
+    }
+
     this.processing = true;
     this._cdr.markForCheck();
 
-    const place = this.decidesPlaceForSave();
-    this._gameService.updateGameDecidesPlace(gameId, place).subscribe({
+    this._gameService.updateGameAfterKickoff(gameId, attrs).subscribe({
       next: () => {
         this._notificationService.success('Spiel erfolgreich gespeichert', {
           autoClose: true,
           keepAfterRouteChange: true,
         });
-        Object.assign(this.existingGame!, { decides_place: place });
+        Object.assign(this.existingGame!, attrs);
         this.resetGame();
       },
       error: () => {
@@ -441,7 +484,7 @@ export class GameEditComponent implements OnInit, OnChanges {
     }
 
     if (this.existingGame?.started) {
-      this._updateDecidesPlaceOnly();
+      this._updateAfterKickoff();
       return;
     }
 
