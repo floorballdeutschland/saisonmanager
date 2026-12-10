@@ -234,7 +234,7 @@ export class GameEditComponent implements OnInit, OnChanges {
   // --- Platzierungsspiel (api#998) ---------------------------------------
   //
   // „Entscheidet Platz" gibt es nur bei Spielen ohne Gruppe. Die Gruppen-
-  // Auswahl liefert für „ohne Gruppe" je nach Weg null oder den Text "null".
+  // Auswahl lieferte für „ohne Gruppe" früher den Text "null" (api#1044).
   public get isGroupGame(): boolean {
     const group = this.game?.group_identifier;
     return !!group && group !== 'null';
@@ -362,8 +362,9 @@ export class GameEditComponent implements OnInit, OnChanges {
     );
   }
 
-  // Die Option „ohne Gruppe“ ist mit [value] gebunden und liefert deshalb den
-  // Text "null". Leer, null und "null" heißen alle: keine Gruppe.
+  // Die Option „ohne Gruppe“ war mit [value] gebunden und lieferte den Text
+  // "null" (api#1044); seit sie [ngValue] nutzt, kommt echtes null. Altdaten
+  // können den Text noch tragen: Leer, null und "null" heißen alle: keine Gruppe.
   public static normalizeGroup(value: unknown): string | null {
     const text = typeof value === 'string' ? value.trim() : '';
     return text === '' || text === 'null' ? null : text;

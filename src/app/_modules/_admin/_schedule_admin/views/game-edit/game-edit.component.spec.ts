@@ -787,4 +787,62 @@ describe('GameEditComponent', () => {
       expect(warnings).toHaveBeenCalledWith([]);
     });
   });
+
+  // „ohne Gruppe" kam als Text "null" in der API an und erschien als
+  // „Gruppe NULL" (api#1044). Die Auswahl muss echtes null liefern.
+  describe('Gruppenauswahl', () => {
+    const groupSelect = (): HTMLSelectElement => {
+      const selects: HTMLSelectElement[] = Array.from(
+        fixture.nativeElement.querySelectorAll('select')
+      );
+      return selects.find((s) =>
+        Array.from(s.options).some((o) =>
+          o.textContent?.includes('withoutGroup')
+        )
+      ) as HTMLSelectElement;
+    };
+
+    // Wie in der App: ein bestehendes Spiel mit Gruppe, der Bereich ist damit
+    // offen (resetGame setzt hasGameDependencies).
+    beforeEach(async () => {
+      component.gameDayId = 5;
+      component.allGameDays = [
+        { id: 5 },
+      ] as unknown as typeof component.allGameDays;
+      component.existingGame = {
+        id: 7,
+        forfait: 0,
+        started: false,
+        group_identifier: 'group_a',
+      } as unknown as Game;
+      component.resetGame();
+      fixture.detectChanges();
+      await fixture.whenStable();
+    });
+
+    it('liefert für „ohne Gruppe" null statt des Textes "null"', () => {
+      const select = groupSelect();
+      expect(select).toBeTruthy();
+      const index = Array.from(select.options).findIndex((o) =>
+        o.textContent?.includes('withoutGroup')
+      );
+
+      select.selectedIndex = index;
+      select.dispatchEvent(new Event('change'));
+
+      expect(component.game.group_identifier).toBeNull();
+    });
+
+    it('liefert für eine Gruppe deren Kennung', () => {
+      const select = groupSelect();
+      const index = Array.from(select.options).findIndex((o) =>
+        o.textContent?.includes('groupB')
+      );
+
+      select.selectedIndex = index;
+      select.dispatchEvent(new Event('change'));
+
+      expect(component.game.group_identifier).toBe('group_b');
+    });
+  });
 });
