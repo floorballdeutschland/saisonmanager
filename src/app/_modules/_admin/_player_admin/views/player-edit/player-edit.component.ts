@@ -1755,6 +1755,16 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
           });
           this.getPlayer('' + this.player?.id);
         },
+        error: (err) => {
+          // fe#708: Wie beim Anlegen zeigt der ErrorInterceptor 403 und 422
+          // für die Sperren-Routen nicht an, die Maske tut es selbst. Sonst
+          // bliebe die Sperre einfach stehen, ohne Grund (etwa ein SBK, der
+          // eine Sperre außerhalb seines Bereichs aufheben will).
+          this._notificationService.error(
+            err?.error?.message ?? 'Die Sperre konnte nicht aufgehoben werden.',
+            { autoClose: false, keepAfterRouteChange: false }
+          );
+        },
       });
   }
 }
