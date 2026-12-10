@@ -55,6 +55,11 @@ export interface League {
    */
   league_group_id?: number | null;
   league_group_name?: string | null;
+  /**
+   * Bezeichnung innerhalb der Gruppe, z. B. „Staffel Nord/West“ (fe#724). Nur
+   * für die Navigation; leer = aus dem Namen abgeleitet (shortLabelInGroup).
+   */
+  group_label?: string | null;
   has_preround: boolean;
   preround_point_modus?: string | null;
   /**
