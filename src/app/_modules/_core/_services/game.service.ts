@@ -33,6 +33,7 @@ import {
   RefereeReportStatus,
   ProtestUpload,
   GameReportProtest,
+  SaveResponseWithWarnings,
 } from '@floorball/types';
 import { environment } from 'src/environments/environment';
 
@@ -201,12 +202,12 @@ export class GameService {
 
   public createGame(game: GameInput) {
     const path = environment.apiURL + 'games.json';
-    return this.http.post<{ success: boolean }>(path, game);
+    return this.http.post<SaveResponseWithWarnings>(path, game);
   }
 
   public updateGame(game: GameInput) {
     const path = environment.apiURL + 'games/' + (game.id ?? 0) + '.json';
-    return this.http.put<{ success: boolean }>(path, {
+    return this.http.put<SaveResponseWithWarnings>(path, {
       ...game,
       notice_type: game.notice_type !== 'null' ? game.notice_type : null,
       notice_string: game.notice_string !== 'null' ? game.notice_string : null,

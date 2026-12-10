@@ -241,7 +241,7 @@ export class GameDayEditComponent implements OnInit {
     if (this.editMode) {
       const gameday = { ...this.gameday, league_id: this.leagueId };
       this._leagueService.adminUpdateGameDay(gameday).subscribe({
-        next: () => {
+        next: (response) => {
           this._notificationService.success(
             this._transloco.translate(
               'scheduleAdmin.notifications.gameDaySaved'
@@ -251,6 +251,7 @@ export class GameDayEditComponent implements OnInit {
               keepAfterRouteChange: true,
             }
           );
+          this._notificationService.saveWarnings(response?.warnings);
 
           this._router.navigate([
             '/',
@@ -265,7 +266,7 @@ export class GameDayEditComponent implements OnInit {
       const gameday = { ...this.gameday, league_id: this.leagueId };
       delete gameday['id'];
       this._leagueService.adminCreateGameDay(gameday).subscribe({
-        next: () => {
+        next: (response) => {
           this._notificationService.success(
             this._transloco.translate(
               'scheduleAdmin.notifications.gameDayCreated'
@@ -275,6 +276,7 @@ export class GameDayEditComponent implements OnInit {
               keepAfterRouteChange: true,
             }
           );
+          this._notificationService.saveWarnings(response?.warnings);
 
           this._router.navigate([
             '/',

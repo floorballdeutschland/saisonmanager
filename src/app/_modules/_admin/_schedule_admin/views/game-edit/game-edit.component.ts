@@ -427,7 +427,7 @@ export class GameEditComponent implements OnInit, OnChanges {
     delete game.id;
 
     this._gameService.createGame(game).subscribe({
-      next: () => {
+      next: (response) => {
         // Die Anlegezeile bleibt dieselbe Instanz, die Liste laedt nur neu.
         // Ohne Zuruecksetzen stuende sie mit Spinner und den alten Werten da,
         // und ein weiteres Spiel liesse sich erst nach Neuladen anlegen.
@@ -442,6 +442,7 @@ export class GameEditComponent implements OnInit, OnChanges {
           autoClose: true,
           keepAfterRouteChange: true,
         });
+        this._notificationService.saveWarnings(response?.warnings);
       },
       error: () => {
         this.processing = false;
@@ -517,11 +518,12 @@ export class GameEditComponent implements OnInit, OnChanges {
 
     this.game.decides_place = this.decidesPlaceForSave();
     this._gameService.updateGame(this.game).subscribe({
-      next: () => {
+      next: (response) => {
         this._notificationService.success('Spiel erfolgreich gespeichert', {
           autoClose: true,
           keepAfterRouteChange: true,
         });
+        this._notificationService.saveWarnings(response?.warnings);
         if (gameDayChanged) {
           this.refreshSchedule.emit();
         } else {
