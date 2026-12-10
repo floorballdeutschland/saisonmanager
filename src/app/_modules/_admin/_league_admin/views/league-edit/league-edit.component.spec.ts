@@ -38,6 +38,45 @@ describe('LeagueEditComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
+  // Angenommene Spieldauer für Hallenkonflikt und Kalender: optional, gesetzt
+  // 15..600 Minuten. 0 hieße „belegt die Halle nicht“, die Warnung schwiege.
+  describe('Spieldauer', () => {
+    const errGameDuration = 'leagueAdmin.notifications.errGameDuration';
+
+    function leagueWith(duration: number | null | undefined, periods = 3) {
+      const fixture = TestBed.createComponent(LeagueEditComponent);
+      const component = fixture.componentInstance;
+      component.newLeague();
+
+      let league!: League;
+      component.league$?.subscribe((l) => (league = l));
+      league.game_duration_minutes = duration;
+      league.periods = periods;
+      return { component, league };
+    }
+
+    it('lässt das Feld leer und nimmt ganze Minuten von 15 bis 600', () => {
+      for (const value of [null, undefined, 15, 55, 600]) {
+        const { component, league } = leagueWith(value);
+        expect(component.errorMsg(league)).not.toContain(errGameDuration);
+      }
+    });
+
+    it('meldet 0, zu kleine, zu große und gebrochene Werte', () => {
+      for (const value of [0, 10, 601, 55.5]) {
+        const { component, league } = leagueWith(value);
+        expect(component.errorMsg(league)).toContain(errGameDuration);
+      }
+    });
+
+    it('nennt als Vorgabe 120 Minuten ab 3 Abschnitten, sonst 60', () => {
+      const { component, league } = leagueWith(null, 3);
+      expect(component.fallbackGameDuration(league)).toBe(120);
+      league.periods = 2;
+      expect(component.fallbackGameDuration(league)).toBe(60);
+    });
+  });
+
   // Das Mindestalter ist optional, gesetzt aber 1..99 - dieselben Grenzen wie
   // in der API-Validierung. Geprueft wird nur diese eine Meldung, damit der
   // Test nicht an den uebrigen Pflichtfeldern haengt.
