@@ -24,7 +24,7 @@ export interface SeriesBlock {
   games: GameScheduleEntry[];
 }
 
-/** Aufeinanderfolgende Spiele ohne Serie, wie bisher als Liste. */
+/** Alle Spiele ohne Serie, wie bisher als Liste. */
 export interface GamesBlock {
   kind: 'games';
   games: GameScheduleEntry[];
@@ -111,23 +111,20 @@ function teamName(games: GameScheduleEntry[], teamId: number): string {
 }
 
 /**
- * Teilt einen Spielplan in Serienblöcke und Listen der übrigen Spiele. Ein
- * Serienblock steht dort, wo sein erstes Spiel stand; die Reihenfolge der
- * Spiele innerhalb bleibt die des Spielplans.
+ * Teilt einen Spielplan in Serienblöcke und einen Block der übrigen Spiele.
+ * Die Serien kommen zuerst, in der Reihenfolge ihres ersten Spiels; die Spiele
+ * ohne Serie folgen gesammelt am Ende. Innerhalb eines Blocks bleibt die
+ * Reihenfolge des Spielplans.
  */
 export function groupBySeries(games: GameScheduleEntry[]): ScheduleBlock[] {
   const blocks: ScheduleBlock[] = [];
   const seriesByKey = new Map<string, SeriesBlock>();
+  const others: GameScheduleEntry[] = [];
 
   for (const game of games) {
     const key = seriesKey(game);
     if (!key) {
-      const last = blocks[blocks.length - 1];
-      if (last?.kind === 'games') {
-        last.games.push(game);
-      } else {
-        blocks.push({ kind: 'games', games: [game] });
-      }
+      others.push(game);
       continue;
     }
 
@@ -150,6 +147,10 @@ export function groupBySeries(games: GameScheduleEntry[]): ScheduleBlock[] {
     };
     seriesByKey.set(key, block);
     blocks.push(block);
+  }
+
+  if (others.length) {
+    blocks.push({ kind: 'games', games: others });
   }
 
   for (const block of seriesByKey.values()) {
