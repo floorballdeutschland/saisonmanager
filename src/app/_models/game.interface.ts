@@ -147,7 +147,26 @@ export interface Referee {
   last_name: string;
 }
 
-export interface Game {
+/**
+ * Stand einer Playoff-Serie (Best-of-n), von der API beim Lesen berechnet
+ * (api#1010). Nur an Spielen einer Serie gesetzt: Playoff-Liga, gleicher
+ * Serien-Titel und gleiche Nummer, dieselben zwei Teams, ungerade Zahl ab 3.
+ */
+export interface GameSeriesInfo {
+  series_length?: number;
+  /** Das wievielte Spiel der Serie, ab 1. */
+  series_game_index?: number;
+  /** Die beiden Teams in fester Reihenfolge (wie im ersten Serienspiel). */
+  series_team_ids?: number[];
+  /** Siege je Team, in der Reihenfolge von `series_team_ids`. */
+  series_wins?: number[];
+  series_decided?: boolean;
+  series_winner_team_id?: number | null;
+  /** Die Serie ist entschieden, dieses Spiel findet nicht mehr statt. */
+  series_game_obsolete?: boolean;
+}
+
+export interface Game extends GameSeriesInfo {
   id: number;
   game_number: string;
   game_status: string;

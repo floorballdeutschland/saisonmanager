@@ -128,6 +128,11 @@ export class LeagueHostComponent implements OnInit, OnDestroy {
           tick > 0
         )
       ),
+      // Spiele einer entschiedenen Playoff-Serie finden nicht mehr statt
+      // (api#1010) und gehören nicht in die Leiste der nächsten Spiele.
+      map(
+        (games) => games?.filter((game) => !game.series_game_obsolete) ?? games
+      ),
       // Mit Wartezeit: `retry()` ohne Argument abonniert sofort neu, und weil
       // der Neuaufbau den Timer bei 1 ms wieder anwirft, fragte die Ansicht bei
       // einer gestörten Verbindung im Dauerlauf nach. Jetzt hält sie denselben

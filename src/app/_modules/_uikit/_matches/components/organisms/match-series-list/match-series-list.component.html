@@ -1,0 +1,44 @@
+@for (block of blocks; track $index) {
+  @if (block.kind === "series") {
+    <section class="mt-6 first:mt-0">
+      <header
+        class="flex items-center justify-between gap-4 border-b-2 border-fb-gray-600 px-2.5 py-2 xl:px-5"
+      >
+        <div class="min-w-0">
+          <p class="text-xs font-bold uppercase tracking-wide text-fb-gray-400">
+            @if (block.title) {
+              {{ block.title }} ·
+            }
+            Best of {{ block.length }}
+          </p>
+          <p class="font-bold truncate">
+            <span [class.text-fb-gray-400]="block.winnerIndex === 1">{{
+              block.teams[0] || "Noch nicht bekannt"
+            }}</span>
+            –
+            <span [class.text-fb-gray-400]="block.winnerIndex === 0">{{
+              block.teams[1] || "Noch nicht bekannt"
+            }}</span>
+          </p>
+        </div>
+        <div class="shrink-0 text-right">
+          <p class="text-2xl font-bold tracking-widest leading-none">
+            {{ block.wins[0] }}:{{ block.wins[1] }}
+          </p>
+          <p class="text-xs text-fb-gray-400 mt-1">
+            {{ block.decided ? "Serie entschieden" : "Stand der Serie" }}
+          </p>
+        </div>
+      </header>
+      <fb-match-encounter-list
+        [matches]="block.games"
+        [baseRoute]="baseRoute"
+      ></fb-match-encounter-list>
+    </section>
+  } @else {
+    <fb-match-encounter-list
+      [matches]="block.games"
+      [baseRoute]="baseRoute"
+    ></fb-match-encounter-list>
+  }
+}

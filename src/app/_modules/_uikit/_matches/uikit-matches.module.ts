@@ -25,6 +25,7 @@ import { MatchEventFormModule } from 'src/app/_modules/_public/_association/_mat
     Molecules.MatchTimelineItemComponent,
     Organisms.MatchPairingListComponent,
     Organisms.MatchEncounterListComponent,
+    Organisms.MatchSeriesListComponent,
     Organisms.MatchInfoComponent,
     Organisms.NextMatchListComponent,
     Organisms.MatchHistoryComponent,
@@ -34,6 +35,7 @@ import { MatchEventFormModule } from 'src/app/_modules/_public/_association/_mat
   exports: [
     Organisms.MatchPairingListComponent,
     Organisms.MatchEncounterListComponent,
+    Organisms.MatchSeriesListComponent,
     Organisms.MatchInfoComponent,
     Organisms.NextMatchListComponent,
     Organisms.MatchHistoryComponent,

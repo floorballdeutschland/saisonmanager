@@ -44,6 +44,28 @@
       <div
         class="relative col-span-2 lg:col-span-1 order-3 lg:order-2 grid grid-cols-1 gap-3 content-center justify-center text-center lg:max-w-[300px] md:min-w-[250px]"
       >
+        @if (seriesLabel) {
+          <p class="text-xs font-bold uppercase tracking-wide text-fb-gray-400">
+            {{ seriesLabel }}
+            @if (seriesScore) {
+              <span class="whitespace-nowrap">· Stand {{ seriesScore }}</span>
+            }
+          </p>
+        }
+        @if (game.series_game_obsolete && !game.notice_type) {
+          <div
+            class="tracking-[0.5px] w-[150px] md:w-[170px] mx-auto mb-2 px-2 py-1.5 rounded border border-fb-gray-400 bg-fb-gray-200 text-fb-gray-100 text-center"
+          >
+            <div
+              class="uppercase text-[13px] font-bold leading-none whitespace-nowrap"
+            >
+              Entfällt
+            </div>
+            <div class="text-[10px] font-medium leading-none mt-1">
+              Serie entschieden
+            </div>
+          </div>
+        }
         @if (game.notice_type) {
           <div
             class="drop-shadow-lg tracking-[0.5px] w-[150px] md:w-[170px] mx-auto mb-2 px-2 py-1.5 rounded border border-red-500 bg-red-200 text-center"
