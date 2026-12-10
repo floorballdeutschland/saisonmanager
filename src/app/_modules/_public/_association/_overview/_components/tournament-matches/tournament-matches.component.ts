@@ -6,8 +6,27 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { LeagueService } from '@floorball/core';
-import { GameScheduleEntry, League } from '@floorball/types';
-import { Observable, shareReplay, Subject, take, takeUntil, tap } from 'rxjs';
+import { FinalStanding, GameScheduleEntry, League } from '@floorball/types';
+import {
+  catchError,
+  Observable,
+  of,
+  shareReplay,
+  Subject,
+  take,
+  takeUntil,
+  tap,
+} from 'rxjs';
+
+// Reiter der Turnieransicht. 2 = Endplatzierung (fe#714).
+export const ROUND_GROUPS = 0;
+export const ROUND_FINALS = 1;
+export const ROUND_STANDING = 2;
+
+export interface TournamentTab {
+  round: number;
+  title: string;
+}
 
 @Component({
   selector: 'fb-tournament-matches',
@@ -33,6 +52,11 @@ export class TournamentMatchesComponent implements OnInit, OnDestroy {
   // Abgrenzung wie in der finalRounds-Pipe.
   groupCount = 0;
   hasFinalGames = false;
+  hasStartedFinalGame = false;
+
+  // Endplatzierung aus der API (api#998); null, solange kein Spiel einen Platz
+  // entscheidet oder die Antwort aussteht.
+  finalStanding: FinalStanding | null = null;
 
   constructor(private _leagueService: LeagueService) {}
 
@@ -56,12 +80,15 @@ export class TournamentMatchesComponent implements OnInit, OnDestroy {
       this.round = 0;
       this.groupCount = 0;
       this.hasFinalGames = false;
+      this.hasStartedFinalGame = false;
+      this.finalStanding = null;
     }
 
     this.matches$ = this._leagueService.getGameSchedule(leagueNumber).pipe(
       tap((matches) => {
         this._readStructure(leagueNumber, matches);
         this._preselectRound(leagueNumber, matches);
+        this._loadFinalStanding(leagueNumber, matches);
       }),
       shareReplay()
     );
@@ -69,11 +96,30 @@ export class TournamentMatchesComponent implements OnInit, OnDestroy {
     this.matches$.pipe(take(1), takeUntil(this._destroy$)).subscribe();
   }
 
-  // Reiter braucht es nur, wenn es beides gibt: Gruppen- und
-  // Platzierungsspiele. Eine Trophy, in der jede gegen jede spielt, zeigt
-  // sonst einen leeren Reiter „Platzierungsspiele" (#712).
+  // Die Reiter, die es in diesem Turnier gibt. Eine Trophy, in der jede gegen
+  // jede spielt, hat nur die Tabelle und zeigt gar keine Reiter (#712). Die
+  // Endplatzierung erscheint, sobald ein Spiel einen Platz entscheidet und das
+  // erste Platzierungsspiel angepfiffen ist (fe#714).
+  get tabs(): TournamentTab[] {
+    const tabs: TournamentTab[] = [];
+    if (this.groupCount > 0) {
+      tabs.push({ round: ROUND_GROUPS, title: this.groupRoundTitle });
+    }
+    if (this.hasFinalGames) {
+      tabs.push({ round: ROUND_FINALS, title: 'Platzierungsspiele' });
+    }
+    if (this.showFinalStanding) {
+      tabs.push({ round: ROUND_STANDING, title: 'Endplatzierung' });
+    }
+    return tabs;
+  }
+
   get showTabs(): boolean {
-    return this.groupCount > 0 && this.hasFinalGames;
+    return this.tabs.length > 1;
+  }
+
+  get showFinalStanding(): boolean {
+    return !!this.finalStanding?.available && this.hasStartedFinalGame;
   }
 
   // Eine einzelne Gruppe ist keine Gruppenphase, sondern eine Vorrunde.
@@ -97,6 +143,43 @@ export class TournamentMatchesComponent implements OnInit, OnDestroy {
       matches.map((m) => m.group_identifier).filter((g) => !!g)
     ).size;
     this.hasFinalGames = matches.some((m) => !m.group_identifier);
+    this.hasStartedFinalGame = matches.some(
+      (m) => !m.group_identifier && m.started
+    );
+  }
+
+  // Die Endplatzierung wird nur geholt, wenn ein Spiel einen Platz entscheidet.
+  // Das hält Ligen ohne Platzierungsspiele frei von der Anfrage, und solange
+  // die API das Feld noch nicht liefert, fragt das Frontend gar nicht erst
+  // (getrennte Deploys; ein 404 erschiene sonst als Fehlermeldung).
+  private _loadFinalStanding(
+    leagueNumber: number,
+    matches: GameScheduleEntry[]
+  ) {
+    if (!matches.some((m) => !m.group_identifier && !!m.decides_place)) {
+      return;
+    }
+
+    this._leagueService
+      .getFinalStanding(leagueNumber)
+      .pipe(
+        catchError(() => of(null)),
+        take(1),
+        takeUntil(this._destroy$)
+      )
+      .subscribe((standing) => {
+        if (this._loadedLeagueId !== leagueNumber) return;
+        this.finalStanding = standing;
+        // Nach dem Turnier ist der Endstand der Grund für den Besuch. Während
+        // es läuft, bleibt die Ansicht bei den laufenden Spielen.
+        if (
+          !this._roundPicked &&
+          standing?.complete &&
+          this.showFinalStanding
+        ) {
+          this.round = ROUND_STANDING;
+        }
+      });
   }
 
   // Läuft die Platzierungsrunde bereits, ist sie und nicht mehr die
@@ -110,6 +193,13 @@ export class TournamentMatchesComponent implements OnInit, OnDestroy {
   // ein, stellte sie sonst den Reiter nach fremden Spielen ein.
   private _preselectRound(leagueNumber: number, matches: GameScheduleEntry[]) {
     if (this._roundPicked || this._loadedLeagueId !== leagueNumber) {
+      return;
+    }
+
+    // Kam die vollständige Endplatzierung schon vor dem Spielplan zurück
+    // (Cache), bleibt sie stehen.
+    if (this.finalStanding?.complete && this.showFinalStanding) {
+      this.round = ROUND_STANDING;
       return;
     }
 

@@ -200,6 +200,7 @@ export class GameEditComponent implements OnInit, OnChanges {
       this.game.group_identifier = this.existingGame.group_identifier;
       this.game.series_title = this.existingGame.series_title;
       this.game.series_number = this.existingGame.series_number;
+      this.game.decides_place = this.existingGame.decides_place ?? null;
       this.game.home_team_filling_rule =
         this.existingGame.home_team_filling_rule;
       this.game.home_team_filling_parameter =
@@ -212,6 +213,7 @@ export class GameEditComponent implements OnInit, OnChanges {
       this.hasGameDependencies = !(
         this.game.series_title === null &&
         this.game.series_number === null &&
+        this.game.decides_place === null &&
         this.game.group_identifier === null &&
         this.game.home_team_filling_rule === null &&
         this.game.home_team_filling_parameter === null &&
@@ -226,6 +228,47 @@ export class GameEditComponent implements OnInit, OnChanges {
     // Zurücksetzen nicht fälschlich stehen bleibt.
     this.conflicts = [];
     this._cdr.markForCheck();
+  }
+
+  // --- Platzierungsspiel (api#998) ---------------------------------------
+  //
+  // „Entscheidet Platz" gibt es nur bei Spielen ohne Gruppe. Die Gruppen-
+  // Auswahl liefert für „ohne Gruppe" je nach Weg null oder den Text "null".
+  public get isGroupGame(): boolean {
+    const group = this.game?.group_identifier;
+    return !!group && group !== 'null';
+  }
+
+  // Vorschlag aus dem Rundentitel. Gespeichert wird er nie von selbst, nur
+  // wenn ihn jemand übernimmt.
+  public get decidesPlaceSuggestion(): number | null {
+    return GameEditComponent.placeFromSeriesTitle(this.game?.series_title);
+  }
+
+  public static placeFromSeriesTitle(title?: string | null): number | null {
+    const text = (title ?? '').trim();
+    if (!text) return null;
+    if (/^(das\s+)?finale$/i.test(text) || /^endspiel$/i.test(text)) return 1;
+    if (/^kleines\s+finale$/i.test(text)) return 3;
+    const match = /platz\s*(\d{1,2})/i.exec(text);
+    if (match) {
+      const place = Number(match[1]);
+      return place > 0 ? place : null;
+    }
+    return null;
+  }
+
+  public applyDecidesPlaceSuggestion(): void {
+    const suggestion = this.decidesPlaceSuggestion;
+    if (suggestion) this.game.decides_place = suggestion;
+  }
+
+  // Ein leeres Feld, 0 oder ein Gruppenspiel heißen „keiner"; die API lehnt
+  // einen Platz bei einem Gruppenspiel ab.
+  private decidesPlaceForSave(): number | null {
+    if (this.isGroupGame) return null;
+    const value = Number(this.game.decides_place);
+    return Number.isInteger(value) && value > 0 ? value : null;
   }
 
   public newGame() {
@@ -249,6 +292,7 @@ export class GameEditComponent implements OnInit, OnChanges {
       group_identifier: null,
       series_title: null,
       series_number: null,
+      decides_place: null,
       home_team_filling_rule: null,
       home_team_filling_parameter: null,
       guest_team_filling_rule: null,
@@ -279,6 +323,8 @@ export class GameEditComponent implements OnInit, OnChanges {
       this.game.group_identifier !== this.existingGame.group_identifier ||
       this.game.series_title !== this.existingGame.series_title ||
       this.game.series_number !== this.existingGame.series_number ||
+      (this.game.decides_place ?? null) !==
+        (this.existingGame.decides_place ?? null) ||
       this.game.home_team_filling_rule !==
         this.existingGame.home_team_filling_rule ||
       this.game.home_team_filling_parameter !==
@@ -300,7 +346,11 @@ export class GameEditComponent implements OnInit, OnChanges {
     this.processing = true;
     this._cdr.markForCheck();
 
-    const game = { ...this.game, game_day_id: this.gameDayId };
+    const game = {
+      ...this.game,
+      game_day_id: this.gameDayId,
+      decides_place: this.decidesPlaceForSave(),
+    };
     delete game.id;
 
     this._gameService.createGame(game).subscribe({
@@ -337,6 +387,7 @@ export class GameEditComponent implements OnInit, OnChanges {
 
     const gameDayChanged = this.game.game_day_id !== this.gameDayId;
 
+    this.game.decides_place = this.decidesPlaceForSave();
     this._gameService.updateGame(this.game).subscribe({
       next: () => {
         this._notificationService.success('Spiel erfolgreich gespeichert', {

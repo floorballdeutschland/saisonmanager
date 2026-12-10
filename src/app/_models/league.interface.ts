@@ -79,6 +79,13 @@ export interface League {
 
   table_modus: string;
   direct_comparison: boolean;
+  /**
+   * Endplatzierung im Modus „Meisterschaft" (api#998): Wertung von Teams ohne
+   * Platzierungsspiel bei gleichem Gruppenplatz. `shared` = geteilter Platz,
+   * `compare` = Vergleich über die Gruppentabellen. Optional, weil Frontend
+   * und API getrennt ausgerollt werden.
+   */
+  final_standing_tiebreak?: 'shared' | 'compare';
   periods: number;
   period_length: number;
   overtime_length: number;

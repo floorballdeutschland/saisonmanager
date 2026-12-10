@@ -520,4 +520,78 @@ describe('GameEditComponent', () => {
       expect(del).not.toHaveBeenCalled();
     });
   });
+
+  // „Entscheidet Platz" (fe#714, api#998)
+  describe('Entscheidet Platz', () => {
+    it('schlägt den Platz aus dem Rundentitel vor', () => {
+      const place = GameEditComponent.placeFromSeriesTitle;
+      expect(place('Finale')).toBe(1);
+      expect(place(' finale ')).toBe(1);
+      expect(place('Kleines Finale')).toBe(3);
+      expect(place('Spiel um Platz 3')).toBe(3);
+      expect(place('Spiel um Platz 11')).toBe(11);
+      expect(place('Halbfinale')).toBeNull();
+      expect(place('Viertelfinale')).toBeNull();
+      expect(place(null)).toBeNull();
+    });
+
+    it('übernimmt den Vorschlag nur auf Klick', () => {
+      component.game.series_title = 'Spiel um Platz 5';
+      expect(component.game.decides_place).toBeNull();
+
+      component.applyDecidesPlaceSuggestion();
+
+      expect(component.game.decides_place).toBe(5);
+    });
+
+    // Das Template blendet das Feld über isGroupGame aus. Die Auswahl „ohne
+    // Gruppe" liefert je nach Weg null oder den Text "null".
+    it('erkennt Gruppenspiele, an denen das Feld ausgeblendet wird', () => {
+      component.game.group_identifier = 'group_a';
+      expect(component.isGroupGame).toBe(true);
+
+      component.game.group_identifier = 'null';
+      expect(component.isGroupGame).toBe(false);
+
+      component.game.group_identifier = null;
+      expect(component.isGroupGame).toBe(false);
+    });
+
+    it('übernimmt den Platz aus dem Spiel und erkennt Änderungen', () => {
+      component.existingGame = {
+        id: 7,
+        decides_place: 3,
+      } as unknown as typeof component.existingGame;
+      component.resetGame();
+
+      expect(component.game.decides_place).toBe(3);
+      expect(component.hasGameDependencies).toBe(true);
+
+      component.game.decides_place = 1;
+      expect(component.hasChanges()).toBe(true);
+    });
+
+    it('schickt bei einem Gruppenspiel oder leerem Feld keinen Platz', () => {
+      const gameService = TestBed.inject(GameService);
+      const update = spyOn(gameService, 'updateGame').and.returnValue(
+        new Subject()
+      );
+      // updateGame speichert nur Änderungen gegenüber dem geladenen Spiel.
+      component.existingGame = {
+        id: 7,
+        decides_place: 1,
+      } as unknown as typeof component.existingGame;
+      component.game.id = 7;
+      component.game.group_identifier = 'group_a';
+      component.game.decides_place = 3;
+      component.updateGame();
+      expect(update.calls.mostRecent().args[0].decides_place).toBeNull();
+
+      component.processing = false;
+      component.game.group_identifier = null;
+      component.game.decides_place = '' as unknown as number;
+      component.updateGame();
+      expect(update.calls.mostRecent().args[0].decides_place).toBeNull();
+    });
+  });
 });
