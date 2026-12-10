@@ -322,6 +322,12 @@
                   </button>
                 </li>
               }
+            }
+            <!-- Auch nach dem Anpfiff: Gruppe, Serien-Titel, Nummer der Serie
+                 und „Entscheidet Platz“ lassen sich dort noch nachtragen
+                 (fe#734). Dann blendet der Punkt den Bereich nur ein und aus
+                 und leert nichts. -->
+            @if (!processing) {
               <li>
                 <button
                   type="button"
@@ -333,12 +339,16 @@
                 >
                   {{
                     (hasGameDependencies
-                      ? "scheduleAdmin.gameEdit.removePlayoff"
+                      ? existingGame.started
+                        ? "scheduleAdmin.gameEdit.hidePlayoff"
+                        : "scheduleAdmin.gameEdit.removePlayoff"
                       : "scheduleAdmin.gameEdit.titleEditPlayoff"
                     ) | transloco
                   }}
                 </button>
               </li>
+            }
+            @if (!processing && !existingGame.started) {
               @if (!hasChanges()) {
                 <li>
                   <button
@@ -561,7 +571,9 @@
           [ngModelOptions]="{ standalone: true }"
         />
       </div>
-      <div class="col-span-3"></div>
+      <div class="col-span-3 flex items-center text-sm text-fb-gray-600">
+        {{ "scheduleAdmin.gameEdit.seriesTitleHint" | transloco }}
+      </div>
       <div class="hidden w-7 overflow-hidden md:inline-block">
         <div class="h-7 bg-blue-300 rotate-45 transform origin-top-left"></div>
       </div>
@@ -579,7 +591,9 @@
           [ngModelOptions]="{ standalone: true }"
         />
       </div>
-      <div class="col-span-3"></div>
+      <div class="col-span-3 flex items-center text-sm text-fb-gray-600">
+        {{ "scheduleAdmin.gameEdit.seriesNumberHint" | transloco }}
+      </div>
       @if (!isGroupGame) {
         <div class="hidden w-7 overflow-hidden md:inline-block">
           <div
@@ -633,6 +647,7 @@
         <select
           class="w-full bg-transparent border-gray-300"
           [(ngModel)]="game.home_team_filling_rule"
+          [disabled]="existingGame?.started || false"
           [ngModelOptions]="{ standalone: true }"
         >
           <option [ngValue]="null">
@@ -662,6 +677,7 @@
         @if (game.home_team_filling_rule?.startsWith("game")) {
           <fb-select-search
             [(ngModel)]="game.home_team_filling_parameter"
+            [disabled]="existingGame?.started || false"
             [ngModelOptions]="{ standalone: true }"
             [items]="dependencyGameOptions"
             labelKey="label"
@@ -671,7 +687,9 @@
         } @else {
           <select
             class="w-full bg-transparent border-gray-300"
-            [disabled]="!game.home_team_filling_rule"
+            [disabled]="
+              !game.home_team_filling_rule || existingGame?.started || false
+            "
             [(ngModel)]="game.home_team_filling_parameter"
             [ngModelOptions]="{ standalone: true }"
           >
@@ -713,7 +731,11 @@
           </select>
         }
       </div>
-      <div class="col-span-3"></div>
+      <div class="col-span-3 flex items-center text-sm text-fb-gray-600">
+        @if (existingGame?.started) {
+          {{ "scheduleAdmin.gameEdit.fillingAfterKickoffHint" | transloco }}
+        }
+      </div>
       <div class="hidden w-7 overflow-hidden md:inline-block">
         <div class="h-7 bg-blue-300 rotate-45 transform origin-top-left"></div>
       </div>
@@ -726,6 +748,7 @@
         <select
           class="w-full bg-transparent border-gray-300"
           [(ngModel)]="game.guest_team_filling_rule"
+          [disabled]="existingGame?.started || false"
           [ngModelOptions]="{ standalone: true }"
         >
           <option [ngValue]="null">
@@ -755,6 +778,7 @@
         @if (game.guest_team_filling_rule?.startsWith("game")) {
           <fb-select-search
             [(ngModel)]="game.guest_team_filling_parameter"
+            [disabled]="existingGame?.started || false"
             [ngModelOptions]="{ standalone: true }"
             [items]="dependencyGameOptions"
             labelKey="label"
@@ -764,7 +788,9 @@
         } @else {
           <select
             class="w-full bg-transparent border-gray-300"
-            [disabled]="!game.guest_team_filling_rule"
+            [disabled]="
+              !game.guest_team_filling_rule || existingGame?.started || false
+            "
             [(ngModel)]="game.guest_team_filling_parameter"
             [ngModelOptions]="{ standalone: true }"
           >
