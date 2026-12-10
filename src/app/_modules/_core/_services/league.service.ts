@@ -286,7 +286,11 @@ export class LeagueService {
   public adminCopyLeague(sourceLeagueId: number, teamIds: number[]) {
     const path =
       environment.apiURL + 'admin/leagues/' + sourceLeagueId + '/copy.json';
-    return this.http.post<League>(path, { team_ids: teamIds });
+    // `warnings`: Mannschaften, deren Kürzel zu lang war und deshalb nicht
+    // übernommen wurde (Altbestand vor der 8-Zeichen-Grenze).
+    return this.http.post<League & { warnings?: string[] }>(path, {
+      team_ids: teamIds,
+    });
   }
 
   public copyPreroundLicenses(leagueId: number) {
