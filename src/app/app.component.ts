@@ -18,6 +18,8 @@ import {
   SessionService,
   StorageService,
   SystemHealthService,
+  CriticalMailSecret,
+  criticalMailSecret,
 } from '@floorball/core';
 import {
   FavoriteTeam,
@@ -36,6 +38,7 @@ import {
   map,
   Observable,
   of,
+  shareReplay,
   startWith,
   switchMap,
 } from 'rxjs';
@@ -85,6 +88,11 @@ export class AppComponent implements OnInit {
   // Streifen. Absichtlich der schlanke summary-Aufruf: Die Aufschlüsselungen der
   // Systemseite werden dafür nicht gebraucht.
   criticalDiskPercent$!: Observable<number | null>;
+
+  // Zweiter Streifen aus derselben Kurzfassung (api#771): Das Client-Secret für
+  // den Mailversand über Microsoft Graph läuft in höchstens 7 Tagen ab oder ist
+  // abgelaufen. Danach scheitert jeder Mailversand.
+  criticalMailSecret$!: Observable<CriticalMailSecret | null>;
 
   constructor(
     private _associationService: AssociationService,
@@ -150,20 +158,28 @@ export class AppComponent implements OnInit {
     // E-Mail-Änderung. Ohne distinctUntilChanged würde jede dieser Meldungen den
     // Abruf erneut anstoßen, und ein spät hinzukommender Abnehmer bekäme den
     // gepufferten Verlauf nachgespielt.
-    this.criticalDiskPercent$ = this._sessionService.currentUser$.pipe(
+    // Eine Abfrage für beide Streifen: shareReplay teilt das Ergebnis, statt
+    // je Streifen einmal abzurufen.
+    const summary$ = this._sessionService.currentUser$.pipe(
       map((user) => !!user?.permissions?.['menu_item_system_health']),
       distinctUntilChanged(),
       switchMap((maySeeSystemHealth) => {
         if (!maySeeSystemHealth) return of(null);
         return this._systemHealthService.getSummary().pipe(
-          map((summary) =>
-            summary.status === 'critical' ? summary.used_percent : null
-          ),
           // Der Streifen ist ein Zusatz. Scheitert der Abruf, bleibt die App
           // still statt eine Fehlermeldung über jede Seite zu legen.
           catchError(() => of(null))
         );
-      })
+      }),
+      shareReplay({ bufferSize: 1, refCount: true })
+    );
+    this.criticalDiskPercent$ = summary$.pipe(
+      map((summary) =>
+        summary?.status === 'critical' ? summary.used_percent : null
+      )
+    );
+    this.criticalMailSecret$ = summary$.pipe(
+      map((summary) => criticalMailSecret(summary))
     );
   }
 

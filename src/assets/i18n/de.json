@@ -157,7 +157,9 @@
   },
   "systemHealth": {
     "bannerCritical": "Der Speicherplatz auf dem Server ist zu {{percent}} % belegt.",
-    "bannerLink": "Systemzustand ansehen"
+    "bannerLink": "Systemzustand ansehen",
+    "mailSecretCritical": "Das Secret für den Mailversand läuft am {{date}} ab (noch {{days}} Tage). Danach kann der Saisonmanager keine Mails mehr verschicken.",
+    "mailSecretExpired": "Das Secret für den Mailversand ist am {{date}} abgelaufen. Der Saisonmanager kann keine Mails mehr verschicken."
   },
   "notFound": {
     "title": "Diese Seite gibt es nicht",

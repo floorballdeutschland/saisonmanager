@@ -20,6 +20,25 @@
   </div>
 }
 
+@if (criticalMailSecret$ | async; as secret) {
+  <div
+    class="bg-red-700 text-white text-sm px-4 py-2 flex flex-wrap items-center justify-center gap-2 print:hidden"
+    role="status"
+  >
+    <span>{{
+      (secret.expired
+        ? "systemHealth.mailSecretExpired"
+        : "systemHealth.mailSecretCritical"
+      ) | transloco: { date: secret.expiresOn, days: secret.daysLeft }
+    }}</span>
+    <a
+      class="underline font-bold"
+      [routerLink]="['/', 'verwaltung', 'system']"
+      >{{ "systemHealth.bannerLink" | transloco }}</a
+    >
+  </div>
+}
+
 @if ((isLoading$ | async) === false) {
   <div
     class="lg:grid lg:grid-cols-[300px_1fr] min-h-screen print:lg:grid-cols-1"

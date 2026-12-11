@@ -315,8 +315,62 @@
       </tbody>
     </table>
 
+    <!-- Mailversand (api#771): Versandweg und Ablauf des Graph-Secrets -->
+    @if (data.mail; as mail) {
+      <h2 class="text-base font-bold mb-4">
+        {{ "system.mail.heading" | transloco }}
+      </h2>
+      <table class="w-full text-sm mb-6">
+        <tbody>
+          <tr class="border-b border-fb-gray-800">
+            <td class="py-1 text-fb-gray-500">
+              {{ "system.mail.deliveryMethod" | transloco }}
+            </td>
+            <td class="py-1 text-right font-bold">
+              {{
+                mail.delivery_method === "graph"
+                  ? ("system.mail.graph" | transloco)
+                  : ("system.mail.smtp" | transloco)
+              }}
+            </td>
+          </tr>
+          <tr class="border-b border-fb-gray-800">
+            <td class="py-1 text-fb-gray-500">
+              {{ "system.mail.secretExpiresOn" | transloco }}
+            </td>
+            <td class="py-1 text-right font-bold">
+              @if (mail.secret_expires_on && mail.secret_days_left !== null) {
+                <span
+                  class="inline-block border rounded-[5px] px-2"
+                  [ngClass]="statusClass(mail.status)"
+                  >{{ formatIsoDate(mail.secret_expires_on) }} ·
+                  {{
+                    (mail.secret_days_left < 0
+                      ? "system.mail.expired"
+                      : "system.mail.daysLeft"
+                    ) | transloco: { days: mail.secret_days_left }
+                  }}</span
+                >
+              } @else if (mail.secret_expiry_missing) {
+                <span
+                  class="inline-block border rounded-[5px] px-2"
+                  [ngClass]="statusClass(mail.status)"
+                  >{{ "system.mail.expiryMissing" | transloco }}</span
+                >
+              } @else {
+                {{ "system.mail.noExpiry" | transloco }}
+              }
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    }
+
     <p class="text-xs text-fb-gray-500">
       {{ "system.warningFootnote" | transloco }}
+    </p>
+    <p class="text-xs text-fb-gray-500 mt-1">
+      {{ "system.mail.footnote" | transloco }}
     </p>
   }
 

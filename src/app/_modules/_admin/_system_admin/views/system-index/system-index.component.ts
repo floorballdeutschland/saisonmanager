@@ -10,6 +10,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import {
   BlockedIp,
+  formatIsoDate,
   NotificationService,
   SystemHealthData,
   SystemHealthService,
@@ -191,6 +192,8 @@ export class SystemIndexComponent implements OnInit, OnDestroy {
     const digits = unit === 0 ? 0 : 1;
     return `${value.toFixed(digits).replace('.', ',')} ${units[unit]}`;
   }
+
+  readonly formatIsoDate = formatIsoDate;
 
   statusClass(status: SystemHealthStatus | undefined): string {
     switch (status) {

@@ -67,6 +67,18 @@
     "migrationsPending": "migrations are pending",
     "migrationsNone": "fully applied"
   },
+  "mail": {
+    "heading": "E-mail delivery",
+    "deliveryMethod": "Delivery method",
+    "graph": "Microsoft Graph",
+    "smtp": "SMTP",
+    "secretExpiresOn": "Microsoft Graph secret valid until",
+    "daysLeft": "{{days}} days left",
+    "expired": "expired",
+    "noExpiry": "no expiry date configured",
+    "expiryMissing": "missing – no warning before expiry (set GRAPH_SECRET_EXPIRES_ON)",
+    "footnote": "The same daily run sends an e-mail 30 and 7 days before the secret expires. From 7 days before, a notice also appears at the top of every page."
+  },
   "warningFootnote": "A daily run records disk usage and sends an e-mail as soon as a threshold is newly crossed. If usage stays at the same level, no second mail follows.",
   "months": {
     "1": "Jan",

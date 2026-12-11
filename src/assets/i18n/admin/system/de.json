@@ -67,6 +67,18 @@
     "migrationsPending": "es stehen Migrationen aus",
     "migrationsNone": "vollständig eingespielt"
   },
+  "mail": {
+    "heading": "Mailversand",
+    "deliveryMethod": "Versandweg",
+    "graph": "Microsoft Graph",
+    "smtp": "SMTP",
+    "secretExpiresOn": "Secret für Microsoft Graph gültig bis",
+    "daysLeft": "noch {{days}} Tage",
+    "expired": "abgelaufen",
+    "noExpiry": "kein Ablaufdatum hinterlegt",
+    "expiryMissing": "fehlt – Warnung vor dem Ablauf ist aus (GRAPH_SECRET_EXPIRES_ON eintragen)",
+    "footnote": "Derselbe tägliche Lauf meldet sich 30 und 7 Tage vor dem Ablauf des Secrets per E-Mail. Ab 7 Tagen vorher erscheint zusätzlich ein Hinweis oben auf jeder Seite."
+  },
   "warningFootnote": "Ein täglicher Lauf erfasst die Belegung und meldet sich per E-Mail, sobald eine Schwelle neu überschritten wird. Bleibt die Belegung auf demselben Stand, folgt keine zweite Mail.",
   "months": {
     "1": "Jan",
