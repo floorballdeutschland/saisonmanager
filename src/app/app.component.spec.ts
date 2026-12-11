@@ -220,7 +220,11 @@ describe('AppComponent', () => {
       systemHealth.getSummary.and.returnValue(of(summary()));
 
       const fixture = TestBed.createComponent(AppComponent);
-      fixture.detectChanges(); // ngOnInit, das Template abonniert beide
+      fixture.detectChanges(); // ngOnInit
+      // Das Template ist in dieser Spec leer, die beiden Abonnements des
+      // echten Templates werden hier nachgestellt.
+      fixture.componentInstance.criticalDiskPercent$.subscribe();
+      fixture.componentInstance.criticalMailSecret$.subscribe();
 
       expect(systemHealth.getSummary).toHaveBeenCalledTimes(1);
     });
