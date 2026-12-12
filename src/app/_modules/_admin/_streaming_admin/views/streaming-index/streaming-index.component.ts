@@ -1282,14 +1282,20 @@ export class StreamingIndexComponent implements OnInit, OnDestroy {
 
     try {
       const league = await this._league(game.game_day.league_id);
-      const { blob } = await renderThumbnailPng(
+      const { blob, result } = await renderThumbnailPng(
         thumbnailInput({ game, gameDay: game.game_day }, league)
       );
       await this._youtubeService.uploadThumbnail(broadcastId, blob);
 
-      return league
-        ? true
-        : 'Thumbnail ohne Liganamen und Ligazeichen (Ligadaten nicht ladbar)';
+      if (!league) {
+        return 'Thumbnail ohne Liganamen und Ligazeichen (Ligadaten nicht ladbar)';
+      }
+      // Das Partnerlogo ist eine Zusage an den Partner: Fehlt es, muss das in
+      // der Zeile stehen, sonst geht ein Bild ohne Logo still zu YouTube.
+      // `loadImage` wirft nicht, also erfährt auch Sentry nichts davon.
+      return result.missing.includes('partner')
+        ? 'Thumbnail ohne Partnerlogo hochgeladen (Logo nicht ladbar)'
+        : true;
     } catch (error) {
       this._capture(error);
       return `Thumbnail nicht hochgeladen (${this._fehlertext(error, 'unbekannter Grund')})`;

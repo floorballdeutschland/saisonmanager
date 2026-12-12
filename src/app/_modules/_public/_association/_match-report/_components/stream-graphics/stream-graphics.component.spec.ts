@@ -117,6 +117,17 @@ describe('StreamGraphicsComponent', () => {
     expect(fixture.componentInstance.error).toBe('');
   });
 
+  // Der Banner der Liga ist das Partnerlogo. Lädt er nicht, steht es dabei.
+  it('sagt es, wenn das Partnerlogo fehlt', async () => {
+    const fixture = create();
+    expectLeagueRequest().flush({ id: 42, banner_url: '/nicht/da.png' });
+
+    await fixture.componentInstance.render();
+
+    expect(fixture.componentInstance.hint).toContain('Partnerlogo');
+    expect(fixture.componentInstance.error).toBe('');
+  });
+
   // Das Datum kommt als reiner Tag (`YYYY-MM-DD`), die Anstoßzeit getrennt als
   // Zeichenkette. Über `new Date(raw)` gelesen wäre das Mitternacht UTC, und
   // westlich von Greenwich stünde der Vortag im Bild. Der handgeschriebene

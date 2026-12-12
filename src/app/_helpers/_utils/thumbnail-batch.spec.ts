@@ -339,6 +339,20 @@ describe('renderThumbnailBatch', () => {
       expect(report.problems()).toContain('Partnerlogo');
     });
 
+    // Eine andere Liga ohne Daten darf das fehlende Logo nicht verschlucken.
+    it('meldet das Partnerlogo auch neben einer fehlenden Liga', () => {
+      const report = new ThumbnailBatchReport();
+      report.recordLeagueMissing(1);
+      report.recordRendered(game('Heim'), {
+        missing: ['partner'],
+        fontsLoaded: true,
+      });
+
+      const text = report.problems();
+      expect(text).toContain('Ligadaten');
+      expect(text).toContain('Partnerlogo');
+    });
+
     it('meldet einen vollstaendigen Durchgang als Erfolg', () => {
       expect(new ThumbnailBatchReport().result(6, 6)).toEqual({
         level: 'success',

@@ -346,9 +346,10 @@ export class ThumbnailBatchReport {
       notes.push('Das Ligazeichen ließ sich nicht laden.');
     }
 
-    // Unter dem Ligenfehler, wie das Ligazeichen: Ohne Ligadaten gibt es auch
-    // keinen Banner, und das sagt der Satz dort bereits mit.
-    if (!this._leaguesMissing.size && this._missingPartner) {
+    // Ohne Bedingung auf fehlende Ligen: Ohne Ligadaten gibt es keine
+    // Banner-Adresse, also auch kein „fehlt". Steht hier etwas, gehört es zu
+    // einer Liga, die geladen hat, und wäre im Ligensatz sonst verschluckt.
+    if (this._missingPartner) {
       notes.push(
         'Das Partnerlogo ließ sich nicht laden, die Bilder tragen es deshalb nicht.'
       );

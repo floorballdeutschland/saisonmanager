@@ -312,7 +312,21 @@ describe('renderStreamThumbnail', () => {
     it('lässt die Ecke rechts unten frei', async () => {
       await renderStreamThumbnail(canvas, input({ partnerUrl: logo() }));
 
-      expect(pixel(1200, 680)).not.toEqual([255, 255, 255, 255]);
+      // Unterkante der Fläche bei 654: knapp darüber weiß, knapp darunter nicht.
+      expect(pixel(1100, 652)).toEqual([255, 255, 255, 255]);
+      expect(pixel(1100, 657)).not.toEqual([255, 255, 255, 255]);
+    });
+
+    // 200 × 10 wäre bei 46 px Höhe 920 breit; begrenzt auf 300 × 15. Fläche
+    // 340 breit (x 876–1216), Logo mittig bei y ≈ 622.
+    it('begrenzt ein sehr breites Logo auf 300 px', async () => {
+      await renderStreamThumbnail(canvas, input({ partnerUrl: logo(200) }));
+
+      expect(pixel(880, 596)).toEqual([255, 255, 255, 255]);
+      expect(pixel(870, 596)).not.toEqual([255, 255, 255, 255]);
+      expect(pixel(1046, 622)).toEqual([0, 0, 0, 255]);
+      // Über dem niedrigeren Logo: noch Fläche, kein Logo.
+      expect(pixel(1046, 605)).toEqual([255, 255, 255, 255]);
     });
 
     it('lässt die Fläche ohne Partnerlogo weg', async () => {
@@ -352,6 +366,7 @@ describe('renderStreamThumbnail', () => {
       );
 
       expect(result.missing).toEqual(['partner']);
+      expect(pixel(1002, 596)).not.toEqual([255, 255, 255, 255]);
     });
   });
 
