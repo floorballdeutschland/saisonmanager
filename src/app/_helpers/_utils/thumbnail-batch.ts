@@ -3,6 +3,7 @@ import {
   CompetitionKey,
   competitionKey,
   leagueMarkUrl,
+  leaguePartnerUrl,
 } from './competition-theme';
 import {
   ThumbnailInput,
@@ -196,6 +197,7 @@ export function thumbnailInput(
     leagueName: league?.name ?? '',
     competition,
     markUrl: leagueMarkUrl(league, competition),
+    partnerUrl: leaguePartnerUrl(league),
     home: {
       // Vor der Auslosung einer K.-o.-Runde steht die Mannschaft noch nicht
       // fest. Der Stream wird trotzdem vorher eingerichtet, also gibt es ein
@@ -300,6 +302,7 @@ export class ThumbnailBatchReport {
   private _leaguesMissing = new Set<number>();
   private _missingCrest: string[] = [];
   private _missingMark = false;
+  private _missingPartner = false;
   private _fallbackFonts = false;
   private _failed: string[] = [];
 
@@ -315,6 +318,7 @@ export class ThumbnailBatchReport {
       this._missingCrest.push(pairing(game));
     }
     if (result.missing.includes('mark')) this._missingMark = true;
+    if (result.missing.includes('partner')) this._missingPartner = true;
     if (!result.fontsLoaded) this._fallbackFonts = true;
   }
 
@@ -340,6 +344,15 @@ export class ThumbnailBatchReport {
       );
     } else if (this._missingMark) {
       notes.push('Das Ligazeichen ließ sich nicht laden.');
+    }
+
+    // Ohne Bedingung auf fehlende Ligen: Ohne Ligadaten gibt es keine
+    // Banner-Adresse, also auch kein „fehlt". Steht hier etwas, gehört es zu
+    // einer Liga, die geladen hat, und wäre im Ligensatz sonst verschluckt.
+    if (this._missingPartner) {
+      notes.push(
+        'Das Partnerlogo ließ sich nicht laden, die Bilder tragen es deshalb nicht.'
+      );
     }
 
     if (this._missingCrest.length) {

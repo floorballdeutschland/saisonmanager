@@ -277,6 +277,99 @@ describe('renderStreamThumbnail', () => {
     expect(blob!.size).toBeGreaterThan(0);
   });
 
+  describe('Partnerlogo', () => {
+    function logo(width = 40): string {
+      const source = document.createElement('canvas');
+      source.width = width;
+      source.height = 10;
+      const sourceCtx = source.getContext('2d');
+      sourceCtx!.fillStyle = '#000000';
+      sourceCtx!.fillRect(0, 0, width, 10);
+      return source.toDataURL('image/png');
+    }
+
+    function pixel(x: number, y: number): number[] {
+      return Array.from(canvas.getContext('2d')!.getImageData(x, y, 1, 1).data);
+    }
+
+    // 40 × 10 wird auf 184 × 46 eingepasst, die Fläche ist 224 × 64 und endet
+    // bündig am rechten Rand (1216): x 992–1216, y 590–654.
+    it('steht auf einer weißen Fläche rechts in der Fußzeile', async () => {
+      const result = await renderStreamThumbnail(
+        canvas,
+        input({ partnerUrl: logo() })
+      );
+
+      expect(result.missing).toEqual([]);
+      // Rand der Fläche: weiß.
+      expect(pixel(1002, 596)).toEqual([255, 255, 255, 255]);
+      // Mitte: das (schwarze) Logo.
+      expect(pixel(1104, 622)).toEqual([0, 0, 0, 255]);
+    });
+
+    // Rechts unten legt YouTube die Laufzeit über das Bild, dort darf nichts
+    // vom Logo stehen.
+    it('lässt die Ecke rechts unten frei', async () => {
+      await renderStreamThumbnail(canvas, input({ partnerUrl: logo() }));
+
+      // Unterkante der Fläche bei 654: knapp darüber weiß, knapp darunter nicht.
+      expect(pixel(1100, 652)).toEqual([255, 255, 255, 255]);
+      expect(pixel(1100, 657)).not.toEqual([255, 255, 255, 255]);
+    });
+
+    // 200 × 10 wäre bei 46 px Höhe 920 breit; begrenzt auf 300 × 15. Fläche
+    // 340 breit (x 876–1216), Logo mittig bei y ≈ 622.
+    it('begrenzt ein sehr breites Logo auf 300 px', async () => {
+      await renderStreamThumbnail(canvas, input({ partnerUrl: logo(200) }));
+
+      expect(pixel(880, 596)).toEqual([255, 255, 255, 255]);
+      expect(pixel(870, 596)).not.toEqual([255, 255, 255, 255]);
+      expect(pixel(1046, 622)).toEqual([0, 0, 0, 255]);
+      // Über dem niedrigeren Logo: noch Fläche, kein Logo.
+      expect(pixel(1046, 605)).toEqual([255, 255, 255, 255]);
+    });
+
+    it('lässt die Fläche ohne Partnerlogo weg', async () => {
+      await renderStreamThumbnail(canvas, input());
+
+      expect(pixel(1002, 596)).not.toEqual([255, 255, 255, 255]);
+    });
+
+    // 60 × 10 wird 276 × 46, die Fläche 316 breit: linker Rand bei 900. Ohne
+    // Rücksicht reichte die Hallenzeile bis 964 und läge unter der Fläche.
+    it('kürzt die Fußzeilentexte vor der Fläche', async () => {
+      const widths: number[] = [];
+      spyOn(CanvasRenderingContext2D.prototype, 'fillText').and.callFake(
+        function (this: CanvasRenderingContext2D, text: string, x: number) {
+          if (text.startsWith('Sporthalle')) {
+            widths.push(x + this.measureText(text).width);
+          }
+        }
+      );
+
+      await renderStreamThumbnail(
+        canvas,
+        input({
+          partnerUrl: logo(60),
+          venue: 'Sporthalle ' + 'sehr lange Hallenbezeichnung '.repeat(4),
+        })
+      );
+
+      expect(widths.length).toBe(1);
+      expect(widths[0]).toBeLessThanOrEqual(900 - 32);
+    });
+
+    it('meldet ein Partnerlogo, das nicht geladen werden konnte', async () => {
+      const result = await renderStreamThumbnail(
+        canvas,
+        input({ partnerUrl: '/nicht/da.png' })
+      );
+
+      expect(result.missing).toEqual(['partner']);
+      expect(pixel(1002, 596)).not.toEqual([255, 255, 255, 255]);
+    });
+  });
+
   // Unter Karma liegt `overlay/fonts` nicht bereit, hier ist der Fehlschlag also
   // der Normalfall -- und genau der muss gemeldet werden, statt ein Bild in der
   // Die Schriften liegen im Prüflauf bereit (`overlay` ist in angular.json auch
