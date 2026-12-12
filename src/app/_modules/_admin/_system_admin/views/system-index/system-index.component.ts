@@ -11,6 +11,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import {
   BlockedIp,
   formatIsoDate,
+  mailSecretDaysKey,
   NotificationService,
   SystemHealthData,
   SystemHealthService,
@@ -194,6 +195,15 @@ export class SystemIndexComponent implements OnInit, OnDestroy {
   }
 
   readonly formatIsoDate = formatIsoDate;
+
+  secretDaysKey(daysLeft: number): string {
+    return mailSecretDaysKey(daysLeft, {
+      expired: 'system.mail.expired',
+      today: 'system.mail.expiresToday',
+      oneDay: 'system.mail.oneDayLeft',
+      days: 'system.mail.daysLeft',
+    });
+  }
 
   statusClass(status: SystemHealthStatus | undefined): string {
     switch (status) {

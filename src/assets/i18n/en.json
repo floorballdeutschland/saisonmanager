@@ -159,6 +159,8 @@
     "bannerCritical": "Server disk space is {{percent}} % full.",
     "bannerLink": "View system health",
     "mailSecretCritical": "The e-mail delivery secret expires on {{date}} ({{days}} days left). After that, Saisonmanager cannot send any e-mails.",
+    "mailSecretOneDay": "The e-mail delivery secret expires tomorrow ({{date}}). After that, Saisonmanager cannot send any e-mails.",
+    "mailSecretToday": "The e-mail delivery secret expires today ({{date}}). After that, Saisonmanager cannot send any e-mails.",
     "mailSecretExpired": "The e-mail delivery secret expired on {{date}}. Saisonmanager cannot send any e-mails."
   },
   "notFound": {

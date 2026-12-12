@@ -112,6 +112,22 @@ export interface CriticalMailSecret {
   expiresOn: string;
   daysLeft: number;
   expired: boolean;
+  /** Übersetzungsschlüssel des Streifens, passend zu den Resttagen. */
+  messageKey: string;
+}
+
+/**
+ * Wortlaut nach Resttagen: „heute“, „1 Tag“, „n Tage“, „abgelaufen“. Transloco
+ * kennt hier keine Pluralformen, deshalb je Fall ein eigener Schlüssel.
+ */
+export function mailSecretDaysKey(
+  daysLeft: number,
+  keys: { expired: string; today: string; oneDay: string; days: string }
+): string {
+  if (daysLeft < 0) return keys.expired;
+  if (daysLeft === 0) return keys.today;
+  if (daysLeft === 1) return keys.oneDay;
+  return keys.days;
 }
 
 /** JJJJ-MM-TT als TT.MM.JJJJ, ohne Umweg über Zeitzonen. */
@@ -140,6 +156,12 @@ export function criticalMailSecret(
     expiresOn: formatIsoDate(secret.expires_on),
     daysLeft: secret.days_left,
     expired: secret.days_left < 0,
+    messageKey: mailSecretDaysKey(secret.days_left, {
+      expired: 'systemHealth.mailSecretExpired',
+      today: 'systemHealth.mailSecretToday',
+      oneDay: 'systemHealth.mailSecretOneDay',
+      days: 'systemHealth.mailSecretCritical',
+    }),
   };
 }
 

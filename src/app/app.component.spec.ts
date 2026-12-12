@@ -255,6 +255,7 @@ describe('AppComponent', () => {
         expiresOn: '06.01.2027',
         daysLeft: 5,
         expired: false,
+        messageKey: 'systemHealth.mailSecretCritical',
       });
     });
 

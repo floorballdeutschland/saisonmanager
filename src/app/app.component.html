@@ -26,10 +26,8 @@
     role="status"
   >
     <span>{{
-      (secret.expired
-        ? "systemHealth.mailSecretExpired"
-        : "systemHealth.mailSecretCritical"
-      ) | transloco: { date: secret.expiresOn, days: secret.daysLeft }
+      secret.messageKey
+        | transloco: { date: secret.expiresOn, days: secret.daysLeft }
     }}</span>
     <a
       class="underline font-bold"

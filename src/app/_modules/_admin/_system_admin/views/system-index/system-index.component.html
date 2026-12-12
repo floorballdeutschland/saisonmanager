@@ -345,10 +345,8 @@
                   [ngClass]="statusClass(mail.status)"
                   >{{ formatIsoDate(mail.secret_expires_on) }} ·
                   {{
-                    (mail.secret_days_left < 0
-                      ? "system.mail.expired"
-                      : "system.mail.daysLeft"
-                    ) | transloco: { days: mail.secret_days_left }
+                    secretDaysKey(mail.secret_days_left)
+                      | transloco: { days: mail.secret_days_left }
                   }}</span
                 >
               } @else if (mail.secret_expiry_missing) {

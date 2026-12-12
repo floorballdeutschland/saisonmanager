@@ -74,6 +74,8 @@
     "smtp": "SMTP",
     "secretExpiresOn": "Microsoft Graph secret valid until",
     "daysLeft": "{{days}} days left",
+    "oneDayLeft": "1 day left",
+    "expiresToday": "expires today",
     "expired": "expired",
     "noExpiry": "no expiry date configured",
     "expiryMissing": "missing – no warning before expiry (set GRAPH_SECRET_EXPIRES_ON)",

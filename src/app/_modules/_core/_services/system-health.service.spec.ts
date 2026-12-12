@@ -86,7 +86,27 @@ describe('criticalMailSecret', () => {
           days_left: 0,
         })
       )
-    ).toEqual({ expiresOn: '06.01.2027', daysLeft: 0, expired: false });
+    ).toEqual({
+      expiresOn: '06.01.2027',
+      daysLeft: 0,
+      expired: false,
+      messageKey: 'systemHealth.mailSecretToday',
+    });
+  });
+
+  it('wählt den Wortlaut nach Resttagen, ohne „1 Tage“', () => {
+    const key = (days: number) =>
+      criticalMailSecret(
+        withSecret({
+          status: 'critical',
+          expires_on: '2027-01-06',
+          days_left: days,
+        })
+      )?.messageKey;
+    expect(key(-1)).toBe('systemHealth.mailSecretExpired');
+    expect(key(0)).toBe('systemHealth.mailSecretToday');
+    expect(key(1)).toBe('systemHealth.mailSecretOneDay');
+    expect(key(5)).toBe('systemHealth.mailSecretCritical');
   });
 
   it('erkennt ein abgelaufenes Secret', () => {
