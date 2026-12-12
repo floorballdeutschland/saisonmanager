@@ -18,6 +18,7 @@ import {
   CompetitionKey,
   competitionKey,
   leagueMarkUrl,
+  leaguePartnerUrl,
 } from 'src/app/_helpers/_utils/competition-theme';
 import {
   STINGER_TRANSITION_POINT_MS,
@@ -367,6 +368,7 @@ export class StreamGraphicsComponent
       competition: key,
       leagueName: this._league?.name || this.game.league_name || '',
       markUrl: leagueMarkUrl(this._league, key),
+      partnerUrl: leaguePartnerUrl(this._league),
       home: {
         name: this.game.home_team_name,
         logoUrl: this.game.home_team_logo || this.game.home_team_small_logo,
@@ -426,6 +428,12 @@ export class StreamGraphicsComponent
 
     if (result.missing.includes('mark')) {
       notes.push('Das Ligazeichen ließ sich nicht laden.');
+    }
+
+    if (result.missing.includes('partner')) {
+      notes.push(
+        'Das Partnerlogo ließ sich nicht laden, das Bild trägt es deshalb nicht.'
+      );
     }
 
     // Ein Bild in der Ersatzschrift passt sichtbar nicht mehr zu den Overlays

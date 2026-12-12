@@ -97,6 +97,13 @@ export interface ThumbnailInput {
   dateLine?: string | null;
   /** Zweite Fußzeile, die Halle. */
   venue?: string | null;
+  /**
+   * Partnerlogo rechts in der Fußzeile, siehe `leaguePartnerUrl`. Es steht auf
+   * einer weißen Fläche, weil die hinterlegten Logos für hellen Grund gemacht
+   * sind (der floorballshop.com-Banner etwa hat schwarze Schrift). Ohne Logo
+   * bleibt die Fußzeile wie gehabt.
+   */
+  partnerUrl?: string | null;
 }
 
 export interface ThumbnailResult {
@@ -106,7 +113,7 @@ export interface ThumbnailResult {
    * ersetzt, und auch das gehört benannt. Die Oberfläche sagt es dazu, statt es
    * zu verschweigen.
    */
-  missing: ('home' | 'guest' | 'mark')[];
+  missing: ('home' | 'guest' | 'mark' | 'partner')[];
   /** Standen Oswald und Inter zur Verfügung? Sonst weicht das Bild von den Overlays ab. */
   fontsLoaded: boolean;
 }
@@ -662,15 +669,73 @@ function drawCenter(
   });
 }
 
+/**
+ * Maße der weißen Partnerfläche. Sie sitzt rechts im OBEREN Teil der Fußzeile
+ * und endet bei y = 654: Darunter, in der Ecke rechts unten, legt YouTube die
+ * Laufzeit (bzw. „LIVE") über das Bild, und ein Logo dahinter wäre halb
+ * verdeckt.
+ */
+const PARTNER_TOP = 590;
+const PARTNER_LOGO_HEIGHT = 46;
+const PARTNER_LOGO_MAX_WIDTH = 300;
+const PARTNER_PAD_X = 20;
+const PARTNER_PAD_Y = 9;
+const PARTNER_RADIUS = 12;
+/** Abstand zwischen Fußzeilentext und Partnerfläche. */
+const PARTNER_GAP = 32;
+
+/**
+ * Zeichnet die Partnerfläche und gibt ihren linken Rand zurück, damit die
+ * Fußzeilentexte davor enden. Ohne (brauchbares) Logo `null`.
+ *
+ * Das Logo wird in eine Höhe von 46 px eingepasst; ein sehr breites wird auf
+ * 300 px begrenzt und dafür niedriger. Die Fläche wächst mit dem Logo mit.
+ */
+function drawPartner(
+  ctx: CanvasRenderingContext2D,
+  logo: HTMLImageElement | null
+): number | null {
+  if (!logo || !usable(logo)) return null;
+
+  const ratio = logo.naturalWidth / logo.naturalHeight;
+  let height = PARTNER_LOGO_HEIGHT;
+  let width = ratio * height;
+  if (width > PARTNER_LOGO_MAX_WIDTH) {
+    width = PARTNER_LOGO_MAX_WIDTH;
+    height = width / ratio;
+  }
+
+  const plateWidth = width + PARTNER_PAD_X * 2;
+  const plateHeight = PARTNER_LOGO_HEIGHT + PARTNER_PAD_Y * 2;
+  const plateX = THUMBNAIL_WIDTH - PAD - plateWidth;
+
+  ctx.fillStyle = '#ffffff';
+  roundRect(ctx, plateX, PARTNER_TOP, plateWidth, plateHeight, PARTNER_RADIUS);
+  ctx.fill();
+
+  ctx.drawImage(
+    logo,
+    plateX + PARTNER_PAD_X,
+    PARTNER_TOP + (plateHeight - height) / 2,
+    width,
+    height
+  );
+
+  return plateX;
+}
+
 function drawFooter(
   ctx: CanvasRenderingContext2D,
-  input: ThumbnailInput
+  input: ThumbnailInput,
+  partnerLeft: number | null = null
 ): void {
   ctx.fillStyle = hexWithAlpha('#ffffff', 0.14);
   ctx.fillRect(PAD, 580, THUMBNAIL_WIDTH - PAD * 2, 2);
 
   // Rechts unten bleibt frei: Dort legt YouTube die Laufzeit über das Bild.
-  const maxWidth = 900;
+  // Steht rechts ein Partnerlogo, enden die Texte vor dessen Fläche.
+  const maxWidth =
+    partnerLeft === null ? 900 : Math.min(900, partnerLeft - PARTNER_GAP - PAD);
 
   if (input.dateLine) {
     ctx.fillStyle = OVERLAY_COLORS.text;
@@ -710,10 +775,11 @@ export async function renderStreamThumbnail(
 
   const fontsLoaded = await loadThumbnailFonts();
 
-  const [homeLogo, guestLogo, mark] = await Promise.all([
+  const [homeLogo, guestLogo, mark, partner] = await Promise.all([
     loadImage(input.home.logoUrl),
     loadImage(input.guest.logoUrl),
     loadImage(input.markUrl),
+    loadImage(input.partnerUrl),
   ]);
 
   // Gefragt ist, was am Ende im BILD steht, nicht was der Abruf gemeldet hat:
@@ -723,6 +789,7 @@ export async function renderStreamThumbnail(
   if (input.home.logoUrl && !usable(homeLogo)) missing.push('home');
   if (input.guest.logoUrl && !usable(guestLogo)) missing.push('guest');
   if (input.markUrl && !usable(mark)) missing.push('mark');
+  if (input.partnerUrl && !usable(partner)) missing.push('partner');
 
   const { accent, accentAlt } = competitionPalette(input.competition);
 
@@ -739,7 +806,7 @@ export async function renderStreamThumbnail(
   drawTeamName(ctx, input.guest.name, GUEST_CX, NAME_TOP, NAME_MAX_WIDTH);
 
   drawCenter(ctx, input, accent);
-  drawFooter(ctx, input);
+  drawFooter(ctx, input, drawPartner(ctx, partner));
 
   return { missing, fontsLoaded };
 }

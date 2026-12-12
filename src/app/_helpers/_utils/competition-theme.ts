@@ -37,6 +37,7 @@ export interface CompetitionSource {
   name?: string | null;
   logo_url?: string | null;
   logo_source?: 'league' | 'state_association' | null;
+  banner_url?: string | null;
 }
 
 export interface CompetitionPalette {
@@ -199,4 +200,19 @@ export function leagueMarkUrl(
   }
 
   return competitionMarkUrl(resolvedKey);
+}
+
+/**
+ * Das Partnerlogo fürs Thumbnail: der Banner der Liga.
+ *
+ * Die API löst ihn schon auf (`LeagueBanner#resolved_banner`: Liga, sonst
+ * Landesverband, sonst Spielbetrieb). Bei den FD-Wettbewerben ist das der
+ * floorballshop.com-Banner am Landesverband FD. Bewusst kein fest eingebautes
+ * Logo: Ein Partnerwechsel ist ein neuer Upload, kein Release. Der Ziellink des
+ * Banners spielt hier keine Rolle, ein Bild auf YouTube verlinkt nichts.
+ */
+export function leaguePartnerUrl(
+  league?: CompetitionSource | null
+): string | null {
+  return league?.banner_url || null;
 }

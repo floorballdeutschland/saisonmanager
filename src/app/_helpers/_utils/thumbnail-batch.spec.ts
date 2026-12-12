@@ -168,6 +168,23 @@ describe('renderThumbnailBatch', () => {
     expect(eingabe.home.name).toBe('Heim');
   });
 
+  // Der Banner der Liga ist das Partnerlogo (bei FD: floorballshop.com). Die
+  // API liefert ihn schon über Landesverband und Spielbetrieb aufgelöst.
+  it('übernimmt den Banner der Liga als Partnerlogo', () => {
+    const mit = thumbnailInput({ game: game('Heim'), gameDay: gameDay() }, {
+      id: 1,
+      name: '1. FBL Herren',
+      banner_url: '/api/storage/blobs/proxy/x/floorballshop.png',
+    } as League);
+    const ohne = thumbnailInput(
+      { game: game('Heim'), gameDay: gameDay() },
+      null
+    );
+
+    expect(mit.partnerUrl).toBe('/api/storage/blobs/proxy/x/floorballshop.png');
+    expect(ohne.partnerUrl).toBeNull();
+  });
+
   it('setzt N.N. für eine noch nicht ausgeloste Mannschaft', () => {
     const eingabe = thumbnailInput(
       { game: { ...game(''), guest_team_name: '' }, gameDay: gameDay() },
@@ -310,6 +327,16 @@ describe('renderThumbnailBatch', () => {
       const text = report.problems();
       expect(text).toContain('Die Ligadaten ließen sich nicht laden');
       expect(text).not.toContain('für 2 Ligen');
+    });
+
+    it('meldet ein fehlendes Partnerlogo', () => {
+      const report = new ThumbnailBatchReport();
+      report.recordRendered(game('Heim'), {
+        missing: ['partner'],
+        fontsLoaded: true,
+      });
+
+      expect(report.problems()).toContain('Partnerlogo');
     });
 
     it('meldet einen vollstaendigen Durchgang als Erfolg', () => {
