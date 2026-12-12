@@ -56,12 +56,28 @@ export interface SystemHealthData {
     avg_bytes_per_month: number;
     months_until_full: number | null;
   };
+  /**
+   * Versandweg und Ablauf des Client-Secrets für den Mailversand über
+   * Microsoft Graph (api#771). Fehlt bei einer API ohne diese Änderung.
+   */
+  mail?: MailTransportHealth;
   operations: {
     version: string;
     environment: string;
     pending_migrations: boolean | null;
     rails_root_path: string;
   };
+}
+
+export interface MailTransportHealth {
+  /** `graph` oder `smtp` (bei Mailpit im Staging ebenfalls `smtp`). */
+  delivery_method: string;
+  /** JJJJ-MM-TT, `null` ohne GRAPH_SECRET_EXPIRES_ON. */
+  secret_expires_on: string | null;
+  secret_days_left: number | null;
+  /** Versand über Graph, aber kein gültiges Ablaufdatum hinterlegt (gelb). */
+  secret_expiry_missing?: boolean;
+  status: SystemHealthStatus;
 }
 
 /**
@@ -76,11 +92,77 @@ export interface BlockedIp {
   created_by_name: string | null;
 }
 
-/** Kurzfassung für den Hinweisstreifen: nur der Zustand der Platte. */
+/** Kurzfassung für die Hinweisstreifen: Zustand der Platte und des Mail-Secrets. */
 export interface SystemHealthSummary {
   status: SystemHealthStatus;
   used_percent: number | null;
   free_bytes: number | null;
+  /** Fehlt bei einer API ohne api#771, daher optional. */
+  mail_secret?: {
+    status: SystemHealthStatus;
+    expires_on: string | null;
+    days_left: number | null;
+    expiry_missing?: boolean;
+  };
+}
+
+/** Daten für den Streifen „Mail-Secret läuft ab“. */
+export interface CriticalMailSecret {
+  /** Ablaufdatum als TT.MM.JJJJ. */
+  expiresOn: string;
+  daysLeft: number;
+  expired: boolean;
+  /** Übersetzungsschlüssel des Streifens, passend zu den Resttagen. */
+  messageKey: string;
+}
+
+/**
+ * Wortlaut nach Resttagen: „heute“, „1 Tag“, „n Tage“, „abgelaufen“. Transloco
+ * kennt hier keine Pluralformen, deshalb je Fall ein eigener Schlüssel.
+ */
+export function mailSecretDaysKey(
+  daysLeft: number,
+  keys: { expired: string; today: string; oneDay: string; days: string }
+): string {
+  if (daysLeft < 0) return keys.expired;
+  if (daysLeft === 0) return keys.today;
+  if (daysLeft === 1) return keys.oneDay;
+  return keys.days;
+}
+
+/** JJJJ-MM-TT als TT.MM.JJJJ, ohne Umweg über Zeitzonen. */
+export function formatIsoDate(iso: string): string {
+  const [year, month, day] = iso.split('-');
+  return `${day}.${month}.${year}`;
+}
+
+/**
+ * Streifen nur im kritischen Zustand (höchstens 7 Tage bis zum Ablauf oder
+ * abgelaufen), sonst `null`.
+ */
+export function criticalMailSecret(
+  summary: SystemHealthSummary | null
+): CriticalMailSecret | null {
+  const secret = summary?.mail_secret;
+  if (
+    !secret ||
+    secret.status !== 'critical' ||
+    !secret.expires_on ||
+    secret.days_left === null
+  ) {
+    return null;
+  }
+  return {
+    expiresOn: formatIsoDate(secret.expires_on),
+    daysLeft: secret.days_left,
+    expired: secret.days_left < 0,
+    messageKey: mailSecretDaysKey(secret.days_left, {
+      expired: 'systemHealth.mailSecretExpired',
+      today: 'systemHealth.mailSecretToday',
+      oneDay: 'systemHealth.mailSecretOneDay',
+      days: 'systemHealth.mailSecretCritical',
+    }),
+  };
 }
 
 @Injectable({

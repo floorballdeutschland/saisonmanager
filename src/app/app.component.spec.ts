@@ -214,6 +214,65 @@ describe('AppComponent', () => {
       expect(systemHealth.getSummary).toHaveBeenCalledTimes(1);
     });
 
+    // Beide Streifen hängen an derselben Kurzfassung (api#771).
+    it('ruft die Kurzfassung für beide Streifen nur einmal ab', () => {
+      currentUser$.next(userWith({ menu_item_system_health: true }));
+      systemHealth.getSummary.and.returnValue(of(summary()));
+
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges(); // ngOnInit
+      // Das Template ist in dieser Spec leer, die beiden Abonnements des
+      // echten Templates werden hier nachgestellt.
+      fixture.componentInstance.criticalDiskPercent$.subscribe();
+      fixture.componentInstance.criticalMailSecret$.subscribe();
+
+      expect(systemHealth.getSummary).toHaveBeenCalledTimes(1);
+    });
+
+    it('zeigt den Secret-Streifen erst ab 7 Tagen vor dem Ablauf', () => {
+      currentUser$.next(userWith({ menu_item_system_health: true }));
+      systemHealth.getSummary.and.returnValue(
+        of(
+          summary({
+            status: 'ok',
+            mail_secret: {
+              status: 'critical',
+              expires_on: '2027-01-06',
+              days_left: 5,
+            },
+          })
+        )
+      );
+
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+      let seen: unknown;
+      fixture.componentInstance.criticalMailSecret$.subscribe(
+        (v) => (seen = v)
+      );
+
+      expect(seen).toEqual({
+        expiresOn: '06.01.2027',
+        daysLeft: 5,
+        expired: false,
+        messageKey: 'systemHealth.mailSecretCritical',
+      });
+    });
+
+    it('zeigt keinen Secret-Streifen bei älterer API ohne Angabe', () => {
+      currentUser$.next(userWith({ menu_item_system_health: true }));
+      systemHealth.getSummary.and.returnValue(of(summary()));
+
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+      let seen: unknown = 'unberührt';
+      fixture.componentInstance.criticalMailSecret$.subscribe(
+        (v) => (seen = v)
+      );
+
+      expect(seen).toBeNull();
+    });
+
     it('bleibt bei einem gescheiterten Abruf still', () => {
       currentUser$.next(userWith({ menu_item_system_health: true }));
       systemHealth.getSummary.and.returnValue(
