@@ -11,7 +11,15 @@
     "csvGuest": "Guest",
     "csvArena": "Arena",
     "csvHost": "Host",
-    "conflictParallel": "Conflict: referee is assigned to a parallel game at the same time ({{ games }}).",
+    "sameDay": {
+      "same_arena_overlap": "Time overlap: {{ name }} is assigned at the same time in the same venue ({{ game }}).",
+      "other_arena_overlap": "Time overlap: {{ name }} is assigned at the same time in a different venue ({{ game }}).",
+      "other_arena": "Different venue: {{ name }} is assigned in another venue on the same day ({{ game }}). Is there enough time to travel?",
+      "unknown_time": "{{ name }} is assigned in the same venue on the same day, start time unknown ({{ game }}).",
+      "restricted": "{{ name }} has a tentative assignment elsewhere on the same day (other area, no details).",
+      "restrictedShort": "tentative elsewhere",
+      "badgeTitle": "Already assigned on this day:"
+    },
     "clubConflict": "Conflict of interest: {{ names }} is a member of one of the two clubs involved.",
     "loading": "Loading…",
     "empty": "No games found.",
