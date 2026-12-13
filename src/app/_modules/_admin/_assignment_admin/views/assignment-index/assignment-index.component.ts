@@ -24,6 +24,8 @@ import {
   RefereeAssignmentAvailable,
   RefereeAssignmentStub,
   RefereePartnerHistoryEntry,
+  RefereeSameDayAssignment,
+  RefereeSameDayKind,
   RefereeTag,
 } from '@floorball/types';
 import { downloadCsv } from 'src/app/_helpers/_utils/csv-export';
@@ -66,6 +68,25 @@ interface PartnerHint {
   gamesCurrentSeason: number;
 }
 
+// Hinweis auf eine andere Ansetzung derselben Person am selben Tag (api#1050).
+// `danger` = Zeiten überschneiden sich, sonst `warning`.
+type SameDaySeverity = 'warning' | 'danger';
+
+interface SameDayConflict {
+  severity: SameDaySeverity;
+  text: string;
+}
+
+interface SameDayBadge {
+  severity: SameDaySeverity;
+  label: string;
+  title: string;
+}
+
+// Rückfall, falls die Liste der Spiele keine Spieldauer mitbringt; entspricht
+// League::FALLBACK_GAME_DURATION_MINUTES im Backend.
+const FALLBACK_GAME_DURATION_MINUTES = 60;
+
 interface RowState {
   // Ansetzungsart: zwei Schiedsrichter ODER ein Verein (entweder/oder).
   mode: AssignmentMode;
@@ -87,6 +108,11 @@ interface RowState {
   partnerHints: Map<number, PartnerHint>;
   loadingReferees: boolean;
   loadingCoaches: boolean;
+  // Zähler je Liste: Eine Antwort, die zu einem älteren Abruf gehört, wird
+  // verworfen. Sonst überschriebe eine Antwort von vor einem Speichern die
+  // danach angeforderte Liste.
+  refereesRequest: number;
+  coachesRequest: number;
   saving: boolean;
   notifying: boolean;
   publishing: boolean;
@@ -269,31 +295,181 @@ export class AssignmentIndexComponent implements OnInit, OnDestroy {
     return r ? `${r.nachname}, ${r.vorname}` : '';
   }
 
-  // Warnung, wenn ein in dieser Zeile gewählter Schiri zugleich einem
-  // Parallelspiel (gleiches Datum + gleicher Anpfiff) in der aktuellen Liste
-  // zugeordnet ist. Rein clientseitig: fehlende Verfügbarkeit und tagesgleiche
-  // Doppelansetzungen filtert bereits das Backend aus dem Auswahl-Dropdown
-  // (`available`-Endpoint) – diese Prüfung ergänzt die zeitgleiche Kollision,
-  // die durch noch nicht gespeicherte/zwischengespeicherte Auswahlen entstehen
-  // kann.
-  refereeConflict(row: MergedGame): string | null {
-    const ids = this._selectedRefereeIds(row.game.id);
-    if (ids.length === 0) return null;
+  // Hinweise auf andere Ansetzungen derselben Person am selben Tag (api#1050).
+  // Seit #1050 sperrt ein zweiter Einsatz nicht mehr; die Ansetzung soll nur
+  // sehen, worauf sie achten muss:
+  //   gleiche Halle, keine Überschneidung → kein Hinweis (Turnier-Normalfall)
+  //   gleiche Halle, Überschneidung       → Warnung
+  //   andere/unbekannte Halle             → Hinweis, bei Überschneidung Warnung
+  //
+  // Zwei Quellen: Spiele, die gerade in der Liste stehen, prüft die Oberfläche
+  // selbst anhand der aktuellen Auswahl, also auch ungespeichert. Für alle
+  // anderen Spiele des Tages (z. B. eines anderen Ansetzers) gilt die Angabe
+  // des Servers aus der Kandidatenliste.
+  sameDayConflicts(row: MergedGame): SameDayConflict[] {
+    const state = this.rowStates.get(row.game.id);
+    if (!state) return [];
 
-    const conflictGames: string[] = [];
-    for (const other of this.rows) {
-      if (other.game.id === row.game.id) continue;
-      if (!this._isParallel(row.game, other.game)) continue;
-      const otherIds = this._selectedRefereeIds(other.game.id);
-      if (ids.some((id) => otherIds.includes(id))) {
-        conflictGames.push(this._gameLabel(other.game));
+    const result: SameDayConflict[] = [];
+    const visibleIds = new Set(this.rows.map((r) => r.game.id));
+
+    for (const id of this._selectedPersonIds(row.game.id)) {
+      const name = this._personName(row, state, id);
+
+      for (const other of this.rows) {
+        if (other.game.id === row.game.id) continue;
+        if (other.game.date !== row.game.date) continue;
+        if (!this._selectedPersonIds(other.game.id).includes(id)) continue;
+        const kind = this._classifySameDay(row.game, other.game);
+        if (!kind) continue;
+        result.push(
+          this._sameDayConflict(kind, name, this._gameDescription(other.game))
+        );
+      }
+
+      // Bevorzugt die Kandidatenliste (nach jedem Speichern frisch), sonst
+      // die Angabe aus der Spieleliste: Für eine gespeicherte Ansetzung ist
+      // die Kandidatenliste erst nach dem Klick ins Feld geladen.
+      const candidate =
+        state.availableReferees.find((r) => r.id === id) ??
+        state.availableCoaches.find((r) => r.id === id);
+      const serverEntries =
+        candidate?.same_day_assignments ??
+        row.game.same_day_assignments?.[id] ??
+        [];
+      for (const entry of serverEntries) {
+        if (entry.game_id != null && visibleIds.has(entry.game_id)) continue;
+        if (entry.restricted) {
+          result.push({
+            severity: 'warning',
+            text: this._transloco.translate(
+              'assignmentAdmin.index.sameDay.restricted',
+              { name }
+            ),
+          });
+        } else if (entry.kind) {
+          result.push(
+            this._sameDayConflict(
+              entry.kind,
+              name,
+              this._entryDescription(entry)
+            )
+          );
+        }
       }
     }
 
-    if (conflictGames.length === 0) return null;
-    return this._transloco.translate('assignmentAdmin.index.conflictParallel', {
-      games: conflictGames.join(', '),
-    });
+    return result;
+  }
+
+  // Kurzkennzeichen im Dropdown: an welchen Anpfiffzeiten die Person an diesem
+  // Tag schon eingeplant ist. Quelle ist allein die Kandidatenliste des
+  // Servers; nach jedem Speichern wird sie neu geladen.
+  sameDayBadge(r: RefereeAssignmentAvailable): SameDayBadge | null {
+    const entries = r.same_day_assignments ?? [];
+    if (entries.length === 0) return null;
+
+    const severity: SameDaySeverity = entries.some((e) =>
+      this._isOverlapKind(e.kind)
+    )
+      ? 'danger'
+      : 'warning';
+    const restricted = this._transloco.translate(
+      'assignmentAdmin.index.sameDay.restrictedShort'
+    );
+    const label = entries
+      .map((e) => (e.restricted ? restricted : (e.start_time ?? '?')))
+      .join(' · ');
+    const title = entries
+      .map((e) => (e.restricted ? restricted : this._entryDescription(e)))
+      .join('\n');
+    return { severity, label, title };
+  }
+
+  private _sameDayConflict(
+    kind: RefereeSameDayKind,
+    name: string,
+    game: string
+  ): SameDayConflict {
+    return {
+      severity: this._isOverlapKind(kind) ? 'danger' : 'warning',
+      text: this._transloco.translate(`assignmentAdmin.index.sameDay.${kind}`, {
+        name,
+        game,
+      }),
+    };
+  }
+
+  private _isOverlapKind(kind?: RefereeSameDayKind): boolean {
+    return kind === 'same_arena_overlap' || kind === 'other_arena_overlap';
+  }
+
+  // Dieselbe Regel wie RefereeDayAssignments im Backend. Gleiche Halle nur,
+  // wenn beide Spiele eine tragen; unbekannt zählt als anderer Ort.
+  private _classifySameDay(
+    a: RefereeAssignableGame,
+    b: RefereeAssignableGame
+  ): RefereeSameDayKind | null {
+    const sameArena = a.arena_id != null && a.arena_id === b.arena_id;
+    const wa = this._gameWindow(a);
+    const wb = this._gameWindow(b);
+    const overlap = wa && wb ? wa[0] < wb[1] && wb[0] < wa[1] : null;
+
+    if (sameArena) {
+      if (overlap === null) return 'unknown_time';
+      return overlap ? 'same_arena_overlap' : null;
+    }
+    return overlap ? 'other_arena_overlap' : 'other_arena';
+  }
+
+  // Zeitfenster in Minuten ab Mitternacht: Anpfiff plus Spieldauer der Liga.
+  private _gameWindow(g: RefereeAssignableGame): [number, number] | null {
+    const m = /^(\d{1,2}):(\d{2})/.exec(g.start_time ?? '');
+    if (!m) return null;
+    const start = Number(m[1]) * 60 + Number(m[2]);
+    const duration = g.duration_minutes ?? FALLBACK_GAME_DURATION_MINUTES;
+    return [start, start + duration];
+  }
+
+  private _gameDescription(g: RefereeAssignableGame): string {
+    return this._describe(
+      this._gameLabel(g),
+      g.start_time,
+      g.arena,
+      g.arena_city
+    );
+  }
+
+  private _entryDescription(e: RefereeSameDayAssignment): string {
+    const teams = [e.home_team, e.guest_team].filter(Boolean).join(' vs. ');
+    const label = e.game_number ? `#${e.game_number} ${teams}` : teams;
+    return this._describe(label, e.start_time, e.arena, e.arena_city);
+  }
+
+  private _describe(
+    label: string,
+    startTime?: string | null,
+    arena?: string | null,
+    city?: string | null
+  ): string {
+    // Hallennamen tragen in den Stammdaten teils Leerzeichen am Ende
+    // („Kaarst-Büttgen , Kaarst"); deshalb jeden Teil trimmen.
+    const clean = (parts: (string | null | undefined)[]) =>
+      parts.map((p) => p?.trim()).filter((p): p is string => !!p);
+    const hall = clean([arena, city]).join(', ');
+    return clean([label, startTime, hall]).join(' · ');
+  }
+
+  // Name einer in dieser Zeile gewählten Person: aus den Kandidatenlisten,
+  // ersatzweise aus der gespeicherten Ansetzung (Liste noch nicht geladen).
+  private _personName(row: MergedGame, state: RowState, id: number): string {
+    const candidate =
+      state.availableReferees.find((r) => r.id === id) ??
+      state.availableCoaches.find((r) => r.id === id);
+    const a = row.assignment;
+    const stub = [a?.referee1, a?.referee2, a?.coach].find((x) => x?.id === id);
+    const person = candidate ?? stub;
+    return person ? `${person.vorname} ${person.nachname}` : '';
   }
 
   // Befangenheits-Warnung: angesetzter Schiri/Coach ist Mitglied eines der beiden
@@ -380,19 +556,16 @@ export class AssignmentIndexComponent implements OnInit, OnDestroy {
     );
   }
 
-  private _selectedRefereeIds(gameId: number): number[] {
+  // Schiri 1, Schiri 2 und Coach einer Zeile (Personen-Modus), ohne Dubletten.
+  private _selectedPersonIds(gameId: number): number[] {
     const state = this.rowStates.get(gameId);
     if (!state) return [];
-    return [state.selectedReferee1Id, state.selectedReferee2Id].filter(
-      (id): id is number => id != null
-    );
-  }
-
-  private _isParallel(
-    a: RefereeAssignableGame,
-    b: RefereeAssignableGame
-  ): boolean {
-    return a.date === b.date && !!a.start_time && a.start_time === b.start_time;
+    const ids = [
+      state.mode === 'club' ? null : state.selectedReferee1Id,
+      state.mode === 'club' ? null : state.selectedReferee2Id,
+      state.selectedCoachId,
+    ].filter((id): id is number => id != null);
+    return [...new Set(ids)];
   }
 
   private _gameLabel(g: RefereeAssignableGame): string {
@@ -417,12 +590,10 @@ export class AssignmentIndexComponent implements OnInit, OnDestroy {
   // gerade einteilt, ohne Umweg über deren Profil anrufen kann.
   //
   // Quelle ist die Auswahlliste des Spieltags, ersatzweise die gespeicherte
-  // Ansetzung. Der zweite Weg ist dabei nicht der Ausnahme-, sondern der
-  // Regelfall: #available wirft tagesgleich bereits Angesetzte per
-  // `where.not(id: assigned_ids)` aus der Kandidatenliste, für ein gesetztes
-  // Gespann steht die Person dort also gar nicht mehr drin. Der Pool-Zweig
-  // greift für die noch offene Auswahl, der Ansetzungs-Zweig für die bereits
-  // gespeicherte.
+  // Ansetzung: Solange die Liste der Zeile nicht geladen ist (oder die Person
+  // ihre Verfügbarkeit zurückgezogen hat), steht die Person dort nicht drin.
+  // Bis api#1050 war das der Regelfall, weil #available tagesgleich
+  // Angesetzte aus der Liste nahm.
   //
   // Der Vergleich `assigned?.id === id` ist der Riegel gegen die falsche
   // Nummer: Ohne ihn zeigte eine gewechselte Auswahl weiter die Nummer der
@@ -624,19 +795,25 @@ export class AssignmentIndexComponent implements OnInit, OnDestroy {
     }
   }
 
-  private _loadAvailableReferees(gameId: number): void {
+  // `force`: auch eine schon geladene oder gerade ladende Liste neu holen
+  // (nach dem Speichern). Die bisherige Liste bleibt bis zur Antwort stehen,
+  // damit Befangenheits- und Ausschluss-Hinweise nicht kurz verschwinden.
+  private _loadAvailableReferees(gameId: number, force = false): void {
     const state = this.rowStates.get(gameId);
-    if (!state || state.loadingReferees || state.availableReferees.length > 0)
+    if (!state) return;
+    if (!force && (state.loadingReferees || state.availableReferees.length > 0))
       return;
     const row = this.rows.find((r) => r.game.id === gameId);
     if (!row) return;
     state.loadingReferees = true;
+    const request = ++state.refereesRequest;
     this._cdr.markForCheck();
     this._refereeService
       .adminGetAvailableReferees(row.game.date, gameId)
       .pipe(takeUntil(this._destroy$))
       .subscribe({
         next: (list) => {
+          if (request !== state.refereesRequest) return;
           state.availableReferees = list;
           state.loadingReferees = false;
           // Die Zuordnung braucht die Kandidaten: Vorgezogen wird nur, wer am
@@ -645,6 +822,7 @@ export class AssignmentIndexComponent implements OnInit, OnDestroy {
           this._cdr.markForCheck();
         },
         error: () => {
+          if (request !== state.refereesRequest) return;
           state.loadingReferees = false;
           this._cdr.markForCheck();
         },
@@ -780,24 +958,28 @@ export class AssignmentIndexComponent implements OnInit, OnDestroy {
     this._loadAvailableCoaches(gameId);
   }
 
-  private _loadAvailableCoaches(gameId: number): void {
+  private _loadAvailableCoaches(gameId: number, force = false): void {
     const state = this.rowStates.get(gameId);
-    if (!state || state.loadingCoaches || state.availableCoaches.length > 0)
+    if (!state) return;
+    if (!force && (state.loadingCoaches || state.availableCoaches.length > 0))
       return;
     const row = this.rows.find((r) => r.game.id === gameId);
     if (!row) return;
     state.loadingCoaches = true;
+    const request = ++state.coachesRequest;
     this._cdr.markForCheck();
     this._refereeService
-      .adminGetAvailableCoaches(row.game.date)
+      .adminGetAvailableCoaches(row.game.date, gameId)
       .pipe(takeUntil(this._destroy$))
       .subscribe({
         next: (list) => {
+          if (request !== state.coachesRequest) return;
           state.availableCoaches = list;
           state.loadingCoaches = false;
           this._cdr.markForCheck();
         },
         error: () => {
+          if (request !== state.coachesRequest) return;
           state.loadingCoaches = false;
           this._cdr.markForCheck();
         },
@@ -848,6 +1030,26 @@ export class AssignmentIndexComponent implements OnInit, OnDestroy {
     }, 200);
   }
 
+  // Die Kandidatenlisten tragen die anderen Ansetzungen des Tages. Nach dem
+  // Speichern sind sie für alle Zeilen dieses Datums veraltet. Bis #1050 lud
+  // jede Zeile ihre Liste nur einmal; früher und später geöffnete Zeilen
+  // widersprachen sich dann. Geladene oder gerade ladende Listen werden sofort
+  // neu geholt (eine ältere Antwort verwirft der Zähler im Ladeweg), nie
+  // geladene laden beim ersten Öffnen ohnehin frisch.
+  private _invalidateCandidateLists(date: string): void {
+    for (const r of this.rows) {
+      if (r.game.date !== date) continue;
+      const st = this.rowStates.get(r.game.id);
+      if (!st) continue;
+      if (st.availableReferees.length > 0 || st.loadingReferees) {
+        this._loadAvailableReferees(r.game.id, true);
+      }
+      if (st.availableCoaches.length > 0 || st.loadingCoaches) {
+        this._loadAvailableCoaches(r.game.id, true);
+      }
+    }
+  }
+
   save(row: MergedGame): void {
     const state = this.rowStates.get(row.game.id);
     if (!state || state.saving) return;
@@ -892,6 +1094,7 @@ export class AssignmentIndexComponent implements OnInit, OnDestroy {
         row.game.assignment_id = saved.id;
         row.game.assignment_status = saved.status;
         state.saving = false;
+        this._invalidateCandidateLists(row.game.date);
         this._cdr.markForCheck();
         this._notificationService.success(
           this._transloco.translate('assignmentAdmin.notifications.saved'),
@@ -1417,6 +1620,8 @@ export class AssignmentIndexComponent implements OnInit, OnDestroy {
       partnerHints: new Map(),
       loadingReferees: false,
       loadingCoaches: false,
+      refereesRequest: 0,
+      coachesRequest: 0,
       saving: false,
       notifying: false,
       publishing: false,

@@ -11,7 +11,15 @@
     "csvGuest": "Gast",
     "csvArena": "Halle",
     "csvHost": "Ausrichter",
-    "conflictParallel": "Konflikt: Schiedsrichter ist zeitgleich für ein Parallelspiel angesetzt ({{ games }}).",
+    "sameDay": {
+      "same_arena_overlap": "Zeitüberschneidung: {{ name }} ist in derselben Halle zeitgleich angesetzt ({{ game }}).",
+      "other_arena_overlap": "Zeitüberschneidung: {{ name }} ist zeitgleich in einer anderen Halle angesetzt ({{ game }}).",
+      "other_arena": "Anderer Ort: {{ name }} ist am selben Tag in einer anderen Halle angesetzt ({{ game }}). Reicht die Zeit für den Ortswechsel?",
+      "unknown_time": "{{ name }} ist am selben Tag in derselben Halle angesetzt, Anpfiff unbekannt ({{ game }}).",
+      "restricted": "{{ name }} ist am selben Tag vorläufig anderweitig angesetzt (anderer Bereich, keine Details).",
+      "restrictedShort": "vorläufig anderweitig",
+      "badgeTitle": "Am selben Tag bereits angesetzt:"
+    },
     "clubConflict": "Befangenheit: {{ names }} ist Mitglied eines der beiden beteiligten Vereine.",
     "loading": "Lade…",
     "empty": "Keine Spiele gefunden.",

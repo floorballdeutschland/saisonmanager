@@ -654,8 +654,9 @@ export class RefereeService {
   }
 
   // Mögliche Schiedsrichtercoaches (gültige B-Zusatzlizenz, Verfügbarkeit am Tag).
-  public adminGetAvailableCoaches(date: string) {
-    const query = `?date=${encodeURIComponent(date)}`;
+  public adminGetAvailableCoaches(date: string, gameId?: number) {
+    let query = `?date=${encodeURIComponent(date)}`;
+    if (gameId) query += `&game_id=${gameId}`;
     return this.http.get<RefereeAssignmentAvailable[]>(
       environment.apiURL + 'admin/referee_assignments/available_coaches' + query
     );
