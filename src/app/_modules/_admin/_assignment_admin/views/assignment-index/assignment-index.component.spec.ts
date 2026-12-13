@@ -1428,4 +1428,21 @@ describe('AssignmentIndexComponent – Hinweise bei Mehrfachansetzung', () => {
       .match((req) => req.url.includes('admin/referee_assignments/available'))
       .forEach((r) => r.flush([]));
   });
+
+  it('schneidet Leerzeichen an Hallenname und Ort ab', () => {
+    const row = setup(
+      [
+        game(1, '10:00'),
+        game(2, '14:00', 800, {
+          arena: 'Sporthalle Gesamtschule Kaarst-Büttgen ',
+          arena_city: ' Kaarst',
+        }),
+      ],
+      { 1: 1, 2: 1 }
+    );
+
+    expect(component.sameDayConflicts(row(1))[0].text).toBe(
+      'OTHER Vorname Nachname1 | #2 Heim vs. Gast · 14:00 · Sporthalle Gesamtschule Kaarst-Büttgen, Kaarst'
+    );
+  });
 });
