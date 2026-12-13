@@ -520,7 +520,40 @@ export interface RefereeAssignmentAvailable {
   // plus genehmigte Ausschlüsse). Rein informativ: Die Ansetzung warnt bei der
   // Auswahl, die Person bleibt wählbar.
   excluded_club_ids?: number[];
+  // Andere Ansetzungen der Person am selben Tag (api#1050), eingestuft gegen
+  // das Spiel, für das die Liste geladen wurde. Gleiche Halle ohne
+  // Überschneidung liefert der Server gar nicht erst.
+  same_day_assignments?: RefereeSameDayAssignment[];
   tags?: RefereeTag[];
+}
+
+// Einstufung einer anderen Ansetzung am selben Tag (api#1050):
+//   same_arena_overlap  – gleiche Halle, Zeiten überschneiden sich
+//   other_arena         – andere (oder unbekannte) Halle, keine Überschneidung
+//   other_arena_overlap – andere (oder unbekannte) Halle, Überschneidung
+//   unknown_time        – gleiche Halle, Anpfiff unbekannt
+export type RefereeSameDayKind =
+  | 'same_arena_overlap'
+  | 'other_arena'
+  | 'other_arena_overlap'
+  | 'unknown_time';
+
+// `restricted`: Ansetzung außerhalb des eigenen Bereichs, die nicht öffentlich
+// im Spielplan steht. Dann liefert der Server nur den Status, ohne Rolle,
+// Spiel, Halle und Einstufung.
+export interface RefereeSameDayAssignment {
+  role?: 'referee1' | 'referee2' | 'coach';
+  status: string;
+  restricted: boolean;
+  kind?: RefereeSameDayKind;
+  game_id?: number;
+  game_number?: string | null;
+  start_time?: string | null;
+  home_team?: string | null;
+  guest_team?: string | null;
+  league?: string | null;
+  arena?: string | null;
+  arena_city?: string | null;
 }
 
 // Gespann-Historie: mit wem diese Person laut Spielbericht tatsächlich im
@@ -638,6 +671,13 @@ export interface RefereeAssignableGame {
   game_day_id?: number | null;
   game_day_number?: number | null;
   arena?: string;
+  // Halle und angenommene Spieldauer der Liga (api#1050): Grundlage der
+  // clientseitigen Prüfung noch nicht gespeicherter Mehrfachansetzungen.
+  arena_id?: number | null;
+  duration_minutes?: number | null;
+  // Andere Ansetzungen des Tages je hier angesetzter Person (Schlüssel: Schiri-
+  // PK). Dieselbe Angabe wie in der Kandidatenliste, aber ohne deren Laden.
+  same_day_assignments?: Record<string, RefereeSameDayAssignment[]>;
   arena_postcode?: string;
   arena_city?: string;
   club?: string;

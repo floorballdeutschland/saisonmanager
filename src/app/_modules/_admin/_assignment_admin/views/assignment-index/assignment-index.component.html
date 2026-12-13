@@ -380,6 +380,24 @@
                                         >({{ r.lizenzstufe }})</span
                                       >
                                     }
+                                    @if (sameDayBadge(r); as b) {
+                                      <span
+                                        class="ml-1 text-[10px] font-medium"
+                                        [class.text-red-700]="
+                                          b.severity === 'danger'
+                                        "
+                                        [class.text-amber-700]="
+                                          b.severity === 'warning'
+                                        "
+                                        [title]="
+                                          ('assignmentAdmin.index.sameDay.badgeTitle'
+                                            | transloco) +
+                                          '\n' +
+                                          b.title
+                                        "
+                                        >📅 {{ b.label }}</span
+                                      >
+                                    }
                                     @if (r.guest) {
                                       <span
                                         class="ml-1 inline-block bg-fb-gray-700 text-fb-gray-500 text-[10px] font-bold px-1 rounded"
@@ -570,6 +588,24 @@
                                     @if (r.lizenzstufe) {
                                       <span class="text-fb-gray-400 ml-1"
                                         >({{ r.lizenzstufe }})</span
+                                      >
+                                    }
+                                    @if (sameDayBadge(r); as b) {
+                                      <span
+                                        class="ml-1 text-[10px] font-medium"
+                                        [class.text-red-700]="
+                                          b.severity === 'danger'
+                                        "
+                                        [class.text-amber-700]="
+                                          b.severity === 'warning'
+                                        "
+                                        [title]="
+                                          ('assignmentAdmin.index.sameDay.badgeTitle'
+                                            | transloco) +
+                                          '\n' +
+                                          b.title
+                                        "
+                                        >📅 {{ b.label }}</span
                                       >
                                     }
                                     @if (r.guest) {
@@ -776,6 +812,24 @@
                                       >({{ r.lizenzstufe }})</span
                                     >
                                   }
+                                  @if (sameDayBadge(r); as b) {
+                                    <span
+                                      class="ml-1 text-[10px] font-medium"
+                                      [class.text-red-700]="
+                                        b.severity === 'danger'
+                                      "
+                                      [class.text-amber-700]="
+                                        b.severity === 'warning'
+                                      "
+                                      [title]="
+                                        ('assignmentAdmin.index.sameDay.badgeTitle'
+                                          | transloco) +
+                                        '\n' +
+                                        b.title
+                                      "
+                                      >📅 {{ b.label }}</span
+                                    >
+                                  }
                                   @if (r.guest) {
                                     <span
                                       class="ml-1 inline-block bg-fb-gray-700 text-fb-gray-500 text-[10px] font-bold px-1 rounded"
@@ -903,13 +957,21 @@
                       </td>
                     }
                   </tr>
-                  @if (refereeConflict(row); as conflict) {
-                    <tr class="bg-amber-50 border-b border-fb-gray-600">
+                  <!-- Andere Ansetzungen derselben Person am selben Tag
+                  (api#1050): rot bei Zeitüberschneidung, sonst gelb. -->
+                  @for (c of sameDayConflicts(row); track $index) {
+                    <tr
+                      class="border-b border-fb-gray-600"
+                      [class.bg-red-50]="c.severity === 'danger'"
+                      [class.bg-amber-50]="c.severity === 'warning'"
+                    >
                       <td
                         colspan="10"
-                        class="py-1.5 px-2 text-xs text-amber-800"
+                        class="py-1.5 px-2 text-xs"
+                        [class.text-red-800]="c.severity === 'danger'"
+                        [class.text-amber-800]="c.severity === 'warning'"
                       >
-                        ⚠ {{ conflict }}
+                        ⚠ {{ c.text }}
                       </td>
                     </tr>
                   }

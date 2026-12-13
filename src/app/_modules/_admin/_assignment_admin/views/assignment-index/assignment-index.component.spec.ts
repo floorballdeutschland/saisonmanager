@@ -1069,3 +1069,363 @@ describe('AssignmentIndexComponent – Reiter', () => {
     expect(flushLoads()).toContain(GAMES);
   });
 });
+
+// Mehrfachansetzung am selben Tag (api#1050): keine Sperre mehr, sondern
+// Hinweise. Spiele in der Liste prueft die Oberflaeche selbst (auch
+// ungespeichert), alle anderen kommen aus der Kandidatenliste des Servers.
+describe('AssignmentIndexComponent – Hinweise bei Mehrfachansetzung', () => {
+  let component: AssignmentIndexComponent;
+  let httpMock: HttpTestingController;
+
+  // Texte mit Platzhaltern, damit die Tests Name und Spiel sehen.
+  const texts = {
+    assignmentAdmin: {
+      index: {
+        sameDay: {
+          same_arena_overlap: 'SAME_OVERLAP {{ name }} | {{ game }}',
+          other_arena_overlap: 'OTHER_OVERLAP {{ name }} | {{ game }}',
+          other_arena: 'OTHER {{ name }} | {{ game }}',
+          unknown_time: 'UNKNOWN {{ name }} | {{ game }}',
+          restricted: 'RESTRICTED {{ name }}',
+          restrictedShort: 'vorl.',
+          badgeTitle: 'Titel',
+        },
+      },
+    },
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [
+        getTranslocoTestingModule({ de: texts }),
+        HttpClientTestingModule,
+      ],
+      declarations: [AssignmentIndexComponent],
+      providers: [provideRouter([])],
+    })
+      .overrideTemplate(AssignmentIndexComponent, '')
+      .compileComponents();
+
+    component = TestBed.createComponent(
+      AssignmentIndexComponent
+    ).componentInstance;
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpMock.verify());
+
+  function game(
+    id: number,
+    start_time: string | undefined,
+    arena_id: number | null = 706,
+    extra: Partial<RefereeAssignableGame> = {}
+  ): RefereeAssignableGame {
+    return {
+      id,
+      date: '2027-01-09',
+      start_time,
+      arena_id,
+      arena: arena_id ? `Halle ${arena_id}` : undefined,
+      duration_minutes: 60,
+      game_number: `${id}`,
+      home_team: 'Heim',
+      guest_team: 'Gast',
+      ...extra,
+    };
+  }
+
+  function person(
+    id: number,
+    extra: Partial<RefereeAssignmentAvailable> = {}
+  ): RefereeAssignmentAvailable {
+    return {
+      id,
+      lizenznummer_display: `${1000 + id}`,
+      vorname: 'Vorname',
+      nachname: `Nachname${id}`,
+      ...extra,
+    };
+  }
+
+  // Legt Zeilen an; `pick` setzt Schiri 1 je Spiel-ID.
+  function setup(games: RefereeAssignableGame[], pick: Record<number, number>) {
+    component.rows = games.map((g) => ({ game: g, assignment: null }));
+    for (const g of games) {
+      const state = component['_createRowState'](null);
+      state.selectedReferee1Id = pick[g.id] ?? null;
+      state.availableReferees = [person(1), person(2)];
+      component.rowStates.set(g.id, state);
+    }
+    return (id: number) => component.rows.find((r) => r.game.id === id)!;
+  }
+
+  it('gleiche Halle ohne Ueberschneidung: kein Hinweis (Turnier-Normalfall)', () => {
+    const row = setup([game(1, '10:00'), game(2, '11:45')], { 1: 1, 2: 1 });
+
+    expect(component.sameDayConflicts(row(1))).toEqual([]);
+    expect(component.sameDayConflicts(row(2))).toEqual([]);
+  });
+
+  it('direkt anschliessendes Spiel in derselben Halle ueberschneidet sich nicht', () => {
+    const row = setup([game(1, '10:00'), game(2, '11:00')], { 1: 1, 2: 1 });
+
+    expect(component.sameDayConflicts(row(1))).toEqual([]);
+  });
+
+  it('gleiche Halle mit Ueberschneidung: Warnung mit Name und Spiel', () => {
+    const row = setup([game(1, '10:00'), game(2, '10:30')], { 1: 1, 2: 1 });
+
+    expect(component.sameDayConflicts(row(1))).toEqual([
+      {
+        severity: 'danger',
+        text: 'SAME_OVERLAP Vorname Nachname1 | #2 Heim vs. Gast · 10:30 · Halle 706',
+      },
+    ]);
+  });
+
+  it('andere Halle: Hinweis, bei Ueberschneidung Warnung', () => {
+    const row = setup(
+      [game(1, '10:00'), game(2, '14:00', 800), game(3, '10:15', 801)],
+      { 1: 1, 2: 1, 3: 1 }
+    );
+
+    const severities = component
+      .sameDayConflicts(row(1))
+      .map((c) => [c.severity, c.text.split(' ')[0]]);
+    expect(severities).toEqual([
+      ['warning', 'OTHER'],
+      ['danger', 'OTHER_OVERLAP'],
+    ]);
+  });
+
+  it('Spiel ohne Halle zaehlt als anderer Ort', () => {
+    const row = setup([game(1, '10:00'), game(2, '14:00', null)], {
+      1: 1,
+      2: 1,
+    });
+
+    expect(component.sameDayConflicts(row(1))[0].text).toMatch(/^OTHER /);
+  });
+
+  it('gleiche Halle ohne Anpfiff: Hinweis „Zeit unbekannt"', () => {
+    const row = setup([game(1, '10:00'), game(2, undefined)], { 1: 1, 2: 1 });
+
+    expect(component.sameDayConflicts(row(1))[0].text).toMatch(/^UNKNOWN /);
+  });
+
+  it('andere Tage und andere Personen loesen nichts aus', () => {
+    const row = setup(
+      [
+        game(1, '10:00'),
+        game(2, '10:00', 706, { date: '2027-01-10' }),
+        game(3, '10:00'),
+      ],
+      { 1: 1, 2: 1, 3: 2 }
+    );
+
+    expect(component.sameDayConflicts(row(1))).toEqual([]);
+  });
+
+  it('beruecksichtigt den Coach', () => {
+    const row = setup([game(1, '10:00'), game(2, '10:30')], { 1: 1 });
+    const state = component.rowStates.get(2)!;
+    state.availableCoaches = [person(1)];
+    state.selectedCoachId = 1;
+
+    expect(component.sameDayConflicts(row(1)).length).toBe(1);
+  });
+
+  it('uebernimmt Server-Angaben fuer Spiele ausserhalb der Liste', () => {
+    const row = setup([game(1, '10:00')], { 1: 1 });
+    component.rowStates.get(1)!.availableReferees = [
+      person(1, {
+        same_day_assignments: [
+          {
+            role: 'referee1',
+            status: 'published',
+            restricted: false,
+            kind: 'other_arena',
+            game_id: 99,
+            game_number: '7',
+            start_time: '18:00',
+            home_team: 'A',
+            guest_team: 'B',
+            arena: 'Halle X',
+            arena_city: 'Stadt',
+          },
+          { role: 'referee2', status: 'tentative', restricted: true },
+        ],
+      }),
+    ];
+
+    expect(component.sameDayConflicts(row(1))).toEqual([
+      {
+        severity: 'warning',
+        text: 'OTHER Vorname Nachname1 | #7 A vs. B · 18:00 · Halle X, Stadt',
+      },
+      { severity: 'warning', text: 'RESTRICTED Vorname Nachname1' },
+    ]);
+  });
+
+  // Fuer Spiele in der Liste zaehlt die aktuelle Auswahl, nicht der
+  // (womoeglich veraltete) Stand des Servers.
+  it('ignoriert Server-Angaben zu Spielen, die in der Liste stehen', () => {
+    const row = setup([game(1, '10:00'), game(2, '10:30')], { 1: 1 });
+    component.rowStates.get(1)!.availableReferees = [
+      person(1, {
+        same_day_assignments: [
+          {
+            role: 'referee1',
+            status: 'tentative',
+            restricted: false,
+            kind: 'same_arena_overlap',
+            game_id: 2,
+            start_time: '10:30',
+          },
+        ],
+      }),
+    ];
+
+    expect(component.sameDayConflicts(row(1))).toEqual([]);
+  });
+
+  it('Kennzeichen im Dropdown: Anpfiffzeiten, rot bei Ueberschneidung', () => {
+    const badge = component.sameDayBadge(
+      person(1, {
+        same_day_assignments: [
+          {
+            role: 'referee1',
+            status: 'published',
+            restricted: false,
+            kind: 'other_arena',
+            start_time: '10:00',
+          },
+          {
+            role: 'referee2',
+            status: 'published',
+            restricted: false,
+            kind: 'same_arena_overlap',
+            start_time: '11:45',
+          },
+          { role: 'referee1', status: 'tentative', restricted: true },
+        ],
+      })
+    );
+
+    expect(badge?.severity).toBe('danger');
+    expect(badge?.label).toBe('10:00 · 11:45 · vorl.');
+    expect(component.sameDayBadge(person(2))).toBeNull();
+  });
+
+  it('laedt nach dem Speichern die geladenen Listen desselben Tages neu', () => {
+    const row = setup(
+      [
+        game(1, '10:00'),
+        game(2, '11:45'),
+        game(3, '10:00', 706, { date: '2027-01-10' }),
+      ],
+      { 1: 1 }
+    );
+    component.rowStates.get(2)!.availableReferees = [];
+
+    component.save(row(1));
+    httpMock
+      .expectOne(environment.apiURL + 'admin/referee_assignments')
+      .flush({ id: 500, game_id: 1, status: 'tentative' });
+
+    // Zeile 1 hatte eine Liste und laedt neu; Zeile 2 war nie geladen und
+    // laedt erst beim Oeffnen; Zeile 3 liegt an einem anderen Tag.
+    const reloads = httpMock.match((req) =>
+      req.url.includes('admin/referee_assignments/available')
+    );
+    expect(reloads.map((r) => r.request.urlWithParams)).toEqual([
+      environment.apiURL +
+        'admin/referee_assignments/available?date=2027-01-09&game_id=1',
+    ]);
+    reloads.forEach((r) => r.flush([]));
+    expect(component.rowStates.get(3)!.availableReferees.length).toBe(2);
+  });
+
+  it('nimmt Server-Angaben aus der Spieleliste, solange die Kandidatenliste fehlt', () => {
+    const row = setup(
+      [
+        game(1, '10:00', 706, {
+          same_day_assignments: {
+            '1': [
+              {
+                status: 'published',
+                restricted: false,
+                role: 'referee2',
+                kind: 'other_arena_overlap',
+                game_id: 99,
+                game_number: '7',
+                start_time: '10:15',
+                home_team: 'A',
+                guest_team: 'B',
+                arena: 'Halle X',
+              },
+            ],
+          },
+        }),
+      ],
+      { 1: 1 }
+    );
+    component.rowStates.get(1)!.availableReferees = [];
+
+    expect(component.sameDayConflicts(row(1))).toEqual([
+      {
+        severity: 'danger',
+        text: 'OTHER_OVERLAP  | #7 A vs. B · 10:15 · Halle X',
+      },
+    ]);
+  });
+
+  // Zwei Speichervorgaenge kurz hintereinander: Die Antwort auf den ersten
+  // Neuladen-Abruf darf die danach angeforderte Liste nicht ueberschreiben.
+  it('verwirft eine ueberholte Antwort beim Neuladen', () => {
+    const row = setup([game(1, '10:00'), game(2, '11:45')], { 1: 1, 2: 2 });
+    const availableUrl = (id: number) =>
+      environment.apiURL +
+      `admin/referee_assignments/available?date=2027-01-09&game_id=${id}`;
+    const isAvailable = (id: number) => (req: { urlWithParams: string }) =>
+      req.urlWithParams === availableUrl(id);
+
+    component.save(row(1));
+    httpMock
+      .expectOne(environment.apiURL + 'admin/referee_assignments')
+      .flush({ id: 500, game_id: 1, status: 'tentative' });
+    const first = httpMock.match(isAvailable(2));
+
+    component.save(row(2));
+    httpMock
+      .expectOne(environment.apiURL + 'admin/referee_assignments')
+      .flush({ id: 501, game_id: 2, status: 'tentative' });
+    const second = httpMock.match(isAvailable(2));
+
+    second.forEach((r) => r.flush([person(7)]));
+    first.forEach((r) => r.flush([person(8)]));
+    httpMock
+      .match((req) => req.url.includes('admin/referee_assignments/available'))
+      .forEach((r) => r.flush([]));
+
+    expect(first.length).toBe(1);
+    expect(second.length).toBe(1);
+    expect(
+      component.rowStates.get(2)!.availableReferees.map((r) => r.id)
+    ).toEqual([7]);
+  });
+
+  it('laesst die alte Liste bis zur Antwort stehen', () => {
+    const row = setup([game(1, '10:00')], { 1: 1 });
+
+    component.save(row(1));
+    httpMock
+      .expectOne(environment.apiURL + 'admin/referee_assignments')
+      .flush({ id: 500, game_id: 1, status: 'tentative' });
+
+    expect(component.rowStates.get(1)!.availableReferees.length).toBe(2);
+    httpMock
+      .match((req) => req.url.includes('admin/referee_assignments/available'))
+      .forEach((r) => r.flush([]));
+  });
+});
