@@ -538,10 +538,11 @@ export type RefereeSameDayKind =
   | 'other_arena_overlap'
   | 'unknown_time';
 
-// `restricted`: vorläufige Ansetzung außerhalb des eigenen Bereichs. Dann
-// liefert der Server nur Rolle und Status, ohne Spiel, Halle und Einstufung.
+// `restricted`: Ansetzung außerhalb des eigenen Bereichs, die nicht öffentlich
+// im Spielplan steht. Dann liefert der Server nur den Status, ohne Rolle,
+// Spiel, Halle und Einstufung.
 export interface RefereeSameDayAssignment {
-  role: 'referee1' | 'referee2' | 'coach';
+  role?: 'referee1' | 'referee2' | 'coach';
   status: string;
   restricted: boolean;
   kind?: RefereeSameDayKind;
@@ -674,6 +675,9 @@ export interface RefereeAssignableGame {
   // clientseitigen Prüfung noch nicht gespeicherter Mehrfachansetzungen.
   arena_id?: number | null;
   duration_minutes?: number | null;
+  // Andere Ansetzungen des Tages je hier angesetzter Person (Schlüssel: Schiri-
+  // PK). Dieselbe Angabe wie in der Kandidatenliste, aber ohne deren Laden.
+  same_day_assignments?: Record<string, RefereeSameDayAssignment[]>;
   arena_postcode?: string;
   arena_city?: string;
   club?: string;

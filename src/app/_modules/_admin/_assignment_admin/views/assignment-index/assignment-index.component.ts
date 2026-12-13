@@ -108,6 +108,11 @@ interface RowState {
   partnerHints: Map<number, PartnerHint>;
   loadingReferees: boolean;
   loadingCoaches: boolean;
+  // Zähler je Liste: Eine Antwort, die zu einem älteren Abruf gehört, wird
+  // verworfen. Sonst überschriebe eine Antwort von vor einem Speichern die
+  // danach angeforderte Liste.
+  refereesRequest: number;
+  coachesRequest: number;
   saving: boolean;
   notifying: boolean;
   publishing: boolean;
@@ -322,10 +327,17 @@ export class AssignmentIndexComponent implements OnInit, OnDestroy {
         );
       }
 
+      // Bevorzugt die Kandidatenliste (nach jedem Speichern frisch), sonst
+      // die Angabe aus der Spieleliste: Für eine gespeicherte Ansetzung ist
+      // die Kandidatenliste erst nach dem Klick ins Feld geladen.
       const candidate =
         state.availableReferees.find((r) => r.id === id) ??
         state.availableCoaches.find((r) => r.id === id);
-      for (const entry of candidate?.same_day_assignments ?? []) {
+      const serverEntries =
+        candidate?.same_day_assignments ??
+        row.game.same_day_assignments?.[id] ??
+        [];
+      for (const entry of serverEntries) {
         if (entry.game_id != null && visibleIds.has(entry.game_id)) continue;
         if (entry.restricted) {
           result.push({
@@ -779,19 +791,25 @@ export class AssignmentIndexComponent implements OnInit, OnDestroy {
     }
   }
 
-  private _loadAvailableReferees(gameId: number): void {
+  // `force`: auch eine schon geladene oder gerade ladende Liste neu holen
+  // (nach dem Speichern). Die bisherige Liste bleibt bis zur Antwort stehen,
+  // damit Befangenheits- und Ausschluss-Hinweise nicht kurz verschwinden.
+  private _loadAvailableReferees(gameId: number, force = false): void {
     const state = this.rowStates.get(gameId);
-    if (!state || state.loadingReferees || state.availableReferees.length > 0)
+    if (!state) return;
+    if (!force && (state.loadingReferees || state.availableReferees.length > 0))
       return;
     const row = this.rows.find((r) => r.game.id === gameId);
     if (!row) return;
     state.loadingReferees = true;
+    const request = ++state.refereesRequest;
     this._cdr.markForCheck();
     this._refereeService
       .adminGetAvailableReferees(row.game.date, gameId)
       .pipe(takeUntil(this._destroy$))
       .subscribe({
         next: (list) => {
+          if (request !== state.refereesRequest) return;
           state.availableReferees = list;
           state.loadingReferees = false;
           // Die Zuordnung braucht die Kandidaten: Vorgezogen wird nur, wer am
@@ -800,6 +818,7 @@ export class AssignmentIndexComponent implements OnInit, OnDestroy {
           this._cdr.markForCheck();
         },
         error: () => {
+          if (request !== state.refereesRequest) return;
           state.loadingReferees = false;
           this._cdr.markForCheck();
         },
@@ -935,24 +954,28 @@ export class AssignmentIndexComponent implements OnInit, OnDestroy {
     this._loadAvailableCoaches(gameId);
   }
 
-  private _loadAvailableCoaches(gameId: number): void {
+  private _loadAvailableCoaches(gameId: number, force = false): void {
     const state = this.rowStates.get(gameId);
-    if (!state || state.loadingCoaches || state.availableCoaches.length > 0)
+    if (!state) return;
+    if (!force && (state.loadingCoaches || state.availableCoaches.length > 0))
       return;
     const row = this.rows.find((r) => r.game.id === gameId);
     if (!row) return;
     state.loadingCoaches = true;
+    const request = ++state.coachesRequest;
     this._cdr.markForCheck();
     this._refereeService
       .adminGetAvailableCoaches(row.game.date, gameId)
       .pipe(takeUntil(this._destroy$))
       .subscribe({
         next: (list) => {
+          if (request !== state.coachesRequest) return;
           state.availableCoaches = list;
           state.loadingCoaches = false;
           this._cdr.markForCheck();
         },
         error: () => {
+          if (request !== state.coachesRequest) return;
           state.loadingCoaches = false;
           this._cdr.markForCheck();
         },
@@ -1006,20 +1029,20 @@ export class AssignmentIndexComponent implements OnInit, OnDestroy {
   // Die Kandidatenlisten tragen die anderen Ansetzungen des Tages. Nach dem
   // Speichern sind sie für alle Zeilen dieses Datums veraltet. Bis #1050 lud
   // jede Zeile ihre Liste nur einmal; früher und später geöffnete Zeilen
-  // widersprachen sich dann. Bereits geladene Listen werden sofort neu
-  // geholt, weil auch die Befangenheits- und Ausschluss-Hinweise an ihnen
-  // hängen; nicht geladene laden beim ersten Öffnen ohnehin frisch.
+  // widersprachen sich dann. Geladene oder gerade ladende Listen werden sofort
+  // neu geholt (eine ältere Antwort verwirft der Zähler im Ladeweg), nie
+  // geladene laden beim ersten Öffnen ohnehin frisch.
   private _invalidateCandidateLists(date: string): void {
     for (const r of this.rows) {
       if (r.game.date !== date) continue;
       const st = this.rowStates.get(r.game.id);
       if (!st) continue;
-      const hadReferees = st.availableReferees.length > 0;
-      const hadCoaches = st.availableCoaches.length > 0;
-      st.availableReferees = [];
-      st.availableCoaches = [];
-      if (hadReferees) this._loadAvailableReferees(r.game.id);
-      if (hadCoaches) this._loadAvailableCoaches(r.game.id);
+      if (st.availableReferees.length > 0 || st.loadingReferees) {
+        this._loadAvailableReferees(r.game.id, true);
+      }
+      if (st.availableCoaches.length > 0 || st.loadingCoaches) {
+        this._loadAvailableCoaches(r.game.id, true);
+      }
     }
   }
 
@@ -1593,6 +1616,8 @@ export class AssignmentIndexComponent implements OnInit, OnDestroy {
       partnerHints: new Map(),
       loadingReferees: false,
       loadingCoaches: false,
+      refereesRequest: 0,
+      coachesRequest: 0,
       saving: false,
       notifying: false,
       publishing: false,

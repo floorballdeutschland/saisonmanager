@@ -1345,4 +1345,87 @@ describe('AssignmentIndexComponent – Hinweise bei Mehrfachansetzung', () => {
     reloads.forEach((r) => r.flush([]));
     expect(component.rowStates.get(3)!.availableReferees.length).toBe(2);
   });
+
+  it('nimmt Server-Angaben aus der Spieleliste, solange die Kandidatenliste fehlt', () => {
+    const row = setup(
+      [
+        game(1, '10:00', 706, {
+          same_day_assignments: {
+            '1': [
+              {
+                status: 'published',
+                restricted: false,
+                role: 'referee2',
+                kind: 'other_arena_overlap',
+                game_id: 99,
+                game_number: '7',
+                start_time: '10:15',
+                home_team: 'A',
+                guest_team: 'B',
+                arena: 'Halle X',
+              },
+            ],
+          },
+        }),
+      ],
+      { 1: 1 }
+    );
+    component.rowStates.get(1)!.availableReferees = [];
+
+    expect(component.sameDayConflicts(row(1))).toEqual([
+      {
+        severity: 'danger',
+        text: 'OTHER_OVERLAP  | #7 A vs. B · 10:15 · Halle X',
+      },
+    ]);
+  });
+
+  // Zwei Speichervorgaenge kurz hintereinander: Die Antwort auf den ersten
+  // Neuladen-Abruf darf die danach angeforderte Liste nicht ueberschreiben.
+  it('verwirft eine ueberholte Antwort beim Neuladen', () => {
+    const row = setup([game(1, '10:00'), game(2, '11:45')], { 1: 1, 2: 2 });
+    const availableUrl = (id: number) =>
+      environment.apiURL +
+      `admin/referee_assignments/available?date=2027-01-09&game_id=${id}`;
+    const isAvailable = (id: number) => (req: { urlWithParams: string }) =>
+      req.urlWithParams === availableUrl(id);
+
+    component.save(row(1));
+    httpMock
+      .expectOne(environment.apiURL + 'admin/referee_assignments')
+      .flush({ id: 500, game_id: 1, status: 'tentative' });
+    const first = httpMock.match(isAvailable(2));
+
+    component.save(row(2));
+    httpMock
+      .expectOne(environment.apiURL + 'admin/referee_assignments')
+      .flush({ id: 501, game_id: 2, status: 'tentative' });
+    const second = httpMock.match(isAvailable(2));
+
+    second.forEach((r) => r.flush([person(7)]));
+    first.forEach((r) => r.flush([person(8)]));
+    httpMock
+      .match((req) => req.url.includes('admin/referee_assignments/available'))
+      .forEach((r) => r.flush([]));
+
+    expect(first.length).toBe(1);
+    expect(second.length).toBe(1);
+    expect(
+      component.rowStates.get(2)!.availableReferees.map((r) => r.id)
+    ).toEqual([7]);
+  });
+
+  it('laesst die alte Liste bis zur Antwort stehen', () => {
+    const row = setup([game(1, '10:00')], { 1: 1 });
+
+    component.save(row(1));
+    httpMock
+      .expectOne(environment.apiURL + 'admin/referee_assignments')
+      .flush({ id: 500, game_id: 1, status: 'tentative' });
+
+    expect(component.rowStates.get(1)!.availableReferees.length).toBe(2);
+    httpMock
+      .match((req) => req.url.includes('admin/referee_assignments/available'))
+      .forEach((r) => r.flush([]));
+  });
 });
