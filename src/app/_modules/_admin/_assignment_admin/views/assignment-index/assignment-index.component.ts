@@ -452,8 +452,12 @@ export class AssignmentIndexComponent implements OnInit, OnDestroy {
     arena?: string | null,
     city?: string | null
   ): string {
-    const hall = [arena, city].filter(Boolean).join(', ');
-    return [label, startTime, hall].filter(Boolean).join(' · ');
+    // Hallennamen tragen in den Stammdaten teils Leerzeichen am Ende
+    // („Kaarst-Büttgen , Kaarst"); deshalb jeden Teil trimmen.
+    const clean = (parts: (string | null | undefined)[]) =>
+      parts.map((p) => p?.trim()).filter((p): p is string => !!p);
+    const hall = clean([arena, city]).join(', ');
+    return clean([label, startTime, hall]).join(' · ');
   }
 
   // Name einer in dieser Zeile gewählten Person: aus den Kandidatenlisten,
