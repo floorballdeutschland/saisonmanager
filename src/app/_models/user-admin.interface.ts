@@ -32,4 +32,7 @@ export interface UserAdminEntry {
   // steht bereits. Ohne die Mail kommt die Person aber nicht an ihr Konto, das
   // Initialpasswort ist zufällig und kennt niemand.
   email_sent?: boolean;
+  // Versand über Microsoft Graph ohne klare Antwort (api#771): Die Mail kann
+  // angekommen sein. Dann nicht erneut senden lassen, das entwertete ihren Link.
+  email_unclear?: boolean;
 }

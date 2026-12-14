@@ -418,7 +418,16 @@ export class RefereeEditComponent implements OnInit, OnDestroy {
           };
           this.userAccountLoading = false;
           this._cdr.markForCheck();
-          if (updated.email_sent === false) {
+          if (updated.email_sent === false && updated.email_unclear) {
+            // Die Begrüßungsmail kann angekommen sein (api#771). Ein
+            // Passwort-Reset machte ihren Link ungültig.
+            this._notificationService.warning(
+              `Konto „${
+                updated.user_name ?? ''
+              }" angelegt. Unklar, ob die E-Mail angekommen ist. Bitte erst bei der Person nachfragen, bevor du das Passwort zurücksetzt: Ein neuer Link macht den aus der ersten E-Mail ungültig.`,
+              { autoClose: false, keepAfterRouteChange: false }
+            );
+          } else if (updated.email_sent === false) {
             this._notificationService.error(
               `Konto „${
                 updated.user_name ?? ''

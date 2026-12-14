@@ -364,4 +364,16 @@ describe('SystemIndexComponent', () => {
       expect(component.blockedIps.length).toBe(1);
     });
   });
+
+  // Transloco kennt keinen Plural, deshalb ein eigener Schlüssel je Fall
+  // statt „1 Tage“ (api#771).
+  describe('secretDaysKey', () => {
+    it('wählt je Restlaufzeit den passenden Schlüssel', () => {
+      expect(component.secretDaysKey(-1)).toBe('system.mail.expired');
+      expect(component.secretDaysKey(0)).toBe('system.mail.expiresToday');
+      expect(component.secretDaysKey(1)).toBe('system.mail.oneDayLeft');
+      expect(component.secretDaysKey(2)).toBe('system.mail.daysLeft');
+      expect(component.secretDaysKey(30)).toBe('system.mail.daysLeft');
+    });
+  });
 });
