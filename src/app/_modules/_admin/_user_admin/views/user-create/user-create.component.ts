@@ -314,7 +314,20 @@ export class UserCreateComponent implements OnInit, OnDestroy {
           // verschickte Mail behauptet: Ohne den Link kommt die Person nicht an
           // ihr Konto, das Initialpasswort ist zufällig vergeben. Wie in der
           // Schiriverwaltung bleibt die Meldung offen stehen.
-          if (created.email_sent === false) {
+          if (created.email_sent === false && created.email_unclear) {
+            // Die Einladung kann angekommen sein (api#771). Ein erneuter
+            // Versand machte ihren Link ungültig, deshalb erst nachfragen.
+            this._notificationService.warning(
+              this._transloco.translate(
+                'userAdmin.notifications.userCreatedMailUnclear',
+                { name: created.name }
+              ),
+              {
+                autoClose: false,
+                keepAfterRouteChange: true,
+              }
+            );
+          } else if (created.email_sent === false) {
             this._notificationService.error(
               this._transloco.translate(
                 'userAdmin.notifications.userCreatedWithoutMail',

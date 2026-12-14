@@ -134,6 +134,8 @@ export interface RefereeAdmin {
   user_id?: number | null;
   user_name?: string | null;
   email_sent?: boolean;
+  // Siehe UserAdmin#email_unclear (api#771).
+  email_unclear?: boolean;
   duplicate_email?: boolean;
   strasse?: string;
   hausnummer?: string;

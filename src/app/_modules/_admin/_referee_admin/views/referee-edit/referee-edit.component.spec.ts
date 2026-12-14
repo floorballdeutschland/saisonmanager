@@ -250,4 +250,48 @@ describe('RefereeEditComponent', () => {
       expect(notificationService.success).not.toHaveBeenCalled();
     });
   });
+
+  // api#771: Bei unklarer Zustellung kann die Begrüßungsmail angekommen sein.
+  // Der Rat zum Passwort-Reset machte ihren Link ungültig.
+  describe('Kontoanlage mit unklarer Zustellung', () => {
+    let notificationService: NotificationService;
+
+    function create(response: Partial<RefereeAdmin>): void {
+      const component =
+        TestBed.createComponent(RefereeEditComponent).componentInstance;
+      const refereeService = TestBed.inject(RefereeService);
+      notificationService = TestBed.inject(NotificationService);
+      spyOn(refereeService, 'adminCreateUserAccount').and.returnValue(
+        of({
+          id: 7,
+          user_id: 3,
+          user_name: 'sr-1234',
+          ...response,
+        } as RefereeAdmin)
+      );
+      spyOn(notificationService, 'error');
+      spyOn(notificationService, 'warning');
+      spyOn(notificationService, 'success');
+      component.referee = { id: 7, vorname: 'Anna', nachname: 'Schiri' };
+      component.createUserAccount();
+    }
+
+    it('rät nicht zum Passwort-Reset, wenn die Mail angekommen sein kann', () => {
+      create({ email_sent: false, email_unclear: true });
+
+      expect(notificationService.error).not.toHaveBeenCalled();
+      const message = (
+        notificationService.warning as jasmine.Spy
+      ).calls.mostRecent().args[0] as string;
+      expect(message).toContain('Unklar');
+      expect(message).not.toContain('manuell zurücksetzen');
+    });
+
+    it('meldet einen gescheiterten Versand weiter als Fehler', () => {
+      create({ email_sent: false });
+
+      expect(notificationService.error).toHaveBeenCalled();
+      expect(notificationService.warning).not.toHaveBeenCalled();
+    });
+  });
 });

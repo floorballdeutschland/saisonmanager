@@ -129,6 +129,7 @@
   },
   "notifications": {
     "userCreated": "Benutzer {{ name }} angelegt. Eine E-Mail zum Passwort setzen wurde versandt.",
+    "userCreatedMailUnclear": "Benutzer {{ name }} angelegt. Unklar, ob die E-Mail zum Passwort setzen angekommen ist. Bitte erst bei der Person nachfragen, bevor du sie erneut sendest: Ein neuer Link macht den aus der ersten E-Mail ungültig.",
     "userCreatedWithoutMail": "Benutzer {{ name }} angelegt, aber die E-Mail zum Passwort setzen konnte nicht versandt werden. Bitte den Versand am Konto erneut anstoßen.",
     "createError": "Fehler beim Anlegen",
     "userNotFound": "Benutzer nicht gefunden.",
