@@ -1248,6 +1248,104 @@ body {
   text-align: left;
 }
 
+/* ── Schussbild ─────────────────────────────────────────────────────────────
+   Heim links, Feld in der Mitte, Gast rechts, wie in der Anzeigetafel. Die
+   Breite des Feldes ergibt sich aus der Mittelspalte, die Höhe aus dem
+   Seitenverhältnis (viewBox); die Obergrenze hält das Kleinfeld, das
+   verhältnismäßig höher ist, in der Fläche. */
+.ov-fs-shotmap {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) 260px;
+  align-items: center;
+  gap: 50px;
+  height: 100%;
+}
+
+.ov-fs-shotmap-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ov-fs-shotmap-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 640px;
+}
+
+.ov-fs-shotmap-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+  min-width: 0;
+}
+
+.ov-fs-shotmap-team .ov-fs-cell-logo {
+  width: 110px;
+  height: 110px;
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.ov-fs-shotmap-name {
+  font-family: var(--ov-display);
+  font-weight: 600;
+  font-size: 36px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  margin-bottom: 10px;
+}
+
+.ov-fs-shotmap-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ov-fs-shotmap-value {
+  font-family: var(--ov-display);
+  font-weight: 700;
+  font-size: 58px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-fs-shotmap-label {
+  margin-top: 4px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ov-accent);
+}
+
+.ov-fs-shotmap-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 36px;
+  margin-top: 26px;
+  font-size: 22px;
+  color: var(--ov-text-muted);
+}
+
+.ov-fs-shotmap-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ov-fs-shotmap-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+
 .ov-fs-empty {
   font-size: 30px;
   color: var(--ov-text-muted);
