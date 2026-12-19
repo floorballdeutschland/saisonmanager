@@ -24,5 +24,28 @@
     "seasonCreated": "Season “{{ name }}” created.",
     "createError": "Error while creating the season",
     "switchError": "Error while switching the season"
+  },
+  "deadlines": {
+    "title": "Deadlines",
+    "intro": "Deadlines and periods from the competition and licence regulations. An empty field resets to the default. Dates apply every year and are evaluated in German time.",
+    "datesHeading": "Dates",
+    "durationsHeading": "Periods",
+    "columns": {
+      "label": "Deadline",
+      "value": "Value",
+      "default": "Default",
+      "source": "Source"
+    },
+    "units": {
+      "hours": "hours",
+      "days": "days",
+      "weeks": "weeks"
+    },
+    "datePlaceholder": "DD.MM.",
+    "reset": "Default",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Deadlines saved.",
+    "saveError": "Error saving the deadlines"
   }
 }

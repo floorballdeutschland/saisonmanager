@@ -16,7 +16,11 @@ import {
   PlayerWithLicense,
   TeamWithPlayers,
 } from '@floorball/types';
-import { NotificationService, PlayerService } from '@floorball/core';
+import {
+  NotificationService,
+  PlayerService,
+  SettingsService,
+} from '@floorball/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { finalize } from 'rxjs/operators';
 import { readUploadedAt } from '../../_utils/document-upload-date';
@@ -76,8 +80,13 @@ export class LicenseAdminDetailComponent implements OnInit {
   constructor(
     private _playerService: PlayerService,
     private _notificationService: NotificationService,
-    private _transloco: TranslocoService
+    private _transloco: TranslocoService,
+    private _settingsService: SettingsService
   ) {}
+
+  // Ende der Gültigkeit als "MM-DD", aus den Fristen (api#1062). Bis die Werte
+  // da sind, gilt die Vorgabe.
+  private _validUntilMonthDay = '07-31';
 
   ngOnInit(): void {
     this.open = this.initiallyOpen;
@@ -87,6 +96,22 @@ export class LicenseAdminDetailComponent implements OnInit {
       if (this.gfRoleSelectable()) {
         this.gfRoles[licenseId] = this.defaultGfRole();
       }
+      this._settingsService.getDeadlines().subscribe({
+        next: ({ deadlines }) => {
+          const value = deadlines.find(
+            (d) => d.key === 'license_valid_until'
+          )?.value;
+          if (typeof value !== 'string' || value === this._validUntilMonthDay)
+            return;
+          const before = this.defaultValidUntil();
+          this._validUntilMonthDay = value;
+          // Nur ersetzen, solange niemand das Feld geändert hat.
+          if (this.validUntilDates[licenseId] === before) {
+            this.validUntilDates[licenseId] = this.defaultValidUntil();
+          }
+        },
+        error: () => undefined,
+      });
     }
   }
 
@@ -245,7 +270,7 @@ export class LicenseAdminDetailComponent implements OnInit {
     const now = new Date();
     const year =
       now.getMonth() >= 7 ? now.getFullYear() + 1 : now.getFullYear();
-    return `${year}-07-31`;
+    return `${year}-${this._validUntilMonthDay}`;
   }
 
   // Ein Expressantrag traegt den Zuschlag aus dem Antrag, nicht aus der

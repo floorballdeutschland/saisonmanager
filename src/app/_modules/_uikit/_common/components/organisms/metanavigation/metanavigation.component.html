@@ -630,6 +630,14 @@
               >{{ "nav.seasonAdmin" | transloco }}</a
             >
           </li>
+          <li class="mt-4 mb-4">
+            <a
+              class="font-bold text-fb-gray-500 hover:text-black text-base"
+              [routerLink]="['/', 'verwaltung', 'fristen']"
+              (click)="closeMenu()"
+              >{{ "nav.deadlineAdmin" | transloco }}</a
+            >
+          </li>
         }
         @if (showItem("menu_item_system_health")) {
           <li class="mt-4 mb-4">

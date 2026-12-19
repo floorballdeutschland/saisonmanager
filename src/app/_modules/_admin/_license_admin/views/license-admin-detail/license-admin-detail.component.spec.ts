@@ -790,6 +790,7 @@ describe('LicenseAdminDetailComponent', () => {
       const body = sentBody(http);
       expect(body['express']).toBe(false);
       expect(body['license_status_id']).toBe(1);
+      http.match((r) => r.url.includes('admin/settings/deadlines.json'));
       http.verify();
     });
 
@@ -799,6 +800,7 @@ describe('LicenseAdminDetailComponent', () => {
       click(root, 'grant-as-express');
 
       expect(sentBody(http)['express']).toBe(true);
+      http.match((r) => r.url.includes('admin/settings/deadlines.json'));
       http.verify();
     });
 
@@ -810,6 +812,7 @@ describe('LicenseAdminDetailComponent', () => {
       click(root, 'grant-license');
 
       expect(Object.keys(sentBody(http))).not.toContain('express');
+      http.match((r) => r.url.includes('admin/settings/deadlines.json'));
       http.verify();
     });
 
@@ -864,6 +867,7 @@ describe('LicenseAdminDetailComponent', () => {
       http.expectOne((r) =>
         r.url.endsWith('admin/players/7/handle_license_request.json')
       );
+      http.match((r) => r.url.includes('admin/settings/deadlines.json'));
       http.verify();
     });
   });

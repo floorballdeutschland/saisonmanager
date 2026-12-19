@@ -89,7 +89,7 @@
     "typeReleaseBlocked": "A release request for this player and this club is already running. Release requests for other clubs are not affected.",
     "transferDate": "Transfer date",
     "immediate": "As soon as possible",
-    "scheduled": "Preferred date (at least 7 days in the future)",
+    "scheduled": "Preferred date (at least {{ days }} days in the future)",
     "noteTransfer": "The transfer request is submitted for your club. The releasing club must then approve it, after which the state association grants approval.",
     "noteRelease": "The release request is submitted for your club. The releasing club must approve it, after which the state association grants approval. The release is valid until 15 July of the current year.",
     "submitting": "Sending…",

@@ -24,5 +24,28 @@
     "seasonCreated": "Saison „{{ name }}\" angelegt.",
     "createError": "Fehler beim Anlegen der Saison",
     "switchError": "Fehler beim Saison-Wechsel"
+  },
+  "deadlines": {
+    "title": "Fristen",
+    "intro": "Fristen und Zeitwerte aus SPO und LZO. Ein leeres Feld setzt auf die Vorgabe zurück. Termine gelten jedes Jahr und werden in deutscher Zeit ausgewertet.",
+    "datesHeading": "Termine",
+    "durationsHeading": "Dauern",
+    "columns": {
+      "label": "Frist",
+      "value": "Wert",
+      "default": "Vorgabe",
+      "source": "Quelle"
+    },
+    "units": {
+      "hours": "Stunden",
+      "days": "Tage",
+      "weeks": "Wochen"
+    },
+    "datePlaceholder": "TT.MM.",
+    "reset": "Vorgabe",
+    "save": "Speichern",
+    "saving": "Wird gespeichert…",
+    "saved": "Fristen gespeichert.",
+    "saveError": "Fehler beim Speichern der Fristen"
   }
 }

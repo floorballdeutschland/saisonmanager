@@ -13,6 +13,7 @@ import {
   ClubService,
   NotificationService,
   SessionService,
+  SettingsService,
   TransferRequestService,
 } from '@floorball/core';
 import { PlayerSearchResult, TransferRequestType } from '@floorball/types';
@@ -49,9 +50,12 @@ export class TransferRequestInitiateComponent implements OnInit, OnDestroy {
   effectiveDateMode: 'immediate' | 'scheduled' = 'immediate';
   effectiveDate = '';
 
+  // Mindestabstand des Wunschdatums in Tagen, aus den Fristen (api#1062).
+  minDesiredDays = 7;
+
   get minEffectiveDate(): string {
     const d = new Date();
-    d.setDate(d.getDate() + 7);
+    d.setDate(d.getDate() + this.minDesiredDays);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(
       2,
       '0'
@@ -67,10 +71,27 @@ export class TransferRequestInitiateComponent implements OnInit, OnDestroy {
     private _notificationService: NotificationService,
     private _router: Router,
     private _transloco: TranslocoService,
-    private _cdr: ChangeDetectorRef
+    private _cdr: ChangeDetectorRef,
+    private _settingsService: SettingsService
   ) {}
 
   ngOnInit(): void {
+    this._settingsService
+      .getDeadlines()
+      .pipe(takeUntil(this._destroy$))
+      .subscribe({
+        next: ({ deadlines }) => {
+          const days = deadlines.find(
+            (d) => d.key === 'transfer_min_desired_days'
+          )?.value;
+          if (typeof days === 'number' && days > 0) {
+            this.minDesiredDays = days;
+            this._cdr.markForCheck();
+          }
+        },
+        error: () => undefined,
+      });
+
     this._sessionService.currentUser$
       .pipe(take(1), takeUntil(this._destroy$))
       .subscribe({
