@@ -651,6 +651,11 @@ export interface PublicLicenseEntry {
   suspension_scope?: string | null;
   approved_at?: string;
   valid_until?: string;
+  /**
+   * Gültigkeit abgelaufen (api#1062): erst nach dem Saisonwechsel, nicht
+   * schon nach `valid_until`. Fehlt bei einer älteren API.
+   */
+  valid_until_expired?: boolean;
 }
 
 export interface RefereeAssignableGame {

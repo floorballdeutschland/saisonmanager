@@ -54,6 +54,18 @@ export class SpielSekretariatComponent implements OnInit, OnDestroy {
   activeTab: 'games' | 'licenses' = 'games';
   readonly today = new Date().toISOString().slice(0, 10);
 
+  /**
+   * Gültigkeit abgelaufen? Lizenzen gelten bis zum Saisonwechsel (api#1062),
+   * das entscheidet die API. Eine ältere API ohne das Feld: Datum wie bisher.
+   */
+  isExpired(p: {
+    valid_until?: string | null;
+    valid_until_expired?: boolean;
+  }): boolean {
+    if (p.valid_until_expired !== undefined) return p.valid_until_expired;
+    return !!p.valid_until && p.valid_until < this.today;
+  }
+
   /** Eingabe des abgetippten Kurzcodes, solange kein Token vorliegt. */
   codeInput = '';
   codeError?: string;

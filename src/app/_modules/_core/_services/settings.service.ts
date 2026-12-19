@@ -9,6 +9,17 @@ export interface SeasonInfo {
   current: boolean;
 }
 
+export interface SeasonSwitchResponse {
+  current_season_id: number;
+  /** Freigaben der alten Saison, die der Wechsel beendet hat (api#1062). */
+  closed_releases?: number;
+}
+
+export interface SeasonSwitchPreview {
+  forward: boolean;
+  closing_releases: number;
+}
+
 export interface SeasonsResponse {
   current_season_id: number;
   seasons: SeasonInfo[];
@@ -71,12 +82,21 @@ export class SettingsService {
     return this.http.post<SeasonInfo>(`${this.base}/seasons.json`, { name });
   }
 
-  updateCurrentSeason(
-    seasonId: number
-  ): Observable<{ current_season_id: number }> {
-    return this.http.patch<{ current_season_id: number }>(
+  updateCurrentSeason(seasonId: number): Observable<SeasonSwitchResponse> {
+    return this.http.patch<SeasonSwitchResponse>(
       `${this.base}/current_season.json`,
       { season_id: seasonId }
+    );
+  }
+
+  /**
+   * Was ein Wechsel auf seasonId auslösen würde (api#1062): ob er nach vorn
+   * geht und wie viele laufende Freigaben er beendet.
+   */
+  getSeasonSwitchPreview(seasonId: number): Observable<SeasonSwitchPreview> {
+    return this.http.get<SeasonSwitchPreview>(
+      `${this.base}/season_switch_preview.json`,
+      { params: { season_id: seasonId } }
     );
   }
 }

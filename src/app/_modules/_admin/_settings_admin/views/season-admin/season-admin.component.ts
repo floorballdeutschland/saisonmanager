@@ -12,6 +12,7 @@ import {
   NotificationService,
   SettingsService,
   SeasonInfo,
+  SeasonSwitchPreview,
 } from '@floorball/core';
 
 @Component({
@@ -28,6 +29,9 @@ export class SeasonAdminComponent implements OnInit, OnDestroy {
   selectedSeasonId: number | null = null;
   confirmed = false;
   success = false;
+  /** Vorschau für den gewählten Wechsel, null solange sie lädt (api#1062). */
+  preview: SeasonSwitchPreview | null = null;
+  closedReleases: number | null = null;
 
   newSeasonName = '';
   creatingSeason = false;
@@ -85,7 +89,25 @@ export class SeasonAdminComponent implements OnInit, OnDestroy {
   onSeasonChange(): void {
     this.confirmed = false;
     this.success = false;
+    this.preview = null;
     this._cdr.markForCheck();
+    if (!this.isChanging || this.selectedSeasonId === null) return;
+
+    const seasonId = this.selectedSeasonId;
+    this._settingsService
+      .getSeasonSwitchPreview(seasonId)
+      .pipe(takeUntil(this._destroy$))
+      .subscribe({
+        next: (preview) => {
+          // Inzwischen eine andere Saison gewählt: Antwort verwerfen.
+          if (this.selectedSeasonId !== seasonId) return;
+          this.preview = preview;
+          this._cdr.markForCheck();
+        },
+        error: () => {
+          this._cdr.markForCheck();
+        },
+      });
   }
 
   createSeason(): void {
@@ -136,6 +158,8 @@ export class SeasonAdminComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (res) => {
           this.currentSeasonId = res.current_season_id;
+          this.closedReleases = res.closed_releases ?? null;
+          this.preview = null;
           this.saving = false;
           this.confirmed = false;
           this.success = true;

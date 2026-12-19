@@ -30,6 +30,17 @@
                       | transloco: { name: currentSeasonName }
                   }}
                 </p>
+                @if (closedReleases) {
+                  <p
+                    class="mt-1 text-sm text-gray-600"
+                    data-test="closed-releases"
+                  >
+                    {{
+                      "settings.closedReleases"
+                        | transloco: { count: closedReleases }
+                    }}
+                  </p>
+                }
               }
             </div>
             <div class="bg-white my-[5px] py-[15px] px-[30px]">
@@ -103,6 +114,19 @@
                       <li>
                         {{ "settings.warningSbkUsers" | transloco }}
                       </li>
+                      @if (preview?.forward) {
+                        <li data-test="warning-releases">
+                          {{
+                            "settings.warningReleases"
+                              | transloco: { count: preview?.closing_releases }
+                          }}
+                        </li>
+                      }
+                      @if (preview && !preview.forward) {
+                        <li data-test="warning-backward">
+                          {{ "settings.warningBackward" | transloco }}
+                        </li>
+                      }
                     </ul>
                   </div>
                   <label class="flex items-center gap-2 text-sm cursor-pointer">
