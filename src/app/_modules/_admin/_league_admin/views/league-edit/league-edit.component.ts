@@ -16,6 +16,8 @@ import {
   SessionService,
 } from '@floorball/core';
 import {
+  CONTINUATION_TYPES,
+  CONTINUATION_TYPES_WITH_SOURCES,
   DocumentType,
   GameOperation,
   GameOperationWithLeagues,
@@ -408,6 +410,18 @@ export class LeagueEditComponent implements OnInit, OnDestroy {
   // Vorrunden-Ligen. Eine Liga kann mehrere haben (Bayern: Staffel A und B vor
   // der Zwischenrunde). Ältere API-Stände liefern nur `league_id_preround`,
   // daher der Rückfall darauf.
+  public readonly continuationTypes = CONTINUATION_TYPES;
+
+  // Playoff, Platzierungsrunde, Relegation und RL-Meisterschaft brauchen
+  // Quellligen (api#1065); die API lehnt das Speichern sonst ab.
+  public continuationNeedsSources(league: League): boolean {
+    return (
+      !!league.continuation_type &&
+      CONTINUATION_TYPES_WITH_SOURCES.includes(league.continuation_type) &&
+      this.preroundIds(league).length === 0
+    );
+  }
+
   public preroundIds(league: League): number[] {
     if (league.league_ids_preround) return league.league_ids_preround;
     return league.league_id_preround ? [league.league_id_preround] : [];

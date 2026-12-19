@@ -1,0 +1,64 @@
+@if (data) {
+  <div data-testid="continuation-teams">
+    @if (sameTeams.length) {
+      <p class="text-sm text-gray-600 mb-3" data-testid="same-team-count">
+        {{
+          "licenseAdmin.continuation.sameTeams"
+            | transloco: { count: sameTeams.length }
+        }}
+      </p>
+    }
+    @if (ownTeams.length) {
+      <p class="text-sm text-gray-600 mb-3">
+        {{ "licenseAdmin.continuation.ownTeamsHint" | transloco }}
+      </p>
+      <div class="grid grid-cols-2 gap-2 items-center mb-3">
+        @for (row of ownTeams; track row.team_id) {
+          <div class="text-sm font-medium" data-testid="own-team">
+            {{ row.name }}
+            @if (!selection[row.team_id]) {
+              <span
+                class="ml-2 text-xs text-amber-700 bg-amber-100 rounded px-1.5 py-0.5"
+              >
+                {{ "licenseAdmin.continuation.unmapped" | transloco }}
+              </span>
+            }
+          </div>
+          <select
+            class="w-full text-sm"
+            [name]="'preround_team_' + row.team_id"
+            [(ngModel)]="selection[row.team_id]"
+          >
+            <option [ngValue]="null">
+              {{ "licenseAdmin.continuation.noPreroundTeam" | transloco }}
+            </option>
+            @for (c of data.choices; track c.team_id) {
+              <option [ngValue]="c.team_id">{{ c.name }}</option>
+            }
+          </select>
+        }
+      </div>
+      <div class="flex items-center gap-3">
+        @if (hasProposals) {
+          <button
+            type="button"
+            (click)="applyProposals()"
+            class="text-sm px-3 py-1.5 border border-gray-400 rounded"
+            data-testid="apply-proposals"
+          >
+            {{ "licenseAdmin.continuation.applyProposals" | transloco }}
+          </button>
+        }
+        <button
+          type="button"
+          (click)="save()"
+          [disabled]="saving || !dirty"
+          class="font-bold text-white text-sm px-4 py-1.5 bg-blue-600 hover:bg-blue-700 rounded disabled:opacity-50"
+          data-testid="save-mapping"
+        >
+          {{ "licenseAdmin.continuation.save" | transloco }}
+        </button>
+      </div>
+    }
+  </div>
+}

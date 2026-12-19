@@ -183,7 +183,7 @@
     "manageLeague": "Liga verwalten",
     "loadingData": "Daten werden geladen...",
     "copyPrerounidHeading": "Lizenzen aus Vorrunde übernehmen",
-    "copyPreroundText": "Überträgt alle gültigen Lizenzen aus der Vorrunden-Liga automatisch als erteilt. Spieler, die bereits eine Lizenz für diese Liga haben, werden übersprungen.",
+    "copyPreroundText": "Überträgt die erteilten Lizenzen der Vorrundenteams als erteilt an eigene Mannschaften dieser Liga, sofern ihnen ein Vorrundenteam zugeordnet ist. In der Regel spielt dieselbe Mannschaft weiter (über „bestehende Mannschaften aufnehmen“), dann ist keine Kopie nötig. Spieler*innen mit einer Lizenz für diese Liga werden übersprungen.",
     "copyButton": "Lizenzen übernehmen",
     "copyButtonLoading": "Wird übertragen...",
     "copyResult": "{{ count }} Lizenz(en) übernommen.",
@@ -219,7 +219,8 @@
     "liftError": "Die Sperre konnte nicht aufgehoben werden.",
     "overageBadge": "Overage",
     "overageTitle": "Nur über die Overage-Regel der Liga spielberechtigt",
-    "overageCount": "Overage-Spielerinnen: {{ count }}"
+    "overageCount": "Overage-Spielerinnen: {{ count }}",
+    "copyUnmapped": "Ohne zugeordnetes Vorrundenteam, nicht kopiert: {{ names }}"
   },
   "clubIndex": {
     "title": "Meine Lizenzen",
@@ -363,5 +364,15 @@
     "loadFailed": "Die Lizenzzahlen konnten nicht geladen werden.",
     "hint": "„Erteilt“ zählt auch Lizenzen, die später gelöscht oder durch einen Transfer ungültig wurden. „Sonstige“ sind etwa Anträge, die vor der Entscheidung gelöscht wurden. Bei Spielgemeinschaften zählen die Lizenzen aller beteiligten Vereine.",
     "retry": "Erneut versuchen"
+  },
+  "continuation": {
+    "sameTeams": "{{ count }} Mannschaft(en) spielen als dieselbe Mannschaft der Hauptrunde weiter. Ihre Lizenzen gelten, eine Kopie ist nicht nötig.",
+    "ownTeamsHint": "Eigene Mannschaften dieser Liga (Ausnahme): Vor dem Kopieren der Lizenzen das Vorrundenteam festlegen. Ohne Zuordnung erhalten sie neue, abrechnungspflichtige Lizenzen.",
+    "unmapped": "ohne Vorrundenteam",
+    "noPreroundTeam": "— kein Vorrundenteam (neue Lizenzen) —",
+    "applyProposals": "Vorschläge übernehmen",
+    "save": "Zuordnung speichern",
+    "saved": "Zuordnung gespeichert.",
+    "saveError": "Zuordnung konnte nicht gespeichert werden."
   }
 }

@@ -216,7 +216,19 @@
     "leagueGroupNone": "no group",
     "leagueGroupHint": "Display only; groups are managed in the league list under \"League groups\".",
     "groupLabel": "Label within the group",
-    "groupLabelHint": "Optional, sidebar only, e.g. \"Division North/West\". Empty: the league name without the group name in front, \"Main round\" if both are equal. The league name itself stays complete everywhere else."
+    "groupLabelHint": "Optional, sidebar only, e.g. \"Division North/West\". Empty: the league name without the group name in front, \"Main round\" if both are equal. The league name itself stays complete everywhere else.",
+    "continuationType": "Continuation type",
+    "noContinuation": "— no continuation —",
+    "continuationHint": "Continuations extend a main round. Usually the same team continues (add existing teams); its licences apply.",
+    "continuationNeedsSources": "This type requires at least one preliminary-round league (source league).",
+    "continuationTypes": {
+      "playoff": "Playoff/playdown",
+      "placement": "Placement, championship or intermediate round",
+      "relegation": "Relegation",
+      "league_championship": "Championship within league competition (e.g. regional league)",
+      "dm": "German championship",
+      "trophy": "Trophy"
+    }
   },
   "notifications": {
     "orderSaved": "Order saved.",
