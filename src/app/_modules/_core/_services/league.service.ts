@@ -6,6 +6,9 @@ import {
   AdminLicenseEntry,
   Arena,
   Club,
+  ContinuationTeamRow,
+  ContinuationTeams,
+  CopyPreroundResult,
   FinalStanding,
   Gameday,
   GamedayInput,
@@ -299,7 +302,22 @@ export class LeagueService {
       'admin/leagues/' +
       leagueId +
       '/copy_preround_licenses.json';
-    return this.http.post<{ copied: number }>(path, {});
+    return this.http.post<CopyPreroundResult>(path, {});
+  }
+
+  /** Mannschaften einer Fortführung und ihre Vorrundenteams (api#1065). */
+  public getContinuationTeams(leagueId: number) {
+    const path = `${environment.apiURL}admin/leagues/${leagueId}/continuation_teams.json`;
+    return this.http.get<ContinuationTeams>(path);
+  }
+
+  /** Zuordnung eigener Mannschaften zu Vorrundenteams speichern (api#1065). */
+  public updateContinuationTeams(
+    leagueId: number,
+    mappings: Record<number, number | null>
+  ) {
+    const path = `${environment.apiURL}admin/leagues/${leagueId}/continuation_teams.json`;
+    return this.http.put<{ teams: ContinuationTeamRow[] }>(path, { mappings });
   }
 
   public createQualification(

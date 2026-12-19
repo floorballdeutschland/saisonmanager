@@ -61,6 +61,7 @@
               <p class="text-sm text-gray-600 mb-4">
                 {{ "licenseAdmin.leagueDetail.copyPreroundText" | transloco }}
               </p>
+              <fb-continuation-teams [leagueId]="league?.id" />
               <div class="flex items-center gap-4">
                 <button
                   (click)="copyPreroundLicenses()"
@@ -81,6 +82,17 @@
                         | transloco: { count: copyResult.copied }
                     }}
                   </span>
+                  @if (copyResult.unmapped?.length) {
+                    <span
+                      class="text-sm text-amber-700"
+                      data-testid="copy-unmapped"
+                    >
+                      {{
+                        "licenseAdmin.leagueDetail.copyUnmapped"
+                          | transloco: { names: unmappedNames() }
+                      }}
+                    </span>
+                  }
                 }
               </div>
             </div>

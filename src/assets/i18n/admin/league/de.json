@@ -216,7 +216,19 @@
     "leagueGroupNone": "keine Gruppe",
     "leagueGroupHint": "Nur für die Darstellung in der Seitenleiste; Gruppen werden in der Ligenliste unter „Ligagruppen“ gepflegt.",
     "groupLabel": "Bezeichnung in der Gruppe",
-    "groupLabelHint": "Optional, nur für die Seitenleiste, z. B. „Staffel Nord/West“. Leer: der Liganame ohne den Gruppennamen davor, bei gleichem Namen „Hauptrunde“. Der Liganame selbst bleibt überall sonst vollständig."
+    "groupLabelHint": "Optional, nur für die Seitenleiste, z. B. „Staffel Nord/West“. Leer: der Liganame ohne den Gruppennamen davor, bei gleichem Namen „Hauptrunde“. Der Liganame selbst bleibt überall sonst vollständig.",
+    "continuationType": "Art der Fortführung",
+    "noContinuation": "— keine Fortführung —",
+    "continuationHint": "Fortführungen setzen eine Hauptrunde fort. In der Regel spielt dieselbe Mannschaft weiter (bestehende Mannschaften aufnehmen); ihre Lizenzen gelten.",
+    "continuationNeedsSources": "Diese Art braucht mindestens eine Vorrunden-Liga (Quellliga).",
+    "continuationTypes": {
+      "playoff": "Playoff/Playdown",
+      "placement": "Platzierungs-, Meister- oder Zwischenrunde",
+      "relegation": "Relegation",
+      "league_championship": "Meisterschaft im Ligenwettbewerb (z. B. RL-Meisterschaft)",
+      "dm": "Deutsche Meisterschaft",
+      "trophy": "Trophy"
+    }
   },
   "notifications": {
     "orderSaved": "Reihenfolge gespeichert.",

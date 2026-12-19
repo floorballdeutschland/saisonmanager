@@ -183,7 +183,7 @@
     "manageLeague": "Manage league",
     "loadingData": "Loading data...",
     "copyPrerounidHeading": "Copy licenses from preliminary round",
-    "copyPreroundText": "Transfers all valid licenses from the preliminary-round league automatically as granted. Players who already have a license for this league are skipped.",
+    "copyPreroundText": "Copies the approved licences of the preliminary-round teams as approved to this league's own teams, provided a preliminary-round team is assigned. Usually the same team continues (via \"add existing teams\"), then no copy is needed. Players who already hold a licence for this league are skipped.",
     "copyButton": "Copy licenses",
     "copyButtonLoading": "Transferring...",
     "copyResult": "{{ count }} license(s) copied.",
@@ -219,7 +219,8 @@
     "liftError": "The suspension could not be lifted.",
     "overageBadge": "Overage",
     "overageTitle": "Eligible only through the league overage rule",
-    "overageCount": "Overage players: {{ count }}"
+    "overageCount": "Overage players: {{ count }}",
+    "copyUnmapped": "Without an assigned preliminary-round team, not copied: {{ names }}"
   },
   "clubIndex": {
     "title": "My licenses",
@@ -363,5 +364,15 @@
     "loadFailed": "The license numbers could not be loaded.",
     "hint": "“Granted” also counts licenses that were later deleted or invalidated by a transfer. “Other” covers e.g. requests deleted before a decision. For joint teams, the licenses of all participating clubs count.",
     "retry": "Try again"
+  },
+  "continuation": {
+    "sameTeams": "{{ count }} team(s) continue as the same main-round team. Their licences apply, no copy needed.",
+    "ownTeamsHint": "Own teams of this league (exception): assign the preliminary-round team before copying licences. Without an assignment they receive new, billable licences.",
+    "unmapped": "no preliminary-round team",
+    "noPreroundTeam": "— no preliminary-round team (new licences) —",
+    "applyProposals": "Apply suggestions",
+    "save": "Save assignment",
+    "saved": "Assignment saved.",
+    "saveError": "Assignment could not be saved."
   }
 }
