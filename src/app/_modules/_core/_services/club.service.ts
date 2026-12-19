@@ -172,9 +172,13 @@ export class ClubService {
     });
   }
 
-  public userGetTeamLicenses(teamId: number) {
+  // Mit `gameId` sagt der Kader je Person, ob sie in DIESEM Spiel für die
+  // Mannschaft spielberechtigt ist (`playability`, api#892, § 6.8).
+  public userGetTeamLicenses(teamId: number, gameId?: number) {
     const path = environment.apiURL + 'user/team/' + teamId + '/licenses.json';
-    return this.http.get<LicenseHash>(path);
+    return this.http.get<LicenseHash>(path, {
+      params: gameId ? { game_id: String(gameId) } : {},
+    });
   }
 
   public userCreateLicenseRequest(

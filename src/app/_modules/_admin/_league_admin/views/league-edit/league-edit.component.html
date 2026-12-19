@@ -225,6 +225,24 @@
                         </select>
                       </div>
                     }
+                    @if (canEditDivisionKey || league.division_key) {
+                      <div class="font-bold">
+                        {{ "leagueAdmin.edit.divisionKey" | transloco }}
+                      </div>
+                      <div>
+                        <input
+                          type="text"
+                          class="w-full"
+                          name="division_key"
+                          data-testid="division-key"
+                          [readonly]="!canEditDivisionKey"
+                          [(ngModel)]="league.division_key"
+                        />
+                        <p class="text-xs text-gray-500 mt-1">
+                          {{ "leagueAdmin.edit.divisionKeyHint" | transloco }}
+                        </p>
+                      </div>
+                    }
                     <div class="font-bold">
                       {{ "leagueAdmin.edit.ageGroup" | transloco }}
                     </div>
@@ -817,6 +835,60 @@
                         {{ "leagueAdmin.edit.preroundLeagueHint" | transloco }}
                       </p>
                     </div>
+                    @if (section68Applicable(league)) {
+                      <div class="font-bold">
+                        {{ "leagueAdmin.edit.section68Leagues" | transloco }}
+                      </div>
+                      <div
+                        class="flex flex-col gap-2"
+                        data-testid="section-6-8"
+                      >
+                        @for (id of section68Ids(league); track id) {
+                          <div class="flex items-center gap-2">
+                            <span class="text-sm font-medium flex-1">{{
+                              preroundLeagueLabel(id)
+                            }}</span>
+                            <button
+                              type="button"
+                              (click)="removeSection68League(league, id)"
+                              class="text-red-400 hover:text-red-600 text-xs px-2 py-1 border border-red-300 rounded"
+                            >
+                              {{ "leagueAdmin.edit.remove" | transloco }}
+                            </button>
+                          </div>
+                        }
+                        @for (
+                          count of [section68Ids(league).length];
+                          track count
+                        ) {
+                          <fb-select-search
+                            name="section68_league_add"
+                            [ngModel]="null"
+                            (ngModelChange)="addSection68League(league, $event)"
+                            [items]="section68Available(league)"
+                            hintKey="game_operation_name"
+                            [placeholder]="
+                              'leagueAdmin.edit.section68Add' | transloco
+                            "
+                          />
+                        }
+                        @if (preroundIds(league).length) {
+                          <button
+                            type="button"
+                            class="self-start text-xs px-2 py-1 border border-gray-300 rounded"
+                            (click)="section68FromPrerounds(league)"
+                          >
+                            {{
+                              "leagueAdmin.edit.section68FromPrerounds"
+                                | transloco
+                            }}
+                          </button>
+                        }
+                        <p class="text-xs text-gray-500">
+                          {{ "leagueAdmin.edit.section68Hint" | transloco }}
+                        </p>
+                      </div>
+                    }
                     @if (preroundIds(league).length) {
                       <div class="font-bold">
                         {{ "leagueAdmin.edit.tableTransfer" | transloco }}

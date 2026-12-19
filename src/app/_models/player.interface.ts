@@ -188,7 +188,13 @@ export interface PlayerWithLicense extends Player {
     // Für diesen Spieler tatsächlich erforderliche Dokumentarten-Keys
     // (Altersregeln serverseitig zum Antragsdatum aufgelöst).
     required_documents?: string[];
+    /** Erst-/Zweitlizenz beim Erteilen (Ligaliste, offener Antrag, api#891). */
+    gf?: GfLicenseFlags;
+    /** Spielberechtigung in DIESER Liste (api#892, § 6.8). */
+    playability?: LicensePlayability | null;
   };
+  /** Spielberechtigung im Spiel des Aufstellungsdialogs (Kader mit game_id). */
+  playability?: LicensePlayability | null;
   current_status?: {
     created_at: Date;
     created_by: number;
@@ -227,7 +233,7 @@ export type GfRole = 'erstlizenz' | 'zweitlizenz';
 
 export interface GfRoleHistoryEntry {
   gf_role: GfRole | null;
-  source: 'assign' | 'swap' | 'auto';
+  source: string;
   created_by: number | null;
   created_at: string;
 }
@@ -316,6 +322,55 @@ export interface PlayerLicense {
    * jüngste History-Eintrag wie zuvor.
    */
   effective_status_id?: number;
+  /**
+   * Kopie in einer Fortführung (api#891 Abschnitt 7): ID der ursprünglichen
+   * Lizenz der Hauptrunde. Kopien werden nicht abgerechnet und tragen die Rolle
+   * der Quelle.
+   */
+  copied_from_license_id?: string | null;
+  /** Erst-/Zweitlizenz-Kennzeichen der API (api#891), nur `admin/players/:id`. */
+  gf?: GfLicenseFlags;
+}
+
+/**
+ * Was die API zur Erst-/Zweitlizenz einer Lizenz entscheidet (api#891). Die
+ * Oberfläche rät nicht selbst, sondern folgt diesen Werten.
+ */
+export interface GfLicenseFlags {
+  gf_league_competition: boolean;
+  /** Beim Erteilen ist eine Rolle Pflicht (zweite Ligalizenz ohne Kombination). */
+  gf_role_required: boolean;
+  /** Eine Rolle darf gewählt werden (Pflicht oder Lizenz in einer Kombination). */
+  gf_role_allowed: boolean;
+  /** Rolle in der bestehenden Kombination; eine andere Wahl ist ein Tausch. */
+  gf_pair_role?: GfRole | null;
+  gf_pair_id?: number | null;
+  gf_swap_count?: number;
+  gf_swap_limit?: number;
+  gf_swap_end?: string | null;
+  /** Zuständiger Spielbetrieb der Kombination (§ 6.4). */
+  gf_authority?: string | null;
+  gf_authority_reason?: string | null;
+  gf_authority_permitted?: boolean | null;
+  gf_may_swap?: boolean;
+}
+
+/**
+ * Spielberechtigung je Liga bzw. Spiel (api#892, § 6.8). Der Lizenzstatus
+ * bleibt; dieser Hinweis sagt, dass die Person hier nicht eingesetzt werden
+ * darf.
+ */
+export interface LicensePlayability {
+  code:
+    | 'cup_second_license'
+    | 'cup_license_elsewhere'
+    | 'same_league'
+    | 'section_6_8'
+    | string;
+  message: string;
+  team_id?: number | null;
+  /** Nur im Spielsekretariat: Liga der Überschrift. */
+  league_id?: number;
 }
 
 /**

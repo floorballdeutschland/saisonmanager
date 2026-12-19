@@ -228,7 +228,13 @@
       "league_championship": "Championship within league competition (e.g. regional league)",
       "dm": "German championship",
       "trophy": "Trophy"
-    }
+    },
+    "divisionKey": "League identifier (divisions)",
+    "divisionKeyHint": "Divisions of the same league share an identifier (e.g. “2fbl-herren”). Empty = separate league. Maintained by admin and FD SBK.",
+    "section68Leagues": "Affected leagues (§ 6.8 LZO)",
+    "section68Add": "Add affected league",
+    "section68FromPrerounds": "Use preround leagues",
+    "section68Hint": "Relegation or championship: players with a second license whose first-license team plays in one of these leagues are not eligible here. Divisions of the same league are included via the league identifier. Empty = no restriction."
   },
   "notifications": {
     "orderSaved": "Order saved.",

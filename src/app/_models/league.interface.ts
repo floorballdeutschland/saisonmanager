@@ -69,6 +69,17 @@ export interface League {
   preround_transfer_scope?: PreroundTransferScope | null;
   /** Art der Fortführung (api#1065); null = keine Fortführung. */
   continuation_type?: ContinuationType | null;
+  /**
+   * Liga-Kennung (api#891): Staffeln derselben Liga tragen dieselbe Kennung
+   * (2. FBL Nord/West und Süd/Ost); leer = eigene Liga. Pflegen Admin und SBK FD.
+   */
+  division_key?: string | null;
+  /**
+   * Relegation / Meisterschaft nach § 6.8 LZO (api#891): die betroffenen
+   * Ligen. Wer dort mit Erstlizenz spielt, ist hier mit Zweitlizenz nicht
+   * spielberechtigt. Leer = keine Einschränkung.
+   */
+  gf_6_8_league_ids?: number[];
   preround_scorer_modus?: string;
   league_id_direct_encounters?: number;
 

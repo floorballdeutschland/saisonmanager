@@ -192,6 +192,14 @@
                         [events]="events"
                         [lineupFull]="lineupFull"
                       ></fb-team-squad-player>
+                      <!-- Nicht spielberechtigt in diesem Spiel (FD-Pokal,
+                           § 6.8, api#892): Hinweis, keine Sperre. Die Person
+                           bleibt aufstellbar, die API warnt beim Aufnehmen. -->
+                      @if (player.player.playability; as pb) {
+                        <p class="mt-1 text-xs font-medium text-amber-800">
+                          {{ pb.message }}
+                        </p>
+                      }
                     </li>
                   }
                 </ul>

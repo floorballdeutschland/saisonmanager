@@ -175,6 +175,9 @@
             <option value="secondary">
               {{ "licenseAdmin.globalList.onlySecondary" | transloco }}
             </option>
+            <option value="copy">
+              {{ "licenseAdmin.globalList.onlyCopies" | transloco }}
+            </option>
           </select>
 
           <select
@@ -661,6 +664,15 @@
                       class="inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold leading-5 bg-purple-100 text-purple-800"
                       >{{
                         "licenseAdmin.globalList.secondaryBadge" | transloco
+                      }}</span
+                    >
+                  }
+                  @if (e.license_type === "copy") {
+                    <span
+                      class="inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold leading-5 bg-slate-200 text-slate-700"
+                      [title]="'licenseAdmin.globalList.copyTitle' | transloco"
+                      >{{
+                        "licenseAdmin.globalList.copyBadge" | transloco
                       }}</span
                     >
                   }

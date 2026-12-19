@@ -125,7 +125,7 @@ export class PlayerService {
       'admin/players/' +
       playerId +
       '/set_gf_license_role.json';
-    return this.http.post<{ success: boolean }>(path, {
+    return this.http.post<{ success: boolean; warnings?: string[] }>(path, {
       license_id: licenseId,
       gf_role: gfRole ?? '',
     });

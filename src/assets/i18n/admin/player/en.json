@@ -193,7 +193,13 @@
     "homeClubHistory": "Previous home clubs",
     "suspensionsHint": "A suspension applies to a team, a competition, a league or all competitions. \"All competitions\" additionally suspends every active license and prevents new license applications; this is the former application block. The same form is available in the Licenses tab on every license of the current season.",
     "kindApplicationBlock": "Application block",
-    "mergeDuplicateHint": "Use this player as the master record and merge a duplicate record into it."
+    "mergeDuplicateHint": "Use this player as the master record and merge a duplicate record into it.",
+    "licenseCopy": "Copy from {{team}}",
+    "licenseCopyTitle": "Copy in a continuation: not a separate license, not billed, carries the role of its source.",
+    "gfRoleSwapEnd": "Swaps until {{date}}.",
+    "gfRoleAuthority": "Responsible for the combination: {{authority}} ({{reason}}).",
+    "gfCupLicense": "First license (FD cup)",
+    "gfCupLicenseTitle": "License of a cup-only team: eligible for this team in the FD cup, without first/second license role."
   },
   "search": {
     "globalSearch": "Global player search",

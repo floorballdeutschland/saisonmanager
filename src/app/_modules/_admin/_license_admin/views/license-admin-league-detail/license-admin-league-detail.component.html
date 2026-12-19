@@ -270,6 +270,17 @@
                             </div>
                           </div>
                         </div>
+                        @if (p.team_license.playability; as pb) {
+                          <!-- Spielberechtigung in DIESER Liste (api#892,
+                               § 6.8): Der Status bleibt, der Hinweis sagt,
+                               dass die Person hier nicht eingesetzt werden
+                               darf. -->
+                          <div
+                            class="mt-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+                          >
+                            {{ pb.message }}
+                          </div>
+                        }
                         @if (p.team_license.suspension; as sperre) {
                           <!-- Die Sperre steht an der Zeile, weil die
                                Lizenzverwaltung der Ort ist, an dem die SBK

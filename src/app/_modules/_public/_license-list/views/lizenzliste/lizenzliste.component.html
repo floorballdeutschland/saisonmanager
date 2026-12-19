@@ -78,6 +78,12 @@
                         p.suspension_scope
                       }}</span>
                     }
+                    @if (p.playability; as pb) {
+                      <span
+                        class="block text-[11px] font-medium text-amber-800"
+                        >{{ pb.message }}</span
+                      >
+                    }
                   </td>
                   <td class="px-4 py-2 text-fb-gray-400">
                     {{
@@ -145,6 +151,12 @@
                       <span class="block text-[11px] font-normal">{{
                         p.suspension_scope
                       }}</span>
+                    }
+                    @if (p.playability; as pb) {
+                      <span
+                        class="block text-[11px] font-medium text-amber-800"
+                        >{{ pb.message }}</span
+                      >
                     }
                   </td>
                   <td class="px-4 py-2 text-fb-gray-400">

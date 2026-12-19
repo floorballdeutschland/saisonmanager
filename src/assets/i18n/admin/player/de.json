@@ -193,7 +193,13 @@
     "homeClubHistory": "Frühere Hauptvereine",
     "suspensionsHint": "Eine Sperre gilt für eine Mannschaft, einen Wettbewerb, eine Liga oder alle Wettbewerbe. „Alle Wettbewerbe\" setzt zusätzlich jede aktive Lizenz aus und verhindert neue Lizenzanträge – das ist die frühere Beantragungssperre. Dieselbe Maske steht im Reiter Lizenzen an jeder Lizenz der laufenden Saison.",
     "kindApplicationBlock": "Beantragungssperre",
-    "mergeDuplicateHint": "Diesen Spieler als Master-Datensatz verwenden und einen Duplikat-Datensatz damit zusammenführen."
+    "mergeDuplicateHint": "Diesen Spieler als Master-Datensatz verwenden und einen Duplikat-Datensatz damit zusammenführen.",
+    "licenseCopy": "Kopie aus {{team}}",
+    "licenseCopyTitle": "Kopie in einer Fortführung: zählt nicht als eigene Lizenz, wird nicht abgerechnet und trägt die Rolle der Quelle.",
+    "gfRoleSwapEnd": "Tausch bis {{date}}.",
+    "gfRoleAuthority": "Zuständig für die Kombination: {{authority}} ({{reason}}).",
+    "gfCupLicense": "Erstlizenz (FD-Pokal)",
+    "gfCupLicenseTitle": "Lizenz einer reinen Pokal-Mannschaft: im FD-Pokal für diese Mannschaft spielberechtigt, ohne Erst-/Zweitlizenz-Rolle."
   },
   "search": {
     "globalSearch": "Globale Spielersuche",

@@ -1264,6 +1264,9 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
   // --- Erst-/Zweitlizenz-Zuordnung (GF-Erwachsenenbereich) -----------------
 
   public isGfAdultLicense(license: PlayerLicense): boolean {
+    // Die API weiß es genauer (Ligenwettbewerb GF-Erwachsene, api#891): ohne
+    // Ü-Ligen, Pokal, DM und Trophy, und mit den Werten aus der Vorrunde.
+    if (license.gf) return license.gf.gf_league_competition;
     const league = license.league;
     if (!league || league.field_size !== 'GF') return false;
     // Jugendligen (U19/U17/…) kennen keine Erst-/Zweitlizenz.
@@ -1299,6 +1302,7 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
 
   public gfRoleEditable(license: PlayerLicense): boolean {
     if (!this.can('player_set_gf_role')) return false;
+    if (this.isLicenseCopy(license)) return false;
     // Zuständig ist der Verband der Liga, an der DIESE Lizenz hängt, und das
     // Profil zeigt alle Lizenzen der Person – auch die aus fremden
     // Spielbetrieben. `player_set_gf_role` allein reicht als Prüfung nicht: Der
@@ -1320,6 +1324,8 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
   // einen 'swap'-Eintrag auf die gewechselte Lizenz (Partner erhält 'auto'),
   // die Summe über die Wettbewerbs-Lizenzen zählt also die Tausch-Vorgänge.
   public gfSwapCount(license: PlayerLicense): number {
+    // Seit api#891 zählt die API über die Kombination der Saison.
+    if (license.gf?.gf_swap_count != null) return license.gf.gf_swap_count;
     return [license, ...this.gfPartnerLicenses(license)].reduce(
       (sum, l) =>
         sum +
@@ -1328,12 +1334,58 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
     );
   }
 
+  // In einer Kombination: Darf dieses Konto tauschen (Zuständigkeit, Frist,
+  // Zahl der Tausche)? Ohne Kombination ist es eine Erstzuordnung.
+  public gfSwapBlocked(license: PlayerLicense): boolean {
+    const gf = license.gf;
+    return !!gf?.gf_pair_id && gf.gf_may_swap === false;
+  }
+
+  // Zuordnung lösen und neu vergeben nur als Admin (api#891 Abschnitt 3).
+  public gfRoleReleasable(license: PlayerLicense): boolean {
+    return !!license.gf_role && this.can('admin');
+  }
+
+  // Lizenz einer reinen Pokal-Mannschaft im GF-Erwachsenenbereich (FD-Pokal):
+  // keine gespeicherte Rolle, im Pokal aber die maßgebliche Lizenz (§ 4.2,
+  // api#891/#892). Großfeld-Pokale gibt es nur beim FD.
+  public isGfCupLicense(license: PlayerLicense): boolean {
+    const league = license.league;
+    return (
+      !!league &&
+      league.league_modus === 'cup' &&
+      league.field_size === 'GF' &&
+      ['Herren', 'Damen'].includes(league.age_group ?? '') &&
+      this.isActiveLicense(license)
+    );
+  }
+
+  // Kopie in einer Fortführung (api#891 Abschnitt 7).
+  public isLicenseCopy(license: PlayerLicense): boolean {
+    return !!license.copied_from_license_id;
+  }
+
+  public licenseCopySource(license: PlayerLicense): PlayerLicense | undefined {
+    const sourceId = license.copied_from_license_id;
+    if (!sourceId) return undefined;
+    return (this.player?.licenses ?? []).find((l) => l.id === sourceId);
+  }
+
+  // Abzeichen: Eine Kopie trägt die Rolle ihrer Quelle.
+  public displayGfRole(license: PlayerLicense): GfRole | null | undefined {
+    if (this.isLicenseCopy(license))
+      return this.licenseCopySource(license)?.gf_role;
+    return license.gf_role;
+  }
+
   public setGfRole(license: PlayerLicense, role: GfRole | null): void {
     if (!this.player?.id) return;
     this._playerService
       .setGfLicenseRole(this.player.id, license.id, role)
       .subscribe({
-        next: () => {
+        next: (res) => {
+          // Kontingent § 6.6 als Warnung (api#891 Abschnitt 10).
+          this._notificationService.saveWarnings(res?.warnings);
           this._notificationService.success(
             'Erst-/Zweitlizenz-Zuordnung aktualisiert.',
             { autoClose: true, keepAfterRouteChange: false }

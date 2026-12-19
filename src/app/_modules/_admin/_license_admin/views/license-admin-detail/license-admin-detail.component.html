@@ -368,6 +368,11 @@
                         }
                 }}
               </p>
+              @if (gfRoleIsSwap(player.team_license.license.id)) {
+                <p class="text-[11px] font-semibold text-amber-800 mt-1">
+                  {{ "licenseAdmin.detail.gfRoleSwapHint" | transloco }}
+                </p>
+              }
               @if (gfRoleDemotesPartners(player.team_license.license.id)) {
                 <p class="text-[11px] font-semibold text-indigo-900 mt-1">
                   {{ "licenseAdmin.detail.gfRoleDemoteHint" | transloco }}

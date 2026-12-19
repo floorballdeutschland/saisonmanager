@@ -119,6 +119,10 @@ export class LicenseAdminDetailComponent implements OnInit {
   // Spieler bereits eine weitere aktive GF-Lizenz im selben Wettbewerb
   // (männlich/weiblich)? Nur dann gibt es eine Erst-/Zweitlizenz-Wahl.
   public gfRoleSelectable(): boolean {
+    // Entscheidet die API (api#891), gilt allein ihre Antwort: Rolle nur bei der
+    // zweiten Ligalizenz ohne Kombination oder in einer bestehenden Kombination.
+    const gf = this.player?.team_license?.gf;
+    if (gf) return gf.gf_role_allowed;
     if (!this.league || this.league.field_size !== 'GF') return false;
     if (/^U\d/.test(this.league.age_group ?? '')) return false;
     return this.gfPartnerLicenses().length > 0;
@@ -155,6 +159,10 @@ export class LicenseAdminDetailComponent implements OnInit {
   // 'zweitlizenz' und schlug dort 'zweitlizenz' vor; die Genehmigung hob dann
   // per Gegenbuchung die noch nicht erteilte Partner-Lizenz zur Erstlizenz.
   private defaultGfRole(): GfRole {
+    // In einer Kombination die Rolle der Kombination: Wiederherstellen ist kein
+    // Tausch, eine andere Wahl schon.
+    const pairRole = this.player?.team_license?.gf?.gf_pair_role;
+    if (pairRole) return pairRole;
     const partners = this.gfPartnerLicenses();
     if (partners.some((p) => p.gf_role === 'erstlizenz')) return 'zweitlizenz';
     if (partners.some((p) => p.gf_role === 'zweitlizenz')) return 'erstlizenz';
@@ -167,10 +175,17 @@ export class LicenseAdminDetailComponent implements OnInit {
   // Bucht die Genehmigung als Erstlizenz Partner-Lizenzen zur Zweitlizenz um?
   // Maßgeblich sind alle Partner, nicht nur der angezeigte.
   public gfRoleDemotesPartners(licenseId: string): boolean {
+    if (this.player?.team_license?.gf?.gf_pair_role) return false;
     return (
       this.gfRoles[licenseId] === 'erstlizenz' &&
       this.gfPartnerLicenses().some((p) => p.gf_role !== 'zweitlizenz')
     );
+  }
+
+  // Andere Rolle als in der Kombination: Das zählt als Tausch (api#891).
+  public gfRoleIsSwap(licenseId: string): boolean {
+    const pairRole = this.player?.team_license?.gf?.gf_pair_role;
+    return !!pairRole && this.gfRoles[licenseId] !== pairRole;
   }
 
   // Übersetzungsschlüssel für den Status der anderen GF-Lizenz. Ohne diesen
@@ -326,9 +341,13 @@ export class LicenseAdminDetailComponent implements OnInit {
       // bis zum Neuladen ein stiller Fehlschlag.
       .pipe(finalize(() => (this.approvingLicenseId = null)))
       .subscribe({
-        next: () => {
+        next: (res) => {
           this.handledPlayer.emit(player.id);
           this.hidePlayer[player.id] = true;
+          // Kontingent § 6.6 als Warnung (api#891): Die Erteilung ist erfolgt.
+          this._notificationService.saveWarnings(
+            (res as { warnings?: string[] } | null)?.warnings
+          );
           this._notificationService.success(
             this._transloco.translate(
               // Die Streichung des Zuschlags ist eine Geldentscheidung und

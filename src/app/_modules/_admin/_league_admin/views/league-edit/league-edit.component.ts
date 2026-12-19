@@ -335,6 +335,7 @@ export class LeagueEditComponent implements OnInit, OnDestroy {
       .subscribe((user) => {
         this.isFederalAdmin =
           !!user?.permissions?.['menu_item_game_operation_admin'];
+        this.canEditDivisionKey = !!user?.permissions?.['league_division_key'];
         this._cdr.markForCheck();
       });
 
@@ -420,6 +421,48 @@ export class LeagueEditComponent implements OnInit, OnDestroy {
       CONTINUATION_TYPES_WITH_SOURCES.includes(league.continuation_type) &&
       this.preroundIds(league).length === 0
     );
+  }
+
+  // Liga-Kennung: Admin und SBK FD (api#891 Abschnitt 6).
+  public canEditDivisionKey = false;
+
+  // § 6.8 gilt bei Relegation und Meisterschaft (api#891 Abschnitt 9).
+  public section68Applicable(league: League): boolean {
+    return (
+      league.continuation_type === 'relegation' ||
+      league.continuation_type === 'league_championship' ||
+      (league.gf_6_8_league_ids ?? []).length > 0
+    );
+  }
+
+  public section68Ids(league: League): number[] {
+    return league.gf_6_8_league_ids ?? [];
+  }
+
+  public section68Available(league: League): League[] {
+    const ids = this.section68Ids(league);
+    return this.otherLeagues.filter((l) => !ids.includes(l.id));
+  }
+
+  public addSection68League(league: League, id: number | string | null): void {
+    if (id === null || id === undefined || id === '') return;
+    const numeric = Number(id);
+    if (this.section68Ids(league).includes(numeric)) return;
+    league.gf_6_8_league_ids = [...this.section68Ids(league), numeric];
+  }
+
+  public removeSection68League(league: League, id: number): void {
+    league.gf_6_8_league_ids = this.section68Ids(league).filter(
+      (i) => i !== id
+    );
+  }
+
+  // Vorschlag: die Vorrunden-Ligen. Die SBK wählt ausdrücklich (die
+  // Relegation 1./2. FBL betrifft die ganze 1. FBL, nicht nur die Playdowns).
+  public section68FromPrerounds(league: League): void {
+    league.gf_6_8_league_ids = [
+      ...new Set([...this.section68Ids(league), ...this.preroundIds(league)]),
+    ];
   }
 
   public preroundIds(league: League): number[] {
