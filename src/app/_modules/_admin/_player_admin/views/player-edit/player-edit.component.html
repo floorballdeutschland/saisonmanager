@@ -691,6 +691,170 @@
             }
           </div>
         }
+        @if (license.gf?.gf_correction; as correction) {
+          <!-- Korrektur einer falschen Zuordnung (api#1061). Die API
+               liefert den Block nur für SBK und Admin; ob korrigiert
+               werden darf, entscheidet sie (gleiche Prüfung wie beim
+               Speichern). -->
+          <div
+            class="border border-amber-200 rounded p-3 bg-amber-50 my-2"
+            data-testid="gf-correction"
+          >
+            <p class="text-[11px] text-amber-900">
+              {{ correction.message }}
+              @if (!correction.blocked_reason) {
+                @if (correction.next_game?.date) {
+                  {{
+                    "playerAdmin.edit.gfCorrectionNextGame"
+                      | transloco
+                        : {
+                            date:
+                              (correction.next_game?.date | date: "dd.MM.yyyy"),
+                            team: correction.next_game?.team_name ?? "",
+                          }
+                  }}
+                } @else {
+                  {{ "playerAdmin.edit.gfCorrectionNoGame" | transloco }}
+                }
+              }
+            </p>
+            @if (correction.allowed) {
+              @if (gfCorrectionLicenseId === license.id) {
+                <div class="mt-2">
+                  <p class="text-[11px] text-amber-900 mb-1">
+                    {{
+                      "playerAdmin.edit.gfCorrectionHint"
+                        | transloco
+                          : {
+                              role:
+                                (gfCorrectionTarget(license) === "erstlizenz"
+                                  ? "playerAdmin.edit.gfRoleErstlizenz"
+                                  : "playerAdmin.edit.gfRoleZweitlizenz"
+                                ) | transloco,
+                            }
+                    }}
+                  </p>
+                  <textarea
+                    class="w-full text-sm border border-amber-300 rounded p-1"
+                    rows="2"
+                    data-testid="gf-correction-reason"
+                    [placeholder]="
+                      'playerAdmin.edit.gfCorrectionReason' | transloco
+                    "
+                    [(ngModel)]="gfCorrectionReason"
+                  ></textarea>
+                  <div class="flex gap-3 mt-1">
+                    <button
+                      class="font-bold text-amber-800 leading-[17px] text-xs px-3 py-1.5 border bg-white hover:bg-amber-100 border-amber-400 rounded-[5px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                      data-testid="gf-correction-submit"
+                      [disabled]="!gfCorrectionReason.trim()"
+                      (click)="submitGfCorrection(license)"
+                    >
+                      {{ "playerAdmin.edit.gfCorrectionSubmit" | transloco }}
+                    </button>
+                    <button
+                      class="text-xs text-gray-600 underline cursor-pointer"
+                      (click)="cancelGfCorrection()"
+                    >
+                      {{ "playerAdmin.edit.gfCorrectionCancel" | transloco }}
+                    </button>
+                  </div>
+                </div>
+              } @else {
+                <button
+                  class="mt-2 font-bold text-amber-800 leading-[17px] text-xs px-3 py-1.5 border bg-white hover:bg-amber-100 border-amber-400 rounded-[5px] cursor-pointer"
+                  data-testid="gf-correction-open"
+                  (click)="openGfCorrection(license)"
+                >
+                  {{ "playerAdmin.edit.gfCorrectionOpen" | transloco }}
+                </button>
+              }
+            }
+          </div>
+        }
+        @if (showGfEvents(license)) {
+          <div
+            class="border border-fb-gray-300 rounded p-3 bg-white my-2"
+            data-testid="gf-events"
+          >
+            <p class="text-xs font-semibold mb-1">
+              {{ "playerAdmin.edit.gfEventsHeading" | transloco }}
+            </p>
+            <ul class="text-[11px] space-y-1">
+              @for (
+                event of license.gf?.gf_events ?? [];
+                track event.entry_id
+              ) {
+                <li>
+                  {{ event.at | date: "dd.MM.yyyy HH:mm" }} ·
+                  {{ "playerAdmin.edit.gfEvent." + event.kind | transloco }}
+                  @if (event.by) {
+                    · {{ event.by }}
+                  }
+                  @if (event.game_operation) {
+                    ({{ event.game_operation }})
+                  }
+                  @if (event.reason && event.reason !== "legacy") {
+                    · {{ event.reason }}
+                  }
+                  @if (event.reclassified_as) {
+                    <span class="block text-amber-800 ml-3">
+                      {{
+                        "playerAdmin.edit.gfEventReclassified"
+                          | transloco
+                            : {
+                                date:
+                                  (event.reclassified_at | date: "dd.MM.yyyy"),
+                                by: event.reclassified_by ?? "",
+                                reason: event.reclassified_reason ?? "",
+                              }
+                      }}
+                    </span>
+                  }
+                  @if (canReclassifyGfEvent(event)) {
+                    @if (gfReclassifyEntryId === event.entry_id) {
+                      <span class="flex gap-2 items-center mt-1 ml-3">
+                        <input
+                          class="text-xs border border-fb-gray-300 rounded p-1 flex-1"
+                          data-testid="gf-reclassify-reason"
+                          [placeholder]="
+                            'playerAdmin.edit.gfCorrectionReason' | transloco
+                          "
+                          [(ngModel)]="gfReclassifyReason"
+                        />
+                        <button
+                          class="font-bold text-amber-800 text-xs px-2 py-1 border bg-white border-amber-400 rounded-[5px] cursor-pointer disabled:opacity-50"
+                          [disabled]="!gfReclassifyReason.trim()"
+                          (click)="submitGfReclassify(event)"
+                        >
+                          {{
+                            "playerAdmin.edit.gfReclassifySubmit" | transloco
+                          }}
+                        </button>
+                        <button
+                          class="text-xs text-gray-600 underline cursor-pointer"
+                          (click)="cancelGfReclassify()"
+                        >
+                          {{
+                            "playerAdmin.edit.gfCorrectionCancel" | transloco
+                          }}
+                        </button>
+                      </span>
+                    } @else {
+                      <button
+                        class="ml-2 text-xs text-amber-800 underline cursor-pointer"
+                        data-testid="gf-reclassify-open"
+                        (click)="openGfReclassify(event)"
+                      >
+                        {{ "playerAdmin.edit.gfReclassifyOpen" | transloco }}
+                      </button>
+                    }
+                  }
+                </li>
+              }
+            </ul>
+          </div>
+        }
         @if (suspendLicenseId === license.id) {
           <!-- Dieselbe Vorlage wie im Reiter „Sperren":
                ein Sperrvorgang, eine Maske, zwei Wege

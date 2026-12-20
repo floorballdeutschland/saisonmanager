@@ -353,6 +353,51 @@ export interface GfLicenseFlags {
   gf_authority_reason?: string | null;
   gf_authority_permitted?: boolean | null;
   gf_may_swap?: boolean;
+  /** Korrektur (api#1061), nur für SBK und Admin. */
+  gf_correction?: GfCorrectionStatus | null;
+  /** Verlauf der Kombinationen im Wettbewerb, jüngster zuerst (api#1061). */
+  gf_events?: GfPairEvent[];
+}
+
+/** Ob und bis wann die Zuordnung korrigiert werden kann (api#1061). */
+export interface GfCorrectionStatus {
+  allowed: boolean;
+  deadline?: string | null;
+  next_game?: { date: string | null; team_name: string | null } | null;
+  blocked_reason?: 'authority' | 'game' | 'deadline' | 'used' | null;
+  blocked_at?: string | null;
+  game?: {
+    id: number;
+    game_number?: string | null;
+    date?: string | null;
+    home?: string | null;
+    guest?: string | null;
+  } | null;
+  authority?: string | null;
+  /** Fertiger Hinweistext der API. */
+  message: string;
+}
+
+export interface GfPairEvent {
+  entry_id: string;
+  kind:
+    | 'assign'
+    | 'swap'
+    | 'restore'
+    | 'correction'
+    | 'reclassify'
+    | 'dissolve';
+  at?: string;
+  reason?: string;
+  by?: string;
+  game_operation?: string;
+  erst_license_id?: string;
+  zweit_license_id?: string;
+  reclassified_as?: string;
+  reclassified_reason?: string;
+  reclassified_at?: string;
+  reclassified_by?: string;
+  reclassified_entry_id?: string;
 }
 
 /**

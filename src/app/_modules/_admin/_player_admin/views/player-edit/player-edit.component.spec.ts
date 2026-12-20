@@ -25,6 +25,7 @@ import { UikitPlayerModule } from '@floorball/uikit/player';
 import { UikitTeamModule } from '@floorball/uikit/team';
 import {
   Club,
+  GfPairEvent,
   LicenseDocument,
   Player,
   PlayerLicense,
@@ -510,6 +511,75 @@ describe('PlayerEditComponent', () => {
 
       expect(component.gfSwapBlocked(own)).toBe(true);
       expect(component.gfSwapCount(own)).toBe(1);
+    });
+
+    // api#1061: Korrektur stellt auf die andere Rolle, Begründung Pflicht.
+    it('korrigiert auf die andere Rolle und schickt die Begründung mit', () => {
+      const own = {
+        ...gfLicense('eigen', true, 'zweitlizenz'),
+        gf: {
+          gf_league_competition: true,
+          gf_role_required: false,
+          gf_role_allowed: true,
+          gf_pair_id: 3,
+          gf_pair_role: 'zweitlizenz',
+          gf_correction: { allowed: true, message: 'Korrektur möglich bis …' },
+        },
+      } as PlayerLicense;
+      const component = build([own]);
+      const service = TestBed.inject(PlayerService);
+      const spy = spyOn(service, 'correctGfLicenseRole').and.returnValue(
+        of({ success: true })
+      );
+      spyOn(component, 'getPlayer');
+
+      expect(component.gfCorrectionTarget(own)).toBe('erstlizenz');
+      component.openGfCorrection(own);
+      component.gfCorrectionReason = '   ';
+      component.submitGfCorrection(own);
+      expect(spy).not.toHaveBeenCalled();
+
+      component.gfCorrectionReason = 'bei der Erteilung vertauscht';
+      component.submitGfCorrection(own);
+      expect(spy).toHaveBeenCalledWith(
+        7,
+        'eigen',
+        'erstlizenz',
+        'bei der Erteilung vertauscht'
+      );
+      expect(component.gfCorrectionLicenseId).toBeNull();
+    });
+
+    it('zeigt den Verlauf an der Erstlizenz und das Kennzeichnen nur dem Admin', () => {
+      const swap = { entry_id: 'e1', kind: 'swap' } as GfPairEvent;
+      const marked = {
+        entry_id: 'e2',
+        kind: 'swap',
+        reclassified_as: 'correction',
+      } as GfPairEvent;
+      const erst = {
+        ...gfLicense('erst', true, 'erstlizenz'),
+        gf: {
+          gf_league_competition: true,
+          gf_role_required: false,
+          gf_role_allowed: true,
+          gf_pair_role: 'erstlizenz',
+          gf_events: [swap, marked],
+        },
+      } as PlayerLicense;
+      const zweit = {
+        ...gfLicense('zweit', true, 'zweitlizenz'),
+        gf: { ...erst.gf!, gf_pair_role: 'zweitlizenz' },
+      } as PlayerLicense;
+
+      const sbk = buildAs({ player_set_gf_role: true }, [erst, zweit]);
+      expect(sbk.showGfEvents(erst)).toBe(true);
+      expect(sbk.showGfEvents(zweit)).toBe(false);
+      expect(sbk.canReclassifyGfEvent(swap)).toBe(false);
+
+      const admin = buildAs({ admin: true }, [erst, zweit]);
+      expect(admin.canReclassifyGfEvent(swap)).toBe(true);
+      expect(admin.canReclassifyGfEvent(marked)).toBe(false);
     });
 
     it('zeigt an einer Kopie die Rolle der Quelle und bietet keine Zuordnung an', () => {
