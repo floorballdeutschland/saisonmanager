@@ -71,6 +71,45 @@ describe('DeadlineAdminComponent', () => {
     expect(component.durations.length).toBe(1);
   });
 
+  it('Wochentag und Uhrzeit (api#1062 Teil B): Anzeige, Eingabe und Vorgabe', () => {
+    const fixture = TestBed.createComponent(DeadlineAdminComponent);
+    fixture.detectChanges();
+    const cutoff: Deadline = {
+      key: 'license_request_cutoff',
+      kind: 'weekday_time',
+      unit: null,
+      label: 'Antragsschluss',
+      source: 'LZO § 4.8',
+      default: '3-23:59',
+      value: '4-18:00',
+      customized: true,
+    };
+    httpMock
+      .expectOne((r) => r.url.includes('admin/settings/deadlines.json'))
+      .flush({ deadlines: [...DEADLINES, cutoff] });
+    const component = fixture.componentInstance;
+
+    expect(component.weekdayTimes.length).toBe(1);
+    expect(component.form['license_request_cutoff']).toBe('Do 18:00');
+    expect(component.toWeekdayTime('mi 23.59')).toBe('3-23:59');
+    expect(component.toWeekdayTime('Fr 9:00')).toBe('5-09:00');
+    expect(component.toWeekdayTime('5-12:00')).toBe('5-12:00');
+    expect(component.toWeekdayTime('kaputt')).toBe('kaputt');
+
+    component.resetToDefault(cutoff);
+    expect(component.form['license_request_cutoff']).toBe('Mi 23:59');
+    expect(component.isDefault(cutoff)).toBeTrue();
+    component.form['license_request_cutoff'] = 'Fr 12:00';
+    component.save();
+    const req = httpMock.expectOne(
+      (r) => r.method === 'PUT' && r.url.includes('admin/settings/deadlines')
+    );
+    expect(req.request.body.deadlines['license_request_cutoff']).toBe(
+      '5-12:00'
+    );
+    req.flush({ deadlines: [...DEADLINES, cutoff] });
+  });
+
   it('wandelt TT.MM. in MM-DD', () => {
     const component = load();
     expect(component.toMonthDay('1.3.')).toBe('03-01');

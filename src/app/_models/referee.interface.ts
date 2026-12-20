@@ -789,6 +789,8 @@ export interface RefereeGameDay {
   my_confirmed_at?: string | null;
   partner_confirmed_at?: string | null;
   auto_confirmed: boolean;
+  /** Frist der automatischen Bestätigung in Stunden (Fristen, api#1062 Teil B). */
+  auto_confirm_hours?: number;
   confirmable_from?: string | null;
   // Nur als SR-Coach (Beobachter) angesetzt. Rein für die Anzeige der Rolle:
   // Dass an so einem Spieltag nichts zu bestätigen ist, steuert das Backend

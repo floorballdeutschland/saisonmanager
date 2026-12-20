@@ -94,7 +94,8 @@ export class PlayerService {
     validUntil?: string,
     gfRole?: GfRole,
     express?: boolean,
-    freeOfCharge?: boolean
+    freeOfCharge?: boolean,
+    swapFormReceivedOn?: string | null
   ) {
     const path =
       environment.apiURL +
@@ -110,6 +111,9 @@ export class PlayerService {
       ...(gfRole ? { gf_role: gfRole } : {}),
       ...(express === undefined ? {} : { express: express }),
       ...(freeOfCharge ? { free_of_charge: true } : {}),
+      ...(swapFormReceivedOn
+        ? { swap_form_received_on: swapFormReceivedOn }
+        : {}),
     });
   }
 
@@ -118,7 +122,8 @@ export class PlayerService {
   public setGfLicenseRole(
     playerId: number,
     licenseId: string,
-    gfRole: GfRole | null
+    gfRole: GfRole | null,
+    swapFormReceivedOn?: string | null
   ) {
     const path =
       environment.apiURL +
@@ -128,6 +133,11 @@ export class PlayerService {
     return this.http.post<{ success: boolean; warnings?: string[] }>(path, {
       license_id: licenseId,
       gf_role: gfRole ?? '',
+      // Eingangsdatum des Tauschformulars (api#1062 Teil B), Pflicht für die
+      // SBK beim Tausch.
+      ...(swapFormReceivedOn
+        ? { swap_form_received_on: swapFormReceivedOn }
+        : {}),
     });
   }
 

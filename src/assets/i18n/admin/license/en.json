@@ -45,7 +45,8 @@
     "reactivation": "Reactivation, free of charge",
     "rejectFreeOfCharge": "Reject free of charge",
     "rejectFreeOfChargeHint": "For requests the club made in good faith that are not possible under the licensing rules. The license is excluded from the fee calculation and any express surcharge is dropped. A reason is required.",
-    "gfRoleSwapHint": "Different role than in the existing combination: this counts as a swap."
+    "gfRoleSwapHint": "Different role than in the existing combination: this counts as a swap.",
+    "gfSwapFormDate": "Swap form received on (required for the SBK; the swap deadline applies to this date):"
   },
   "globalList": {
     "title": "License management",
@@ -225,7 +226,15 @@
     "overageBadge": "Overage",
     "overageTitle": "Eligible only through the league overage rule",
     "overageCount": "Overage players: {{ count }}",
-    "copyUnmapped": "Without an assigned preliminary-round team, not copied: {{ names }}"
+    "copyUnmapped": "Without an assigned preliminary-round team, not copied: {{ names }}",
+    "grantOpen": "Grant eligibility",
+    "grantReason": "Reason (e.g. late licensing under § 23.16 SPO)",
+    "grantSubmit": "Grant",
+    "grantCancel": "Cancel",
+    "grantSaved": "Eligibility for this round granted.",
+    "grantError": "The eligibility could not be saved.",
+    "grantsHeading": "Eligibility granted after the deadline (SBK FD)",
+    "grantRevoke": "Revoke"
   },
   "clubIndex": {
     "title": "My licenses",
@@ -289,7 +298,13 @@
     "reactivationHint": "The player already held a licence for this team before the transfer. This request reactivates that licence: no new licence fee is charged, and an express licence is not available for it. The association approves it like any other request.",
     "withdrawTitleReactivation": "Withdraw reactivation?",
     "withdrawContentReactivation": "The licence returns to “invalid due to transfer”. There is no charge, and the reactivation can be requested again later.",
-    "withdrawSubmitReactivation": "Withdraw reactivation"
+    "withdrawSubmitReactivation": "Withdraw reactivation",
+    "licensePeriodOpen": "License applications for this league are possible until {{date}} (application date).",
+    "licensePeriodClosed": "Licensing for this league has ended (deadline {{date}}). Only the FD administration can still apply.",
+    "requestCutoffOpen": "Application deadline for the game day on {{game}}: {{cutoff}}.",
+    "requestCutoffPassed": "The application deadline for the game day on {{game}} has passed ({{cutoff}}). An application made now no longer counts for that game day.",
+    "expressCutoffOpen": "With an express application until {{cutoff}}.",
+    "expressCutoffPassed": "An express application is no longer possible for that game day either (deadline {{cutoff}})."
   },
   "userLeagueDetail": {
     "title": "License lists",

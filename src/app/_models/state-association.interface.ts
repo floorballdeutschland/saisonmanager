@@ -68,6 +68,14 @@ export interface StateAssociation {
   // zustaendig ist der Verband der Liga.
   requested_license_playable?: boolean;
 
+  // Ende der Lizenzierung für Ligen dieses Verbands ("MM-DD", leer = keine
+  // Frist) und ob der Antragsschluss vor dem Spieltag (LZO § 4.8) gilt.
+  // Vererbt im Verbund (api#1062 Teil B).
+  license_deadline?: string | null;
+  effective_license_deadline?: string | null;
+  license_request_cutoff_enabled?: boolean;
+  effective_license_request_cutoff_enabled?: boolean;
+
   // Duerfen Vereine Name, Kuerzel und Logo ihrer Mannschaften auch nach dem
   // ersten Spieltag aendern? Standard an. Vor dem ersten Spieltag duerfen sie
   // unabhaengig davon; gelesen wird der Wert am Spielbetrieb der Liga.

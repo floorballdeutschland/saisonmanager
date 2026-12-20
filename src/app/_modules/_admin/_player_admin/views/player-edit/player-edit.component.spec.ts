@@ -513,6 +513,33 @@ describe('PlayerEditComponent', () => {
       expect(component.gfSwapCount(own)).toBe(1);
     });
 
+    // api#1062 Teil B: Tausch durch die SBK nur mit Eingangsdatum des Formulars.
+    it('verlangt für die SBK das Eingangsdatum und schickt es mit', () => {
+      const own = {
+        ...gfLicense('eigen', true, 'zweitlizenz'),
+        gf: {
+          gf_league_competition: true,
+          gf_role_required: false,
+          gf_role_allowed: true,
+          gf_pair_id: 3,
+          gf_may_swap: true,
+          gf_swap_form_required: true,
+        },
+      } as PlayerLicense;
+      const component = build([own]);
+      const service = TestBed.inject(PlayerService);
+      const spy = spyOn(service, 'setGfLicenseRole').and.returnValue(
+        of({ success: true })
+      );
+      spyOn(component, 'getPlayer');
+
+      expect(component.gfSwapBlocked(own)).toBe(true);
+      component.gfSwapFormDate = '2027-02-20';
+      expect(component.gfSwapBlocked(own)).toBe(false);
+      component.setGfRole(own, 'erstlizenz');
+      expect(spy).toHaveBeenCalledWith(7, own.id, 'erstlizenz', '2027-02-20');
+    });
+
     // api#1061: Korrektur stellt auf die andere Rolle, Begründung Pflicht.
     it('korrigiert auf die andere Rolle und schickt die Begründung mit', () => {
       const own = {

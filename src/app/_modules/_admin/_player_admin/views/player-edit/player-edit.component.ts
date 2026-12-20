@@ -1339,7 +1339,20 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
   // Zahl der Tausche)? Ohne Kombination ist es eine Erstzuordnung.
   public gfSwapBlocked(license: PlayerLicense): boolean {
     const gf = license.gf;
-    return !!gf?.gf_pair_id && gf.gf_may_swap === false;
+    if (!gf?.gf_pair_id) return false;
+    return gf.gf_may_swap === false || this.gfSwapFormMissing(license);
+  }
+
+  // Eingangsdatum des Tauschformulars (api#1062 Teil B): Die Tauschfrist wird
+  // daran gemessen, nicht am Tag der Buchung. Pflicht für die SBK beim Tausch.
+  public gfSwapFormDate = '';
+
+  public gfSwapFormNeeded(license: PlayerLicense): boolean {
+    return !!license.gf?.gf_pair_id && !!license.gf?.gf_swap_form_required;
+  }
+
+  public gfSwapFormMissing(license: PlayerLicense): boolean {
+    return this.gfSwapFormNeeded(license) && !this.gfSwapFormDate;
   }
 
   // Zuordnung lösen und neu vergeben nur als Admin (api#891 Abschnitt 3).
@@ -1382,7 +1395,12 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
   public setGfRole(license: PlayerLicense, role: GfRole | null): void {
     if (!this.player?.id) return;
     this._playerService
-      .setGfLicenseRole(this.player.id, license.id, role)
+      .setGfLicenseRole(
+        this.player.id,
+        license.id,
+        role,
+        license.gf?.gf_pair_id ? this.gfSwapFormDate || null : null
+      )
       .subscribe({
         next: (res) => {
           // Kontingent § 6.6 als Warnung (api#891 Abschnitt 10).

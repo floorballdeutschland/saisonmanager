@@ -29,7 +29,8 @@ export interface SeasonsResponse {
 // der Einheit `unit`.
 export interface Deadline {
   key: string;
-  kind: 'date' | 'duration';
+  /** weekday_time: "W-HH:MM", W = ISO-Wochentag (1 = Montag), api#1062 Teil B. */
+  kind: 'date' | 'duration' | 'weekday_time';
   unit: 'hours' | 'days' | 'weeks' | null;
   label: string;
   source: string;

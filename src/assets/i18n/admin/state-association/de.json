@@ -125,7 +125,12 @@
       "freigaben": "Spieltagsbericht & Freigaben",
       "medien": "Logo & Banner",
       "spielbetrieb": "Spielbetrieb"
-    }
+    },
+    "licenseRequestCutoffLabel": "Antragsschluss vor dem Spieltag",
+    "licenseRequestCutoffHint": "Lizenzanträge nach dem Antragsschluss (Vorgabe Mittwoch 23:59 Uhr, Express bis Freitag 12:00 Uhr) gelten nicht mehr für den kommenden Spieltag. Die Spielerliste zeigt einen Hinweis, Expressanträge danach werden abgewiesen. Wochentag und Uhrzeit pflegt die FD-Administration in den Fristen.",
+    "licenseDeadlineLabel": "Ende der Lizenzierung",
+    "licenseDeadlineHint": "Bis zu diesem Tag (Antragsdatum) sind Lizenzanträge für Ligen dieses Verbands möglich, danach nur durch die FD-Administration. Leer = keine Frist.",
+    "licenseDeadlinePlaceholder": "TT.MM."
   },
   "notifications": {
     "confirmDelete": "Landesverband \"{{ name }}\" wirklich löschen?",

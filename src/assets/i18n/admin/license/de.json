@@ -45,7 +45,8 @@
     "reactivation": "Reaktivierung, kostenfrei",
     "rejectFreeOfCharge": "Kostenfrei ablehnen",
     "rejectFreeOfChargeHint": "Für Anträge, die der Verein in gutem Glauben gestellt hat und die lizenzrechtlich nicht möglich sind. Die Lizenz fällt aus der Gebührenrechnung, ein Expresszuschlag entfällt. Begründung ist Pflicht.",
-    "gfRoleSwapHint": "Andere Rolle als in der bestehenden Kombination: Das zählt als Tausch."
+    "gfRoleSwapHint": "Andere Rolle als in der bestehenden Kombination: Das zählt als Tausch.",
+    "gfSwapFormDate": "Eingangsdatum Tauschformular (Pflicht für die SBK, die Tauschfrist gilt für dieses Datum):"
   },
   "globalList": {
     "title": "Lizenzverwaltung",
@@ -225,7 +226,15 @@
     "overageBadge": "Overage",
     "overageTitle": "Nur über die Overage-Regel der Liga spielberechtigt",
     "overageCount": "Overage-Spielerinnen: {{ count }}",
-    "copyUnmapped": "Ohne zugeordnetes Vorrundenteam, nicht kopiert: {{ names }}"
+    "copyUnmapped": "Ohne zugeordnetes Vorrundenteam, nicht kopiert: {{ names }}",
+    "grantOpen": "Spielberechtigung erteilen",
+    "grantReason": "Begründung (z. B. Nachlizenzierung nach § 23.16 SPO)",
+    "grantSubmit": "Erteilen",
+    "grantCancel": "Abbrechen",
+    "grantSaved": "Spielberechtigung für diese Runde erteilt.",
+    "grantError": "Die Spielberechtigung konnte nicht gespeichert werden.",
+    "grantsHeading": "Spielberechtigungen nach der Frist (SBK FD)",
+    "grantRevoke": "Zurücknehmen"
   },
   "clubIndex": {
     "title": "Meine Lizenzen",
@@ -289,7 +298,13 @@
     "reactivationHint": "Für diese Mannschaft war der Spieler vor seinem Transfer schon lizenziert. Der Antrag reaktiviert diese Lizenz: Es fällt keine neue Lizenzgebühr an, und eine Expresslizenz ist dafür nicht vorgesehen. Genehmigt wird er wie jeder Antrag vom Verband.",
     "withdrawTitleReactivation": "Reaktivierung zurückziehen?",
     "withdrawContentReactivation": "Die Lizenz steht danach wieder auf „ungültig wg. Transfer“. Es entstehen keine Kosten, und die Reaktivierung lässt sich später erneut beantragen.",
-    "withdrawSubmitReactivation": "Reaktivierung zurückziehen"
+    "withdrawSubmitReactivation": "Reaktivierung zurückziehen",
+    "licensePeriodOpen": "Lizenzanträge für diese Liga sind bis zum {{date}} möglich (Antragsdatum).",
+    "licensePeriodClosed": "Die Lizenzierung für diese Liga ist beendet (Frist {{date}}). Anträge stellt nur noch die FD-Administration.",
+    "requestCutoffOpen": "Antragsschluss für den Spieltag am {{game}}: {{cutoff}} Uhr.",
+    "requestCutoffPassed": "Der Antragsschluss für den Spieltag am {{game}} ist vorbei ({{cutoff}} Uhr). Ein jetzt gestellter Antrag gilt für diesen Spieltag nicht mehr.",
+    "expressCutoffOpen": "Mit Expressantrag bis {{cutoff}} Uhr.",
+    "expressCutoffPassed": "Auch der Expressantrag ist für diesen Spieltag nicht mehr möglich (Schluss {{cutoff}} Uhr)."
   },
   "userLeagueDetail": {
     "title": "Lizenzlisten",

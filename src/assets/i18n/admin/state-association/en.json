@@ -125,7 +125,12 @@
       "freigaben": "Game day report & releases",
       "medien": "Logo & banner",
       "spielbetrieb": "Game operation"
-    }
+    },
+    "licenseRequestCutoffLabel": "Application deadline before the game day",
+    "licenseRequestCutoffHint": "License applications after the deadline (default Wednesday 23:59, express until Friday 12:00) no longer count for the next game day. The player list shows a note, later express applications are rejected. Weekday and time are maintained by the FD administration under deadlines.",
+    "licenseDeadlineLabel": "End of licensing",
+    "licenseDeadlineHint": "License applications for leagues of this association are possible until this day (application date), afterwards only by the FD administration. Empty = no deadline.",
+    "licenseDeadlinePlaceholder": "DD.MM."
   },
   "notifications": {
     "confirmDelete": "Really delete state association \"{{ name }}\"?",

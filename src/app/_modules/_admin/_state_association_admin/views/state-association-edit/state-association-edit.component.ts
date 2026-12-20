@@ -51,6 +51,7 @@ export const INHERITED_SETTINGS = [
   'requested_license_playable',
   'team_info_editable_during_season',
   'course_club_confirmation_required',
+  'license_request_cutoff_enabled',
 ] as const;
 
 type InheritedSetting = (typeof INHERITED_SETTINGS)[number];
@@ -74,6 +75,7 @@ const EFFECTIVE_SETTING: Record<InheritedSetting, keyof StateAssociation> = {
     'effective_team_info_editable_during_season',
   course_club_confirmation_required:
     'effective_course_club_confirmation_required',
+  license_request_cutoff_enabled: 'effective_license_request_cutoff_enabled',
 };
 
 // Der Spaltenstandard jeder Einstellung, gebraucht fuer die Anlage-Maske: Dort
@@ -98,6 +100,7 @@ const SETTING_DEFAULT: Record<InheritedSetting, boolean> = {
   requested_license_playable: false,
   team_info_editable_during_season: true,
   course_club_confirmation_required: false,
+  license_request_cutoff_enabled: false,
 };
 
 @Component({
@@ -359,6 +362,27 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
     this.stateAssociation[key] = value;
   }
 
+  // Ende der Lizenzierung (api#1062 Teil B): Anzeige "TT.MM.", gespeichert als
+  // "MM-DD"; mit Verbund der geerbte Wert.
+  get licenseDeadlineDisplay(): string {
+    const value = this.showInheritedValues
+      ? this.stateAssociation.effective_license_deadline
+      : this.stateAssociation.license_deadline;
+    if (!value) return '';
+    const [month, day] = value.split('-');
+    return day && month ? `${day}.${month}.` : value;
+  }
+
+  set licenseDeadlineDisplay(input: string) {
+    const raw = (input ?? '').trim();
+    const match = raw.match(/^(\d{1,2})\.(\d{1,2})\.?$/);
+    this.stateAssociation.license_deadline = !raw
+      ? null
+      : match
+        ? `${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}`
+        : raw;
+  }
+
   // Der übergeordnete Verbund wurde im Dropdown geändert.
   //
   // Wird er gelöst, übernimmt der Landesverband die Werte, die bis eben für ihn
@@ -489,6 +513,9 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
           ])
         )
       );
+      Object.assign(payload, {
+        license_deadline: this.stateAssociation.license_deadline ?? null,
+      });
     }
 
     const call =

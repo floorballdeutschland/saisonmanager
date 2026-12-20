@@ -65,6 +65,39 @@ export class DeadlineAdminComponent implements OnInit, OnDestroy {
     return this.deadlines.filter((d) => d.kind === 'duration');
   }
 
+  get weekdayTimes(): Deadline[] {
+    return this.deadlines.filter((d) => d.kind === 'weekday_time');
+  }
+
+  // Anzeige je Art: Termin "01.05.", Wochentag "Mi 23:59", Dauer als Zahl.
+  displayValue(deadline: Deadline, value: string | number): string {
+    if (deadline.kind === 'date') return this.displayDate(value);
+    if (deadline.kind === 'weekday_time') return this.displayWeekdayTime(value);
+    return String(value);
+  }
+
+  // "3-23:59" → "Mi 23:59"
+  displayWeekdayTime(value: string | number): string {
+    const [weekday, time] = String(value).split('-');
+    const name = DeadlineAdminComponent.WEEKDAYS[Number(weekday) - 1];
+    return name && time ? `${name} ${time}` : String(value);
+  }
+
+  // "Mi 23:59" / "mi 23.59" / "3-23:59" → "3-23:59", sonst unverändert (die API prüft).
+  toWeekdayTime(input: string): string {
+    const raw = input.trim();
+    if (/^[1-7]-\d{2}:\d{2}$/.test(raw)) return raw;
+    const match = raw.match(/^([A-Za-zÄÖÜäöü]{2})\.?\s+(\d{1,2})[:.](\d{2})$/);
+    if (!match) return raw;
+    const index = DeadlineAdminComponent.WEEKDAYS.findIndex(
+      (w) => w.toLowerCase() === match[1].toLowerCase()
+    );
+    if (index < 0) return raw;
+    return `${index + 1}-${match[2].padStart(2, '0')}:${match[3]}`;
+  }
+
+  static readonly WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+
   // "05-01" → "01.05."
   displayDate(value: string | number): string {
     const [month, day] = String(value).split('-');
@@ -89,10 +122,7 @@ export class DeadlineAdminComponent implements OnInit, OnDestroy {
   }
 
   resetToDefault(deadline: Deadline): void {
-    this.form[deadline.key] =
-      deadline.kind === 'date'
-        ? this.displayDate(deadline.default)
-        : String(deadline.default);
+    this.form[deadline.key] = this.displayValue(deadline, deadline.default);
     this._cdr.markForCheck();
   }
 
@@ -135,6 +165,10 @@ export class DeadlineAdminComponent implements OnInit, OnDestroy {
       const md = this.toMonthDay(raw);
       return md === deadline.default ? null : md;
     }
+    if (deadline.kind === 'weekday_time') {
+      const wt = this.toWeekdayTime(raw);
+      return wt === deadline.default ? null : wt;
+    }
     const num = Number(raw);
     if (Number.isInteger(num) && num === deadline.default) return null;
     return Number.isInteger(num) ? num : raw;
@@ -144,8 +178,7 @@ export class DeadlineAdminComponent implements OnInit, OnDestroy {
     this.deadlines = deadlines;
     this.form = {};
     for (const d of deadlines) {
-      this.form[d.key] =
-        d.kind === 'date' ? this.displayDate(d.value) : String(d.value);
+      this.form[d.key] = this.displayValue(d, d.value);
     }
     this.loading = false;
     this._cdr.markForCheck();

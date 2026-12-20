@@ -635,6 +635,24 @@
             <p class="text-sm font-semibold text-indigo-900 mb-2">
               {{ "playerAdmin.edit.gfRoleHeading" | transloco }}
             </p>
+            @if (license.gf?.gf_pair_id) {
+              <label
+                class="flex items-center gap-2 text-[11px] text-indigo-900 mb-2"
+              >
+                {{ "playerAdmin.edit.gfSwapFormDate" | transloco }}
+                <input
+                  type="date"
+                  data-testid="gf-swap-form-date"
+                  class="text-xs border border-indigo-300 rounded px-1 py-0.5"
+                  [(ngModel)]="gfSwapFormDate"
+                />
+                @if (gfSwapFormNeeded(license)) {
+                  <span>{{
+                    "playerAdmin.edit.gfSwapFormRequired" | transloco
+                  }}</span>
+                }
+              </label>
+            }
             <div class="flex flex-wrap gap-3 items-center">
               @if (license.gf_role !== "erstlizenz") {
                 <button

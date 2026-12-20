@@ -17,6 +17,10 @@
       @for (
         group of [
           { heading: "settings.deadlines.datesHeading", items: dates },
+          {
+            heading: "settings.deadlines.weekdayTimesHeading",
+            items: weekdayTimes,
+          },
           { heading: "settings.deadlines.durationsHeading", items: durations },
         ];
         track group.heading
@@ -54,7 +58,10 @@
                       [placeholder]="
                         d.kind === 'date'
                           ? ('settings.deadlines.datePlaceholder' | transloco)
-                          : ''
+                          : d.kind === 'weekday_time'
+                            ? ('settings.deadlines.weekdayPlaceholder'
+                              | transloco)
+                            : ''
                       "
                       class="w-24 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
                     />
@@ -63,7 +70,7 @@
                     }
                   </td>
                   <td class="py-2 pr-4 whitespace-nowrap">
-                    {{ d.kind === "date" ? displayDate(d.default) : d.default }}
+                    {{ displayValue(d, d.default) }}
                     @if (!isDefault(d)) {
                       <a
                         class="ml-2 text-sky-600 cursor-pointer"

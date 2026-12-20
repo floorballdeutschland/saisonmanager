@@ -378,6 +378,59 @@
                 }}</span>
               </span>
             </label>
+            <!-- Fristen dieses Verbands (api#1062 Teil B). -->
+            <label
+              class="flex items-start gap-3"
+              [class.cursor-not-allowed]="hasParent"
+              [class.cursor-pointer]="!hasParent"
+            >
+              <input
+                type="checkbox"
+                data-test="license-request-cutoff"
+                [ngModel]="setting('license_request_cutoff_enabled')"
+                (ngModelChange)="
+                  setSetting('license_request_cutoff_enabled', $event)
+                "
+                name="license_request_cutoff_enabled"
+                [disabled]="hasParent"
+                class="mt-0.5 h-4 w-4 rounded border-fb-gray-600 accent-black"
+              />
+              <span
+                class="flex flex-col gap-0.5"
+                [class.opacity-40]="hasParent"
+              >
+                <span class="text-sm font-bold">{{
+                  "stateAssociationAdmin.edit.licenseRequestCutoffLabel"
+                    | transloco
+                }}</span>
+                <span class="text-xs text-fb-gray-400">{{
+                  "stateAssociationAdmin.edit.licenseRequestCutoffHint"
+                    | transloco
+                }}</span>
+              </span>
+            </label>
+            <div class="flex items-start gap-3" [class.opacity-40]="hasParent">
+              <input
+                type="text"
+                data-test="license-deadline"
+                name="license_deadline"
+                [(ngModel)]="licenseDeadlineDisplay"
+                [disabled]="hasParent"
+                [placeholder]="
+                  'stateAssociationAdmin.edit.licenseDeadlinePlaceholder'
+                    | transloco
+                "
+                class="w-24 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+              />
+              <span class="flex flex-col gap-0.5">
+                <span class="text-sm font-bold">{{
+                  "stateAssociationAdmin.edit.licenseDeadlineLabel" | transloco
+                }}</span>
+                <span class="text-xs text-fb-gray-400">{{
+                  "stateAssociationAdmin.edit.licenseDeadlineHint" | transloco
+                }}</span>
+              </span>
+            </div>
             <!-- Nur wenn Kurse im System fuer diesen Verband freigeschaltet sind;
                  ohne Kurse bewirkt die Einstellung nichts. -->
             @if (stateAssociation.referee_courses_enabled) {

@@ -32,6 +32,7 @@
     "title": "Fristen",
     "intro": "Fristen und Zeitwerte aus SPO und LZO. Ein leeres Feld setzt auf die Vorgabe zurück. Termine gelten jedes Jahr und werden in deutscher Zeit ausgewertet.",
     "datesHeading": "Termine",
+    "weekdayTimesHeading": "Wochentag und Uhrzeit vor dem Spieltag",
     "durationsHeading": "Dauern",
     "columns": {
       "label": "Frist",
@@ -45,6 +46,7 @@
       "weeks": "Wochen"
     },
     "datePlaceholder": "TT.MM.",
+    "weekdayPlaceholder": "Mi 23:59",
     "reset": "Vorgabe",
     "save": "Speichern",
     "saving": "Wird gespeichert…",

@@ -311,4 +311,109 @@ describe('LicenseAdminLeagueDetailComponent', () => {
       expect(canFreeReject({ player_suspend: true })).toBeFalse();
     });
   });
+
+  describe('Spielberechtigung nach der Frist (api#1062 Teil B)', () => {
+    let http: HttpTestingController;
+
+    beforeEach(async () => {
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [HttpClientTestingModule, getTranslocoTestingModule()],
+        declarations: [LicenseAdminLeagueDetailComponent],
+        providers: [
+          {
+            provide: ActivatedRoute,
+            useValue: {
+              params: of({ leagueId: '9' }),
+              queryParams: of({}),
+              snapshot: { params: { leagueId: '9' } },
+            },
+          },
+        ],
+      })
+        .overrideTemplate(LicenseAdminLeagueDetailComponent, '')
+        .compileComponents();
+      http = TestBed.inject(HttpTestingController);
+    });
+
+    function grantsRequest() {
+      return http.expectOne(
+        (r) =>
+          r.method === 'GET' &&
+          r.url.endsWith('/admin/leagues/9/eligibility_grants')
+      );
+    }
+
+    function flushRest(): void {
+      http
+        .match((r) => !r.url.includes('eligibility_grants'))
+        .forEach((r) => r.flush([]));
+    }
+
+    it('darf nur erteilen, wem die API die Liste gibt', () => {
+      const fixture = TestBed.createComponent(
+        LicenseAdminLeagueDetailComponent
+      );
+      fixture.detectChanges();
+      grantsRequest().flush(
+        { message: 'Keine Berechtigung.' },
+        { status: 403, statusText: 'Forbidden' }
+      );
+      flushRest();
+      expect(fixture.componentInstance.canGrantRound).toBeFalse();
+    });
+
+    it('erteilt mit Begründung, lädt neu und nennt die Person', () => {
+      const fixture = TestBed.createComponent(
+        LicenseAdminLeagueDetailComponent
+      );
+      fixture.detectChanges();
+      grantsRequest().flush([]);
+      flushRest();
+      const component = fixture.componentInstance;
+      expect(component.canGrantRound).toBeTrue();
+
+      component.openGrant(5);
+      component.submitGrant();
+      http.expectNone((r) => r.method === 'POST');
+
+      component.grantReason = '  Nachlizenzierung ';
+      component.submitGrant();
+      const post = http.expectOne((r) => r.method === 'POST');
+      expect(post.request.body).toEqual({
+        player_id: 5,
+        reason: 'Nachlizenzierung',
+      });
+      post.flush({ id: 1 });
+      expect(component.grantPlayerId).toBeUndefined();
+
+      const grant = {
+        id: 1,
+        league_id: 9,
+        player_id: 5,
+        reason: 'Nachlizenzierung',
+        created_at: '2027-03-02T10:00:00+01:00',
+        created_by: null,
+      };
+      grantsRequest().flush([grant]);
+      flushRest();
+      component.teams = [
+        {
+          players: [{ id: 5, first_name: 'A', last_name: 'B' }],
+        } as unknown as TeamWithPlayers,
+      ];
+      expect(component.grants.length).toBe(1);
+      expect(component.grantPlayerName(grant)).toBe('B, A');
+
+      component.revokeGrant(grant);
+      const del = http.expectOne((r) => r.method === 'DELETE');
+      expect(del.request.url).toContain(
+        '/admin/leagues/9/eligibility_grants/1'
+      );
+      del.flush({ success: true });
+      grantsRequest().flush([]);
+      flushRest();
+      expect(component.grants.length).toBe(0);
+    });
+  });
 });
