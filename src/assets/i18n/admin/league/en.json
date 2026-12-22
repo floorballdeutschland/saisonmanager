@@ -234,7 +234,12 @@
     "section68Leagues": "Affected leagues (§ 6.8 LZO)",
     "section68Add": "Add affected league",
     "section68FromPrerounds": "Use preround leagues",
-    "section68Hint": "Relegation or championship: players with a second license whose first-license team plays in one of these leagues are not eligible here. Divisions of the same league are included via the league identifier. Empty = no restriction."
+    "section68Hint": "Relegation or championship: players with a second license whose first-license team plays in one of these leagues are not eligible here. Divisions of the same league are included via the league identifier. Empty = no restriction.",
+    "ageClassLimits": "Age class {{key}}: {{text}}",
+    "ageClassNotApplied": "(applies from the start season of the age classes)",
+    "ageClassDeviation": "The values of this league deviate from the age class.",
+    "ageLimitOverride": "Exception: own age limit for this league",
+    "ageLimitOverrideReason": "Reason for the exception (required)"
   },
   "notifications": {
     "orderSaved": "Order saved.",
@@ -270,6 +275,7 @@
     "errLegacy": "An old league cannot be edited here.",
     "logoTooLarge": "File too large (max. 3 MB).",
     "logoUploaded": "Logo uploaded successfully.",
-    "confirmDeleteLogo": "Really remove the logo? The state association's logo will be shown instead, provided the association has one. Otherwise the league is left without a logo."
+    "confirmDeleteLogo": "Really remove the logo? The state association's logo will be shown instead, provided the association has one. Otherwise the league is left without a logo.",
+    "errAgeLimitOverrideReason": "Please give a reason for the exception from the age class."
   }
 }

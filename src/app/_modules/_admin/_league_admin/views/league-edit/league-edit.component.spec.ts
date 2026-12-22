@@ -197,6 +197,43 @@ describe('LeagueEditComponent', () => {
 
   // Die Overage-Regel lockert nur einen Stichtag "geboren ab"; dieselbe
   // Bedingung prueft die API (League#female_overage_needs_born_from_deadline).
+  describe('Altersklasse (api#1064)', () => {
+    const errReason = 'leagueAdmin.notifications.errAgeLimitOverrideReason';
+
+    function setupLeague(changes: Partial<League>) {
+      const component =
+        TestBed.createComponent(LeagueEditComponent).componentInstance;
+      component.newLeague();
+      let league!: League;
+      component.league$?.subscribe((l) => (league = l));
+      Object.assign(league, changes);
+      return { component, league };
+    }
+
+    it('sperrt die Grenzen, solange sie aus der Altersklasse kommen', () => {
+      const { component, league } = setupLeague({
+        age_limits_from_class: true,
+        age_limit_override: false,
+      });
+      expect(component.ageLimitsLocked(league)).toBeTrue();
+      league.age_limit_override = true;
+      expect(component.ageLimitsLocked(league)).toBeFalse();
+      league.age_limits_from_class = false;
+      league.age_limit_override = false;
+      expect(component.ageLimitsLocked(league)).toBeFalse();
+    });
+
+    it('verlangt bei einer Ausnahme eine Begründung', () => {
+      const { component, league } = setupLeague({
+        age_limit_override: true,
+        age_limit_override_reason: '  ',
+      });
+      expect(component.errorMsg(league)).toContain(errReason);
+      league.age_limit_override_reason = 'Sonderregel des LV';
+      expect(component.errorMsg(league)).not.toContain(errReason);
+    });
+  });
+
   describe('errorMsg: Overage-Regel', () => {
     const errFemaleOverage = 'leagueAdmin.notifications.errFemaleOverage';
 

@@ -52,5 +52,33 @@
     "saving": "Saving…",
     "saved": "Deadlines saved.",
     "saveError": "Error saving the deadlines"
+  },
+  "ageClasses": {
+    "title": "Age classes",
+    "intro": "Age limits per age class. The system computes the cut-off date for each season (season start year minus years, on the reference day) and applies it to all leagues of that age class from the start season. A league may only deviate as an exception with a reason in the league form. Rules “on the game day” (Ü30, minimum age) stay at the league.",
+    "columns": {
+      "key": "Age class",
+      "kind": "Type",
+      "years": "Years",
+      "day": "Reference day",
+      "overage": "Overage for female players (years)",
+      "result": "Result"
+    },
+    "kinds": {
+      "born_from": "Maximum age (“born on or after”)",
+      "born_until": "Minimum age (“born on or before”)",
+      "none": "no limit"
+    },
+    "fromSeasonHeading": "Leagues adopt the limits from season",
+    "notYet": "not yet",
+    "fromSeasonHint": "From this season on the limits are applied to the leagues (exceptions stay). Leagues of earlier seasons keep their values. Review the check first.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Age classes saved, {{count}} leagues updated.",
+    "saveError": "Error saving the age classes",
+    "checkHeading": "Check: deviating leagues of a season",
+    "check": "Check",
+    "noDeviations": "No deviations.",
+    "override": "Exception"
   }
 }

@@ -43,6 +43,40 @@ export interface DeadlinesResponse {
   deadlines: Deadline[];
 }
 
+// Altersgrenzen je Altersklasse (api#1064). `kind`: born_from = Höchstalter
+// („geboren ab“), born_until = Mindestalter („geboren bis“), none = keine.
+export interface AgeClass {
+  id?: number;
+  key: string;
+  kind: 'born_from' | 'born_until' | 'none';
+  years: number | null;
+  reference_day: string;
+  female_overage_years: number | null;
+  seasons?: {
+    season_id: string;
+    season_name: string | null;
+    text: string;
+    deadline: string | null;
+  }[];
+}
+
+export interface AgeClassesResponse {
+  from_season: string | null;
+  seasons: { id: string; name: string | null }[];
+  age_classes: AgeClass[];
+  updated_leagues?: number;
+}
+
+export interface AgeClassDeviation {
+  league_id: number;
+  league_name: string;
+  season_id: string;
+  age_group: string;
+  before: string;
+  after: string;
+  override: boolean;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -73,6 +107,41 @@ export class SettingsService {
     return this.http.put<DeadlinesResponse>(`${this.base}/deadlines.json`, {
       deadlines,
     });
+  }
+
+  getAgeClasses(): Observable<AgeClassesResponse> {
+    return this.http.get<AgeClassesResponse>(
+      `${environment.apiURL}admin/age_classes.json`
+    );
+  }
+
+  updateAgeClasses(
+    ageClasses: AgeClass[],
+    fromSeason: string | null
+  ): Observable<AgeClassesResponse> {
+    return this.http.put<AgeClassesResponse>(
+      `${environment.apiURL}admin/age_classes.json`,
+      {
+        age_classes: ageClasses.map((a) => ({
+          key: a.key,
+          kind: a.kind,
+          years: a.kind === 'none' ? null : a.years,
+          reference_day: a.reference_day,
+          female_overage_years:
+            a.kind === 'born_from' ? a.female_overage_years : null,
+        })),
+        from_season: fromSeason,
+      }
+    );
+  }
+
+  checkAgeClasses(
+    seasonId: string
+  ): Observable<{ season_id: string; leagues: AgeClassDeviation[] }> {
+    return this.http.get<{ season_id: string; leagues: AgeClassDeviation[] }>(
+      `${environment.apiURL}admin/age_classes/check.json`,
+      { params: { season_id: seasonId } }
+    );
   }
 
   getSeasons(): Observable<SeasonsResponse> {

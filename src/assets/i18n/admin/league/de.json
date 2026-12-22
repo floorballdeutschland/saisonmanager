@@ -234,7 +234,12 @@
     "section68Leagues": "Betroffene Ligen (§ 6.8 LZO)",
     "section68Add": "Betroffene Liga hinzufügen",
     "section68FromPrerounds": "Vorrunden-Ligen übernehmen",
-    "section68Hint": "Relegation oder Meisterschaft: Wer eine Zweitlizenz hat und dessen Erstlizenz-Team in einer dieser Ligen spielt, ist hier nicht spielberechtigt. Staffeln derselben Liga kommen über die Liga-Kennung mit. Leer = keine Einschränkung."
+    "section68Hint": "Relegation oder Meisterschaft: Wer eine Zweitlizenz hat und dessen Erstlizenz-Team in einer dieser Ligen spielt, ist hier nicht spielberechtigt. Staffeln derselben Liga kommen über die Liga-Kennung mit. Leer = keine Einschränkung.",
+    "ageClassLimits": "Altersklasse {{key}}: {{text}}",
+    "ageClassNotApplied": "(gilt erst ab der Startsaison der Altersklassen)",
+    "ageClassDeviation": "Die Werte dieser Liga weichen von der Altersklasse ab.",
+    "ageLimitOverride": "Ausnahme: eigene Altersgrenze für diese Liga",
+    "ageLimitOverrideReason": "Begründung der Ausnahme (Pflicht)"
   },
   "notifications": {
     "orderSaved": "Reihenfolge gespeichert.",
@@ -270,6 +275,7 @@
     "errLegacy": "Eine alte Liga kann hier nicht geändert werden.",
     "logoTooLarge": "Datei zu groß (max. 3 MB).",
     "logoUploaded": "Logo erfolgreich hochgeladen.",
-    "confirmDeleteLogo": "Logo wirklich entfernen? Danach wird das Logo des Landesverbands angezeigt, sofern dieser eines hinterlegt hat. Sonst bleibt die Liga ohne Logo."
+    "confirmDeleteLogo": "Logo wirklich entfernen? Danach wird das Logo des Landesverbands angezeigt, sofern dieser eines hinterlegt hat. Sonst bleibt die Liga ohne Logo.",
+    "errAgeLimitOverrideReason": "Bitte die Ausnahme von der Altersklasse begründen."
   }
 }

@@ -98,6 +98,22 @@ export interface League {
    * und gesetztem Stichtag. null/undefined = keine Ausnahme.
    */
   female_overage_years?: number | null;
+  /**
+   * Altersklasse (api#1064): Ab der Startsaison übernimmt die Liga die Grenzen
+   * ihrer Altersklasse (`age_limits_from_class`). Abweichen nur als Ausnahme
+   * mit Begründung.
+   */
+  age_limit_override?: boolean;
+  age_limit_override_reason?: string | null;
+  age_limits_from_class?: boolean;
+  age_class_limits?: {
+    key: string;
+    text: string;
+    deadline: string | null;
+    before_deadline: boolean;
+    female_overage_years: number | null;
+  } | null;
+  age_limit_deviation?: boolean;
   parental_consent_required: boolean;
   referee_feedback_enabled?: boolean;
 

@@ -453,12 +453,66 @@
                   <div class="uppercase font-bold text-gray-400 text-sm mb-5">
                     {{ "leagueAdmin.edit.playerSettings" | transloco }}
                   </div>
+                  <!-- Altersklasse (api#1064): berechnete Grenze, Ausnahme
+                       nur mit Begründung. -->
+                  @if (league.age_class_limits; as acl) {
+                    <div
+                      class="mb-4 rounded border px-3 py-2 text-sm"
+                      data-testid="age-class-limits"
+                      [class.border-amber-300]="league.age_limit_deviation"
+                      [class.bg-amber-50]="league.age_limit_deviation"
+                      [class.border-fb-gray-600]="!league.age_limit_deviation"
+                    >
+                      <div>
+                        {{
+                          "leagueAdmin.edit.ageClassLimits"
+                            | transloco: { key: acl.key, text: acl.text }
+                        }}
+                        @if (!league.age_limits_from_class) {
+                          <span class="text-fb-gray-500">{{
+                            "leagueAdmin.edit.ageClassNotApplied" | transloco
+                          }}</span>
+                        }
+                      </div>
+                      @if (league.age_limit_deviation) {
+                        <div class="text-amber-900 font-semibold">
+                          {{ "leagueAdmin.edit.ageClassDeviation" | transloco }}
+                        </div>
+                      }
+                      @if (league.age_limits_from_class) {
+                        <label class="flex items-center gap-2 mt-2">
+                          <input
+                            type="checkbox"
+                            name="age_limit_override"
+                            data-testid="age-limit-override"
+                            [(ngModel)]="league.age_limit_override"
+                          />
+                          {{ "leagueAdmin.edit.ageLimitOverride" | transloco }}
+                        </label>
+                        @if (league.age_limit_override) {
+                          <input
+                            type="text"
+                            name="age_limit_override_reason"
+                            data-testid="age-limit-override-reason"
+                            required
+                            class="w-full mt-2"
+                            [placeholder]="
+                              'leagueAdmin.edit.ageLimitOverrideReason'
+                                | transloco
+                            "
+                            [(ngModel)]="league.age_limit_override_reason"
+                          />
+                        }
+                      }
+                    </div>
+                  }
                   <div class="grid grid-cols-2 gap-4">
                     <div class="font-bold">
                       {{ "leagueAdmin.edit.eligible" | transloco }}
                     </div>
                     <div class="flex items-center gap-2">
                       <select
+                        [disabled]="ageLimitsLocked(league)"
                         name="before_deadline"
                         [(ngModel)]="league.before_deadline"
                       >
@@ -471,6 +525,7 @@
                       </select>
                       <input
                         [(ngModel)]="league.deadline"
+                        [disabled]="ageLimitsLocked(league)"
                         type="date"
                         id="deadline"
                         class="flex-1"
@@ -516,6 +571,7 @@
                       <select
                         class="w-full"
                         name="female_overage_years"
+                        [disabled]="ageLimitsLocked(league)"
                         id="female_overage_years"
                         [(ngModel)]="league.female_overage_years"
                       >
