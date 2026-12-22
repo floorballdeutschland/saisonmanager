@@ -18,6 +18,11 @@ import {
   RefereeTag,
 } from '@floorball/types';
 
+interface LeagueOption {
+  id: number;
+  label: string;
+}
+
 interface TimeSeriesBar {
   period: string;
   total: number;
@@ -36,11 +41,18 @@ export class FeedbackCommentsIndexComponent implements OnInit, OnDestroy {
   comments: FeedbackComment[] = [];
   themes: FeedbackTheme[] = [];
   tags: RefereeTag[] = [];
+  /** Ligen mit mindestens einer Abgabe, für den Liga-Filter. */
+  leagues: LeagueOption[] = [];
+  /** Mannschaften mit mindestens einer Abgabe, für den Team-Filter. */
+  teamNames: string[] = [];
 
   // Filter (an die Filterleiste via ngModel gebunden)
   filter: FeedbackCommentsFilter = {
     tag_id: null,
     theme_id: null,
+    league_id: null,
+    team_name: null,
+    license_numbers: null,
     max_rating: null,
     from: null,
     to: null,
@@ -54,11 +66,18 @@ export class FeedbackCommentsIndexComponent implements OnInit, OnDestroy {
   // Themen-Auswertung
   showStats = false;
   statsLoading = false;
+  statsError = false;
   stats: FeedbackThemeStats | null = null;
 
   // Verschlagwortung: welche Karte hat den Themen-Editor offen
   editingCommentId: number | null = null;
   savingThemesId: number | null = null;
+
+  // Laufende Nummern der Abrufe: Eine überholte Antwort darf die neuere nicht
+  // überschreiben (z. B. der große Erstabruf eine schon gefilterte Liste).
+  private _loadRun = 0;
+  private _statsRun = 0;
+  private _optionsFailed = false;
 
   private _destroy$ = new Subject<void>();
 
@@ -111,6 +130,7 @@ export class FeedbackCommentsIndexComponent implements OnInit, OnDestroy {
         this.filter.max_rating != null && `${this.filter.max_rating}` !== ''
           ? Number(this.filter.max_rating)
           : null,
+      license_numbers: this.filter.license_numbers?.trim() || null,
       with_comment: this.filter.with_comment ? true : null,
     };
   }
@@ -133,24 +153,96 @@ export class FeedbackCommentsIndexComponent implements OnInit, OnDestroy {
   load(): void {
     this.loading = true;
     this.loadError = false;
+    const filter = this._cleanFilter();
+    const unfiltered = Object.values(filter).every(
+      (value) => value === null || value === ''
+    );
+    const run = ++this._loadRun;
+    this._refreshStats();
     this._service
-      .getComments(this._cleanFilter())
+      .getComments(filter)
       .pipe(takeUntil(this._destroy$))
       .subscribe({
         next: (comments) => {
+          // Nur aus dem ungefilterten Feed: Sonst schrumpfte die Auswahl auf
+          // das gerade Gefilterte und ein Wechsel ginge nicht mehr.
+          if (unfiltered) {
+            this._setOptions(comments ?? []);
+          } else if (this._optionsFailed) {
+            this._loadOptions();
+          }
+          if (run !== this._loadRun) return;
           this.comments = comments ?? [];
           this.currentPage = 1;
           this.editingCommentId = null;
           this.loading = false;
           this._cdr.markForCheck();
-          if (this.showStats) this.loadStats();
         },
         error: () => {
+          if (unfiltered) this._optionsFailed = true;
+          if (run !== this._loadRun) return;
           this.loadError = true;
           this.loading = false;
           this._cdr.markForCheck();
         },
       });
+  }
+
+  private _setOptions(comments: FeedbackComment[]): void {
+    this._optionsFailed = false;
+    this.leagues = this._leaguesOf(comments);
+    this.teamNames = this._teamNamesOf(comments);
+    this._cdr.markForCheck();
+  }
+
+  /** Holt die Auswahllisten nach, wenn der ungefilterte Abruf scheiterte. */
+  private _loadOptions(): void {
+    this._optionsFailed = false;
+    this._service
+      .getComments()
+      .pipe(takeUntil(this._destroy$))
+      .subscribe({
+        next: (comments) => this._setOptions(comments ?? []),
+        error: () => (this._optionsFailed = true),
+      });
+  }
+
+  /** Eingaben im Nummernfeld, die der Server nicht als Nummer auswertet. */
+  get invalidLicenseNumbers(): string {
+    return (this.filter.license_numbers ?? '')
+      .split(/[\s,;]+/)
+      .filter((part) => part && !/^\d+$/.test(part))
+      .join(', ');
+  }
+
+  /** Gleichnamige Ligen (etwa je Saison eine) bekommen die Saison dazu. */
+  private _leaguesOf(comments: FeedbackComment[]): LeagueOption[] {
+    const byId = new Map<number, FeedbackComment>();
+    for (const comment of comments) {
+      if (comment.league_id && comment.league) {
+        byId.set(comment.league_id, comment);
+      }
+    }
+    const entries = [...byId.entries()];
+    return entries
+      .map(([id, { league, season_name }]) => {
+        const ambiguous = entries.some(
+          ([otherId, other]) => otherId !== id && other.league === league
+        );
+        return {
+          id,
+          label:
+            ambiguous && season_name ? `${league} (${season_name})` : league!,
+        };
+      })
+      .sort((a, b) => a.label.localeCompare(b.label, 'de'));
+  }
+
+  private _teamNamesOf(comments: FeedbackComment[]): string[] {
+    const names = comments
+      .map((comment) => comment.team_name)
+      .filter((name): name is string => !!name);
+    return [...new Set(names)].sort((a, b) => a.localeCompare(b, 'de'));
   }
 
   apply(): void {
@@ -161,6 +253,9 @@ export class FeedbackCommentsIndexComponent implements OnInit, OnDestroy {
     this.filter = {
       tag_id: null,
       theme_id: null,
+      league_id: null,
+      team_name: null,
+      license_numbers: null,
       max_rating: null,
       from: null,
       to: null,
@@ -219,7 +314,7 @@ export class FeedbackCommentsIndexComponent implements OnInit, OnDestroy {
           );
           this.savingThemesId = null;
           this._cdr.markForCheck();
-          if (this.showStats) this.loadStats();
+          this._refreshStats();
         },
         error: () => {
           this.savingThemesId = null;
@@ -242,18 +337,32 @@ export class FeedbackCommentsIndexComponent implements OnInit, OnDestroy {
     this._cdr.markForCheck();
   }
 
+  /** Verwirft die Auswertung, damit nie Zahlen zum alten Stand stehen bleiben. */
+  private _refreshStats(): void {
+    this._statsRun++;
+    this.stats = null;
+    this.statsLoading = false;
+    if (this.showStats) this.loadStats();
+  }
+
   loadStats(): void {
+    const run = ++this._statsRun;
     this.statsLoading = true;
+    this.statsError = false;
     this._service
       .getStats(this._cleanFilter())
       .pipe(takeUntil(this._destroy$))
       .subscribe({
         next: (stats) => {
+          if (run !== this._statsRun) return;
           this.stats = stats;
           this.statsLoading = false;
           this._cdr.markForCheck();
         },
         error: () => {
+          if (run !== this._statsRun) return;
+          this.stats = null;
+          this.statsError = true;
           this.statsLoading = false;
           this._cdr.markForCheck();
         },
