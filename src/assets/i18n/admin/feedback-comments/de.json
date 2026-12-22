@@ -10,6 +10,9 @@
   "filter": {
     "group": "Top-Gruppe",
     "theme": "Thema",
+    "team": "Team",
+    "licenseNumbers": "Schiedsrichternummer",
+    "licenseNumbersPlaceholder": "z.B. 123, 456",
     "maxRating": "Notenschwelle",
     "maxRatingPlaceholder": "z.B. 3",
     "from": "Von",

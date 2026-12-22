@@ -36,11 +36,15 @@ export class FeedbackCommentsIndexComponent implements OnInit, OnDestroy {
   comments: FeedbackComment[] = [];
   themes: FeedbackTheme[] = [];
   tags: RefereeTag[] = [];
+  /** Mannschaften mit mindestens einer Abgabe, für den Team-Filter. */
+  teamNames: string[] = [];
 
   // Filter (an die Filterleiste via ngModel gebunden)
   filter: FeedbackCommentsFilter = {
     tag_id: null,
     theme_id: null,
+    team_name: null,
+    license_numbers: null,
     max_rating: null,
     from: null,
     to: null,
@@ -111,6 +115,7 @@ export class FeedbackCommentsIndexComponent implements OnInit, OnDestroy {
         this.filter.max_rating != null && `${this.filter.max_rating}` !== ''
           ? Number(this.filter.max_rating)
           : null,
+      license_numbers: this.filter.license_numbers?.trim() || null,
       with_comment: this.filter.with_comment ? true : null,
     };
   }
@@ -133,12 +138,19 @@ export class FeedbackCommentsIndexComponent implements OnInit, OnDestroy {
   load(): void {
     this.loading = true;
     this.loadError = false;
+    const filter = this._cleanFilter();
+    const unfiltered = Object.values(filter).every(
+      (value) => value === null || value === ''
+    );
     this._service
-      .getComments(this._cleanFilter())
+      .getComments(filter)
       .pipe(takeUntil(this._destroy$))
       .subscribe({
         next: (comments) => {
           this.comments = comments ?? [];
+          // Nur aus dem ungefilterten Feed: Sonst schrumpfte die Auswahl auf
+          // das gerade gefilterte Team und ein Wechsel ginge nicht mehr.
+          if (unfiltered) this.teamNames = this._teamNamesOf(this.comments);
           this.currentPage = 1;
           this.editingCommentId = null;
           this.loading = false;
@@ -153,6 +165,13 @@ export class FeedbackCommentsIndexComponent implements OnInit, OnDestroy {
       });
   }
 
+  private _teamNamesOf(comments: FeedbackComment[]): string[] {
+    const names = comments
+      .map((comment) => comment.team_name)
+      .filter((name): name is string => !!name);
+    return [...new Set(names)].sort((a, b) => a.localeCompare(b, 'de'));
+  }
+
   apply(): void {
     this.load();
   }
@@ -161,6 +180,8 @@ export class FeedbackCommentsIndexComponent implements OnInit, OnDestroy {
     this.filter = {
       tag_id: null,
       theme_id: null,
+      team_name: null,
+      license_numbers: null,
       max_rating: null,
       from: null,
       to: null,

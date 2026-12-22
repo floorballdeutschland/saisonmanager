@@ -10,6 +10,9 @@
   "filter": {
     "group": "Top group",
     "theme": "Theme",
+    "team": "Team",
+    "licenseNumbers": "Referee number",
+    "licenseNumbersPlaceholder": "e.g. 123, 456",
     "maxRating": "Max rating",
     "maxRatingPlaceholder": "e.g. 3",
     "from": "From",

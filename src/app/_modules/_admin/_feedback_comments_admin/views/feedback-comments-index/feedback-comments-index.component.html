@@ -51,6 +51,47 @@
       </select>
     </div>
 
+    <div class="flex flex-col gap-1 max-w-full">
+      <label
+        for="feedback-filter-team"
+        class="text-xs font-bold uppercase text-fb-gray-500"
+        >{{ "feedbackComments.filter.team" | transloco }}</label
+      >
+      <select
+        id="feedback-filter-team"
+        [(ngModel)]="filter.team_name"
+        name="team_name"
+        class="max-w-full border border-fb-gray-600 rounded-[5px] px-3 py-2 text-sm focus:outline-none focus:border-black"
+      >
+        <option [ngValue]="null">
+          {{ "feedbackComments.filter.all" | transloco }}
+        </option>
+        @for (name of teamNames; track name) {
+          <option [ngValue]="name">{{ name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label
+        for="feedback-filter-license-numbers"
+        class="text-xs font-bold uppercase text-fb-gray-500"
+        >{{ "feedbackComments.filter.licenseNumbers" | transloco }}</label
+      >
+      <input
+        id="feedback-filter-license-numbers"
+        type="text"
+        autocomplete="off"
+        [(ngModel)]="filter.license_numbers"
+        name="license_numbers"
+        (keyup.enter)="apply()"
+        [placeholder]="
+          'feedbackComments.filter.licenseNumbersPlaceholder' | transloco
+        "
+        class="w-48 border border-fb-gray-600 rounded-[5px] px-3 py-2 text-sm focus:outline-none focus:border-black"
+      />
+    </div>
+
     <div class="flex flex-col gap-1">
       <label class="text-xs font-bold uppercase text-fb-gray-500">{{
         "feedbackComments.filter.maxRating" | transloco
