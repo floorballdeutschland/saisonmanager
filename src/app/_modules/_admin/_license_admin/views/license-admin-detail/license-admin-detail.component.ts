@@ -25,7 +25,6 @@ import { TranslocoService } from '@jsverse/transloco';
 import { finalize } from 'rxjs/operators';
 import { readUploadedAt } from '../../_utils/document-upload-date';
 import { latestLicenseHistory } from 'src/app/_helpers/_utils/license-status';
-
 import { todayInBerlin } from 'src/app/_helpers/_utils/weekday-time';
 
 @Component({

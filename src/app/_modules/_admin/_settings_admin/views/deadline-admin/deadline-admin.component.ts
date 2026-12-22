@@ -13,15 +13,14 @@ import {
   NotificationService,
   SettingsService,
 } from '@floorball/core';
-
-// Fristen aus SPO/LZO (api#1062). Termine werden als Tag und Monat gepflegt
-// ("MM-DD", jedes Jahr gleich), Dauern als ganze Zahl in fester Einheit. Ein
-// leeres Feld oder der Vorgabewert setzt auf die Vorgabe zurück.
 import {
   displayWeekdayTime,
   toWeekdayTime,
 } from 'src/app/_helpers/_utils/weekday-time';
 
+// Fristen aus SPO/LZO (api#1062). Termine werden als Tag und Monat gepflegt
+// ("MM-DD", jedes Jahr gleich), Dauern als ganze Zahl in fester Einheit. Ein
+// leeres Feld oder der Vorgabewert setzt auf die Vorgabe zurück.
 @Component({
   templateUrl: './deadline-admin.component.html',
   encapsulation: ViewEncapsulation.None,

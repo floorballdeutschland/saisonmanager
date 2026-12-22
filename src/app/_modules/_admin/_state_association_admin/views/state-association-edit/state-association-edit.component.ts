@@ -30,6 +30,10 @@ import {
   GermanStateCode,
   germanStateName,
 } from 'src/app/_helpers/_utils/german-states';
+import {
+  displayWeekdayTime,
+  toWeekdayTime,
+} from 'src/app/_helpers/_utils/weekday-time';
 
 // Der Block „Einstellungen" der Verbandsmaske. Haengt ein uebergeordneter
 // Verbund dran, kommen alle diese Werte von dort: die Maske sperrt die Felder,
@@ -99,11 +103,6 @@ const SETTING_DEFAULT: Record<InheritedSetting, boolean> = {
   team_info_editable_during_season: true,
   course_club_confirmation_required: false,
 };
-
-import {
-  displayWeekdayTime,
-  toWeekdayTime,
-} from 'src/app/_helpers/_utils/weekday-time';
 
 @Component({
   templateUrl: './state-association-edit.component.html',

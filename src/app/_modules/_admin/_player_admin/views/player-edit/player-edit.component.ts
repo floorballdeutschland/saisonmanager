@@ -42,6 +42,7 @@ import {
   chronologicalLicenseHistory,
   isActiveLicenseHistory,
 } from 'src/app/_helpers/_utils/license-status';
+import { todayInBerlin } from 'src/app/_helpers/_utils/weekday-time';
 
 // License::DELETED in der API. Der Endpunkt handle_license_request nimmt die
 // Statusnummer entgegen; eine nackte 4 im Aufruf sagte nicht, worum es geht.
@@ -57,8 +58,6 @@ export interface LicenseSeasonGroup {
   current: boolean;
   licenses: PlayerLicense[];
 }
-
-import { todayInBerlin } from 'src/app/_helpers/_utils/weekday-time';
 
 @Component({
   templateUrl: './player-edit.component.html',
