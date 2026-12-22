@@ -1,0 +1,174 @@
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnDestroy,
+  OnInit,
+  ViewEncapsulation,
+} from '@angular/core';
+import {
+  Observable,
+  Subject,
+  forkJoin,
+  of,
+  catchError,
+  take,
+  takeUntil,
+} from 'rxjs';
+import { TranslocoService } from '@jsverse/transloco';
+import {
+  GfLicenseConsent,
+  GfLicenseRequest,
+  GfLicenseRequestService,
+  NotificationService,
+  SessionService,
+} from '@floorball/core';
+
+// Zweitlizenz- und Tauschanträge (api#1063). Vereine sehen ihre Anträge und
+// die Zustimmungen, die bei ihnen ausstehen; SBK und Admin die Anträge ihres
+// Spielbetriebs mit den Entscheidungen der SBK. Wer beides ist, sieht beide
+// Listen.
+@Component({
+  templateUrl: './gf-request-list.component.html',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false,
+})
+export class GfRequestListComponent implements OnInit, OnDestroy {
+  loading = true;
+  showAll = false;
+  clubRequests: GfLicenseRequest[] = [];
+  sbkRequests: GfLicenseRequest[] | null = null;
+  busy: number | null = null;
+  isSbk = false;
+  // Grund der Ablehnung bzw. des Abbruchs je Zustimmung / Antrag.
+  reasons: Record<string, string> = {};
+
+  private _destroy$ = new Subject<void>();
+
+  constructor(
+    private _service: GfLicenseRequestService,
+    private _notificationService: NotificationService,
+    private _transloco: TranslocoService,
+    private _sessionService: SessionService,
+    private _cdr: ChangeDetectorRef
+  ) {}
+
+  ngOnInit(): void {
+    // Die SBK-Liste nur mit SBK-/Admin-Recht abfragen: Für Vereine antwortet
+    // sie mit 403, und das meldet der ErrorInterceptor als Fehler.
+    this._sessionService.currentUser$.pipe(take(1)).subscribe((user) => {
+      this.isSbk = !!user?.permissions?.['menu_item_transfer_requests_sbk'];
+      this.load();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this._destroy$.next();
+    this._destroy$.complete();
+  }
+
+  load(): void {
+    this.loading = true;
+    forkJoin({
+      club: this._service
+        .userRequests(this.showAll)
+        .pipe(catchError(() => of([] as GfLicenseRequest[]))),
+      sbk: this.isSbk
+        ? this._service
+            .adminRequests(this.showAll)
+            .pipe(catchError(() => of(null)))
+        : of(null),
+    })
+      .pipe(takeUntil(this._destroy$))
+      .subscribe(({ club, sbk }) => {
+        this.clubRequests = club;
+        this.sbkRequests = sbk;
+        this.loading = false;
+        this._cdr.markForCheck();
+      });
+  }
+
+  toggleAll(): void {
+    this.showAll = !this.showAll;
+    this.load();
+  }
+
+  decideClub(consent: GfLicenseConsent, given: boolean): void {
+    this._run(
+      consent.id,
+      this._service.decideClubConsent(
+        consent.id,
+        given,
+        this.reasons['c' + consent.id]
+      )
+    );
+  }
+
+  decideSbk(consent: GfLicenseConsent, given: boolean): void {
+    if (!given && !(this.reasons['c' + consent.id] ?? '').trim()) {
+      this._notificationService.error(
+        this._transloco.translate('gfRequest.reasonRequired'),
+        { autoClose: true }
+      );
+      return;
+    }
+    this._run(
+      consent.id,
+      this._service.decideSbkConsent(
+        consent.id,
+        given,
+        this.reasons['c' + consent.id]
+      )
+    );
+  }
+
+  upload(consent: GfLicenseConsent, event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    this._run(consent.id, this._service.uploadPersonConsent(consent.id, file));
+  }
+
+  withdraw(request: GfLicenseRequest): void {
+    this._run(request.id, this._service.withdraw(request.id));
+  }
+
+  close(request: GfLicenseRequest): void {
+    const reason = (this.reasons['r' + request.id] ?? '').trim();
+    if (!reason) {
+      this._notificationService.error(
+        this._transloco.translate('gfRequest.reasonRequired'),
+        { autoClose: true }
+      );
+      return;
+    }
+    this._run(request.id, this._service.close(request.id, reason));
+  }
+
+  consentClass(consent: GfLicenseConsent): string {
+    if (consent.status === 'given') return 'text-emerald-800';
+    if (consent.status === 'refused') return 'text-red-800';
+    return 'text-amber-900';
+  }
+
+  private _run(id: number, call: Observable<GfLicenseRequest>): void {
+    if (this.busy) return;
+    this.busy = id;
+    call.pipe(takeUntil(this._destroy$)).subscribe({
+      next: () => {
+        this.busy = null;
+        this.load();
+      },
+      error: (err) => {
+        this.busy = null;
+        this._notificationService.error(
+          typeof err === 'string' && err
+            ? err
+            : this._transloco.translate('gfRequest.error'),
+          { autoClose: false }
+        );
+        this._cdr.markForCheck();
+      },
+    });
+  }
+}

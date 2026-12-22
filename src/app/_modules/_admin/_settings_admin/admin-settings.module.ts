@@ -17,6 +17,7 @@ import * as Views from './views';
     Views.SeasonAdminComponent,
     Views.DeadlineAdminComponent,
     Views.AgeClassAdminComponent,
+    Views.GfRequestSettingsComponent,
   ],
   providers: [
     {

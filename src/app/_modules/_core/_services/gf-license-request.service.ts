@@ -1,0 +1,243 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from 'src/environments/environment';
+
+// Zweitlizenz- und Tauschantrag im SM, Kontingent je Spielbetrieb (api#1063).
+
+export type GfRole = 'erstlizenz' | 'zweitlizenz';
+
+export interface GfLicenseConsent {
+  id: number;
+  party: 'person' | 'home_club' | 'other_club' | 'game_operation';
+  label: string;
+  club_id: number | null;
+  game_operation_id: number | null;
+  status: 'pending' | 'given' | 'refused';
+  via: 'link' | 'sm' | 'upload' | null;
+  decided_at: string | null;
+  reason: string | null;
+  email_present: boolean;
+  document: boolean;
+  may_decide?: boolean;
+  may_upload?: boolean;
+}
+
+export interface GfLicenseRequest {
+  id: number;
+  kind: 'second_license' | 'swap';
+  status: string;
+  status_label: string;
+  player_id: number;
+  player_name: string;
+  season_id: string;
+  female: boolean;
+  license_id: string | null;
+  team_id: number | null;
+  team_name: string | null;
+  league_name: string | null;
+  existing_license_id: string | null;
+  existing_team_id: number | null;
+  existing_team_name: string | null;
+  existing_league_name: string | null;
+  requested_role: GfRole | null;
+  expires_at: string | null;
+  created_at: string | null;
+  decided_at: string | null;
+  decision_reason: string | null;
+  consents: GfLicenseConsent[];
+  may_withdraw?: boolean;
+  may_close?: boolean;
+}
+
+export interface GfSecondLicenseCheck {
+  second_license: boolean;
+  existing?: {
+    license_id: string;
+    team_id: number | null;
+    team_name: string | null;
+    league_name: string | null;
+    status_id: number;
+    status: string;
+  };
+  blocked?: string[];
+  consents?: string[];
+  deadline?: string | null;
+}
+
+export interface GfQuotaSummary {
+  team_id: number | null;
+  team_name?: string;
+  rules: {
+    limit: number | null;
+    top_limit: number | null;
+    top_classes: string[];
+    u19_not_counted: boolean;
+    u19_second_allowed: boolean;
+    source: 'fd' | 'lv';
+  } | null;
+  limit?: number | null;
+  used?: number;
+  free?: number | null;
+  top_limit?: number | null;
+  top_used?: number;
+  top_label?: string;
+  persons?: {
+    player_id: number;
+    name: string;
+    other_team_name: string | null;
+    reserved: boolean;
+    top: boolean;
+  }[];
+}
+
+export interface GfRequestSettings {
+  gf_license_requests_enabled: boolean;
+  gf_quota_limit: number | null;
+  gf_quota_top_limit: number | null;
+  gf_quota_top_classes: string[];
+  gf_quota_u19_not_counted: boolean;
+  gf_quota_u19_second_allowed: boolean;
+}
+
+export interface GfConsentPreview {
+  kind: 'second_license' | 'swap';
+  kind_label: string;
+  player_name: string;
+  competition: string;
+  team_name: string | null;
+  league_name: string | null;
+  existing_team_name: string | null;
+  existing_league_name: string | null;
+  requested_role: GfRole | null;
+  open: boolean;
+  expires_at: string | null;
+}
+
+@Injectable({ providedIn: 'root' })
+export class GfLicenseRequestService {
+  private readonly api = environment.apiURL;
+
+  constructor(private http: HttpClient) {}
+
+  secondLicenseCheck(
+    playerId: number,
+    teamId: number
+  ): Observable<GfSecondLicenseCheck> {
+    return this.http.get<GfSecondLicenseCheck>(
+      `${this.api}user/players/${playerId}/gf_second_license_check.json`,
+      { params: { team_id: String(teamId) } }
+    );
+  }
+
+  userRequests(all = false): Observable<GfLicenseRequest[]> {
+    return this.http.get<GfLicenseRequest[]>(
+      `${this.api}user/gf_license_requests.json`,
+      { params: all ? { all: 'true' } : {} }
+    );
+  }
+
+  adminRequests(all = false): Observable<GfLicenseRequest[]> {
+    return this.http.get<GfLicenseRequest[]>(
+      `${this.api}admin/gf_license_requests.json`,
+      { params: all ? { all: 'true' } : {} }
+    );
+  }
+
+  createSwap(
+    playerId: number,
+    licenseId: string,
+    teamId: number
+  ): Observable<GfLicenseRequest> {
+    return this.http.post<GfLicenseRequest>(
+      `${this.api}user/gf_license_requests/swap.json`,
+      { player_id: playerId, license_id: licenseId, team_id: teamId }
+    );
+  }
+
+  withdraw(requestId: number): Observable<GfLicenseRequest> {
+    return this.http.post<GfLicenseRequest>(
+      `${this.api}user/gf_license_requests/${requestId}/withdraw.json`,
+      {}
+    );
+  }
+
+  decideClubConsent(
+    consentId: number,
+    given: boolean,
+    reason?: string
+  ): Observable<GfLicenseRequest> {
+    return this.http.post<GfLicenseRequest>(
+      `${this.api}user/gf_license_consents/${consentId}/decide.json`,
+      { given, reason }
+    );
+  }
+
+  uploadPersonConsent(
+    consentId: number,
+    file: File
+  ): Observable<GfLicenseRequest> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.http.post<GfLicenseRequest>(
+      `${this.api}user/gf_license_consents/${consentId}/upload.json`,
+      form
+    );
+  }
+
+  decideSbkConsent(
+    consentId: number,
+    given: boolean,
+    reason?: string
+  ): Observable<GfLicenseRequest> {
+    return this.http.post<GfLicenseRequest>(
+      `${this.api}admin/gf_license_consents/${consentId}/decide.json`,
+      { given, reason }
+    );
+  }
+
+  close(requestId: number, reason: string): Observable<GfLicenseRequest> {
+    return this.http.post<GfLicenseRequest>(
+      `${this.api}admin/gf_license_requests/${requestId}/close.json`,
+      { reason }
+    );
+  }
+
+  teamQuota(teamId: number): Observable<GfQuotaSummary> {
+    return this.http.get<GfQuotaSummary>(
+      `${this.api}user/teams/${teamId}/gf_quota.json`
+    );
+  }
+
+  getSettings(): Observable<GfRequestSettings> {
+    return this.http.get<GfRequestSettings>(
+      `${this.api}admin/settings/gf_requests.json`
+    );
+  }
+
+  updateSettings(
+    settings: Partial<GfRequestSettings>
+  ): Observable<GfRequestSettings> {
+    return this.http.put<GfRequestSettings>(
+      `${this.api}admin/settings/gf_requests.json`,
+      settings
+    );
+  }
+
+  consentPreview(token: string): Observable<GfConsentPreview> {
+    return this.http.get<GfConsentPreview>(
+      `${this.api}public/gf_consent.json`,
+      { params: { token } }
+    );
+  }
+
+  consentDecide(
+    token: string,
+    decision: 'approve' | 'reject'
+  ): Observable<{ success: boolean }> {
+    return this.http.post<{ success: boolean }>(
+      `${this.api}public/gf_consent.json`,
+      { token, decision }
+    );
+  }
+}

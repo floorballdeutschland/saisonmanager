@@ -226,6 +226,15 @@ export const routes: Routes = [
       {
         path: '',
         loadChildren: () =>
+          import('@floorball/admin/gf-requests').then(
+            (m) => m.AdminGfRequestModule
+          ),
+        canActivate: [permissionGuard],
+        data: { permission: 'menu_item_transfer_requests' },
+      },
+      {
+        path: '',
+        loadChildren: () =>
           import('@floorball/admin/proceeding-proposal').then(
             (m) => m.AdminProceedingProposalModule
           ),
@@ -440,6 +449,15 @@ export const routes: Routes = [
         (m) => m.PublicTransferConfirmationModule
       ),
     data: { preload: true },
+  },
+  // Fester Pfad statt '': sonst lüde jeder unbekannte Pfad auf dem Weg zum
+  // Spielbetriebs-Host auch dieses Modul (api#1063).
+  {
+    path: 'zweitlizenz-bestaetigung',
+    loadChildren: () =>
+      import('@floorball/public/gf-consent').then(
+        (m) => m.PublicGfConsentModule
+      ),
   },
   {
     path: '',

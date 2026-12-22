@@ -80,5 +80,28 @@
     "check": "Check",
     "noDeviations": "No deviations.",
     "override": "Exception"
+  },
+  "gfRequests": {
+    "title": "First/second license",
+    "intro": "Second license and swap requests in the system (§ 6 LZO) and the double license quota of the national competitions. The quotas of the state associations are in the association form.",
+    "enabled": "Second license and swap requests in the system",
+    "enabledHint": "Enabled: license requests with an existing large-field league license become second license requests with consents; a swap only runs via the club request (the committee no longer swaps directly, admins still can).",
+    "quotaHeading": "Quota national competitions (§ 6.6 / § 6.7 LZO)",
+    "limit": "Maximum persons with two large-field league licenses per team (empty = no check)",
+    "topLimit": "Sub-limit: maximum persons with licenses in the classes",
+    "topClasses": "League classes of the sub-limit",
+    "classes": {
+      "1fbl": "1st FBL",
+      "2fbl": "2nd FBL",
+      "rl": "Regional league",
+      "vl": "Association league",
+      "ll": "State league"
+    },
+    "u19NotCounted": "U19-eligible players are not counted",
+    "u19SecondAllowed": "Second license allowed for U19-eligible players",
+    "quotaHint": "Each team is checked against the rules of its competition; “second license for U19 allowed” must be permitted by both.",
+    "save": "Save",
+    "saved": "Settings saved.",
+    "saveError": "Error while saving."
   }
 }

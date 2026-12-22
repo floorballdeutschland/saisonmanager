@@ -236,6 +236,13 @@ export class ErrorInterceptor implements HttpInterceptor {
           return throwError(() => err);
         }
 
+        // Die Bestätigungsseite zum Zweitlizenz-/Tauschantrag
+        // (/zweitlizenz-bestaetigung, api#1063) läuft ohne Konto und zeigt
+        // einen ungültigen Link selbst an.
+        if (request.url.split('?')[0].includes('/public/gf_consent')) {
+          return throwError(() => err);
+        }
+
         // Das Spielsekretariat per Einmal-Link (/spielsekretariat?token=…)
         // rendert jeden Fehlerzustand als eigene Ansicht, genau wie das
         // Schiri-Feedback oben. Ohne diese Ausnahme käme zum abgelaufenen Link

@@ -220,7 +220,18 @@
     "gfReclassifyOpen": "als Korrektur kennzeichnen",
     "gfReclassifySubmit": "Kennzeichnen",
     "gfCupLicense": "Erstlizenz (FD-Pokal)",
-    "gfCupLicenseTitle": "Lizenz einer reinen Pokal-Mannschaft: im FD-Pokal für diese Mannschaft spielberechtigt, ohne Erst-/Zweitlizenz-Rolle."
+    "gfCupLicenseTitle": "Lizenz einer reinen Pokal-Mannschaft: im FD-Pokal für diese Mannschaft spielberechtigt, ohne Erst-/Zweitlizenz-Rolle.",
+    "gfRequestInfo": "Zweitlizenz-Antrag: {{status}}, beantragt als {{role}}.",
+    "gfRequestRole": {
+      "erstlizenz": "Erstlizenz",
+      "zweitlizenz": "Zweitlizenz",
+      "null": "–"
+    },
+    "gfConsentStatus": {
+      "pending": "ausstehend",
+      "given": "zugestimmt",
+      "refused": "abgelehnt"
+    }
   },
   "search": {
     "globalSearch": "Globale Spielersuche",

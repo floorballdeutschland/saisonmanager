@@ -15,6 +15,10 @@ import {
 import {
   AssociationService,
   ClubService,
+  GfLicenseRequestService,
+  GfQuotaSummary,
+  GfRole,
+  GfSecondLicenseCheck,
   NotificationService,
   PlayerService,
 } from '@floorball/core';
@@ -45,6 +49,13 @@ export class LicenseTeamDetailComponent implements OnInit {
   minorConsent = false;
   guardianEmail = '';
 
+  // Zweitlizenz-Antrag im SM (api#1063): Vorabprüfung zur gewählten Person,
+  // Rolle der neuen Lizenz (Pflicht) und Kontingent des Teams.
+  gfCheck: GfSecondLicenseCheck | null = null;
+  gfRole: GfRole | '' = '';
+  gfQuota: GfQuotaSummary | null = null;
+  gfSwapBusy: string | null = null;
+
   // Dokumente gelten pro Spieler (saisonübergreifend), nicht mehr pro Lizenz;
   // per_season-Dokumentarten zählen nur mit Upload aus der laufenden Saison.
   documents: Record<number, LicenseDocument[]> = {};
@@ -65,7 +76,8 @@ export class LicenseTeamDetailComponent implements OnInit {
     private _cdr: ChangeDetectorRef,
     private _metaTitle: Title,
     private _notificationService: NotificationService,
-    private _transloco: TranslocoService
+    private _transloco: TranslocoService,
+    private _gfRequests: GfLicenseRequestService
   ) {
     this.associations$ = this._associationService.associations$;
   }
@@ -104,6 +116,7 @@ export class LicenseTeamDetailComponent implements OnInit {
     this._clubService.userGetTeamLicenses(this.teamId).subscribe({
       next: (result) => {
         this.licenseHash = result;
+        this.loadGfQuota();
         this.documents = {};
         result.current_requests.forEach((p) => {
           this.loadDocuments(p.id);
@@ -330,14 +343,82 @@ export class LicenseTeamDetailComponent implements OnInit {
   }
 
   get submitDisabled(): boolean {
+    if (this.gfSecondLicense && (!this.gfRole || this.gfBlocked)) return true;
     if (!this.needsMinorConsent) return false;
     return !this.minorConsent || !this.guardianEmail.trim();
+  }
+
+  get gfSecondLicense(): boolean {
+    return !!this.gfCheck?.second_license;
+  }
+
+  get gfBlocked(): boolean {
+    return (this.gfCheck?.blocked?.length ?? 0) > 0;
   }
 
   public onPlayerChange() {
     if (this.selectedIsReactivation) this.expressLicense = false;
     this.minorConsent = false;
     this.guardianEmail = '';
+    this.gfCheck = null;
+    this.gfRole = '';
+    if (!this.licenseHash?.gf_requests_enabled || !this.playerId) return;
+
+    const playerId = +this.playerId;
+    this._gfRequests.secondLicenseCheck(playerId, +this.teamId).subscribe({
+      next: (check) => {
+        if (+this.playerId !== playerId) return;
+        this.gfCheck = check;
+        if (check.second_license) this.expressLicense = false;
+        this._cdr.markForCheck();
+      },
+      error: () => {
+        this.gfCheck = null;
+        this._cdr.markForCheck();
+      },
+    });
+  }
+
+  public loadGfQuota() {
+    if (!this.licenseHash?.gf_requests_enabled) {
+      this.gfQuota = null;
+      return;
+    }
+    this._gfRequests.teamQuota(+this.teamId).subscribe({
+      next: (quota) => {
+        this.gfQuota = quota;
+        this._cdr.markForCheck();
+      },
+      error: () => {
+        this.gfQuota = null;
+        this._cdr.markForCheck();
+      },
+    });
+  }
+
+  // Tauschantrag (api#1063): Der Verein einer der beiden Mannschaften stellt
+  // ihn, Zustimmungen und SBK-Entscheidung folgen unter „Zweitlizenz-Anträge“.
+  public requestSwap(playerId: number, licenseId: string) {
+    if (this.gfSwapBusy) return;
+    this.gfSwapBusy = licenseId;
+    this._gfRequests.createSwap(playerId, licenseId, +this.teamId).subscribe({
+      next: () => {
+        this.gfSwapBusy = null;
+        this._notificationService.success(
+          this._transloco.translate('licenseAdmin.gf.swapRequested'),
+          { autoClose: true }
+        );
+        this.loadUserLicenses();
+      },
+      error: (err) => {
+        this.gfSwapBusy = null;
+        this._showRequestError(
+          err,
+          this._transloco.translate('licenseAdmin.gf.swapError')
+        );
+        this._cdr.markForCheck();
+      },
+    });
   }
 
   // Der ErrorInterceptor reicht den Fehler bereits als String (Server-Message)
@@ -367,13 +448,16 @@ export class LicenseTeamDetailComponent implements OnInit {
           !this.selectedIsReactivation &&
           !this.expressClosed,
         this.needsMinorConsent ? this.guardianEmail : undefined,
-        this.needsMinorConsent ? new Date().toISOString() : undefined
+        this.needsMinorConsent ? new Date().toISOString() : undefined,
+        this.gfSecondLicense && this.gfRole ? this.gfRole : undefined
       )
       .subscribe({
         next: () => {
           this.expressLicense = false;
           this.minorConsent = false;
           this.guardianEmail = '';
+          this.gfCheck = null;
+          this.gfRole = '';
           this.loadUserLicenses();
         },
         error: (err) =>

@@ -1,0 +1,18 @@
+{
+  "title": "Consent to the request",
+  "loading": "Loading…",
+  "invalid": "This link is no longer valid: the request has been decided, has expired or was withdrawn. Please contact your club.",
+  "secondLicense": "New license with {{team}} ({{league}}) as {{role}}. The existing license with {{existing}} ({{existingLeague}}) remains.",
+  "swap": "First and second license between {{team}} and {{existing}} are swapped.",
+  "roles": {
+    "erstlizenz": "first license",
+    "zweitlizenz": "second license",
+    "null": "–"
+  },
+  "hint": "For minors the legal guardians decide. Without consent the request is not processed further.",
+  "approve": "Consent",
+  "reject": "Refuse",
+  "approved": "Thank you, your consent has been saved.",
+  "rejected": "You refused. The request is closed.",
+  "failed": "The decision could not be saved. Please try again."
+}

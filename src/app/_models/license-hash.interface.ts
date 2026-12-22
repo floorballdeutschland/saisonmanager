@@ -7,6 +7,8 @@ export interface LicenseHash {
   current_requests: PlayerWithLicense[];
   other_players: Player[];
   express_license_enabled?: boolean;
+  /** Zweitlizenz- und Tauschantrag im SM eingeschaltet (api#1063). */
+  gf_requests_enabled?: boolean;
   // Die Liga, wegen der die Expresslizenz möglich ist. Im System hängt daran der
   // Empfänger der Benachrichtigung (die SBK ihres Spielbetriebs, per
   // effective_sbk_email notfalls die des Verbunds); die Zusatzkosten sind eine

@@ -220,7 +220,18 @@
     "gfReclassifyOpen": "mark as correction",
     "gfReclassifySubmit": "Mark",
     "gfCupLicense": "First license (FD cup)",
-    "gfCupLicenseTitle": "License of a cup-only team: eligible for this team in the FD cup, without first/second license role."
+    "gfCupLicenseTitle": "License of a cup-only team: eligible for this team in the FD cup, without first/second license role.",
+    "gfRequestInfo": "Second license request: {{status}}, requested as {{role}}.",
+    "gfRequestRole": {
+      "erstlizenz": "first license",
+      "zweitlizenz": "second license",
+      "null": "–"
+    },
+    "gfConsentStatus": {
+      "pending": "pending",
+      "given": "consented",
+      "refused": "refused"
+    }
   },
   "search": {
     "globalSearch": "Global player search",

@@ -495,6 +495,92 @@
                 }}</span>
               </span>
             </div>
+            <!-- Doppellizenz-Kontingent (api#1063), im Verbund geerbt -->
+            <div
+              class="flex flex-col gap-2"
+              data-test="gf-quota"
+              [class.opacity-40]="hasParent"
+            >
+              <span class="text-sm font-bold">{{
+                "stateAssociationAdmin.edit.gfQuotaLabel" | transloco
+              }}</span>
+              <div class="flex flex-wrap items-center gap-3 text-sm">
+                <label class="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min="0"
+                    name="gf_quota_limit"
+                    [ngModel]="gfQuota('gf_quota_limit')"
+                    (ngModelChange)="stateAssociation.gf_quota_limit = $event"
+                    [disabled]="hasParent"
+                    class="w-20 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+                  />
+                  {{ "stateAssociationAdmin.edit.gfQuotaLimit" | transloco }}
+                </label>
+                <label class="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min="0"
+                    name="gf_quota_top_limit"
+                    [ngModel]="gfQuota('gf_quota_top_limit')"
+                    (ngModelChange)="
+                      stateAssociation.gf_quota_top_limit = $event
+                    "
+                    [disabled]="hasParent"
+                    class="w-20 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+                  />
+                  {{ "stateAssociationAdmin.edit.gfQuotaTopLimit" | transloco }}
+                </label>
+              </div>
+              <div class="flex flex-wrap gap-3 text-sm">
+                @for (key of gfQuotaClassOptions; track key) {
+                  <label class="flex items-center gap-1">
+                    <input
+                      type="checkbox"
+                      [checked]="gfQuotaTopClasses.includes(key)"
+                      [disabled]="hasParent"
+                      (change)="toggleGfQuotaClass(key)"
+                    />
+                    {{
+                      "stateAssociationAdmin.edit.gfQuotaClasses." + key
+                        | transloco
+                    }}
+                  </label>
+                }
+              </div>
+              <label class="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  name="gf_quota_u19_not_counted"
+                  [ngModel]="gfQuota('gf_quota_u19_not_counted')"
+                  (ngModelChange)="
+                    stateAssociation.gf_quota_u19_not_counted = $event
+                  "
+                  [disabled]="hasParent"
+                />
+                {{
+                  "stateAssociationAdmin.edit.gfQuotaU19NotCounted" | transloco
+                }}
+              </label>
+              <label class="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  name="gf_quota_u19_second_allowed"
+                  [ngModel]="gfQuota('gf_quota_u19_second_allowed')"
+                  (ngModelChange)="
+                    stateAssociation.gf_quota_u19_second_allowed = $event
+                  "
+                  [disabled]="hasParent"
+                />
+                {{
+                  "stateAssociationAdmin.edit.gfQuotaU19SecondAllowed"
+                    | transloco
+                }}
+              </label>
+              <span class="text-xs text-fb-gray-400">{{
+                "stateAssociationAdmin.edit.gfQuotaHint" | transloco
+              }}</span>
+            </div>
             <!-- Nur wenn Kurse im System fuer diesen Verband freigeschaltet sind;
                  ohne Kurse bewirkt die Einstellung nichts. -->
             @if (stateAssociation.referee_courses_enabled) {

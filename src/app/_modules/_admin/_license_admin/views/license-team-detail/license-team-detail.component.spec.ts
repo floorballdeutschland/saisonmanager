@@ -376,6 +376,90 @@ describe('LicenseTeamDetailComponent', () => {
     });
   });
 
+  // Zweitlizenz-Antrag im SM (api#1063): Vorabprüfung, Pflicht-Rolle, kein
+  // Express.
+  describe('Zweitlizenz-Antrag', () => {
+    function build(enabled = true) {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        imports: [
+          HttpClientTestingModule,
+          RouterTestingModule,
+          UikitCommonModule,
+          FormsModule,
+          getTranslocoTestingModule({ de: {} }),
+        ],
+        declarations: [LicenseTeamDetailComponent],
+      });
+      const fixture = TestBed.createComponent(LicenseTeamDetailComponent);
+      const component = fixture.componentInstance;
+      component.teamId = 1;
+      component.licenseHash = {
+        team: { id: 1, name: 'Musterstadt' },
+        current_requests: [],
+        express_license_enabled: true,
+        gf_requests_enabled: enabled,
+        other_players: [{ id: 8, last_name: 'Neu', first_name: 'Ling' }],
+      } as unknown as LicenseHash;
+      const http = TestBed.inject(HttpTestingController);
+      return { fixture, component, http };
+    }
+
+    it('prüft vorab, verlangt die Rolle und schickt sie mit', () => {
+      const { component, http } = build();
+      component.playerId = 8;
+      component.expressLicense = true;
+      component.onPlayerChange();
+      http
+        .expectOne((r) =>
+          r.url.includes('user/players/8/gf_second_license_check.json')
+        )
+        .flush({
+          second_license: true,
+          existing: { license_id: 'a', team_name: 'Team A', status: 'erteilt' },
+          blocked: [],
+          consents: ['Person', 'SBK'],
+        });
+
+      expect(component.gfSecondLicense).toBeTrue();
+      expect(component.expressLicense).toBeFalse();
+      expect(component.submitDisabled).toBeTrue();
+
+      component.gfRole = 'zweitlizenz';
+      expect(component.submitDisabled).toBeFalse();
+
+      const create = spyOn(
+        component['_clubService'],
+        'userCreateLicenseRequest'
+      ).and.returnValue(NEVER);
+      component.createLicenseRequest();
+      expect(create.calls.mostRecent().args[5]).toBe('zweitlizenz');
+    });
+
+    it('sperrt den Antrag bei Hinderungsgründen', () => {
+      const { component, http } = build();
+      component.playerId = 8;
+      component.onPlayerChange();
+      http
+        .expectOne((r) => r.url.includes('gf_second_license_check'))
+        .flush({
+          second_license: true,
+          blocked: ['Kontingent erschöpft'],
+          consents: [],
+        });
+      component.gfRole = 'erstlizenz';
+      expect(component.submitDisabled).toBeTrue();
+    });
+
+    it('prüft nicht, solange der Schalter aus ist', () => {
+      const { component, http } = build(false);
+      component.playerId = 8;
+      component.onPlayerChange();
+      http.expectNone((r) => r.url.includes('gf_second_license_check'));
+      expect(component.submitDisabled).toBeFalse();
+    });
+  });
+
   // Eine Sperre auf einen Wettbewerb oder eine Liga fasst den Lizenzstatus
   // nicht an (api#605). Die Zeile stand hier deshalb weiter auf „erteilt", und
   // der Verein sah von der Sperre nichts.

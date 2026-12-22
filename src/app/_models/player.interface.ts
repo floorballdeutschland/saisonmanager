@@ -139,6 +139,8 @@ export interface PlayerWithLicense extends Player {
     // (user_team_licenses) liegt sie direkt auf team_license; in der Liga-
     // Lizenzliste zusätzlich verschachtelt unter license.gf_role.
     gf_role?: GfRole | null;
+    /** Offener Zweitlizenz-Antrag zu dieser Lizenz (api#1063). */
+    gf_request_id?: number | null;
 
     last_status: {
       created_at: string;
@@ -355,6 +357,19 @@ export interface GfLicenseFlags {
   gf_may_swap?: boolean;
   /** Tausch durch die SBK nur mit Eingangsdatum des Formulars (api#1062 Teil B). */
   gf_swap_form_required?: boolean;
+  /** Zweitlizenz- und Tauschantrag im SM eingeschaltet (api#1063). */
+  gf_requests_enabled?: boolean;
+  /** Rolle aus dem offenen Zweitlizenz-Antrag (api#1063). */
+  gf_requested_role?: GfRole | null;
+  /** Offener Zweitlizenz-Antrag zu dieser Lizenz (api#1063). */
+  gf_request?: {
+    id: number;
+    kind: 'second_license' | 'swap';
+    status: string;
+    status_label: string;
+    requested_role: GfRole | null;
+    consents: { id: number; label: string; status: string }[];
+  } | null;
   /** Korrektur (api#1061), nur für SBK und Admin. */
   gf_correction?: GfCorrectionStatus | null;
   /** Verlauf der Kombinationen im Wettbewerb, jüngster zuerst (api#1061). */

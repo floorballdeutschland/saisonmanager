@@ -137,7 +137,20 @@
     "expressCutoffWeekday": "until weekday and time before the game day",
     "expressCutoffHours": "until hours before the game starts",
     "expressCutoffHoursUnit": "hours before the team’s first game",
-    "expressCutoffHint": "After that, no express application is possible for the team’s next game; a normal application is still possible and counts from the following game day."
+    "expressCutoffHint": "After that, no express application is possible for the team’s next game; a normal application is still possible and counts from the following game day.",
+    "gfQuotaLabel": "Double license quota per team (§ 6.6 / § 6.7 LZO)",
+    "gfQuotaLimit": "Maximum persons with two large-field league licenses",
+    "gfQuotaTopLimit": "of these in the marked classes at most",
+    "gfQuotaClasses": {
+      "1fbl": "1st FBL",
+      "2fbl": "2nd FBL",
+      "rl": "Regional league",
+      "vl": "Association league",
+      "ll": "State league"
+    },
+    "gfQuotaU19NotCounted": "U19-eligible players are not counted",
+    "gfQuotaU19SecondAllowed": "Second license allowed for U19-eligible players",
+    "gfQuotaHint": "Empty = no check. Applies to teams in leagues of this association; in a federation to all members."
   },
   "notifications": {
     "confirmDelete": "Really delete state association \"{{ name }}\"?",

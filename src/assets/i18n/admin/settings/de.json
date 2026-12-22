@@ -80,5 +80,28 @@
     "check": "Prüfen",
     "noDeviations": "Keine Abweichungen.",
     "override": "Ausnahme"
+  },
+  "gfRequests": {
+    "title": "Erst-/Zweitlizenz",
+    "intro": "Zweitlizenz- und Tauschantrag im Saisonmanager (§ 6 LZO) und Doppellizenz-Kontingent des FD-Spielbetriebs. Die Kontingente der Landesverbände stehen in der Verbandsmaske.",
+    "enabled": "Zweitlizenz- und Tauschantrag im SM",
+    "enabledHint": "Eingeschaltet: Lizenzanträge mit bestehender GF-Ligalizenz werden Zweitlizenz-Anträge mit Zustimmungen; ein Tausch läuft nur noch über den Antrag des Vereins (die SBK tauscht nicht mehr direkt, der Admin weiter).",
+    "quotaHeading": "Kontingent FD-Spielbetrieb (§ 6.6 / § 6.7 LZO)",
+    "limit": "Höchstens Personen mit zwei GF-Ligalizenzen je Team (leer = keine Prüfung)",
+    "topLimit": "Teilgrenze: höchstens Personen mit Lizenzen in den Klassen",
+    "topClasses": "Ligaklassen der Teilgrenze",
+    "classes": {
+      "1fbl": "1. FBL",
+      "2fbl": "2. FBL",
+      "rl": "Regionalliga",
+      "vl": "Verbandsliga",
+      "ll": "Landesliga"
+    },
+    "u19NotCounted": "U19-Spielberechtigte zählen nicht mit",
+    "u19SecondAllowed": "Zweitlizenz für U19-Spielberechtigte erlaubt",
+    "quotaHint": "Jedes Team wird nach den Regeln seines Spielbetriebs geprüft; „Zweitlizenz für U19 erlaubt“ müssen beide Spielbetriebe erlauben.",
+    "save": "Speichern",
+    "saved": "Einstellungen gespeichert.",
+    "saveError": "Fehler beim Speichern."
   }
 }

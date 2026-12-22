@@ -394,5 +394,24 @@
     "save": "Save assignment",
     "saved": "Assignment saved.",
     "saveError": "Assignment could not be saved."
+  },
+  "gf": {
+    "secondLicenseTitle": "Second license request",
+    "existingLicense": "Existing large-field league license: {{team}} ({{league}}), {{status}}.",
+    "roleLabel": "New license is",
+    "rolePlaceholder": "please choose",
+    "roleErst": "first license",
+    "roleZweit": "second license",
+    "consentsNeeded": "Consents required: {{parties}}. Only then does the committee decide.",
+    "notPlayable": "Until approval the person is not eligible to play with this request.",
+    "requestPending": "Second license request open",
+    "requestSwap": "Request swap",
+    "swapRequested": "Swap requested. Consents and decision under “Second license requests”.",
+    "swapError": "The swap request could not be submitted.",
+    "quotaTitle": "Double license quota",
+    "quotaUsed": "{{used}} of {{limit}} used, {{free}} left.",
+    "quotaTop": "Of these with licenses in {{classes}}: {{used}} of {{limit}}.",
+    "quotaNone": "No quota set.",
+    "quotaReserved": "requested"
   }
 }

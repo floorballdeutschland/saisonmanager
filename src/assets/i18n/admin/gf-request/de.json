@@ -1,0 +1,39 @@
+{
+  "title": "Zweitlizenz-Anträge",
+  "intro": "Zweitlizenz- und Tauschanträge im Großfeld der Erwachsenen (§ 6 LZO). Ein Antrag erscheint bei der SBK erst, wenn Person und Vereine zugestimmt haben. Ohne vollständige Zustimmungen verfällt er.",
+  "showAll": "Auch beendete Anträge zeigen",
+  "showOpen": "Nur offene Anträge zeigen",
+  "loading": "Wird geladen…",
+  "sbkHeading": "Anträge im eigenen Spielbetrieb (SBK)",
+  "clubHeading": "Anträge und Zustimmungen des Vereins",
+  "none": "Keine Anträge.",
+  "kinds": {
+    "second_license": "Zweitlizenz-Antrag",
+    "swap": "Tauschantrag"
+  },
+  "roles": {
+    "erstlizenz": "Erstlizenz",
+    "zweitlizenz": "Zweitlizenz",
+    "null": "–"
+  },
+  "female": "Damen",
+  "male": "Herren",
+  "secondLicenseLine": "Neue Lizenz {{team}} ({{league}}) als {{role}}, bestehende Lizenz {{existing}}",
+  "swapLine": "Tausch von Erst- und Zweitlizenz zwischen {{team}} und {{existing}}",
+  "expires": "Verfällt ohne Zustimmungen am {{date}}",
+  "consentStatus": {
+    "pending": "ausstehend",
+    "given": "zugestimmt",
+    "refused": "abgelehnt"
+  },
+  "viaUpload": "per Upload",
+  "approve": "Zustimmen",
+  "refuse": "Ablehnen",
+  "reasonPlaceholder": "Grund (bei Ablehnung)",
+  "uploadConsent": "Unterschriebene Zustimmung hochladen",
+  "withdraw": "Antrag zurückziehen",
+  "close": "Antrag beenden (Admin)",
+  "closeReason": "Grund",
+  "reasonRequired": "Bitte einen Grund angeben.",
+  "error": "Die Aktion ist fehlgeschlagen."
+}

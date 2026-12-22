@@ -80,6 +80,19 @@ export interface StateAssociation {
   express_request_cutoff?: string | null;
   effective_express_request_cutoff?: string | null;
 
+  // Doppellizenz-Kontingent (api#1063, § 6.6 / § 6.7 LZO bzw. Ordnung des
+  // LV), im Verbund geerbt. Leere Grenze = keine Prüfung.
+  gf_quota_limit?: number | null;
+  effective_gf_quota_limit?: number | null;
+  gf_quota_top_limit?: number | null;
+  effective_gf_quota_top_limit?: number | null;
+  gf_quota_top_classes?: string[];
+  effective_gf_quota_top_classes?: string[];
+  gf_quota_u19_not_counted?: boolean | null;
+  effective_gf_quota_u19_not_counted?: boolean | null;
+  gf_quota_u19_second_allowed?: boolean | null;
+  effective_gf_quota_u19_second_allowed?: boolean | null;
+
   // Duerfen Vereine Name, Kuerzel und Logo ihrer Mannschaften auch nach dem
   // ersten Spieltag aendern? Standard an. Vor dem ersten Spieltag duerfen sie
   // unabhaengig davon; gelesen wird der Wert am Spielbetrieb der Liga.

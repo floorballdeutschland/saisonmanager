@@ -1,0 +1,280 @@
+<div class="container mx-auto px-4 lg:px-8">
+  <h1 class="font-bold text-[32px] lg:text-[42px] pt-4 lg:pt-0 my-4 lg:my-8">
+    {{ "gfRequest.title" | transloco }}
+  </h1>
+  <p class="text-sm text-fb-gray-500 mb-4">
+    {{ "gfRequest.intro" | transloco }}
+  </p>
+  <button
+    type="button"
+    class="text-xs underline text-fb-gray-500 hover:text-black mb-4"
+    data-testid="toggle-all"
+    (click)="toggleAll()"
+  >
+    {{ (showAll ? "gfRequest.showOpen" : "gfRequest.showAll") | transloco }}
+  </button>
+</div>
+
+<div class="bg-fb-gray-800 pt-4 lg:pt-8 pb-16">
+  <div class="container mx-auto px-4 lg:px-8">
+    @if (loading) {
+      <div class="bg-white my-[5px] py-[15px] px-[30px] text-gray-400 text-sm">
+        {{ "gfRequest.loading" | transloco }}
+      </div>
+    } @else {
+      @if (sbkRequests) {
+        <h2 class="font-bold text-white text-lg mt-2 mb-2">
+          {{ "gfRequest.sbkHeading" | transloco }}
+        </h2>
+        @for (r of sbkRequests; track r.id) {
+          <div
+            class="bg-white my-[5px] py-[15px] px-[30px] text-sm"
+            [attr.data-request-id]="r.id"
+          >
+            <div class="flex flex-wrap justify-between gap-2">
+              <div>
+                <div class="font-bold">
+                  {{ r.player_name }} –
+                  {{ "gfRequest.kinds." + r.kind | transloco }}
+                  ({{
+                    (r.female ? "gfRequest.female" : "gfRequest.male")
+                      | transloco
+                  }})
+                </div>
+                <div class="text-fb-gray-500">
+                  @if (r.kind === "second_license") {
+                    {{
+                      "gfRequest.secondLicenseLine"
+                        | transloco
+                          : {
+                              team: r.team_name,
+                              league: r.league_name,
+                              role:
+                                ("gfRequest.roles." + r.requested_role
+                                | transloco),
+                              existing: r.existing_team_name,
+                            }
+                    }}
+                  } @else {
+                    {{
+                      "gfRequest.swapLine"
+                        | transloco
+                          : {
+                              team: r.team_name,
+                              existing: r.existing_team_name,
+                            }
+                    }}
+                  }
+                </div>
+                @if (r.expires_at && r.status === "pending_consents") {
+                  <div class="text-xs text-fb-gray-500">
+                    {{
+                      "gfRequest.expires"
+                        | transloco
+                          : { date: (r.expires_at | date: "dd.MM.yyyy") }
+                    }}
+                  </div>
+                }
+                @if (r.decision_reason) {
+                  <div class="text-xs text-fb-gray-500">
+                    {{ r.decision_reason }}
+                  </div>
+                }
+              </div>
+              <div class="font-semibold">{{ r.status_label }}</div>
+            </div>
+            <ul class="mt-2 space-y-1">
+              @for (c of r.consents; track c.id) {
+                <li class="flex flex-wrap items-center gap-2">
+                  <span [class]="consentClass(c)">
+                    {{ c.label }}:
+                    {{ "gfRequest.consentStatus." + c.status | transloco }}
+                    @if (c.via === "upload") {
+                      ({{ "gfRequest.viaUpload" | transloco }})
+                    }
+                  </span>
+                  @if (c.may_decide) {
+                    <input
+                      type="text"
+                      class="border border-fb-gray-600 rounded px-2 py-0.5 text-xs"
+                      [placeholder]="'gfRequest.reasonPlaceholder' | transloco"
+                      [(ngModel)]="reasons['c' + c.id]"
+                      [name]="'reason-' + c.id"
+                    />
+                    <button
+                      type="button"
+                      class="text-xs font-bold px-2 py-0.5 rounded border border-emerald-600 text-emerald-800 disabled:opacity-50"
+                      [disabled]="busy === c.id"
+                      (click)="decideSbk(c, true)"
+                    >
+                      {{ "gfRequest.approve" | transloco }}
+                    </button>
+                    <button
+                      type="button"
+                      class="text-xs font-bold px-2 py-0.5 rounded border border-red-600 text-red-800 disabled:opacity-50"
+                      [disabled]="busy === c.id"
+                      (click)="decideSbk(c, false)"
+                    >
+                      {{ "gfRequest.refuse" | transloco }}
+                    </button>
+                  }
+                </li>
+              }
+            </ul>
+            @if (r.may_close) {
+              <div class="mt-2 flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  class="border border-fb-gray-600 rounded px-2 py-0.5 text-xs"
+                  [placeholder]="'gfRequest.closeReason' | transloco"
+                  [(ngModel)]="reasons['r' + r.id]"
+                  [name]="'close-' + r.id"
+                />
+                <button
+                  type="button"
+                  class="text-xs underline text-red-800 disabled:opacity-50"
+                  [disabled]="busy === r.id"
+                  (click)="close(r)"
+                >
+                  {{ "gfRequest.close" | transloco }}
+                </button>
+              </div>
+            }
+          </div>
+        } @empty {
+          <div
+            class="bg-white my-[5px] py-[15px] px-[30px] text-sm text-fb-gray-500"
+          >
+            {{ "gfRequest.none" | transloco }}
+          </div>
+        }
+      }
+      <h2 class="font-bold text-white text-lg mt-6 mb-2">
+        {{ "gfRequest.clubHeading" | transloco }}
+      </h2>
+      @for (r of clubRequests; track r.id) {
+        <div
+          class="bg-white my-[5px] py-[15px] px-[30px] text-sm"
+          [attr.data-request-id]="r.id"
+        >
+          <div class="flex flex-wrap justify-between gap-2">
+            <div>
+              <div class="font-bold">
+                {{ r.player_name }} –
+                {{ "gfRequest.kinds." + r.kind | transloco }}
+                ({{
+                  (r.female ? "gfRequest.female" : "gfRequest.male")
+                    | transloco
+                }})
+              </div>
+              <div class="text-fb-gray-500">
+                @if (r.kind === "second_license") {
+                  {{
+                    "gfRequest.secondLicenseLine"
+                      | transloco
+                        : {
+                            team: r.team_name,
+                            league: r.league_name,
+                            role:
+                              ("gfRequest.roles." + r.requested_role
+                              | transloco),
+                            existing: r.existing_team_name,
+                          }
+                  }}
+                } @else {
+                  {{
+                    "gfRequest.swapLine"
+                      | transloco
+                        : {
+                            team: r.team_name,
+                            existing: r.existing_team_name,
+                          }
+                  }}
+                }
+              </div>
+              @if (r.expires_at && r.status === "pending_consents") {
+                <div class="text-xs text-fb-gray-500">
+                  {{
+                    "gfRequest.expires"
+                      | transloco: { date: (r.expires_at | date: "dd.MM.yyyy") }
+                  }}
+                </div>
+              }
+              @if (r.decision_reason) {
+                <div class="text-xs text-fb-gray-500">
+                  {{ r.decision_reason }}
+                </div>
+              }
+            </div>
+            <div class="font-semibold">{{ r.status_label }}</div>
+          </div>
+          <ul class="mt-2 space-y-1">
+            @for (c of r.consents; track c.id) {
+              <li class="flex flex-wrap items-center gap-2">
+                <span [class]="consentClass(c)">
+                  {{ c.label }}:
+                  {{ "gfRequest.consentStatus." + c.status | transloco }}
+                  @if (c.via === "upload") {
+                    ({{ "gfRequest.viaUpload" | transloco }})
+                  }
+                </span>
+                @if (c.may_decide) {
+                  <input
+                    type="text"
+                    class="border border-fb-gray-600 rounded px-2 py-0.5 text-xs"
+                    [placeholder]="'gfRequest.reasonPlaceholder' | transloco"
+                    [(ngModel)]="reasons['c' + c.id]"
+                    [name]="'reason-' + c.id"
+                  />
+                  <button
+                    type="button"
+                    class="text-xs font-bold px-2 py-0.5 rounded border border-emerald-600 text-emerald-800 disabled:opacity-50"
+                    [disabled]="busy === c.id"
+                    (click)="decideClub(c, true)"
+                  >
+                    {{ "gfRequest.approve" | transloco }}
+                  </button>
+                  <button
+                    type="button"
+                    class="text-xs font-bold px-2 py-0.5 rounded border border-red-600 text-red-800 disabled:opacity-50"
+                    [disabled]="busy === c.id"
+                    (click)="decideClub(c, false)"
+                  >
+                    {{ "gfRequest.refuse" | transloco }}
+                  </button>
+                }
+                @if (c.may_upload) {
+                  <label class="text-xs underline cursor-pointer">
+                    {{ "gfRequest.uploadConsent" | transloco }}
+                    <input
+                      type="file"
+                      class="hidden"
+                      accept="application/pdf,image/*"
+                      (change)="upload(c, $event)"
+                    />
+                  </label>
+                }
+              </li>
+            }
+          </ul>
+          @if (r.may_withdraw) {
+            <button
+              type="button"
+              class="mt-2 text-xs underline text-fb-gray-500 hover:text-black disabled:opacity-50"
+              [disabled]="busy === r.id"
+              (click)="withdraw(r)"
+            >
+              {{ "gfRequest.withdraw" | transloco }}
+            </button>
+          }
+        </div>
+      } @empty {
+        <div
+          class="bg-white my-[5px] py-[15px] px-[30px] text-sm text-fb-gray-500"
+        >
+          {{ "gfRequest.none" | transloco }}
+        </div>
+      }
+    }
+  </div>
+</div>

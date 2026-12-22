@@ -394,5 +394,24 @@
     "save": "Zuordnung speichern",
     "saved": "Zuordnung gespeichert.",
     "saveError": "Zuordnung konnte nicht gespeichert werden."
+  },
+  "gf": {
+    "secondLicenseTitle": "Zweitlizenz-Antrag",
+    "existingLicense": "Bestehende Großfeld-Ligalizenz: {{team}} ({{league}}), {{status}}.",
+    "roleLabel": "Neue Lizenz ist",
+    "rolePlaceholder": "bitte wählen",
+    "roleErst": "Erstlizenz",
+    "roleZweit": "Zweitlizenz",
+    "consentsNeeded": "Zustimmungen nötig: {{parties}}. Erst danach entscheidet die SBK.",
+    "notPlayable": "Bis zur Erteilung ist die Person mit diesem Antrag nicht spielberechtigt.",
+    "requestPending": "Zweitlizenz-Antrag offen",
+    "requestSwap": "Tausch beantragen",
+    "swapRequested": "Tauschantrag gestellt. Zustimmungen und Entscheidung unter „Zweitlizenz-Anträge“.",
+    "swapError": "Der Tauschantrag konnte nicht gestellt werden.",
+    "quotaTitle": "Doppellizenz-Kontingent",
+    "quotaUsed": "{{used}} von {{limit}} belegt, noch {{free}} möglich.",
+    "quotaTop": "Davon mit Lizenzen in {{classes}}: {{used}} von {{limit}}.",
+    "quotaNone": "Kein Kontingent festgelegt.",
+    "quotaReserved": "beantragt"
   }
 }
