@@ -18,6 +18,11 @@ import {
   RefereeTag,
 } from '@floorball/types';
 
+interface LeagueOption {
+  id: number;
+  label: string;
+}
+
 interface TimeSeriesBar {
   period: string;
   total: number;
@@ -36,6 +41,8 @@ export class FeedbackCommentsIndexComponent implements OnInit, OnDestroy {
   comments: FeedbackComment[] = [];
   themes: FeedbackTheme[] = [];
   tags: RefereeTag[] = [];
+  /** Ligen mit mindestens einer Abgabe, für den Liga-Filter. */
+  leagues: LeagueOption[] = [];
   /** Mannschaften mit mindestens einer Abgabe, für den Team-Filter. */
   teamNames: string[] = [];
 
@@ -43,6 +50,7 @@ export class FeedbackCommentsIndexComponent implements OnInit, OnDestroy {
   filter: FeedbackCommentsFilter = {
     tag_id: null,
     theme_id: null,
+    league_id: null,
     team_name: null,
     license_numbers: null,
     max_rating: null,
@@ -149,8 +157,11 @@ export class FeedbackCommentsIndexComponent implements OnInit, OnDestroy {
         next: (comments) => {
           this.comments = comments ?? [];
           // Nur aus dem ungefilterten Feed: Sonst schrumpfte die Auswahl auf
-          // das gerade gefilterte Team und ein Wechsel ginge nicht mehr.
-          if (unfiltered) this.teamNames = this._teamNamesOf(this.comments);
+          // das gerade Gefilterte und ein Wechsel ginge nicht mehr.
+          if (unfiltered) {
+            this.leagues = this._leaguesOf(this.comments);
+            this.teamNames = this._teamNamesOf(this.comments);
+          }
           this.currentPage = 1;
           this.editingCommentId = null;
           this.loading = false;
@@ -163,6 +174,29 @@ export class FeedbackCommentsIndexComponent implements OnInit, OnDestroy {
           this._cdr.markForCheck();
         },
       });
+  }
+
+  /** Gleichnamige Ligen (etwa je Saison eine) bekommen die Saison dazu. */
+  private _leaguesOf(comments: FeedbackComment[]): LeagueOption[] {
+    const byId = new Map<number, FeedbackComment>();
+    for (const comment of comments) {
+      if (comment.league_id && comment.league) {
+        byId.set(comment.league_id, comment);
+      }
+    }
+    const entries = [...byId.entries()];
+    return entries
+      .map(([id, { league, season_name }]) => {
+        const ambiguous = entries.some(
+          ([otherId, other]) => otherId !== id && other.league === league
+        );
+        return {
+          id,
+          label:
+            ambiguous && season_name ? `${league} (${season_name})` : league!,
+        };
+      })
+      .sort((a, b) => a.label.localeCompare(b.label, 'de'));
   }
 
   private _teamNamesOf(comments: FeedbackComment[]): string[] {
@@ -180,6 +214,7 @@ export class FeedbackCommentsIndexComponent implements OnInit, OnDestroy {
     this.filter = {
       tag_id: null,
       theme_id: null,
+      league_id: null,
       team_name: null,
       license_numbers: null,
       max_rating: null,

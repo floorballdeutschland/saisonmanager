@@ -22,7 +22,7 @@
       <select
         [(ngModel)]="filter.tag_id"
         name="tag_id"
-        class="border border-fb-gray-600 rounded-[5px] px-3 py-2 text-sm focus:outline-none focus:border-black"
+        class="border border-fb-gray-600 rounded-[5px] pl-3 pr-10 py-2 text-sm focus:outline-none focus:border-black"
       >
         <option [ngValue]="null">
           {{ "feedbackComments.filter.all" | transloco }}
@@ -40,13 +40,34 @@
       <select
         [(ngModel)]="filter.theme_id"
         name="theme_id"
-        class="border border-fb-gray-600 rounded-[5px] px-3 py-2 text-sm focus:outline-none focus:border-black"
+        class="border border-fb-gray-600 rounded-[5px] pl-3 pr-10 py-2 text-sm focus:outline-none focus:border-black"
       >
         <option [ngValue]="null">
           {{ "feedbackComments.filter.all" | transloco }}
         </option>
         @for (theme of themes; track theme) {
           <option [ngValue]="theme.id">{{ theme.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="flex flex-col gap-1 max-w-full">
+      <label
+        for="feedback-filter-league"
+        class="text-xs font-bold uppercase text-fb-gray-500"
+        >{{ "feedbackComments.filter.league" | transloco }}</label
+      >
+      <select
+        id="feedback-filter-league"
+        [(ngModel)]="filter.league_id"
+        name="league_id"
+        class="max-w-full border border-fb-gray-600 rounded-[5px] pl-3 pr-10 py-2 text-sm focus:outline-none focus:border-black"
+      >
+        <option [ngValue]="null">
+          {{ "feedbackComments.filter.all" | transloco }}
+        </option>
+        @for (league of leagues; track league.id) {
+          <option [ngValue]="league.id">{{ league.label }}</option>
         }
       </select>
     </div>
@@ -61,7 +82,7 @@
         id="feedback-filter-team"
         [(ngModel)]="filter.team_name"
         name="team_name"
-        class="max-w-full border border-fb-gray-600 rounded-[5px] px-3 py-2 text-sm focus:outline-none focus:border-black"
+        class="max-w-full border border-fb-gray-600 rounded-[5px] pl-3 pr-10 py-2 text-sm focus:outline-none focus:border-black"
       >
         <option [ngValue]="null">
           {{ "feedbackComments.filter.all" | transloco }}
@@ -99,7 +120,7 @@
       <input
         type="number"
         min="1"
-        max="6"
+        max="10"
         [(ngModel)]="filter.max_rating"
         name="max_rating"
         [placeholder]="

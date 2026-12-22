@@ -31,6 +31,8 @@ export interface FeedbackComment {
   game_number?: string | null;
   date?: string | null;
   league?: string | null;
+  league_id?: number | null;
+  season_name?: string | null;
   team_name?: string | null;
   referee_names?: string | null;
   referee1_id?: number | null;

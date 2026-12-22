@@ -10,6 +10,7 @@
   "filter": {
     "group": "Top group",
     "theme": "Theme",
+    "league": "League",
     "team": "Team",
     "licenseNumbers": "Referee number",
     "licenseNumbersPlaceholder": "e.g. 123, 456",

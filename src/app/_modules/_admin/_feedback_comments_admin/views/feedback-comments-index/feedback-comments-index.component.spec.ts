@@ -60,6 +60,42 @@ describe('FeedbackCommentsIndexComponent (Filter)', () => {
     expect(options.length).toBe(3);
   });
 
+  it('ergänzt die Saison nur bei gleichnamigen Ligen', () => {
+    const inLeague = (
+      id: number,
+      league_id: number,
+      league: string,
+      season_name: string
+    ): FeedbackComment => ({
+      ...comment(id, 'Team A'),
+      league_id,
+      league,
+      season_name,
+    });
+    service.getComments.and.returnValue(
+      of([
+        inLeague(1, 20, 'Pokal', '2026/2027'),
+        inLeague(2, 10, 'Bundesliga', '2026/2027'),
+        inLeague(3, 11, 'Bundesliga', '2025/2026'),
+        inLeague(4, 20, 'Pokal', '2026/2027'),
+      ])
+    );
+
+    component.resetFilter();
+
+    expect(component.leagues).toEqual([
+      { id: 11, label: 'Bundesliga (2025/2026)' },
+      { id: 10, label: 'Bundesliga (2026/2027)' },
+      { id: 20, label: 'Pokal' },
+    ]);
+
+    component.filter.league_id = 10;
+    component.apply();
+
+    expect(service.getComments.calls.mostRecent().args[0]?.league_id).toBe(10);
+    expect(component.leagues.length).toBe(3);
+  });
+
   it('schickt Team und Schiedsrichternummern mit und behält die Teamauswahl', () => {
     service.getComments.and.returnValue(of([comment(2, 'Team A')]));
     component.filter.team_name = 'Team A';

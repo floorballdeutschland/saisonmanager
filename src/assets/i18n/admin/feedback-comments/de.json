@@ -10,6 +10,7 @@
   "filter": {
     "group": "Top-Gruppe",
     "theme": "Thema",
+    "league": "Liga",
     "team": "Team",
     "licenseNumbers": "Schiedsrichternummer",
     "licenseNumbersPlaceholder": "z.B. 123, 456",
