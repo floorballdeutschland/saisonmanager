@@ -111,6 +111,18 @@
         "
         class="w-48 border border-fb-gray-600 rounded-[5px] px-3 py-2 text-sm focus:outline-none focus:border-black"
       />
+      @if (invalidLicenseNumbers) {
+        <span
+          id="feedback-filter-license-numbers-hint"
+          role="alert"
+          class="w-48 text-xs text-red-600 break-words"
+        >
+          {{
+            "feedbackComments.filter.licenseNumbersInvalid"
+              | transloco: { value: invalidLicenseNumbers }
+          }}
+        </span>
+      }
     </div>
 
     <div class="flex flex-col gap-1">
@@ -212,7 +224,13 @@
         </div>
       }
 
-      @if (!statsLoading && statThemes.length === 0) {
+      @if (!statsLoading && statsError) {
+        <div class="text-red-600 text-sm py-4 text-center">
+          {{ "feedbackComments.stats.loadError" | transloco }}
+        </div>
+      }
+
+      @if (!statsLoading && !statsError && statThemes.length === 0) {
         <div class="text-fb-gray-500 text-sm py-4 text-center">
           {{ "feedbackComments.stats.empty" | transloco }}
         </div>
