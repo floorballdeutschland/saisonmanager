@@ -25,10 +25,14 @@ export interface LicenseHash {
     label: string;
     closed: boolean;
   } | null;
+  // Nächstes Spiel der Mannschaft, das noch nicht begonnen hat. `cutoff` nur,
+  // wo ein Antragsschluss gilt; `express_text` z. B. „bis Spielbeginn“.
   license_request_cutoff?: {
     game_date: string;
-    cutoff: string;
-    express_cutoff: string;
+    game_start?: string | null;
+    cutoff: string | null;
+    express_cutoff: string | null;
+    express_text?: string;
     after_cutoff: boolean;
     after_express_cutoff: boolean;
   } | null;

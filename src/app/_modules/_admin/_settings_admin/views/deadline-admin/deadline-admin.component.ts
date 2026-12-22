@@ -17,6 +17,11 @@ import {
 // Fristen aus SPO/LZO (api#1062). Termine werden als Tag und Monat gepflegt
 // ("MM-DD", jedes Jahr gleich), Dauern als ganze Zahl in fester Einheit. Ein
 // leeres Feld oder der Vorgabewert setzt auf die Vorgabe zurück.
+import {
+  displayWeekdayTime,
+  toWeekdayTime,
+} from 'src/app/_helpers/_utils/weekday-time';
+
 @Component({
   templateUrl: './deadline-admin.component.html',
   encapsulation: ViewEncapsulation.None,
@@ -76,27 +81,13 @@ export class DeadlineAdminComponent implements OnInit, OnDestroy {
     return String(value);
   }
 
-  // "3-23:59" → "Mi 23:59"
   displayWeekdayTime(value: string | number): string {
-    const [weekday, time] = String(value).split('-');
-    const name = DeadlineAdminComponent.WEEKDAYS[Number(weekday) - 1];
-    return name && time ? `${name} ${time}` : String(value);
+    return displayWeekdayTime(value);
   }
 
-  // "Mi 23:59" / "mi 23.59" / "3-23:59" → "3-23:59", sonst unverändert (die API prüft).
   toWeekdayTime(input: string): string {
-    const raw = input.trim();
-    if (/^[1-7]-\d{2}:\d{2}$/.test(raw)) return raw;
-    const match = raw.match(/^([A-Za-zÄÖÜäöü]{2})\.?\s+(\d{1,2})[:.](\d{2})$/);
-    if (!match) return raw;
-    const index = DeadlineAdminComponent.WEEKDAYS.findIndex(
-      (w) => w.toLowerCase() === match[1].toLowerCase()
-    );
-    if (index < 0) return raw;
-    return `${index + 1}-${match[2].padStart(2, '0')}:${match[3]}`;
+    return toWeekdayTime(input);
   }
-
-  static readonly WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
   // "05-01" → "01.05."
   displayDate(value: string | number): string {

@@ -58,6 +58,8 @@ export interface LicenseSeasonGroup {
   licenses: PlayerLicense[];
 }
 
+import { todayInBerlin } from 'src/app/_helpers/_utils/weekday-time';
+
 @Component({
   templateUrl: './player-edit.component.html',
   encapsulation: ViewEncapsulation.None,
@@ -1345,7 +1347,9 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
 
   // Eingangsdatum des Tauschformulars (api#1062 Teil B): Die Tauschfrist wird
   // daran gemessen, nicht am Tag der Buchung. Pflicht für die SBK beim Tausch.
-  public gfSwapFormDate = '';
+  // Vorbelegt mit heute (deutsche Zeit); nur ändern, wenn das Formular früher
+  // eingegangen ist.
+  public gfSwapFormDate = todayInBerlin();
 
   public gfSwapFormNeeded(license: PlayerLicense): boolean {
     return !!license.gf?.gf_pair_id && !!license.gf?.gf_swap_form_required;

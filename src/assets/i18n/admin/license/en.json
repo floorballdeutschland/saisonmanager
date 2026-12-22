@@ -46,7 +46,7 @@
     "rejectFreeOfCharge": "Reject free of charge",
     "rejectFreeOfChargeHint": "For requests the club made in good faith that are not possible under the licensing rules. The license is excluded from the fee calculation and any express surcharge is dropped. A reason is required.",
     "gfRoleSwapHint": "Different role than in the existing combination: this counts as a swap.",
-    "gfSwapFormDate": "Swap form received on (required for the SBK; the swap deadline applies to this date):"
+    "gfSwapFormDate": "Swap form received on (prefilled with today; the swap deadline applies to this date):"
   },
   "globalList": {
     "title": "License management",
@@ -303,8 +303,8 @@
     "licensePeriodClosed": "Licensing for this league has ended (deadline {{date}}). Only the FD administration can still apply.",
     "requestCutoffOpen": "Application deadline for the game day on {{game}}: {{cutoff}}.",
     "requestCutoffPassed": "The application deadline for the game day on {{game}} has passed ({{cutoff}}). An application made now no longer counts for that game day.",
-    "expressCutoffOpen": "With an express application until {{cutoff}}.",
-    "expressCutoffPassed": "An express application is no longer possible for that game day either (deadline {{cutoff}})."
+    "expressCutoffOpen": "Express application for the game day on {{game}} until {{cutoff}} ({{rule}}).",
+    "expressCutoffPassed": "An express application is no longer possible for the game day on {{game}} (deadline {{cutoff}}, {{rule}}). A normal application is still possible and counts from the following game day."
   },
   "userLeagueDetail": {
     "title": "License lists",

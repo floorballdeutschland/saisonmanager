@@ -514,7 +514,7 @@ describe('PlayerEditComponent', () => {
     });
 
     // api#1062 Teil B: Tausch durch die SBK nur mit Eingangsdatum des Formulars.
-    it('verlangt für die SBK das Eingangsdatum und schickt es mit', () => {
+    it('belegt das Eingangsdatum mit heute vor, verlangt es und schickt es mit', () => {
       const own = {
         ...gfLicense('eigen', true, 'zweitlizenz'),
         gf: {
@@ -533,6 +533,8 @@ describe('PlayerEditComponent', () => {
       );
       spyOn(component, 'getPlayer');
 
+      expect(component.gfSwapFormDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      component.gfSwapFormDate = '';
       expect(component.gfSwapBlocked(own)).toBe(true);
       component.gfSwapFormDate = '2027-02-20';
       expect(component.gfSwapBlocked(own)).toBe(false);

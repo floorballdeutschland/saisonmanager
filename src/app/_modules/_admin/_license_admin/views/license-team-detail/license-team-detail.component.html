@@ -627,11 +627,17 @@
                     !selectedIsReactivation
                   ) {
                     <div class="mt-3 mb-2">
-                      <label class="flex items-start gap-2 cursor-pointer">
+                      <label
+                        class="flex items-start gap-2"
+                        [class.cursor-pointer]="!expressClosed"
+                        [class.opacity-50]="expressClosed"
+                      >
                         <input
                           type="checkbox"
                           name="express_license"
+                          data-testid="express-license"
                           [(ngModel)]="expressLicense"
+                          [disabled]="expressClosed"
                           class="mt-0.5 h-4 w-4 rounded border-gray-300 accent-black"
                         />
                         <span class="flex flex-col gap-0.5">
@@ -682,24 +688,38 @@
                     <p
                       data-testid="license-request-cutoff"
                       class="mt-3 mb-2 text-xs rounded p-3 border"
-                      [class.text-amber-900]="rc.after_cutoff"
-                      [class.bg-amber-50]="rc.after_cutoff"
-                      [class.border-amber-300]="rc.after_cutoff"
-                      [class.text-fb-gray-500]="!rc.after_cutoff"
-                      [class.border-fb-gray-600]="!rc.after_cutoff"
+                      [class.text-amber-900]="
+                        rc.after_cutoff || rc.after_express_cutoff
+                      "
+                      [class.bg-amber-50]="
+                        rc.after_cutoff || rc.after_express_cutoff
+                      "
+                      [class.border-amber-300]="
+                        rc.after_cutoff || rc.after_express_cutoff
+                      "
+                      [class.text-fb-gray-500]="
+                        !rc.after_cutoff && !rc.after_express_cutoff
+                      "
+                      [class.border-fb-gray-600]="
+                        !rc.after_cutoff && !rc.after_express_cutoff
+                      "
                     >
-                      {{
-                        (rc.after_cutoff
-                          ? "licenseAdmin.teamDetail.requestCutoffPassed"
-                          : "licenseAdmin.teamDetail.requestCutoffOpen"
-                        )
-                          | transloco
-                            : {
-                                game: (rc.game_date | date: "dd.MM.yyyy"),
-                                cutoff: (rc.cutoff | date: "dd.MM. HH:mm"),
-                              }
-                      }}
-                      @if (licenseHash.express_license_enabled) {
+                      @if (rc.cutoff) {
+                        {{
+                          (rc.after_cutoff
+                            ? "licenseAdmin.teamDetail.requestCutoffPassed"
+                            : "licenseAdmin.teamDetail.requestCutoffOpen"
+                          )
+                            | transloco
+                              : {
+                                  game: (rc.game_date | date: "dd.MM.yyyy"),
+                                  cutoff: (rc.cutoff | date: "dd.MM. HH:mm"),
+                                }
+                        }}
+                      }
+                      @if (
+                        licenseHash.express_license_enabled && rc.express_cutoff
+                      ) {
                         {{
                           (rc.after_express_cutoff
                             ? "licenseAdmin.teamDetail.expressCutoffPassed"
@@ -707,8 +727,10 @@
                           )
                             | transloco
                               : {
+                                  game: (rc.game_date | date: "dd.MM.yyyy"),
                                   cutoff:
                                     (rc.express_cutoff | date: "dd.MM. HH:mm"),
+                                  rule: rc.express_text ?? "",
                                 }
                         }}
                       }

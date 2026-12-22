@@ -378,27 +378,22 @@
                 }}</span>
               </span>
             </label>
-            <!-- Fristen dieses Verbands (api#1062 Teil B). -->
-            <label
-              class="flex items-start gap-3"
-              [class.cursor-not-allowed]="hasParent"
-              [class.cursor-pointer]="!hasParent"
-            >
+            <!-- Fristen dieses Verbands (api#1062 Teil B, LZO § 4.8). -->
+            <div class="flex items-start gap-3" [class.opacity-40]="hasParent">
               <input
-                type="checkbox"
+                type="text"
                 data-test="license-request-cutoff"
-                [ngModel]="setting('license_request_cutoff_enabled')"
-                (ngModelChange)="
-                  setSetting('license_request_cutoff_enabled', $event)
-                "
-                name="license_request_cutoff_enabled"
+                name="license_request_cutoff"
+                [(ngModel)]="requestCutoffDisplay"
+                [ngModelOptions]="{ updateOn: 'blur' }"
                 [disabled]="hasParent"
-                class="mt-0.5 h-4 w-4 rounded border-fb-gray-600 accent-black"
+                [placeholder]="
+                  'stateAssociationAdmin.edit.weekdayTimePlaceholder'
+                    | transloco
+                "
+                class="w-24 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
               />
-              <span
-                class="flex flex-col gap-0.5"
-                [class.opacity-40]="hasParent"
-              >
+              <span class="flex flex-col gap-0.5">
                 <span class="text-sm font-bold">{{
                   "stateAssociationAdmin.edit.licenseRequestCutoffLabel"
                     | transloco
@@ -408,7 +403,76 @@
                     | transloco
                 }}</span>
               </span>
-            </label>
+            </div>
+            @if (setting("express_license_enabled")) {
+              <div
+                class="flex flex-col gap-1"
+                [class.opacity-40]="hasParent"
+                data-test="express-request-cutoff"
+              >
+                <span class="text-sm font-bold">{{
+                  "stateAssociationAdmin.edit.expressCutoffLabel" | transloco
+                }}</span>
+                <div class="flex flex-wrap items-center gap-2 text-sm">
+                  <select
+                    name="express_cutoff_mode"
+                    [(ngModel)]="expressCutoffMode"
+                    [disabled]="hasParent"
+                    class="border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+                  >
+                    <option value="game_start">
+                      {{
+                        "stateAssociationAdmin.edit.expressCutoffGameStart"
+                          | transloco
+                      }}
+                    </option>
+                    <option value="weekday">
+                      {{
+                        "stateAssociationAdmin.edit.expressCutoffWeekday"
+                          | transloco
+                      }}
+                    </option>
+                    <option value="hours">
+                      {{
+                        "stateAssociationAdmin.edit.expressCutoffHours"
+                          | transloco
+                      }}
+                    </option>
+                  </select>
+                  @if (expressCutoffMode === "weekday") {
+                    <input
+                      type="text"
+                      name="express_cutoff_weekday"
+                      [(ngModel)]="expressCutoffWeekday"
+                      [ngModelOptions]="{ updateOn: 'blur' }"
+                      [disabled]="hasParent"
+                      [placeholder]="
+                        'stateAssociationAdmin.edit.weekdayTimePlaceholder'
+                          | transloco
+                      "
+                      class="w-24 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+                    />
+                  }
+                  @if (expressCutoffMode === "hours") {
+                    <input
+                      type="number"
+                      min="0"
+                      name="express_cutoff_hours"
+                      [(ngModel)]="expressCutoffHours"
+                      [disabled]="hasParent"
+                      class="w-20 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+                    />
+                    <span>{{
+                      "stateAssociationAdmin.edit.expressCutoffHoursUnit"
+                        | transloco
+                    }}</span>
+                  }
+                </div>
+                <span class="text-xs text-fb-gray-400">{{
+                  "stateAssociationAdmin.edit.expressCutoffHint" | transloco
+                }}</span>
+              </div>
+            }
             <div class="flex items-start gap-3" [class.opacity-40]="hasParent">
               <input
                 type="text"

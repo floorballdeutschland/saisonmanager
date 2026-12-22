@@ -352,12 +352,20 @@ export class LicenseTeamDetailComponent implements OnInit {
     this._cdr.markForCheck();
   }
 
+  // Express-Schluss vor dem nächsten Spiel vorbei (api#1062 Teil B): Der
+  // Haken ist gesperrt, ein normaler Antrag geht weiter.
+  get expressClosed(): boolean {
+    return !!this.licenseHash?.license_request_cutoff?.after_express_cutoff;
+  }
+
   public createLicenseRequest() {
     this._clubService
       .userCreateLicenseRequest(
         this.playerId,
         this.teamId,
-        this.expressLicense && !this.selectedIsReactivation,
+        this.expressLicense &&
+          !this.selectedIsReactivation &&
+          !this.expressClosed,
         this.needsMinorConsent ? this.guardianEmail : undefined,
         this.needsMinorConsent ? new Date().toISOString() : undefined
       )

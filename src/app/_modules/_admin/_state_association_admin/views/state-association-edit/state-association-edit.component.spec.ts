@@ -217,6 +217,41 @@ describe('StateAssociationEditComponent', () => {
     expect(payload.sbk_email).toBeNull();
   });
 
+  // api#1062 Teil B: Antragsschluss und Express-Schluss je Landesverband.
+  it('sendet Antragsschluss und Express-Schluss im API-Format', () => {
+    service.adminGet.and.returnValue(
+      of({ ...KIND_LV, parent_id: null, parent_name: null } as StateAssociation)
+    );
+    const component = createComponent();
+
+    expect(component.expressCutoffMode).toBe('game_start');
+    component.requestCutoffDisplay = 'mi 23.59';
+    component.expressCutoffMode = 'hours';
+    expect(component.expressCutoffHours).toBe(24);
+    component.expressCutoffHours = 6;
+    component.submit();
+    let payload = service.adminUpdate.calls.mostRecent()
+      .args[1] as StateAssociation;
+    expect(payload.license_request_cutoff).toBe('3-23:59');
+    expect(payload.express_request_cutoff).toBe('6h');
+
+    component.expressCutoffMode = 'weekday';
+    component.expressCutoffWeekday = 'Fr 12:00';
+    expect(component.expressCutoffWeekday).toBe('Fr 12:00');
+    component.requestCutoffDisplay = '';
+    component.submit();
+    payload = service.adminUpdate.calls.mostRecent()
+      .args[1] as StateAssociation;
+    expect(payload.license_request_cutoff).toBeNull();
+    expect(payload.express_request_cutoff).toBe('5-12:00');
+
+    component.expressCutoffMode = 'game_start';
+    component.submit();
+    payload = service.adminUpdate.calls.mostRecent()
+      .args[1] as StateAssociation;
+    expect(payload.express_request_cutoff).toBeNull();
+  });
+
   it('uebernimmt beim Loesen des Verbunds die bis dahin geltenden Werte', () => {
     const component = createComponent();
 

@@ -46,7 +46,7 @@
     "rejectFreeOfCharge": "Kostenfrei ablehnen",
     "rejectFreeOfChargeHint": "Für Anträge, die der Verein in gutem Glauben gestellt hat und die lizenzrechtlich nicht möglich sind. Die Lizenz fällt aus der Gebührenrechnung, ein Expresszuschlag entfällt. Begründung ist Pflicht.",
     "gfRoleSwapHint": "Andere Rolle als in der bestehenden Kombination: Das zählt als Tausch.",
-    "gfSwapFormDate": "Eingangsdatum Tauschformular (Pflicht für die SBK, die Tauschfrist gilt für dieses Datum):"
+    "gfSwapFormDate": "Eingangsdatum Tauschformular (vorbelegt mit heute; die Tauschfrist gilt für dieses Datum):"
   },
   "globalList": {
     "title": "Lizenzverwaltung",
@@ -303,8 +303,8 @@
     "licensePeriodClosed": "Die Lizenzierung für diese Liga ist beendet (Frist {{date}}). Anträge stellt nur noch die FD-Administration.",
     "requestCutoffOpen": "Antragsschluss für den Spieltag am {{game}}: {{cutoff}} Uhr.",
     "requestCutoffPassed": "Der Antragsschluss für den Spieltag am {{game}} ist vorbei ({{cutoff}} Uhr). Ein jetzt gestellter Antrag gilt für diesen Spieltag nicht mehr.",
-    "expressCutoffOpen": "Mit Expressantrag bis {{cutoff}} Uhr.",
-    "expressCutoffPassed": "Auch der Expressantrag ist für diesen Spieltag nicht mehr möglich (Schluss {{cutoff}} Uhr)."
+    "expressCutoffOpen": "Expressantrag für den Spieltag am {{game}} bis {{cutoff}} Uhr ({{rule}}).",
+    "expressCutoffPassed": "Ein Expressantrag ist für den Spieltag am {{game}} nicht mehr möglich (Schluss {{cutoff}} Uhr, {{rule}}). Ein normaler Antrag geht weiter und gilt ab dem folgenden Spieltag."
   },
   "userLeagueDetail": {
     "title": "Lizenzlisten",

@@ -127,10 +127,17 @@
       "spielbetrieb": "Game operation"
     },
     "licenseRequestCutoffLabel": "Application deadline before the game day",
-    "licenseRequestCutoffHint": "License applications after the deadline (default Wednesday 23:59, express until Friday 12:00) no longer count for the next game day. The player list shows a note, later express applications are rejected. Weekday and time are maintained by the FD administration under deadlines.",
+    "licenseRequestCutoffHint": "Weekday and time, e.g. “Mi 23:59”. A license application after that only counts from the following game day; the player list and the game secretariat show a note. Empty = no deadline.",
     "licenseDeadlineLabel": "End of licensing",
     "licenseDeadlineHint": "License applications for leagues of this association are possible until this day (application date), afterwards only by the FD administration. Empty = no deadline.",
-    "licenseDeadlinePlaceholder": "DD.MM."
+    "licenseDeadlinePlaceholder": "DD.MM.",
+    "weekdayTimePlaceholder": "Mi 23:59",
+    "expressCutoffLabel": "Express application possible",
+    "expressCutoffGameStart": "until the game starts",
+    "expressCutoffWeekday": "until weekday and time before the game day",
+    "expressCutoffHours": "until hours before the game starts",
+    "expressCutoffHoursUnit": "hours before the team’s first game",
+    "expressCutoffHint": "After that, no express application is possible for the team’s next game; a normal application is still possible and counts from the following game day."
   },
   "notifications": {
     "confirmDelete": "Really delete state association \"{{ name }}\"?",

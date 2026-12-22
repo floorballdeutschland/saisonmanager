@@ -26,6 +26,8 @@ import { finalize } from 'rxjs/operators';
 import { readUploadedAt } from '../../_utils/document-upload-date';
 import { latestLicenseHistory } from 'src/app/_helpers/_utils/license-status';
 
+import { todayInBerlin } from 'src/app/_helpers/_utils/weekday-time';
+
 @Component({
   selector: 'fb-license-admin-detail',
   templateUrl: './license-admin-detail.component.html',
@@ -183,7 +185,13 @@ export class LicenseAdminDetailComponent implements OnInit {
   }
 
   // Eingangsdatum des Tauschformulars je Lizenz (api#1062 Teil B).
+  // Vorbelegt mit heute (deutsche Zeit); nur ändern, wenn das Formular früher
+  // eingegangen ist.
   public gfSwapFormDates: Record<string, string> = {};
+
+  public gfSwapFormDate(licenseId: string): string {
+    return this.gfSwapFormDates[licenseId] ?? todayInBerlin();
+  }
 
   // Andere Rolle als in der Kombination: Das zählt als Tausch (api#891).
   public gfRoleIsSwap(licenseId: string): boolean {
@@ -340,7 +348,7 @@ export class LicenseAdminDetailComponent implements OnInit {
         express,
         undefined,
         this.gfRoleIsSwap(licenseId)
-          ? this.gfSwapFormDates[licenseId] || null
+          ? this.gfSwapFormDate(licenseId) || null
           : null
       )
       // Der Riegel gehoert in finalize und nicht in die Rueckrufaktionen: Sonst
