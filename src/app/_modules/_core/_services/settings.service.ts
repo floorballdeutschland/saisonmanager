@@ -37,7 +37,12 @@ export interface Deadline {
   default: string | number;
   value: string | number;
   customized: boolean;
+  /** Frist lässt sich auf „bis Spielbeginn“ stellen (Wert `until_game_start`). */
+  until_game_start?: boolean;
 }
+
+/** Wert einer Frist „bis Spielbeginn“ (api#1062 Teil B, Festlegung 23.12.2026). */
+export const UNTIL_GAME_START = 'until_game_start';
 
 export interface DeadlinesResponse {
   deadlines: Deadline[];

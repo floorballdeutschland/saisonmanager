@@ -110,6 +110,40 @@ describe('DeadlineAdminComponent', () => {
     req.flush({ deadlines: [...DEADLINES, cutoff] });
   });
 
+  it('Express-Schluss „bis Spielbeginn“ (Festlegung 23.12.2026)', () => {
+    const fixture = TestBed.createComponent(DeadlineAdminComponent);
+    fixture.detectChanges();
+    const express: Deadline = {
+      key: 'express_request_cutoff',
+      kind: 'weekday_time',
+      unit: null,
+      label: 'Express',
+      source: 'LZO § 4.8',
+      default: '5-12:00',
+      value: 'until_game_start',
+      customized: true,
+      until_game_start: true,
+    };
+    httpMock
+      .expectOne((r) => r.url.includes('admin/settings/deadlines.json'))
+      .flush({ deadlines: [...DEADLINES, express] });
+    const component = fixture.componentInstance;
+
+    expect(component.untilGameStart['express_request_cutoff']).toBeTrue();
+    expect(component.form['express_request_cutoff']).toBe('Fr 12:00');
+    expect(component.isDefault(express)).toBeFalse();
+    component.save();
+    const req = httpMock.expectOne((r) => r.method === 'PUT');
+    expect(req.request.body.deadlines['express_request_cutoff']).toBe(
+      'until_game_start'
+    );
+    req.flush({ deadlines: [...DEADLINES, express] });
+
+    component.resetToDefault(express);
+    expect(component.untilGameStart['express_request_cutoff']).toBeFalse();
+    expect(component.isDefault(express)).toBeTrue();
+  });
+
   it('wandelt TT.MM. in MM-DD', () => {
     const component = load();
     expect(component.toMonthDay('1.3.')).toBe('03-01');

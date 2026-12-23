@@ -51,7 +51,8 @@
     "save": "Save",
     "saving": "Saving…",
     "saved": "Deadlines saved.",
-    "saveError": "Error saving the deadlines"
+    "saveError": "Error saving the deadlines",
+    "untilGameStart": "until kick-off"
   },
   "ageClasses": {
     "title": "Age classes",

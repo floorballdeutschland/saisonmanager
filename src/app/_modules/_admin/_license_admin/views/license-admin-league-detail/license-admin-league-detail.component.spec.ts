@@ -350,15 +350,12 @@ describe('LicenseAdminLeagueDetailComponent', () => {
         .forEach((r) => r.flush([]));
     }
 
-    it('darf nur erteilen, wem die API die Liste gibt', () => {
+    it('darf nur erteilen, wem die API das erlaubt (may_grant)', () => {
       const fixture = TestBed.createComponent(
         LicenseAdminLeagueDetailComponent
       );
       fixture.detectChanges();
-      grantsRequest().flush(
-        { message: 'Keine Berechtigung.' },
-        { status: 403, statusText: 'Forbidden' }
-      );
+      grantsRequest().flush({ may_grant: false, grants: [] });
       flushRest();
       expect(fixture.componentInstance.canGrantRound).toBeFalse();
     });
@@ -368,7 +365,7 @@ describe('LicenseAdminLeagueDetailComponent', () => {
         LicenseAdminLeagueDetailComponent
       );
       fixture.detectChanges();
-      grantsRequest().flush([]);
+      grantsRequest().flush({ may_grant: true, grants: [] });
       flushRest();
       const component = fixture.componentInstance;
       expect(component.canGrantRound).toBeTrue();
@@ -395,7 +392,7 @@ describe('LicenseAdminLeagueDetailComponent', () => {
         created_at: '2027-03-02T10:00:00+01:00',
         created_by: null,
       };
-      grantsRequest().flush([grant]);
+      grantsRequest().flush({ may_grant: true, grants: [grant] });
       flushRest();
       component.teams = [
         {
@@ -411,7 +408,7 @@ describe('LicenseAdminLeagueDetailComponent', () => {
         '/admin/leagues/9/eligibility_grants/1'
       );
       del.flush({ success: true });
-      grantsRequest().flush([]);
+      grantsRequest().flush({ may_grant: true, grants: [] });
       flushRest();
       expect(component.grants.length).toBe(0);
     });

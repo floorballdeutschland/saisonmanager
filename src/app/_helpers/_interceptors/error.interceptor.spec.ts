@@ -841,6 +841,21 @@ describe('ErrorInterceptor', () => {
     expect(navigateSpy).not.toHaveBeenCalled();
   });
 
+  // Spielberechtigung für FD-Runden (api#1062 Teil B): Erteilen ist ein Knopf
+  // in der Liga-Lizenzliste, ein 403 darf nicht auf die Startseite werfen.
+  it('keeps the user in the league license list on a 403 for a round grant', () => {
+    const router = TestBed.inject(Router);
+    const navigateSpy = spyOn(router, 'navigate');
+
+    failWith(
+      { message: 'Keine Berechtigung.' },
+      403,
+      `${environment.apiURL}/admin/leagues/9/eligibility_grants`
+    );
+
+    expect(navigateSpy).not.toHaveBeenCalled();
+  });
+
   // Nachname weglassen und zurueckholen sind Knoepfe im geoeffneten Profil.
   // Der 403 ist ohne Fehlbedienung erreichbar: Der Knopf haengt an
   // `can_hide_public_last_name` aus der Profilantwort, und eine Registerkarte, die

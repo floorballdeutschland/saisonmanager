@@ -702,6 +702,16 @@ export class ErrorInterceptor implements HttpInterceptor {
             request.url
           );
 
+        // Spielberechtigung für FD-Runden (api#1062 Teil B): Erteilen und
+        // Zurücknehmen sind Knöpfe in der Liga-Lizenzliste. Ein 403 (Recht
+        // inzwischen weg, Liga außerhalb des FD-Spielbetriebs) heißt „diese
+        // Aktion nicht“, nicht „diese Seite nicht“. Das Lesen antwortet ohne
+        // Recht mit 200 und `may_grant: false`.
+        const roundGrantDecision =
+          /admin\/leagues\/\d+\/eligibility_grants(\/\d+)?(\.json)?$/.test(
+            request.url.split('?')[0]
+          );
+
         // Den Nachnamen aus der öffentlichen Anzeige nehmen und zurückholen
         // läuft aus dem geöffneten Spielerprofil heraus, es ist kein
         // Seiteneinstieg. Der 403 ist erreichbar, ohne dass
@@ -769,6 +779,7 @@ export class ErrorInterceptor implements HttpInterceptor {
             playerClubDecision ||
             licenseDecision ||
             gfRoleDecision ||
+            roundGrantDecision ||
             publicLastNameDecision;
           this._notificationService.error(
             'Berechtigungsfehler: ' + (this.errorDetail(err) || 'Kein Zugriff'),

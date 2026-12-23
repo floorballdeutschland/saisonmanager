@@ -10,6 +10,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import {
   Deadline,
+  UNTIL_GAME_START,
   NotificationService,
   SettingsService,
 } from '@floorball/core';
@@ -31,6 +32,8 @@ export class DeadlineAdminComponent implements OnInit, OnDestroy {
   loading = true;
   saving = false;
   deadlines: Deadline[] = [];
+  // Fristen mit `until_game_start`: Haken „bis Spielbeginn“.
+  untilGameStart: Record<string, boolean> = {};
   // Eingabe je Schlüssel: Termine als "TT.MM.", Dauern als Zahl.
   form: Record<string, string> = {};
 
@@ -75,6 +78,9 @@ export class DeadlineAdminComponent implements OnInit, OnDestroy {
 
   // Anzeige je Art: Termin "01.05.", Wochentag "Mi 23:59", Dauer als Zahl.
   displayValue(deadline: Deadline, value: string | number): string {
+    if (value === UNTIL_GAME_START) {
+      return this._transloco.translate('settings.deadlines.untilGameStart');
+    }
     if (deadline.kind === 'date') return this.displayDate(value);
     if (deadline.kind === 'weekday_time') return this.displayWeekdayTime(value);
     return String(value);
@@ -112,6 +118,7 @@ export class DeadlineAdminComponent implements OnInit, OnDestroy {
   }
 
   resetToDefault(deadline: Deadline): void {
+    this.untilGameStart[deadline.key] = false;
     this.form[deadline.key] = this.displayValue(deadline, deadline.default);
     this._cdr.markForCheck();
   }
@@ -149,6 +156,9 @@ export class DeadlineAdminComponent implements OnInit, OnDestroy {
 
   // null = Vorgabe (leer oder gleich der Vorgabe).
   private _payloadValue(deadline: Deadline): string | number | null {
+    if (deadline.until_game_start && this.untilGameStart[deadline.key]) {
+      return UNTIL_GAME_START;
+    }
     const raw = (this.form[deadline.key] ?? '').trim();
     if (!raw) return null;
     if (deadline.kind === 'date') {
@@ -167,8 +177,11 @@ export class DeadlineAdminComponent implements OnInit, OnDestroy {
   private _apply(deadlines: Deadline[]): void {
     this.deadlines = deadlines;
     this.form = {};
+    this.untilGameStart = {};
     for (const d of deadlines) {
-      this.form[d.key] = this.displayValue(d, d.value);
+      const until = d.value === UNTIL_GAME_START;
+      this.untilGameStart[d.key] = until;
+      this.form[d.key] = this.displayValue(d, until ? d.default : d.value);
     }
     this.loading = false;
     this._cdr.markForCheck();
