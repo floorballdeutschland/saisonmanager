@@ -130,6 +130,17 @@
                             }}
                           </li>
                         }
+                        @if (preview?.expiring_release_requests) {
+                          <li data-test="warning-release-requests">
+                            {{
+                              "settings.warningReleaseRequests"
+                                | transloco
+                                  : {
+                                      count: preview?.expiring_release_requests,
+                                    }
+                            }}
+                          </li>
+                        }
                       }
                       @if (preview && !preview.forward) {
                         <li data-test="warning-backward">

@@ -233,7 +233,6 @@
     "grantSubmit": "Grant",
     "grantCancel": "Cancel",
     "grantSaved": "Eligibility for this round granted.",
-    "grantError": "The eligibility could not be saved.",
     "grantsHeading": "Eligibility granted after the deadline (SBK FD)",
     "grantRevoke": "Revoke"
   },

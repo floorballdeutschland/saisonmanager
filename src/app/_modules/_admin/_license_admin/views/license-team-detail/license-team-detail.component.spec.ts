@@ -591,7 +591,11 @@ describe('LicenseTeamDetailComponent', () => {
   // Spieler taucht unter „Neue Lizenz" nicht mehr auf. Wer den Express-Haken
   // vergessen hatte, kam deshalb nicht mehr zur Expresslizenz.
   describe('Erneut als Express beantragen', () => {
-    function render(player: Partial<PlayerWithLicense>, expressEnabled = true) {
+    function render(
+      player: Partial<PlayerWithLicense>,
+      expressEnabled = true,
+      expressLocked = false
+    ) {
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
         imports: [
@@ -618,6 +622,7 @@ describe('LicenseTeamDetailComponent', () => {
       fixture.componentInstance.licenseHash = {
         team: { id: 1, name: 'Musterstadt' },
         express_license_enabled: expressEnabled,
+        license_request_cutoff: expressLocked ? { express_locked: true } : null,
         current_requests: [
           {
             id: 7,
@@ -669,6 +674,12 @@ describe('LicenseTeamDetailComponent', () => {
 
     it('bietet ihn nicht für eine Reaktivierung nach Transfer an', () => {
       const fixture = render({ reactivation: true });
+      expect(text(fixture)).not.toContain('erneut als Express beantragen');
+    });
+
+    it('bietet ihn nach dem Express-Schluss nicht an', () => {
+      const fixture = render({}, true, true);
+      expect(text(fixture)).toContain('erneut beantragen');
       expect(text(fixture)).not.toContain('erneut als Express beantragen');
     });
 

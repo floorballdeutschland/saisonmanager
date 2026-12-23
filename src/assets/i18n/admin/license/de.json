@@ -233,7 +233,6 @@
     "grantSubmit": "Erteilen",
     "grantCancel": "Abbrechen",
     "grantSaved": "Spielberechtigung für diese Runde erteilt.",
-    "grantError": "Die Spielberechtigung konnte nicht gespeichert werden.",
     "grantsHeading": "Spielberechtigungen nach der Frist (SBK FD)",
     "grantRevoke": "Zurücknehmen"
   },

@@ -325,7 +325,9 @@ export class LicenseTeamDetailComponent implements OnInit {
       !!this.licenseHash?.express_license_enabled &&
       (status === 3 || status === 8) &&
       !p.team_license?.express &&
-      !p.reactivation
+      !p.reactivation &&
+      // Nach dem Express-Schluss weist die API das ab (Admin ausgenommen).
+      !this.expressClosed
     );
   }
 

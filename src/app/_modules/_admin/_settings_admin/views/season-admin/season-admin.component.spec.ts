@@ -65,6 +65,27 @@ describe('SeasonAdminComponent', () => {
     expect(el.querySelector('[data-test="warning-backward"]')).toBeNull();
   });
 
+  it('nennt offene Freigabeanträge, die der Wechsel schließt', () => {
+    const { fixture, component } = load();
+    component.selectedSeasonId = 19;
+    component.onSeasonChange();
+    httpMock
+      .expectOne((r) =>
+        r.url.includes('admin/settings/season_switch_preview.json')
+      )
+      .flush({
+        forward: true,
+        closing_releases: 0,
+        expiring_release_requests: 2,
+      });
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(
+      el.querySelector('[data-test="warning-release-requests"]')
+    ).toBeTruthy();
+  });
+
   it('weist beim Rückwärtswechsel darauf hin, dass nichts wiederhergestellt wird', () => {
     const { fixture, component } = load();
     component.selectedSeasonId = 17;
