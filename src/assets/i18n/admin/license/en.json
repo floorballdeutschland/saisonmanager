@@ -46,7 +46,8 @@
     "rejectFreeOfCharge": "Reject free of charge",
     "rejectFreeOfChargeHint": "For requests the club made in good faith that are not possible under the licensing rules. The license is excluded from the fee calculation and any express surcharge is dropped. A reason is required.",
     "gfRoleSwapHint": "Different role than in the existing combination: this counts as a swap.",
-    "gfSwapFormDate": "Swap form received on (prefilled with today; the swap deadline applies to this date):"
+    "gfSwapFormDate": "Swap form received on (prefilled with today; the swap deadline applies to this date):",
+    "gfRequestStatus": "Second license request: {{status}}. Consents and “resend” under “Second license requests”."
   },
   "globalList": {
     "title": "License management",
@@ -412,6 +413,8 @@
     "quotaUsed": "{{used}} of {{limit}} used, {{free}} left.",
     "quotaTop": "Of these with licenses in {{classes}}: {{used}} of {{limit}}.",
     "quotaNone": "No quota set.",
-    "quotaReserved": "requested"
+    "expressHint": "Express only speeds up processing by the committee once all consents are in. Eligible to play only after approval.",
+    "openRequestsHint": "{{team}}: {{used}} of {{limit}} places granted, {{open}} more requests open. Places are only assigned on approval.",
+    "quotaOpenRequests": "Plus {{open}} open requests; they only count once approved."
   }
 }

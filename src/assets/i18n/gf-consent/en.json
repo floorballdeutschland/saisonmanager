@@ -1,7 +1,7 @@
 {
   "title": "Consent to the request",
   "loading": "Loading…",
-  "invalid": "This link is no longer valid: the request has been decided, has expired or was withdrawn. Please contact your club.",
+  "invalid": "This link is no longer valid: the request has been decided or withdrawn, or a new link was sent. Please contact your club.",
   "secondLicense": "New license with {{team}} ({{league}}) as {{role}}. The existing license with {{existing}} ({{existingLeague}}) remains.",
   "swap": "First and second license between {{team}} and {{existing}} are swapped.",
   "roles": {

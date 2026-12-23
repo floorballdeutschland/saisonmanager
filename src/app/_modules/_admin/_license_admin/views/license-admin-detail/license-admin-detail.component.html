@@ -332,6 +332,17 @@
               [(ngModel)]="validUntilDates[player.team_license.license.id]"
             />
           </div>
+          @if (player.team_license.gf?.gf_request; as gfRequest) {
+            <p
+              data-testid="gf-request-status"
+              class="text-xs mb-2 rounded p-2 border border-sky-200 bg-sky-50 text-sky-900"
+            >
+              {{
+                "licenseAdmin.detail.gfRequestStatus"
+                  | transloco: { status: gfRequest.status_label }
+              }}
+            </p>
+          }
           @if (gfRoleSelectable()) {
             <div
               class="w-full mb-2 border border-indigo-200 bg-indigo-50 rounded p-2"

@@ -53,7 +53,6 @@ describe('GfConsentComponent', () => {
       existing_league_name: 'RL',
       requested_role: 'zweitlizenz',
       open: true,
-      expires_at: null,
     });
 
     fixture.componentInstance.decide('approve');

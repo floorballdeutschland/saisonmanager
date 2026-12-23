@@ -46,7 +46,8 @@
     "rejectFreeOfCharge": "Kostenfrei ablehnen",
     "rejectFreeOfChargeHint": "Für Anträge, die der Verein in gutem Glauben gestellt hat und die lizenzrechtlich nicht möglich sind. Die Lizenz fällt aus der Gebührenrechnung, ein Expresszuschlag entfällt. Begründung ist Pflicht.",
     "gfRoleSwapHint": "Andere Rolle als in der bestehenden Kombination: Das zählt als Tausch.",
-    "gfSwapFormDate": "Eingangsdatum Tauschformular (vorbelegt mit heute; die Tauschfrist gilt für dieses Datum):"
+    "gfSwapFormDate": "Eingangsdatum Tauschformular (vorbelegt mit heute; die Tauschfrist gilt für dieses Datum):",
+    "gfRequestStatus": "Zweitlizenz-Antrag: {{status}}. Zustimmungen und „Erneut senden“ unter „Zweitlizenz-Anträge“."
   },
   "globalList": {
     "title": "Lizenzverwaltung",
@@ -412,6 +413,8 @@
     "quotaUsed": "{{used}} von {{limit}} belegt, noch {{free}} möglich.",
     "quotaTop": "Davon mit Lizenzen in {{classes}}: {{used}} von {{limit}}.",
     "quotaNone": "Kein Kontingent festgelegt.",
-    "quotaReserved": "beantragt"
+    "expressHint": "Express beschleunigt nur die Bearbeitung durch die SBK, nachdem alle Zustimmungen vorliegen. Spielberechtigt erst mit der Erteilung.",
+    "openRequestsHint": "{{team}}: {{used}} von {{limit}} Plätzen erteilt, {{open}} weitere Anträge offen. Die Plätze vergibt erst die Erteilung.",
+    "quotaOpenRequests": "Dazu {{open}} offene Anträge; sie zählen erst mit der Erteilung."
   }
 }

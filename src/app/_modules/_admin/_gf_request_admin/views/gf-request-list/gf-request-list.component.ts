@@ -43,6 +43,10 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   isSbk = false;
   // Grund der Ablehnung bzw. des Abbruchs je Zustimmung / Antrag.
   reasons: Record<string, string> = {};
+  // Kostenfrei ablehnen bzw. beenden (SBK nur bei vollem Kontingent, Admin immer).
+  freeOfCharge: Record<string, boolean> = {};
+  // Abweichende Adresse für „Erneut senden“ je Zustimmung.
+  resendEmails: Record<number, string> = {};
 
   private _destroy$ = new Subject<void>();
 
@@ -118,7 +122,8 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
       this._service.decideSbkConsent(
         consent.id,
         given,
-        this.reasons['c' + consent.id]
+        this.reasons['c' + consent.id],
+        !given && !!this.freeOfCharge['c' + consent.id]
       )
     );
   }
@@ -142,7 +147,27 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
       );
       return;
     }
-    this._run(request.id, this._service.close(request.id, reason));
+    this._run(
+      request.id,
+      this._service.close(
+        request.id,
+        reason,
+        !!this.freeOfCharge['r' + request.id]
+      )
+    );
+  }
+
+  // Anfrage erneut senden (Admin, erteilende SBK); ohne Adresse an die
+  // hinterlegte bzw. aktuelle aus dem Profil.
+  resend(consent: GfLicenseConsent): void {
+    const email = (this.resendEmails[consent.id] ?? '').trim() || undefined;
+    this._run(consent.id, this._service.resend(consent.id, email), () => {
+      this.resendEmails[consent.id] = '';
+      this._notificationService.success(
+        this._transloco.translate('gfRequest.resent'),
+        { autoClose: true }
+      );
+    });
   }
 
   consentClass(consent: GfLicenseConsent): string {
@@ -151,12 +176,17 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     return 'text-amber-900';
   }
 
-  private _run(id: number, call: Observable<GfLicenseRequest>): void {
+  private _run(
+    id: number,
+    call: Observable<GfLicenseRequest>,
+    done?: () => void
+  ): void {
     if (this.busy) return;
     this.busy = id;
     call.pipe(takeUntil(this._destroy$)).subscribe({
       next: () => {
         this.busy = null;
+        done?.();
         this.load();
       },
       error: (err) => {

@@ -230,7 +230,7 @@
       "trophy": "Trophy"
     },
     "divisionKey": "League identifier (divisions)",
-    "divisionKeyHint": "Divisions of the same league share an identifier (e.g. “2fbl-herren”). Empty = separate league. Maintained by admin and FD SBK.",
+    "divisionKeyHint": "Divisions of the same league share an identifier (e.g. “2fbl-herren”). Applies within the league's competition; empty = separate league. Maintained by admin and the competition committee.",
     "section68Leagues": "Affected leagues (§ 6.8 LZO)",
     "section68Add": "Add affected league",
     "section68FromPrerounds": "Use preround leagues",

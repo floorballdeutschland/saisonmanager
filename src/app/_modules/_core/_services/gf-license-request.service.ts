@@ -19,8 +19,11 @@ export interface GfLicenseConsent {
   reason: string | null;
   email_present: boolean;
   document: boolean;
+  last_sent_at?: string | null;
+  last_sent_to?: string | null;
   may_decide?: boolean;
   may_upload?: boolean;
+  may_resend?: boolean;
 }
 
 export interface GfLicenseRequest {
@@ -41,13 +44,14 @@ export interface GfLicenseRequest {
   existing_team_name: string | null;
   existing_league_name: string | null;
   requested_role: GfRole | null;
-  expires_at: string | null;
   created_at: string | null;
   decided_at: string | null;
   decision_reason: string | null;
   consents: GfLicenseConsent[];
   may_withdraw?: boolean;
   may_close?: boolean;
+  /** Kostenfrei ablehnen: Admin immer, SBK nur bei vollem Kontingent. */
+  free_rejection_allowed?: boolean;
 }
 
 export interface GfSecondLicenseCheck {
@@ -63,6 +67,13 @@ export interface GfSecondLicenseCheck {
   blocked?: string[];
   consents?: string[];
   deadline?: string | null;
+  /** Offene Anträge je Team mit Kontingent (Hinweis, keine Sperre). */
+  open_requests?: {
+    team_name: string;
+    open: number;
+    used: number;
+    limit: number;
+  }[];
 }
 
 export interface GfQuotaSummary {
@@ -82,11 +93,12 @@ export interface GfQuotaSummary {
   top_limit?: number | null;
   top_used?: number;
   top_label?: string;
+  /** Offene Zweitlizenz-Anträge; zählen erst mit der Erteilung. */
+  open_requests?: number;
   persons?: {
     player_id: number;
     name: string;
     other_team_name: string | null;
-    reserved: boolean;
     top: boolean;
   }[];
 }
@@ -111,7 +123,6 @@ export interface GfConsentPreview {
   existing_league_name: string | null;
   requested_role: GfRole | null;
   open: boolean;
-  expires_at: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -188,18 +199,31 @@ export class GfLicenseRequestService {
   decideSbkConsent(
     consentId: number,
     given: boolean,
-    reason?: string
+    reason?: string,
+    freeOfCharge = false
   ): Observable<GfLicenseRequest> {
     return this.http.post<GfLicenseRequest>(
       `${this.api}admin/gf_license_consents/${consentId}/decide.json`,
-      { given, reason }
+      { given, reason, ...(freeOfCharge ? { free_of_charge: true } : {}) }
     );
   }
 
-  close(requestId: number, reason: string): Observable<GfLicenseRequest> {
+  close(
+    requestId: number,
+    reason: string,
+    freeOfCharge = false
+  ): Observable<GfLicenseRequest> {
     return this.http.post<GfLicenseRequest>(
       `${this.api}admin/gf_license_requests/${requestId}/close.json`,
-      { reason }
+      { reason, ...(freeOfCharge ? { free_of_charge: true } : {}) }
+    );
+  }
+
+  /** Anfrage erneut senden, wahlweise an eine andere Adresse (Admin, erteilende SBK). */
+  resend(consentId: number, email?: string): Observable<GfLicenseRequest> {
+    return this.http.post<GfLicenseRequest>(
+      `${this.api}admin/gf_license_consents/${consentId}/resend.json`,
+      email ? { email } : {}
     );
   }
 

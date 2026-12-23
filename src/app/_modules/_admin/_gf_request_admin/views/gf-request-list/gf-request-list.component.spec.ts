@@ -27,7 +27,6 @@ const request = {
   existing_team_name: 'Team A',
   existing_league_name: 'RL',
   requested_role: 'zweitlizenz',
-  expires_at: null,
   created_at: null,
   decided_at: null,
   decision_reason: null,
@@ -45,6 +44,7 @@ const request = {
       email_present: false,
       document: false,
       may_decide: true,
+      may_resend: true,
     },
   ],
 };
@@ -110,6 +110,33 @@ describe('GfRequestListComponent', () => {
     );
     expect(req.request.body).toEqual({ given: false, reason: 'Kontingent' });
     req.flush(request);
+    httpMock
+      .expectOne((r) => r.url.includes('user/gf_license_requests.json'))
+      .flush([]);
+    httpMock
+      .expectOne((r) => r.url.includes('admin/gf_license_requests.json'))
+      .flush([]);
+  });
+
+  it('sendet eine Anfrage erneut an eine geänderte Adresse', () => {
+    const fixture = setup({ menu_item_transfer_requests_sbk: true });
+    httpMock
+      .expectOne((r) => r.url.includes('user/gf_license_requests.json'))
+      .flush([]);
+    httpMock
+      .expectOne((r) => r.url.includes('admin/gf_license_requests.json'))
+      .flush([request]);
+    const component = fixture.componentInstance;
+    const consent = component.sbkRequests![0].consents[0];
+    component.resendEmails[consent.id] = ' neu@example.org ';
+
+    component.resend(consent);
+    const req = httpMock.expectOne((r) =>
+      r.url.includes('admin/gf_license_consents/11/resend.json')
+    );
+    expect(req.request.body).toEqual({ email: 'neu@example.org' });
+    req.flush(request);
+    expect(component.resendEmails[consent.id]).toBe('');
     httpMock
       .expectOne((r) => r.url.includes('user/gf_license_requests.json'))
       .flush([]);

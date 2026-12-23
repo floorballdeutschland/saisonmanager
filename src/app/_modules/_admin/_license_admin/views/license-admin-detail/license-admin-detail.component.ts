@@ -419,8 +419,16 @@ export class LicenseAdminDetailComponent implements OnInit {
   // abgerechnet. Ein gesperrter Antrag zählt nicht als offen. Number(), weil
   // die Status-IDs aus JSONB nicht typgarantiert sind. Die Saisongrenze prüft
   // allein die API, die Liga dieser Ansicht kann eine frühere Saison sein.
+  //
+  // Beim Zweitlizenz-Antrag (api#1063) darf auch die SBK, aber nur bei vollem
+  // Kontingent; das entscheidet die API (`gf_free_rejection_allowed`).
   public freeRejectable(player: PlayerWithLicense): boolean {
-    if (!this.canFreeReject) return false;
+    if (
+      !this.canFreeReject &&
+      !player.team_license.gf?.gf_free_rejection_allowed
+    ) {
+      return false;
+    }
     if (Number(player.team_license.last_status?.license_status_id) !== 2) {
       return false;
     }

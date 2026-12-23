@@ -405,7 +405,7 @@ describe('LicenseTeamDetailComponent', () => {
       return { fixture, component, http };
     }
 
-    it('prüft vorab, verlangt die Rolle und schickt sie mit', () => {
+    it('prüft vorab, verlangt die Rolle und schickt sie mit, Express bleibt möglich', () => {
       const { component, http } = build();
       component.playerId = 8;
       component.expressLicense = true;
@@ -422,7 +422,7 @@ describe('LicenseTeamDetailComponent', () => {
         });
 
       expect(component.gfSecondLicense).toBeTrue();
-      expect(component.expressLicense).toBeFalse();
+      expect(component.expressLicense).toBeTrue();
       expect(component.submitDisabled).toBeTrue();
 
       component.gfRole = 'zweitlizenz';
@@ -433,6 +433,7 @@ describe('LicenseTeamDetailComponent', () => {
         'userCreateLicenseRequest'
       ).and.returnValue(NEVER);
       component.createLicenseRequest();
+      expect(create.calls.mostRecent().args[2]).toBeTrue();
       expect(create.calls.mostRecent().args[5]).toBe('zweitlizenz');
     });
 

@@ -369,7 +369,6 @@ export class LicenseTeamDetailComponent implements OnInit {
       next: (check) => {
         if (+this.playerId !== playerId) return;
         this.gfCheck = check;
-        if (check.second_license) this.expressLicense = false;
         this._cdr.markForCheck();
       },
       error: () => {

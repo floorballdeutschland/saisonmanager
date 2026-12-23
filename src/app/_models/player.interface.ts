@@ -359,6 +359,8 @@ export interface GfLicenseFlags {
   gf_swap_form_required?: boolean;
   /** Zweitlizenz- und Tauschantrag im SM eingeschaltet (api#1063). */
   gf_requests_enabled?: boolean;
+  /** Kostenfrei ablehnen: Admin immer, SBK nur bei vollem Kontingent (api#1063). */
+  gf_free_rejection_allowed?: boolean;
   /** Rolle aus dem offenen Zweitlizenz-Antrag (api#1063). */
   gf_requested_role?: GfRole | null;
   /** Offener Zweitlizenz-Antrag zu dieser Lizenz (api#1063). */

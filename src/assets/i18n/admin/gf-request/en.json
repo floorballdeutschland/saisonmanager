@@ -1,6 +1,6 @@
 {
   "title": "Second license requests",
-  "intro": "Second license and swap requests in adult large-field (§ 6 LZO). A request reaches the committee only after the person and the clubs have consented. Without complete consents it expires.",
+  "intro": "Second license and swap requests in adult large-field (§ 6 LZO). A request reaches the committee once the person and the clubs have consented. Like any license request it stays until decided; only approval counts towards the quota.",
   "showAll": "Show closed requests too",
   "showOpen": "Show open requests only",
   "loading": "Loading…",
@@ -20,7 +20,6 @@
   "male": "men",
   "secondLicenseLine": "New license {{team}} ({{league}}) as {{role}}, existing license {{existing}}",
   "swapLine": "Swap of first and second license between {{team}} and {{existing}}",
-  "expires": "Expires without consents on {{date}}",
   "consentStatus": {
     "pending": "pending",
     "given": "consented",
@@ -35,5 +34,10 @@
   "close": "Close request (admin)",
   "closeReason": "Reason",
   "reasonRequired": "Please give a reason.",
-  "error": "The action failed."
+  "error": "The action failed.",
+  "freeOfCharge": "free of charge",
+  "lastSent": "last sent {{date}} to {{to}}",
+  "resendPlaceholder": "other address (optional)",
+  "resend": "Resend",
+  "resent": "Request sent again."
 }

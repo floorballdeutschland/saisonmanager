@@ -650,15 +650,21 @@
                     }}
                   </div>
                 }
+                @if (q.open_requests) {
+                  <div
+                    class="text-xs text-fb-gray-500"
+                    data-testid="gf-quota-open"
+                  >
+                    {{
+                      "licenseAdmin.gf.quotaOpenRequests"
+                        | transloco: { open: q.open_requests }
+                    }}
+                  </div>
+                }
                 @if (q.persons?.length) {
                   <ul class="mt-2 text-xs text-fb-gray-500">
                     @for (person of q.persons; track person.player_id) {
-                      <li>
-                        {{ person.name }} – {{ person.other_team_name }}
-                        @if (person.reserved) {
-                          ({{ "licenseAdmin.gf.quotaReserved" | transloco }})
-                        }
-                      </li>
+                      <li>{{ person.name }} – {{ person.other_team_name }}</li>
                     }
                   </ul>
                 }
@@ -756,6 +762,28 @@
                       <div class="mt-1 text-sky-800">
                         {{ "licenseAdmin.gf.notPlayable" | transloco }}
                       </div>
+                      @for (o of gc.open_requests ?? []; track o.team_name) {
+                        <div class="mt-1" data-testid="gf-open-requests">
+                          {{
+                            "licenseAdmin.gf.openRequestsHint"
+                              | transloco
+                                : {
+                                    team: o.team_name,
+                                    open: o.open,
+                                    used: o.used,
+                                    limit: o.limit,
+                                  }
+                          }}
+                        </div>
+                      }
+                      @if (expressLicense) {
+                        <div
+                          class="mt-1 font-semibold"
+                          data-testid="gf-express-hint"
+                        >
+                          {{ "licenseAdmin.gf.expressHint" | transloco }}
+                        </div>
+                      }
                     </div>
                   }
                   @if (selectedIsReactivation) {
@@ -770,8 +798,7 @@
                   }
                   @if (
                     licenseHash.express_license_enabled &&
-                    !selectedIsReactivation &&
-                    !gfSecondLicense
+                    !selectedIsReactivation
                   ) {
                     <div class="mt-3 mb-2">
                       <label
