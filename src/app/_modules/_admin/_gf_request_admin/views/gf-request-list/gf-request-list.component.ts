@@ -158,9 +158,14 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
           const link = document.createElement('a');
           link.href = url;
           link.download = this._filename(
-            response.headers.get('Content-Disposition')
+            response.headers.get('Content-Disposition'),
+            response.body.type
           );
+          // Wie die übrigen Downloads: Ein Anker außerhalb des DOM ignorieren
+          // manche Browser.
+          document.body.appendChild(link);
           link.click();
+          link.remove();
           setTimeout(() => URL.revokeObjectURL(url), 60_000);
         },
         // Die Meldung zeigt der ErrorInterceptor.
@@ -171,7 +176,8 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   // Antragstellender Verein: Anfrage an die Person an eine neue Adresse.
   resendPerson(consent: GfLicenseConsent): void {
     const email = (this.resendEmails['p' + consent.id] ?? '').trim();
-    if (!email) {
+    // Ohne neue Adresse an die hinterlegte; gibt es keine, ist eine Pflicht.
+    if (!email && !consent.email_present) {
       this._notificationService.error(
         this._transloco.translate('gfRequest.emailRequired'),
         { autoClose: true }
@@ -180,7 +186,7 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     }
     this._run(
       consent.id,
-      this._service.resendPersonConsent(consent.id, email),
+      this._service.resendPersonConsent(consent.id, email || undefined),
       () => {
         this.resendEmails['p' + consent.id] = '';
         this._notificationService.success(
@@ -237,10 +243,18 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     return 'text-amber-900';
   }
 
-  private _filename(disposition: string | null): string {
+  private _filename(disposition: string | null, type = ''): string {
     const utf8 = disposition?.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
     if (utf8) return decodeURIComponent(utf8);
-    return disposition?.match(/filename="?([^";]+)"?/i)?.[1] ?? 'zustimmung';
+    const plain = disposition?.match(/filename="?([^";]+)"?/i)?.[1];
+    if (plain) return plain;
+    // Ohne lesbaren Header die Endung aus dem Dateityp.
+    const ext: Record<string, string> = {
+      'application/pdf': '.pdf',
+      'image/png': '.png',
+      'image/jpeg': '.jpg',
+    };
+    return 'zustimmung' + (ext[type] ?? '');
   }
 
   private _run(

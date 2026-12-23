@@ -141,6 +141,31 @@
                       }}
                     </span>
                   }
+                  @if (c.email_changed_at) {
+                    <span
+                      class="text-xs text-fb-gray-500"
+                      data-testid="gf-email-changed"
+                    >
+                      {{
+                        "gfRequest.emailChanged"
+                          | transloco
+                            : {
+                                date:
+                                  (c.email_changed_at
+                                  | date: "dd.MM.yyyy HH:mm"),
+                                by: c.email_changed_by_name ?? "",
+                              }
+                      }}
+                    </span>
+                  }
+                  @if (c.club_account_address) {
+                    <span
+                      class="text-xs font-semibold text-amber-900"
+                      data-testid="gf-club-account-address"
+                    >
+                      {{ "gfRequest.clubAccountAddress" | transloco }}
+                    </span>
+                  }
                   @if (c.may_resend) {
                     @if (isAdmin) {
                       <input

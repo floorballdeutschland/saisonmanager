@@ -42,7 +42,9 @@
   "resent": "Anfrage erneut gesendet.",
   "confirmWithdraw": "Den Antrag wirklich zurückziehen? Nach der Karenzzeit bleibt er kostenpflichtig.",
   "document": "Zustimmung ansehen",
-  "newAddressPlaceholder": "neue Adresse der Person bzw. Erziehungsberechtigten",
+  "newAddressPlaceholder": "neue Adresse (leer = bisherige)",
   "resendPerson": "An neue Adresse senden",
-  "emailRequired": "Bitte eine E-Mail-Adresse angeben."
+  "emailRequired": "Bitte eine E-Mail-Adresse angeben.",
+  "emailChanged": "Adresse geändert am {{date}} durch {{by}}",
+  "clubAccountAddress": "Achtung: Die Adresse gehört zu einem Vereins- oder Teammanager-Konto eines beteiligten Vereins."
 }

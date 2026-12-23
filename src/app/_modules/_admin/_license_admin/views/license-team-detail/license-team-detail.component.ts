@@ -57,6 +57,8 @@ export class LicenseTeamDetailComponent implements OnInit {
   gfSwapBusy: string | null = null;
   // Begründung, mit der der Admin die Sperren übergeht (api#1063).
   gfOverrideReason = '';
+  /** Lizenzen, deren „erneut beantragen“ gerade läuft (kein Doppelklick). */
+  reapplying = new Set<string>();
 
   // Dokumente gelten pro Spieler (saisonübergreifend), nicht mehr pro Lizenz;
   // per_season-Dokumentarten zählen nur mit Upload aus der laufenden Saison.
@@ -474,35 +476,57 @@ export class LicenseTeamDetailComponent implements OnInit {
     licenseId: string,
     express = false
   ) {
+    if (this.reapplying.has(licenseId)) return;
     if (!this.licenseHash?.gf_requests_enabled) {
       this._reenable(playerId, licenseId, express);
       return;
     }
     // Hat die Person im Wettbewerb schon eine weitere Ligalizenz, entsteht
     // ein Zweitlizenz-Antrag mit Zustimmungen (api#1063): vorher fragen.
-    this._gfRequests.secondLicenseCheck(playerId, +this.teamId).subscribe({
-      next: (check) => {
-        if (
-          check.second_license &&
-          !confirm(this._transloco.translate('licenseAdmin.gf.confirmReapply'))
-        )
-          return;
-        this._reenable(playerId, licenseId, express);
-      },
-      error: () => this._cdr.markForCheck(),
-    });
+    // Nicht für den Admin (ohne Antrag) und nicht, wenn schon einer an der
+    // Lizenz hängt.
+    this.reapplying.add(licenseId);
+    this._gfRequests
+      .secondLicenseCheck(playerId, +this.teamId, licenseId)
+      .subscribe({
+        next: (check) => {
+          const createsRequest =
+            check.second_license &&
+            !check.override_allowed &&
+            !check.request_exists;
+          if (
+            createsRequest &&
+            !confirm(
+              this._transloco.translate('licenseAdmin.gf.confirmReapply')
+            )
+          ) {
+            this.reapplying.delete(licenseId);
+            return;
+          }
+          this._reenable(playerId, licenseId, express);
+        },
+        error: () => {
+          this.reapplying.delete(licenseId);
+          this._cdr.markForCheck();
+        },
+      });
   }
 
   private _reenable(playerId: number, licenseId: string, express: boolean) {
+    this.reapplying.add(licenseId);
     this._playerService
       .reenableLicenseRequest(playerId, licenseId, express)
       .subscribe({
         next: () => {
+          this.reapplying.delete(licenseId);
           // reload user licenses
           this.loadUserLicenses();
         },
         // Die Absage (4xx mit Text der API, 5xx) meldet der ErrorInterceptor.
-        error: () => this._cdr.markForCheck(),
+        error: () => {
+          this.reapplying.delete(licenseId);
+          this._cdr.markForCheck();
+        },
       });
   }
 

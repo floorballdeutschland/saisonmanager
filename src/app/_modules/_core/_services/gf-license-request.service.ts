@@ -21,6 +21,11 @@ export interface GfLicenseConsent {
   document: boolean;
   last_sent_at?: string | null;
   last_sent_to?: string | null;
+  /** Nur Admin/SBK: Adresse der Person geändert (wann, durch wen). */
+  email_changed_at?: string | null;
+  email_changed_by_name?: string | null;
+  /** Nur Admin/SBK: Die Adresse der Person gehört zu einem VM-/TM-Konto eines beteiligten Vereins. */
+  club_account_address?: boolean;
   may_decide?: boolean;
   may_upload?: boolean;
   // Vereinsliste: neu senden an eine neue Adresse (nur Zustimmung der Person);
@@ -72,6 +77,8 @@ export interface GfSecondLicenseCheck {
   deadline?: string | null;
   /** Admin darf die Sperren mit Begründung übergehen (gf_override_reason). */
   override_allowed?: boolean;
+  /** Erneut beantragen: An der Lizenz hängt schon ein Antrag, es entsteht kein neuer. */
+  request_exists?: boolean;
   /** Offene Anträge je Team mit Kontingent (Hinweis, keine Sperre). */
   open_requests?: {
     team_name: string;
@@ -138,11 +145,14 @@ export class GfLicenseRequestService {
 
   secondLicenseCheck(
     playerId: number,
-    teamId: number
+    teamId: number,
+    licenseId?: string
   ): Observable<GfSecondLicenseCheck> {
+    const params: Record<string, string> = { team_id: String(teamId) };
+    if (licenseId) params['license_id'] = licenseId;
     return this.http.get<GfSecondLicenseCheck>(
       `${this.api}user/players/${playerId}/gf_second_license_check.json`,
-      { params: { team_id: String(teamId) } }
+      { params }
     );
   }
 
@@ -198,13 +208,14 @@ export class GfLicenseRequestService {
   }
 
   /** Antragstellender Verein: Anfrage an die Person an eine neue Adresse. */
+  /** Ohne Adresse an die hinterlegte, sonst an die neue. */
   resendPersonConsent(
     consentId: number,
-    email: string
+    email?: string
   ): Observable<GfLicenseRequest> {
     return this.http.post<GfLicenseRequest>(
       `${this.api}user/gf_license_consents/${consentId}/resend.json`,
-      { email }
+      email ? { email } : {}
     );
   }
 

@@ -214,6 +214,116 @@ describe('GfRequestListComponent', () => {
       .flush([]);
   });
 
+  function personRequestWith(extra: Record<string, unknown>) {
+    return {
+      ...request,
+      consents: [
+        {
+          ...request.consents[0],
+          id: 12,
+          party: 'person' as const,
+          may_decide: false,
+          ...extra,
+        },
+      ],
+    };
+  }
+
+  it('Verein sendet ohne neue Adresse an die hinterlegte', () => {
+    const personRequest = personRequestWith({
+      may_resend: true,
+      email_present: true,
+    });
+    const fixture = setup({});
+    httpMock
+      .expectOne((r) => r.url.includes('user/gf_license_requests.json'))
+      .flush([personRequest]);
+    const component = fixture.componentInstance;
+    component.resendPerson(component.clubRequests[0].consents[0]);
+    const req = httpMock.expectOne((r) =>
+      r.url.includes('user/gf_license_consents/12/resend.json')
+    );
+    expect(req.request.body).toEqual({});
+    req.flush(personRequest);
+    httpMock
+      .expectOne((r) => r.url.includes('user/gf_license_requests.json'))
+      .flush([]);
+  });
+
+  it('zeigt der SBK Adressänderung und Vereinskonto-Adresse', () => {
+    const fixture = setup({ menu_item_transfer_requests_sbk: true });
+    httpMock
+      .expectOne((r) => r.url.includes('user/gf_license_requests.json'))
+      .flush([]);
+    httpMock
+      .expectOne((r) => r.url.includes('admin/gf_license_requests.json'))
+      .flush([
+        personRequestWith({
+          email_changed_at: '2026-12-23T10:00:00+01:00',
+          email_changed_by_name: 'Vera Verein',
+          club_account_address: true,
+        }),
+      ]);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('[data-testid="gf-email-changed"]')).toBeTruthy();
+    expect(
+      el.querySelector('[data-testid="gf-club-account-address"]')
+    ).toBeTruthy();
+  });
+
+  it('lädt das Dokument mit Dateinamen herunter', () => {
+    const personRequest = personRequestWith({
+      document: true,
+      may_download: true,
+    });
+    const fixture = setup({});
+    httpMock
+      .expectOne((r) => r.url.includes('user/gf_license_requests.json'))
+      .flush([personRequest]);
+    const component = fixture.componentInstance;
+    spyOn(URL, 'createObjectURL').and.returnValue('blob:x');
+    let downloaded = '';
+    let inDom = false;
+    spyOn(HTMLAnchorElement.prototype, 'click').and.callFake(function (
+      this: HTMLAnchorElement
+    ) {
+      downloaded = this.download;
+      inDom = document.body.contains(this);
+    });
+
+    component.openDocument(component.clubRequests[0].consents[0]);
+    httpMock
+      .expectOne((r) => r.url.includes('gf_license_consents/12/document'))
+      .flush(new Blob(['x'], { type: 'application/pdf' }), {
+        headers: {
+          'Content-Disposition':
+            'attachment; filename="z.pdf"; filename*=UTF-8\'\'Zustimmung%20M%C3%BCller.pdf',
+        },
+      });
+    expect(downloaded).toBe('Zustimmung Müller.pdf');
+    expect(inDom).toBeTrue();
+
+    component.openDocument(component.clubRequests[0].consents[0]);
+    httpMock
+      .expectOne((r) => r.url.includes('gf_license_consents/12/document'))
+      .flush(new Blob(['x'], { type: 'image/png' }));
+    expect(downloaded).toBe(
+      'zustimmung.png',
+      'ohne Header: Endung aus dem Typ'
+    );
+  });
+
+  it('zeigt das Dokument in der Vereinsliste nur mit may_download', () => {
+    const fixture = setup({});
+    httpMock
+      .expectOne((r) => r.url.includes('user/gf_license_requests.json'))
+      .flush([personRequestWith({ document: true, may_download: false })]);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.textContent).not.toContain('gfRequest.document');
+  });
+
   it('blendet den Vereinsbereich für die SBK ohne eigene Anträge aus', () => {
     const fixture = setup({ menu_item_transfer_requests_sbk: true });
     httpMock
