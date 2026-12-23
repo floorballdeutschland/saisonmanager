@@ -17,6 +17,7 @@
   "warningLicenses": "Spieler-Lizenzen der alten Saison verlieren die Gültigkeit für neue Spielberichte.",
   "warningSbkUsers": "SBK-Nutzer müssen neue Ligen anlegen; Vereine müssen ihre Teams neu anmelden.",
   "warningReleases": "Laufende Freigaben der alten Saison enden mit dem Wechsel (derzeit {{ count }}). Freigaben gelten bis zum Saisonwechsel, formal bis 31.07.",
+  "warningReleaseRequests": "Offene Freigabeanträge der alten Saison werden geschlossen (derzeit {{ count }}). Für die neue Saison beantragt der Verein neu.",
   "warningBackward": "Wechsel auf eine frühere Saison: Freigaben, die beim Saisonwechsel beendet wurden, werden nicht wiederhergestellt.",
   "confirmIntro": "Ich verstehe die Konsequenzen und möchte von",
   "confirmTo": "auf",
