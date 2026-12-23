@@ -35,6 +35,8 @@ export interface LicenseHash {
     express_text?: string;
     after_cutoff: boolean;
     after_express_cutoff: boolean;
+    /** Express-Haken gesperrt; false für den Admin (api#1062 Teil B). */
+    express_locked?: boolean;
   } | null;
   parental_consent_required?: boolean;
   // Die Liga, die die Zustimmung verlangt. Eine Mannschaft spielt neben ihrer
