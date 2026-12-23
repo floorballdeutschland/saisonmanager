@@ -552,6 +552,12 @@ export class LeagueEditComponent implements OnInit, OnDestroy {
   // Regelungen ab; die API liesse bis 9 zu.
   readonly femaleOverageOptions = [1, 2];
 
+  // Grenzen kommen aus der Altersklasse (api#1064) und sind ohne Ausnahme
+  // nicht editierbar.
+  ageLimitsLocked(league: League): boolean {
+    return !!league.age_limits_from_class && !league.age_limit_override;
+  }
+
   @ViewChild('minimumAgeInput')
   private _minimumAgeInput?: ElementRef<HTMLInputElement>;
 
@@ -710,6 +716,14 @@ export class LeagueEditComponent implements OnInit, OnDestroy {
       (!Number.isInteger(minimumAge) || minimumAge < 1 || minimumAge > 99)
     ) {
       add('errMinimumAge', 'regeln');
+    }
+
+    // Ausnahme von der Altersklasse nur mit Begründung (api#1064).
+    if (
+      league.age_limit_override &&
+      !(league.age_limit_override_reason ?? '').trim()
+    ) {
+      add('errAgeLimitOverrideReason', 'regeln');
     }
 
     // Die Overage-Regel lockert nur einen Stichtag "geboren ab"; bei "geboren

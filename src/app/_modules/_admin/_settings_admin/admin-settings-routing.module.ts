@@ -15,6 +15,12 @@ const routes: Routes = [
     component: Views.DeadlineAdminComponent,
     data: { scrollTop: true },
   },
+  {
+    path: 'verwaltung/altersklassen',
+    pathMatch: 'full',
+    component: Views.AgeClassAdminComponent,
+    data: { scrollTop: true },
+  },
 ];
 
 @NgModule({

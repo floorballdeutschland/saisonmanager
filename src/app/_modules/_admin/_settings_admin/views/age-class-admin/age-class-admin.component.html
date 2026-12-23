@@ -1,0 +1,193 @@
+<div class="container mx-auto px-4 lg:px-8">
+  <h1 class="font-bold text-[32px] lg:text-[42px] pt-4 lg:pt-0 my-4 lg:my-8">
+    {{ "settings.ageClasses.title" | transloco }}
+  </h1>
+  <p class="text-sm text-fb-gray-500 mb-4">
+    {{ "settings.ageClasses.intro" | transloco }}
+  </p>
+</div>
+
+<div class="bg-fb-gray-800 pt-4 lg:pt-8 pb-16">
+  <div class="container mx-auto px-4 lg:px-8">
+    @if (loading) {
+      <div class="bg-white my-[5px] py-[15px] px-[30px] text-gray-400 text-sm">
+        {{ "settings.loading" | transloco }}
+      </div>
+    } @else {
+      <div class="bg-white my-[5px] py-[15px] px-[30px]">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-fb-gray-500">
+              <th class="py-1 pr-4">
+                {{ "settings.ageClasses.columns.key" | transloco }}
+              </th>
+              <th class="py-1 pr-4">
+                {{ "settings.ageClasses.columns.kind" | transloco }}
+              </th>
+              <th class="py-1 pr-4">
+                {{ "settings.ageClasses.columns.years" | transloco }}
+              </th>
+              <th class="py-1 pr-4">
+                {{ "settings.ageClasses.columns.day" | transloco }}
+              </th>
+              <th class="py-1 pr-4">
+                {{ "settings.ageClasses.columns.overage" | transloco }}
+              </th>
+              <th class="py-1">
+                {{ "settings.ageClasses.columns.result" | transloco }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of ageClasses; track a.key) {
+              <tr class="border-t border-fb-gray-600" [attr.data-key]="a.key">
+                <td class="py-2 pr-4 font-bold">{{ a.key }}</td>
+                <td class="py-2 pr-4">
+                  <select
+                    [(ngModel)]="a.kind"
+                    [name]="'kind-' + a.key"
+                    class="border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+                  >
+                    <option value="born_from">
+                      {{ "settings.ageClasses.kinds.born_from" | transloco }}
+                    </option>
+                    <option value="born_until">
+                      {{ "settings.ageClasses.kinds.born_until" | transloco }}
+                    </option>
+                    <option value="none">
+                      {{ "settings.ageClasses.kinds.none" | transloco }}
+                    </option>
+                  </select>
+                </td>
+                <td class="py-2 pr-4">
+                  @if (a.kind !== "none") {
+                    <input
+                      type="number"
+                      min="0"
+                      [(ngModel)]="a.years"
+                      [name]="'years-' + a.key"
+                      class="w-16 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+                    />
+                  }
+                </td>
+                <td class="py-2 pr-4">
+                  @if (a.kind !== "none") {
+                    <input
+                      type="text"
+                      [ngModel]="displayDay(a.reference_day)"
+                      (ngModelChange)="setDay(a, $event)"
+                      [name]="'day-' + a.key"
+                      class="w-20 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+                    />
+                  }
+                </td>
+                <td class="py-2 pr-4">
+                  @if (a.kind === "born_from") {
+                    <input
+                      type="number"
+                      min="1"
+                      [(ngModel)]="a.female_overage_years"
+                      [name]="'overage-' + a.key"
+                      class="w-16 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+                    />
+                  }
+                </td>
+                <td class="py-2 text-fb-gray-500">
+                  @for (s of a.seasons ?? []; track s.season_id) {
+                    <div>{{ s.season_name }}: {{ s.text }}</div>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="bg-white my-[5px] py-[15px] px-[30px] text-sm">
+        <div class="uppercase font-bold text-gray-400 text-sm mb-3">
+          {{ "settings.ageClasses.fromSeasonHeading" | transloco }}
+        </div>
+        <select
+          name="from_season"
+          data-testid="from-season"
+          [(ngModel)]="fromSeason"
+          class="border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+        >
+          <option [ngValue]="null">
+            {{ "settings.ageClasses.notYet" | transloco }}
+          </option>
+          @for (s of seasons; track s.id) {
+            <option [ngValue]="s.id">{{ s.name }}</option>
+          }
+        </select>
+        <p class="text-xs text-fb-gray-500 mt-2">
+          {{ "settings.ageClasses.fromSeasonHint" | transloco }}
+        </p>
+      </div>
+
+      <div class="my-[5px]">
+        <button
+          (click)="save()"
+          [disabled]="saving"
+          class="text-sm font-bold text-white px-5 py-2.5 bg-sky-500 hover:bg-sky-600 disabled:opacity-50 rounded-[5px] border border-sky-600"
+        >
+          {{
+            (saving ? "settings.ageClasses.saving" : "settings.ageClasses.save")
+              | transloco
+          }}
+        </button>
+      </div>
+
+      <div class="bg-white my-[5px] py-[15px] px-[30px] text-sm">
+        <div class="uppercase font-bold text-gray-400 text-sm mb-3">
+          {{ "settings.ageClasses.checkHeading" | transloco }}
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select
+            name="check_season"
+            [(ngModel)]="checkSeason"
+            class="border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+          >
+            @for (s of seasons; track s.id) {
+              <option [value]="s.id">{{ s.name }}</option>
+            }
+          </select>
+          <button
+            type="button"
+            data-testid="check"
+            (click)="check()"
+            [disabled]="checking"
+            class="text-xs font-bold px-3 py-1.5 rounded-[5px] border border-fb-gray-600 disabled:opacity-50"
+          >
+            {{ "settings.ageClasses.check" | transloco }}
+          </button>
+        </div>
+        @if (deviations) {
+          @if (deviations.length) {
+            <table class="w-full text-sm mt-3">
+              <tbody>
+                @for (d of deviations; track d.league_id) {
+                  <tr class="border-t border-fb-gray-600">
+                    <td class="py-1 pr-4">{{ d.league_name }}</td>
+                    <td class="py-1 pr-4">{{ d.age_group }}</td>
+                    <td class="py-1 pr-4">{{ d.before }}</td>
+                    <td class="py-1 pr-4">→ {{ d.after }}</td>
+                    <td class="py-1 text-fb-gray-500">
+                      @if (d.override) {
+                        {{ "settings.ageClasses.override" | transloco }}
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="mt-3 text-fb-gray-500">
+              {{ "settings.ageClasses.noDeviations" | transloco }}
+            </p>
+          }
+        }
+      </div>
+    }
+  </div>
+</div>

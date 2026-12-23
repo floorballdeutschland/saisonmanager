@@ -54,5 +54,33 @@
     "saved": "Fristen gespeichert.",
     "saveError": "Fehler beim Speichern der Fristen",
     "untilGameStart": "bis Spielbeginn"
+  },
+  "ageClasses": {
+    "title": "Altersklassen",
+    "intro": "Altersgrenzen je Altersklasse. Der SM rechnet daraus für jede Saison den Stichtag (Startjahr der Saison minus Jahre, am Bezugstag) und überträgt ihn ab der Startsaison in alle Ligen dieser Altersklasse. Abweichungen einer Liga nur als Ausnahme mit Begründung in der Ligamaske. Regeln „am Spieltag“ (Ü30, Mindestalter) bleiben an der Liga.",
+    "columns": {
+      "key": "Altersklasse",
+      "kind": "Art",
+      "years": "Jahre",
+      "day": "Bezugstag",
+      "overage": "Overage Spielerinnen (Jahre)",
+      "result": "Ergebnis"
+    },
+    "kinds": {
+      "born_from": "Höchstalter („geboren ab“)",
+      "born_until": "Mindestalter („geboren bis“)",
+      "none": "keine Grenze"
+    },
+    "fromSeasonHeading": "Ligen übernehmen die Grenzen ab Saison",
+    "notYet": "noch nicht",
+    "fromSeasonHint": "Ab dieser Saison werden die Grenzen in die Ligen übertragen (Ausnahmen bleiben). Ligen früherer Saisons behalten ihre Werte. Vorher den Prüflauf ansehen.",
+    "save": "Speichern",
+    "saving": "Wird gespeichert…",
+    "saved": "Altersklassen gespeichert, {{count}} Ligen angepasst.",
+    "saveError": "Fehler beim Speichern der Altersklassen",
+    "checkHeading": "Prüflauf: abweichende Ligen einer Saison",
+    "check": "Prüfen",
+    "noDeviations": "Keine Abweichungen.",
+    "override": "Ausnahme"
   }
 }
