@@ -20,6 +20,7 @@ import {
   CorrectionType,
   DocumentType,
   GenderKey,
+  GfPairEvent,
   GfRole,
   LicenseDocument,
   Nation,
@@ -1388,6 +1389,90 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
           this._notificationService.saveWarnings(res?.warnings);
           this._notificationService.success(
             'Erst-/Zweitlizenz-Zuordnung aktualisiert.',
+            { autoClose: true, keepAfterRouteChange: false }
+          );
+          this.getPlayer('' + this.player?.id);
+        },
+      });
+  }
+
+  // --- Korrektur (api#1061) ---------------------------------------------------
+
+  public gfCorrectionLicenseId: string | null = null;
+  public gfCorrectionReason = '';
+  public gfReclassifyEntryId: string | null = null;
+  public gfReclassifyReason = '';
+
+  // Die Korrektur stellt die Lizenz auf die jeweils andere Rolle.
+  public gfCorrectionTarget(license: PlayerLicense): GfRole {
+    const current = license.gf?.gf_pair_role ?? license.gf_role;
+    return current === 'erstlizenz' ? 'zweitlizenz' : 'erstlizenz';
+  }
+
+  // Verlauf nur einmal je Kombination zeigen: an der Erstlizenz.
+  public showGfEvents(license: PlayerLicense): boolean {
+    return (
+      (license.gf?.gf_events?.length ?? 0) > 0 &&
+      license.gf?.gf_pair_role === 'erstlizenz'
+    );
+  }
+
+  public openGfCorrection(license: PlayerLicense): void {
+    this.gfCorrectionLicenseId = license.id;
+    this.gfCorrectionReason = '';
+  }
+
+  public cancelGfCorrection(): void {
+    this.gfCorrectionLicenseId = null;
+    this.gfCorrectionReason = '';
+  }
+
+  public submitGfCorrection(license: PlayerLicense): void {
+    const reason = this.gfCorrectionReason.trim();
+    if (!this.player?.id || !reason) return;
+    this._playerService
+      .correctGfLicenseRole(
+        this.player.id,
+        license.id,
+        this.gfCorrectionTarget(license),
+        reason
+      )
+      .subscribe({
+        next: () => {
+          this.cancelGfCorrection();
+          this._notificationService.success(
+            'Erst-/Zweitlizenz-Zuordnung korrigiert.',
+            { autoClose: true, keepAfterRouteChange: false }
+          );
+          this.getPlayer('' + this.player?.id);
+        },
+      });
+  }
+
+  public canReclassifyGfEvent(event: GfPairEvent): boolean {
+    return this.can('admin') && event.kind === 'swap' && !event.reclassified_as;
+  }
+
+  public openGfReclassify(event: GfPairEvent): void {
+    this.gfReclassifyEntryId = event.entry_id;
+    this.gfReclassifyReason = '';
+  }
+
+  public cancelGfReclassify(): void {
+    this.gfReclassifyEntryId = null;
+    this.gfReclassifyReason = '';
+  }
+
+  public submitGfReclassify(event: GfPairEvent): void {
+    const reason = this.gfReclassifyReason.trim();
+    if (!this.player?.id || !reason) return;
+    this._playerService
+      .reclassifyGfEvent(this.player.id, event.entry_id, reason)
+      .subscribe({
+        next: () => {
+          this.cancelGfReclassify();
+          this._notificationService.success(
+            'Tausch als Korrektur gekennzeichnet.',
             { autoClose: true, keepAfterRouteChange: false }
           );
           this.getPlayer('' + this.player?.id);
