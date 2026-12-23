@@ -41,5 +41,8 @@
   "resend": "Erneut senden",
   "resent": "Anfrage erneut gesendet.",
   "confirmWithdraw": "Den Antrag wirklich zurückziehen? Nach der Karenzzeit bleibt er kostenpflichtig.",
-  "document": "Zustimmung ansehen"
+  "document": "Zustimmung ansehen",
+  "newAddressPlaceholder": "neue Adresse der Person bzw. Erziehungsberechtigten",
+  "resendPerson": "An neue Adresse senden",
+  "emailRequired": "Bitte eine E-Mail-Adresse angeben."
 }

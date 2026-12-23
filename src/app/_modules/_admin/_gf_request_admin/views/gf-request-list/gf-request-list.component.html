@@ -142,14 +142,18 @@
                     </span>
                   }
                   @if (c.may_resend) {
-                    <input
-                      type="email"
-                      class="border border-fb-gray-600 rounded px-2 py-0.5 text-xs"
-                      data-testid="gf-resend-email"
-                      [placeholder]="'gfRequest.resendPlaceholder' | transloco"
-                      [(ngModel)]="resendEmails[c.id]"
-                      [name]="'resend-' + c.id"
-                    />
+                    @if (isAdmin) {
+                      <input
+                        type="email"
+                        class="border border-fb-gray-600 rounded px-2 py-0.5 text-xs"
+                        data-testid="gf-resend-email"
+                        [placeholder]="
+                          'gfRequest.resendPlaceholder' | transloco
+                        "
+                        [(ngModel)]="resendEmails['s' + c.id]"
+                        [name]="'resend-' + c.id"
+                      />
+                    }
                     <button
                       type="button"
                       data-testid="gf-resend"
@@ -261,7 +265,7 @@
                       ({{ "gfRequest.viaUpload" | transloco }})
                     }
                   </span>
-                  @if (c.document) {
+                  @if (c.may_download) {
                     <button
                       type="button"
                       class="text-xs underline"
@@ -293,6 +297,27 @@
                       (click)="decideClub(c, false)"
                     >
                       {{ "gfRequest.refuse" | transloco }}
+                    </button>
+                  }
+                  @if (c.may_resend) {
+                    <input
+                      type="email"
+                      class="border border-fb-gray-600 rounded px-2 py-0.5 text-xs"
+                      data-testid="gf-resend-person-email"
+                      [placeholder]="
+                        'gfRequest.newAddressPlaceholder' | transloco
+                      "
+                      [(ngModel)]="resendEmails['p' + c.id]"
+                      [name]="'resend-person-' + c.id"
+                    />
+                    <button
+                      type="button"
+                      data-testid="gf-resend-person"
+                      class="text-xs underline text-fb-gray-500 hover:text-black disabled:opacity-50"
+                      [disabled]="busy === c.id"
+                      (click)="resendPerson(c)"
+                    >
+                      {{ "gfRequest.resendPerson" | transloco }}
                     </button>
                   }
                   @if (c.may_upload) {

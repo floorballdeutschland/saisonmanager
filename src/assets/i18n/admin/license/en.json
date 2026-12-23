@@ -361,9 +361,6 @@
     "documentsLoadError": "Documents could not be loaded.",
     "uploadFailed": "Upload failed.",
     "documentDeleteError": "Document could not be deleted.",
-    "createRequestError": "License request could not be created.",
-    "recreateRequestError": "License request could not be submitted again.",
-    "withdrawRequestError": "License request could not be withdrawn.",
     "actionFailed": "Action failed.",
     "fileTooLarge": "The file may not exceed 5 MB.",
     "rejectionRevoked": "Rejection for player {{ firstName }} {{ lastName }} ({{ id }}) revoked, the request is pending again",
@@ -416,6 +413,7 @@
     "openRequestsHint": "{{team}}: {{used}} of {{limit}} places granted, {{open}} more requests open. Places are only assigned on approval.",
     "quotaOpenRequests": "Plus {{open}} open requests; they only count once approved.",
     "confirmSwap": "Really submit a swap request? The person, clubs and the SBK will be asked to consent; one swap per season is possible.",
-    "overrideReason": "Reason for overriding the restrictions (admin only)"
+    "overrideReason": "Reason for overriding the restrictions (admin only)",
+    "confirmReapply": "The person already holds another league licence in this competition. Applying again creates a second-licence request with consents from the person and the clubs. Continue?"
   }
 }

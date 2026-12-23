@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
@@ -23,7 +23,10 @@ export interface GfLicenseConsent {
   last_sent_to?: string | null;
   may_decide?: boolean;
   may_upload?: boolean;
+  // Vereinsliste: neu senden an eine neue Adresse (nur Zustimmung der Person);
+  // SBK-Liste: erneut senden (Admin, erteilende SBK).
   may_resend?: boolean;
+  may_download?: boolean;
 }
 
 export interface GfLicenseRequest {
@@ -187,10 +190,21 @@ export class GfLicenseRequestService {
   }
 
   /** Hochgeladene Zustimmung der Person (Verein, SBK, Admin). */
-  consentDocument(consentId: number): Observable<Blob> {
+  consentDocument(consentId: number): Observable<HttpResponse<Blob>> {
     return this.http.get(
       `${this.api}user/gf_license_consents/${consentId}/document`,
-      { responseType: 'blob' }
+      { responseType: 'blob', observe: 'response' }
+    );
+  }
+
+  /** Antragstellender Verein: Anfrage an die Person an eine neue Adresse. */
+  resendPersonConsent(
+    consentId: number,
+    email: string
+  ): Observable<GfLicenseRequest> {
+    return this.http.post<GfLicenseRequest>(
+      `${this.api}user/gf_license_consents/${consentId}/resend.json`,
+      { email }
     );
   }
 

@@ -9,6 +9,8 @@ export interface LicenseHash {
   express_license_enabled?: boolean;
   /** Zweitlizenz- und Tauschantrag im SM eingeschaltet (api#1063). */
   gf_requests_enabled?: boolean;
+  // „Tausch beantragen“ nur für Verein und Admin, nicht die SBK (api#1063).
+  gf_may_request_swap?: boolean;
   // Die Liga, wegen der die Expresslizenz möglich ist. Im System hängt daran der
   // Empfänger der Benachrichtigung (die SBK ihres Spielbetriebs, per
   // effective_sbk_email notfalls die des Verbunds); die Zusatzkosten sind eine

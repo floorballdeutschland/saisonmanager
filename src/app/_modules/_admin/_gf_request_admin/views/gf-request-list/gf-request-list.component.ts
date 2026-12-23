@@ -41,12 +41,15 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   sbkRequests: GfLicenseRequest[] | null = null;
   busy: number | null = null;
   isSbk = false;
+  // Eine andere Adresse beim „Erneut senden“ gibt nur der Admin ein.
+  isAdmin = false;
   // Grund der Ablehnung bzw. des Abbruchs je Zustimmung / Antrag.
   reasons: Record<string, string> = {};
   // Kostenfrei ablehnen bzw. beenden (SBK nur bei vollem Kontingent, Admin immer).
   freeOfCharge: Record<string, boolean> = {};
-  // Abweichende Adresse für „Erneut senden“ je Zustimmung.
-  resendEmails: Record<number, string> = {};
+  // Abweichende Adresse für „Erneut senden“ (SBK-Liste: Schlüssel s<id>) bzw.
+  // neue Adresse der Person (Vereinsliste: Schlüssel p<id>).
+  resendEmails: Record<string, string> = {};
 
   private _destroy$ = new Subject<void>();
 
@@ -63,6 +66,7 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     // sie mit 403, und das meldet der ErrorInterceptor als Fehler.
     this._sessionService.currentUser$.pipe(take(1)).subscribe((user) => {
       this.isSbk = !!user?.permissions?.['menu_item_transfer_requests_sbk'];
+      this.isAdmin = !!user?.permissions?.['admin'];
       this.load();
     });
   }
@@ -140,16 +144,51 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     this._run(request.id, this._service.withdraw(request.id));
   }
 
-  // Hochgeladene Zustimmung der Person herunterladen (api#1063).
+  // Hochgeladene Zustimmung der Person herunterladen (api#1063). Als Download
+  // mit Dateinamen statt in einem neuen Fenster: Ein Fenster aus dem
+  // asynchronen Callback blockieren Browser oft still.
   openDocument(consent: GfLicenseConsent): void {
     this._service
       .consentDocument(consent.id)
       .pipe(takeUntil(this._destroy$))
-      .subscribe((blob) => {
-        const url = URL.createObjectURL(blob);
-        window.open(url, '_blank');
-        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      .subscribe({
+        next: (response) => {
+          if (!response.body) return;
+          const url = URL.createObjectURL(response.body);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = this._filename(
+            response.headers.get('Content-Disposition')
+          );
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        },
+        // Die Meldung zeigt der ErrorInterceptor.
+        error: () => this._cdr.markForCheck(),
       });
+  }
+
+  // Antragstellender Verein: Anfrage an die Person an eine neue Adresse.
+  resendPerson(consent: GfLicenseConsent): void {
+    const email = (this.resendEmails['p' + consent.id] ?? '').trim();
+    if (!email) {
+      this._notificationService.error(
+        this._transloco.translate('gfRequest.emailRequired'),
+        { autoClose: true }
+      );
+      return;
+    }
+    this._run(
+      consent.id,
+      this._service.resendPersonConsent(consent.id, email),
+      () => {
+        this.resendEmails['p' + consent.id] = '';
+        this._notificationService.success(
+          this._transloco.translate('gfRequest.resent'),
+          { autoClose: true }
+        );
+      }
+    );
   }
 
   // Vereinsbereich: für Vereine immer, für SBK/Admin nur mit eigenen Einträgen
@@ -178,11 +217,13 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   }
 
   // Anfrage erneut senden (Admin, erteilende SBK); ohne Adresse an die
-  // hinterlegte bzw. aktuelle aus dem Profil.
+  // hinterlegte bzw. aktuelle aus dem Profil. Eine andere nur der Admin.
   resend(consent: GfLicenseConsent): void {
-    const email = (this.resendEmails[consent.id] ?? '').trim() || undefined;
+    const email = this.isAdmin
+      ? (this.resendEmails['s' + consent.id] ?? '').trim() || undefined
+      : undefined;
     this._run(consent.id, this._service.resend(consent.id, email), () => {
-      this.resendEmails[consent.id] = '';
+      this.resendEmails['s' + consent.id] = '';
       this._notificationService.success(
         this._transloco.translate('gfRequest.resent'),
         { autoClose: true }
@@ -194,6 +235,12 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     if (consent.status === 'given') return 'text-emerald-800';
     if (consent.status === 'refused') return 'text-red-800';
     return 'text-amber-900';
+  }
+
+  private _filename(disposition: string | null): string {
+    const utf8 = disposition?.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
+    if (utf8) return decodeURIComponent(utf8);
+    return disposition?.match(/filename="?([^";]+)"?/i)?.[1] ?? 'zustimmung';
   }
 
   private _run(

@@ -41,5 +41,8 @@
   "resend": "Resend",
   "resent": "Request sent again.",
   "confirmWithdraw": "Really withdraw the request? After the grace period it remains chargeable.",
-  "document": "View consent"
+  "document": "View consent",
+  "newAddressPlaceholder": "new address of the person or guardians",
+  "resendPerson": "Send to new address",
+  "emailRequired": "Please enter an email address."
 }

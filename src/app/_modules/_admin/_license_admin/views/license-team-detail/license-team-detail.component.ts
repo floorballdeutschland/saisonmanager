@@ -373,6 +373,7 @@ export class LicenseTeamDetailComponent implements OnInit {
     this.guardianEmail = '';
     this.gfCheck = null;
     this.gfRole = '';
+    this.gfOverrideReason = '';
     if (!this.licenseHash?.gf_requests_enabled || !this.playerId) return;
 
     const playerId = +this.playerId;
@@ -430,18 +431,6 @@ export class LicenseTeamDetailComponent implements OnInit {
     });
   }
 
-  // Der ErrorInterceptor reicht den Fehler bereits als String (Server-Message)
-  // durch; nur 401/403/404/500/0 lösen dort eine Notification aus. 422-Antworten
-  // (z. B. Altersgrenze, Sperre, Doppelantrag) blieben sonst unsichtbar.
-  private _showRequestError(err: unknown, fallback: string) {
-    const msg = typeof err === 'string' && err ? err : fallback;
-    this._notificationService.error(msg, {
-      autoClose: false,
-      keepAfterRouteChange: false,
-    });
-    this._cdr.markForCheck();
-  }
-
   // Express-Schluss vor dem nächsten Spiel vorbei (api#1062 Teil B): Der
   // Haken ist gesperrt, ein normaler Antrag geht weiter. Für den Admin nicht
   // (`express_locked`, API nimmt ihn von der Absage aus).
@@ -475,13 +464,8 @@ export class LicenseTeamDetailComponent implements OnInit {
           this.gfOverrideReason = '';
           this.loadUserLicenses();
         },
-        error: (err) =>
-          this._showRequestError(
-            err,
-            this._transloco.translate(
-              'licenseAdmin.notifications.createRequestError'
-            )
-          ),
+        // Die Absage (4xx mit Text der API, 5xx) meldet der ErrorInterceptor.
+        error: () => this._cdr.markForCheck(),
       });
   }
 
@@ -490,6 +474,26 @@ export class LicenseTeamDetailComponent implements OnInit {
     licenseId: string,
     express = false
   ) {
+    if (!this.licenseHash?.gf_requests_enabled) {
+      this._reenable(playerId, licenseId, express);
+      return;
+    }
+    // Hat die Person im Wettbewerb schon eine weitere Ligalizenz, entsteht
+    // ein Zweitlizenz-Antrag mit Zustimmungen (api#1063): vorher fragen.
+    this._gfRequests.secondLicenseCheck(playerId, +this.teamId).subscribe({
+      next: (check) => {
+        if (
+          check.second_license &&
+          !confirm(this._transloco.translate('licenseAdmin.gf.confirmReapply'))
+        )
+          return;
+        this._reenable(playerId, licenseId, express);
+      },
+      error: () => this._cdr.markForCheck(),
+    });
+  }
+
+  private _reenable(playerId: number, licenseId: string, express: boolean) {
     this._playerService
       .reenableLicenseRequest(playerId, licenseId, express)
       .subscribe({
@@ -497,13 +501,8 @@ export class LicenseTeamDetailComponent implements OnInit {
           // reload user licenses
           this.loadUserLicenses();
         },
-        error: (err) =>
-          this._showRequestError(
-            err,
-            this._transloco.translate(
-              'licenseAdmin.notifications.recreateRequestError'
-            )
-          ),
+        // Die Absage (4xx mit Text der API, 5xx) meldet der ErrorInterceptor.
+        error: () => this._cdr.markForCheck(),
       });
   }
 
@@ -514,13 +513,8 @@ export class LicenseTeamDetailComponent implements OnInit {
         next: () => {
           this.loadUserLicenses();
         },
-        error: (err) =>
-          this._showRequestError(
-            err,
-            this._transloco.translate(
-              'licenseAdmin.notifications.withdrawRequestError'
-            )
-          ),
+        // Die Absage (4xx mit Text der API, 5xx) meldet der ErrorInterceptor.
+        error: () => this._cdr.markForCheck(),
       });
   }
 
