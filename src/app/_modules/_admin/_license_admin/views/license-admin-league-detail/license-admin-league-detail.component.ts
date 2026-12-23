@@ -19,11 +19,12 @@ import {
   LeagueService,
   NotificationService,
   PlayerService,
+  RoundEligibilityGrant,
   SessionService,
 } from '@floorball/core';
 import { ActivatedRoute } from '@angular/router';
 import { Title } from '@angular/platform-browser';
-import { Subject, take, takeUntil } from 'rxjs';
+import { Subject, finalize, take, takeUntil } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import { readUploadedAt } from '../../_utils/document-upload-date';
 import {
@@ -41,6 +42,15 @@ export class LicenseAdminLeagueDetailComponent implements OnInit, OnDestroy {
   teams: TeamWithPlayers[] = [];
   allClubs: Club[] = [];
   league?: League;
+
+  // Spielberechtigungen nach der Frist für FD-Runden (api#1062 Teil B). Ob die
+  // Person sie erteilen darf, entscheidet die API: Antwortet sie auf das Laden
+  // mit der Liste, ist es die SBK FD oder der Admin.
+  grants: RoundEligibilityGrant[] = [];
+  canGrantRound = false;
+  grantPlayerId?: number;
+  grantReason = '';
+  grantSaving = false;
   private _leagueId?: number;
 
   handledPlayerIds: number[] = [];
@@ -199,6 +209,8 @@ export class LicenseAdminLeagueDetailComponent implements OnInit, OnDestroy {
         },
       });
 
+    this.loadGrants();
+
     this._leagueService
       .getAdminLeagueLicenses(this._leagueId)
       .pipe(takeUntil(this._destroy$))
@@ -209,6 +221,86 @@ export class LicenseAdminLeagueDetailComponent implements OnInit, OnDestroy {
           this.scrollToFocusedPlayer();
         },
       });
+  }
+
+  public loadGrants(): void {
+    if (!this._leagueId) return;
+    this._leagueService
+      .getRoundEligibilityGrants(this._leagueId)
+      .pipe(takeUntil(this._destroy$))
+      .subscribe({
+        next: (res) => {
+          this.grants = res.grants;
+          this.canGrantRound = res.may_grant;
+          this._cdr.markForCheck();
+        },
+        error: () => {
+          this.grants = [];
+          this.canGrantRound = false;
+          this._cdr.markForCheck();
+        },
+      });
+  }
+
+  public openGrant(playerId: number): void {
+    this.grantPlayerId = playerId;
+    this.grantReason = '';
+  }
+
+  public cancelGrant(): void {
+    this.grantPlayerId = undefined;
+    this.grantReason = '';
+  }
+
+  public submitGrant(): void {
+    const playerId = this.grantPlayerId;
+    const reason = this.grantReason.trim();
+    if (!this._leagueId || !playerId || !reason || this.grantSaving) return;
+    this.grantSaving = true;
+    this._leagueService
+      .createRoundEligibilityGrant(this._leagueId, playerId, reason)
+      .pipe(
+        finalize(() => (this.grantSaving = false)),
+        takeUntil(this._destroy$)
+      )
+      .subscribe({
+        next: () => {
+          this.cancelGrant();
+          this._notificationService.success(
+            this._transloco.translate('licenseAdmin.leagueDetail.grantSaved')
+          );
+          this.getGameOperations();
+        },
+        // Die Meldung zeigt der ErrorInterceptor (4xx, 403 ohne Umleitung,
+        // 5xx); eine zweite hier wäre doppelt.
+        error: () => this._cdr.markForCheck(),
+      });
+  }
+
+  public revokeGrant(grant: RoundEligibilityGrant): void {
+    if (!this._leagueId || this.grantSaving) return;
+    this.grantSaving = true;
+    this._leagueService
+      .deleteRoundEligibilityGrant(this._leagueId, grant.id)
+      .pipe(
+        finalize(() => (this.grantSaving = false)),
+        takeUntil(this._destroy$)
+      )
+      .subscribe({
+        next: () => this.getGameOperations(),
+        // Die Meldung zeigt der ErrorInterceptor (4xx, 403 ohne Umleitung,
+        // 5xx); eine zweite hier wäre doppelt.
+        error: () => this._cdr.markForCheck(),
+      });
+  }
+
+  // Name zur Person einer Berechtigung aus den geladenen Mannschaften.
+  public grantPlayerName(grant: RoundEligibilityGrant): string {
+    for (const team of this.teams) {
+      const p = team.players.find((pl) => pl.id === grant.player_id);
+      if (p) return `${p.last_name}, ${p.first_name}`;
+    }
+    return `#${grant.player_id}`;
   }
 
   // Nur der erste Ladevorgang springt. Die Liga wird nach jeder Entscheidung

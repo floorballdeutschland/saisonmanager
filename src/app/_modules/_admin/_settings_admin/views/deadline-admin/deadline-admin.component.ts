@@ -10,9 +10,14 @@ import { Subject, takeUntil } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import {
   Deadline,
+  UNTIL_GAME_START,
   NotificationService,
   SettingsService,
 } from '@floorball/core';
+import {
+  displayWeekdayTime,
+  toWeekdayTime,
+} from 'src/app/_helpers/_utils/weekday-time';
 
 // Fristen aus SPO/LZO (api#1062). Termine werden als Tag und Monat gepflegt
 // ("MM-DD", jedes Jahr gleich), Dauern als ganze Zahl in fester Einheit. Ein
@@ -27,6 +32,8 @@ export class DeadlineAdminComponent implements OnInit, OnDestroy {
   loading = true;
   saving = false;
   deadlines: Deadline[] = [];
+  // Fristen mit `until_game_start`: Haken „bis Spielbeginn“.
+  untilGameStart: Record<string, boolean> = {};
   // Eingabe je Schlüssel: Termine als "TT.MM.", Dauern als Zahl.
   form: Record<string, string> = {};
 
@@ -65,6 +72,28 @@ export class DeadlineAdminComponent implements OnInit, OnDestroy {
     return this.deadlines.filter((d) => d.kind === 'duration');
   }
 
+  get weekdayTimes(): Deadline[] {
+    return this.deadlines.filter((d) => d.kind === 'weekday_time');
+  }
+
+  // Anzeige je Art: Termin "01.05.", Wochentag "Mi 23:59", Dauer als Zahl.
+  displayValue(deadline: Deadline, value: string | number): string {
+    if (value === UNTIL_GAME_START) {
+      return this._transloco.translate('settings.deadlines.untilGameStart');
+    }
+    if (deadline.kind === 'date') return this.displayDate(value);
+    if (deadline.kind === 'weekday_time') return this.displayWeekdayTime(value);
+    return String(value);
+  }
+
+  displayWeekdayTime(value: string | number): string {
+    return displayWeekdayTime(value);
+  }
+
+  toWeekdayTime(input: string): string {
+    return toWeekdayTime(input);
+  }
+
   // "05-01" → "01.05."
   displayDate(value: string | number): string {
     const [month, day] = String(value).split('-');
@@ -89,10 +118,8 @@ export class DeadlineAdminComponent implements OnInit, OnDestroy {
   }
 
   resetToDefault(deadline: Deadline): void {
-    this.form[deadline.key] =
-      deadline.kind === 'date'
-        ? this.displayDate(deadline.default)
-        : String(deadline.default);
+    this.untilGameStart[deadline.key] = false;
+    this.form[deadline.key] = this.displayValue(deadline, deadline.default);
     this._cdr.markForCheck();
   }
 
@@ -129,11 +156,18 @@ export class DeadlineAdminComponent implements OnInit, OnDestroy {
 
   // null = Vorgabe (leer oder gleich der Vorgabe).
   private _payloadValue(deadline: Deadline): string | number | null {
+    if (deadline.until_game_start && this.untilGameStart[deadline.key]) {
+      return UNTIL_GAME_START;
+    }
     const raw = (this.form[deadline.key] ?? '').trim();
     if (!raw) return null;
     if (deadline.kind === 'date') {
       const md = this.toMonthDay(raw);
       return md === deadline.default ? null : md;
+    }
+    if (deadline.kind === 'weekday_time') {
+      const wt = this.toWeekdayTime(raw);
+      return wt === deadline.default ? null : wt;
     }
     const num = Number(raw);
     if (Number.isInteger(num) && num === deadline.default) return null;
@@ -143,9 +177,11 @@ export class DeadlineAdminComponent implements OnInit, OnDestroy {
   private _apply(deadlines: Deadline[]): void {
     this.deadlines = deadlines;
     this.form = {};
+    this.untilGameStart = {};
     for (const d of deadlines) {
-      this.form[d.key] =
-        d.kind === 'date' ? this.displayDate(d.value) : String(d.value);
+      const until = d.value === UNTIL_GAME_START;
+      this.untilGameStart[d.key] = until;
+      this.form[d.key] = this.displayValue(d, until ? d.default : d.value);
     }
     this.loading = false;
     this._cdr.markForCheck();

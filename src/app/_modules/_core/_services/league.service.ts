@@ -462,6 +462,32 @@ export class LeagueService {
     return this.http.get<Club[]>(path);
   }
 
+  // Spielberechtigungen für FD-Runden nach der Frist (api#1062 Teil B). Nur
+  // SBK FD und Admin; sonst antwortet die API mit 403.
+  // 200 auch ohne Recht, dann may_grant false (kein 403 → keine Umleitung).
+  public getRoundEligibilityGrants(leagueId: number) {
+    return this.http.get<RoundEligibilityGrants>(
+      `${environment.apiURL}/admin/leagues/${leagueId}/eligibility_grants`
+    );
+  }
+
+  public createRoundEligibilityGrant(
+    leagueId: number,
+    playerId: number,
+    reason: string
+  ) {
+    return this.http.post<RoundEligibilityGrant>(
+      `${environment.apiURL}/admin/leagues/${leagueId}/eligibility_grants`,
+      { player_id: playerId, reason }
+    );
+  }
+
+  public deleteRoundEligibilityGrant(leagueId: number, grantId: number) {
+    return this.http.delete<{ success: boolean }>(
+      `${environment.apiURL}/admin/leagues/${leagueId}/eligibility_grants/${grantId}`
+    );
+  }
+
   public getAdminLeagueLicenses(leagueId: number) {
     const path =
       environment.apiURL + '/admin/leagues/' + leagueId + '/licenses.json';
@@ -570,4 +596,19 @@ export class LeagueService {
       `${environment.apiURL}admin/game_operations/${gameOperationId}/league_groups/${groupId}.json`
     );
   }
+}
+
+// Spielberechtigung je Person für eine FD-Runde (SPO § 23.16, api#1062 Teil B).
+export interface RoundEligibilityGrants {
+  may_grant: boolean;
+  grants: RoundEligibilityGrant[];
+}
+
+export interface RoundEligibilityGrant {
+  id: number;
+  league_id: number;
+  player_id: number;
+  reason: string;
+  created_at: string;
+  created_by: string | null;
 }

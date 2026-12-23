@@ -30,6 +30,10 @@ import {
   GermanStateCode,
   germanStateName,
 } from 'src/app/_helpers/_utils/german-states';
+import {
+  displayWeekdayTime,
+  toWeekdayTime,
+} from 'src/app/_helpers/_utils/weekday-time';
 
 // Der Block „Einstellungen" der Verbandsmaske. Haengt ein uebergeordneter
 // Verbund dran, kommen alle diese Werte von dort: die Maske sperrt die Felder,
@@ -359,6 +363,84 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
     this.stateAssociation[key] = value;
   }
 
+  // Ende der Lizenzierung (api#1062 Teil B): Anzeige "TT.MM.", gespeichert als
+  // "MM-DD"; mit Verbund der geerbte Wert.
+  get licenseDeadlineDisplay(): string {
+    const value = this.showInheritedValues
+      ? this.stateAssociation.effective_license_deadline
+      : this.stateAssociation.license_deadline;
+    if (!value) return '';
+    const [month, day] = value.split('-');
+    return day && month ? `${day}.${month}.` : value;
+  }
+
+  // Fristen vor dem Spieltag (api#1062 Teil B, LZO § 4.8). Mit Verbund der
+  // geerbte Wert.
+  private _inheritedText(
+    own: 'license_request_cutoff' | 'express_request_cutoff'
+  ): string | null | undefined {
+    return this.showInheritedValues
+      ? this.stateAssociation[`effective_${own}`]
+      : this.stateAssociation[own];
+  }
+
+  // Antragsschluss: "Mi 23:59", leer = keiner.
+  get requestCutoffDisplay(): string {
+    return displayWeekdayTime(this._inheritedText('license_request_cutoff'));
+  }
+
+  set requestCutoffDisplay(input: string) {
+    const raw = (input ?? '').trim();
+    this.stateAssociation.license_request_cutoff = raw
+      ? toWeekdayTime(raw)
+      : null;
+  }
+
+  // Express-Schluss: bis Spielbeginn (leer), Wochentag und Uhrzeit vor dem
+  // Spieltag ("5-12:00") oder Stunden vor Spielbeginn ("24h").
+  get expressCutoffMode(): 'game_start' | 'weekday' | 'hours' {
+    const value = this._inheritedText('express_request_cutoff');
+    if (!value) return 'game_start';
+    return /^\d+h$/.test(value) ? 'hours' : 'weekday';
+  }
+
+  set expressCutoffMode(mode: 'game_start' | 'weekday' | 'hours') {
+    this.stateAssociation.express_request_cutoff =
+      mode === 'game_start' ? null : mode === 'hours' ? '24h' : '5-12:00';
+  }
+
+  get expressCutoffWeekday(): string {
+    return displayWeekdayTime(this._inheritedText('express_request_cutoff'));
+  }
+
+  set expressCutoffWeekday(input: string) {
+    this.stateAssociation.express_request_cutoff = toWeekdayTime(input ?? '');
+  }
+
+  get expressCutoffHours(): number | null {
+    const match = (this._inheritedText('express_request_cutoff') ?? '').match(
+      /^(\d+)h$/
+    );
+    return match ? Number(match[1]) : null;
+  }
+
+  set expressCutoffHours(hours: number | null) {
+    this.stateAssociation.express_request_cutoff =
+      hours === null || hours === undefined || String(hours) === ''
+        ? null
+        : `${Math.max(0, Math.round(Number(hours)))}h`;
+  }
+
+  set licenseDeadlineDisplay(input: string) {
+    const raw = (input ?? '').trim();
+    const match = raw.match(/^(\d{1,2})\.(\d{1,2})\.?$/);
+    this.stateAssociation.license_deadline = !raw
+      ? null
+      : match
+        ? `${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}`
+        : raw;
+  }
+
   // Der übergeordnete Verbund wurde im Dropdown geändert.
   //
   // Wird er gelöst, übernimmt der Landesverband die Werte, die bis eben für ihn
@@ -489,6 +571,13 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
           ])
         )
       );
+      Object.assign(payload, {
+        license_deadline: this.stateAssociation.license_deadline ?? null,
+        license_request_cutoff:
+          this.stateAssociation.license_request_cutoff ?? null,
+        express_request_cutoff:
+          this.stateAssociation.express_request_cutoff ?? null,
+      });
     }
 
     const call =

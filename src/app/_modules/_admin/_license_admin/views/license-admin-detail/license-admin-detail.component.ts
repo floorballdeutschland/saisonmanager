@@ -25,6 +25,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { finalize } from 'rxjs/operators';
 import { readUploadedAt } from '../../_utils/document-upload-date';
 import { latestLicenseHistory } from 'src/app/_helpers/_utils/license-status';
+import { todayInBerlin } from 'src/app/_helpers/_utils/weekday-time';
 
 @Component({
   selector: 'fb-license-admin-detail',
@@ -182,6 +183,15 @@ export class LicenseAdminDetailComponent implements OnInit {
     );
   }
 
+  // Eingangsdatum des Tauschformulars je Lizenz (api#1062 Teil B).
+  // Vorbelegt mit heute (deutsche Zeit); nur ändern, wenn das Formular früher
+  // eingegangen ist.
+  public gfSwapFormDates: Record<string, string> = {};
+
+  public gfSwapFormDate(licenseId: string): string {
+    return this.gfSwapFormDates[licenseId] ?? todayInBerlin();
+  }
+
   // Andere Rolle als in der Kombination: Das zählt als Tausch (api#891).
   public gfRoleIsSwap(licenseId: string): boolean {
     const pairRole = this.player?.team_license?.gf?.gf_pair_role;
@@ -334,7 +344,11 @@ export class LicenseAdminDetailComponent implements OnInit {
         this.reasons[licenseId],
         validUntil,
         gfRole,
-        express
+        express,
+        undefined,
+        this.gfRoleIsSwap(licenseId)
+          ? this.gfSwapFormDate(licenseId) || null
+          : null
       )
       // Der Riegel gehoert in finalize und nicht in die Rueckrufaktionen: Sonst
       // bliebe er nach einem Fehlschlag gesetzt, und der zweite Versuch waere

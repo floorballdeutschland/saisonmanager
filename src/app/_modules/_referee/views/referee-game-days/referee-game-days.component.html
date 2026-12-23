@@ -3,7 +3,7 @@
     {{ "refereeSelf.gameDays.title" | transloco }}
   </h1>
   <p class="text-sm text-fb-gray-500 mb-6">
-    {{ "refereeSelf.gameDays.intro" | transloco }}
+    {{ "refereeSelf.gameDays.intro" | transloco: { hours: autoConfirmHours } }}
   </p>
 
   @if (showSharePrompt) {

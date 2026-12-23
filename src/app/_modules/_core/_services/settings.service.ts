@@ -31,14 +31,20 @@ export interface SeasonsResponse {
 // der Einheit `unit`.
 export interface Deadline {
   key: string;
-  kind: 'date' | 'duration';
+  /** weekday_time: "W-HH:MM", W = ISO-Wochentag (1 = Montag), api#1062 Teil B. */
+  kind: 'date' | 'duration' | 'weekday_time';
   unit: 'hours' | 'days' | 'weeks' | null;
   label: string;
   source: string;
   default: string | number;
   value: string | number;
   customized: boolean;
+  /** Frist lässt sich auf „bis Spielbeginn“ stellen (Wert `until_game_start`). */
+  until_game_start?: boolean;
 }
+
+/** Wert einer Frist „bis Spielbeginn“ (api#1062 Teil B, Festlegung 23.12.2026). */
+export const UNTIL_GAME_START = 'until_game_start';
 
 export interface DeadlinesResponse {
   deadlines: Deadline[];

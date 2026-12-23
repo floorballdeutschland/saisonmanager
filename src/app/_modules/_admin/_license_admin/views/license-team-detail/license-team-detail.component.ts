@@ -310,7 +310,9 @@ export class LicenseTeamDetailComponent implements OnInit {
       !!this.licenseHash?.express_license_enabled &&
       (status === 3 || status === 8) &&
       !p.team_license?.express &&
-      !p.reactivation
+      !p.reactivation &&
+      // Nach dem Express-Schluss weist die API das ab (Admin ausgenommen).
+      !this.expressClosed
     );
   }
 
@@ -352,12 +354,22 @@ export class LicenseTeamDetailComponent implements OnInit {
     this._cdr.markForCheck();
   }
 
+  // Express-Schluss vor dem nächsten Spiel vorbei (api#1062 Teil B): Der
+  // Haken ist gesperrt, ein normaler Antrag geht weiter. Für den Admin nicht
+  // (`express_locked`, API nimmt ihn von der Absage aus).
+  get expressClosed(): boolean {
+    const rc = this.licenseHash?.license_request_cutoff;
+    return !!(rc?.express_locked ?? rc?.after_express_cutoff);
+  }
+
   public createLicenseRequest() {
     this._clubService
       .userCreateLicenseRequest(
         this.playerId,
         this.teamId,
-        this.expressLicense && !this.selectedIsReactivation,
+        this.expressLicense &&
+          !this.selectedIsReactivation &&
+          !this.expressClosed,
         this.needsMinorConsent ? this.guardianEmail : undefined,
         this.needsMinorConsent ? new Date().toISOString() : undefined
       )

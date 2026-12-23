@@ -353,6 +353,8 @@ export interface GfLicenseFlags {
   gf_authority_reason?: string | null;
   gf_authority_permitted?: boolean | null;
   gf_may_swap?: boolean;
+  /** Tausch durch die SBK nur mit Eingangsdatum des Formulars (api#1062 Teil B). */
+  gf_swap_form_required?: boolean;
   /** Korrektur (api#1061), nur für SBK und Admin. */
   gf_correction?: GfCorrectionStatus | null;
   /** Verlauf der Kombinationen im Wettbewerb, jüngster zuerst (api#1061). */

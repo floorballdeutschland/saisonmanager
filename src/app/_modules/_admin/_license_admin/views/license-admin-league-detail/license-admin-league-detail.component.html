@@ -279,6 +279,63 @@
                             class="mt-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
                           >
                             {{ pb.message }}
+                            <!-- Nach der Frist für FD-Runden (api#1062 Teil
+                                 B): Die SBK FD erteilt die Berechtigung je
+                                 Person und Runde mit Begründung. -->
+                            @if (pb.code === "fd_round_late" && canGrantRound) {
+                              @if (grantPlayerId === p.id) {
+                                <div
+                                  class="mt-2 flex flex-wrap items-center gap-2"
+                                >
+                                  <input
+                                    type="text"
+                                    data-testid="grant-reason"
+                                    class="flex-1 min-w-[200px] border border-amber-300 rounded px-2 py-1 text-sm"
+                                    [placeholder]="
+                                      'licenseAdmin.leagueDetail.grantReason'
+                                        | transloco
+                                    "
+                                    [(ngModel)]="grantReason"
+                                  />
+                                  <button
+                                    type="button"
+                                    data-testid="grant-submit"
+                                    class="text-xs font-bold px-3 py-1 rounded bg-amber-600 text-white disabled:opacity-50"
+                                    [disabled]="
+                                      !grantReason.trim() || grantSaving
+                                    "
+                                    (click)="submitGrant()"
+                                  >
+                                    {{
+                                      "licenseAdmin.leagueDetail.grantSubmit"
+                                        | transloco
+                                    }}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    class="text-xs underline"
+                                    (click)="cancelGrant()"
+                                  >
+                                    {{
+                                      "licenseAdmin.leagueDetail.grantCancel"
+                                        | transloco
+                                    }}
+                                  </button>
+                                </div>
+                              } @else {
+                                <button
+                                  type="button"
+                                  data-testid="grant-open"
+                                  class="ml-2 text-xs font-bold underline"
+                                  (click)="openGrant(p.id)"
+                                >
+                                  {{
+                                    "licenseAdmin.leagueDetail.grantOpen"
+                                      | transloco
+                                  }}
+                                </button>
+                              }
+                            }
                           </div>
                         }
                         @if (p.team_license.suspension; as sperre) {
@@ -555,3 +612,35 @@
     </div>
   </div>
 </ng-container>
+
+@if (canGrantRound && grants.length) {
+  <!-- Erteilte Spielberechtigungen nach der Frist (api#1062 Teil B). -->
+  <div class="container mx-auto px-4 lg:px-8 pb-8" data-testid="grant-list">
+    <div class="bg-white my-[5px] py-[15px] px-[30px]">
+      <div class="uppercase font-bold text-gray-400 text-sm mb-3">
+        {{ "licenseAdmin.leagueDetail.grantsHeading" | transloco }}
+      </div>
+      <ul class="text-sm divide-y divide-fb-gray-600">
+        @for (g of grants; track g.id) {
+          <li class="py-2 flex flex-wrap items-center justify-between gap-2">
+            <span>
+              <b>{{ grantPlayerName(g) }}</b> – {{ g.reason }}
+              <span class="text-fb-gray-500">
+                ({{ g.created_at | date: "dd.MM.yyyy"
+                }}{{ g.created_by ? ", " + g.created_by : "" }})
+              </span>
+            </span>
+            <button
+              type="button"
+              class="text-xs text-red-700 underline disabled:opacity-50"
+              [disabled]="grantSaving"
+              (click)="revokeGrant(g)"
+            >
+              {{ "licenseAdmin.leagueDetail.grantRevoke" | transloco }}
+            </button>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+}

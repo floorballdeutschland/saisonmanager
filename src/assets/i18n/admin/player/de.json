@@ -198,6 +198,8 @@
     "licenseCopyTitle": "Kopie in einer Fortführung: zählt nicht als eigene Lizenz, wird nicht abgerechnet und trägt die Rolle der Quelle.",
     "gfRoleSwapEnd": "Tausch bis {{date}}.",
     "gfRoleAuthority": "Zuständig für die Kombination: {{authority}} ({{reason}}).",
+    "gfSwapFormDate": "Eingangsdatum Tauschformular:",
+    "gfSwapFormRequired": "(vorbelegt mit heute; früheres Datum eintragen, wenn das Formular früher einging – die Tauschfrist gilt für dieses Datum)",
     "gfCorrectionNextGame": "Nächstes Spiel: {{date}}, {{team}}.",
     "gfCorrectionNoGame": "Kein Spiel angesetzt.",
     "gfCorrectionOpen": "Zuordnung korrigieren",

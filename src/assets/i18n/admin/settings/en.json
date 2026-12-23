@@ -33,6 +33,7 @@
     "title": "Deadlines",
     "intro": "Deadlines and periods from the competition and licence regulations. An empty field resets to the default. Dates apply every year and are evaluated in German time.",
     "datesHeading": "Dates",
+    "weekdayTimesHeading": "Weekday and time before the game day",
     "durationsHeading": "Periods",
     "columns": {
       "label": "Deadline",
@@ -46,10 +47,12 @@
       "weeks": "weeks"
     },
     "datePlaceholder": "DD.MM.",
+    "weekdayPlaceholder": "Mi 23:59",
     "reset": "Default",
     "save": "Save",
     "saving": "Saving…",
     "saved": "Deadlines saved.",
-    "saveError": "Error saving the deadlines"
+    "saveError": "Error saving the deadlines",
+    "untilGameStart": "until kick-off"
   }
 }
