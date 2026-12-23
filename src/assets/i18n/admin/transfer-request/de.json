@@ -110,6 +110,7 @@
     "releaseFor": "Freigabe für:",
     "to": "Nach:",
     "submittedAt": "Gestellt am:",
+    "endsWithSeasonSwitch": "Die Saison ist formal beendet, der Saisonwechsel steht noch aus: Diese Freigabe gehört noch zur laufenden Saison und endet mit dem Saisonwechsel. Für die neue Saison danach neu beantragen.",
     "desiredDate": "Wunschdatum:",
     "immediate": "Nächstmöglich",
     "validUntil": "Gültig bis:",
