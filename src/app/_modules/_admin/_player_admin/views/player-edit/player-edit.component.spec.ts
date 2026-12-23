@@ -102,6 +102,40 @@ describe('PlayerEditComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
+  // api#1062: Freigaben gelten bis zum Saisonwechsel, auch über ihr Datum
+  // hinaus. Die API meldet das je Eintrag als `until_season_switch`.
+  describe('isAdditionalClubActive', () => {
+    function build(clubs: object[]): PlayerEditComponent {
+      const component =
+        TestBed.createComponent(PlayerEditComponent).componentInstance;
+      component.player = { clubs } as unknown as Player;
+      return component;
+    }
+
+    it('zählt eine Freigabe nach ihrem Datum, solange die Saison läuft', () => {
+      const component = build([
+        {
+          club_id: 5,
+          home_club: false,
+          valid_until: '2000-07-31T23:59:59.999+02:00',
+          until_season_switch: true,
+        },
+      ]);
+      expect(component.isAdditionalClubActive(5)).toBeTrue();
+    });
+
+    it('zählt eine abgelaufene Freigabe ohne Saisonbezug nicht', () => {
+      const component = build([
+        {
+          club_id: 5,
+          home_club: false,
+          valid_until: '2000-07-31T23:59:59.999+02:00',
+        },
+      ]);
+      expect(component.isAdditionalClubActive(5)).toBeFalse();
+    });
+  });
+
   // fe#318: Die Karte „Zusatzverein hinzufügen" weist einen Verein zu, die
   // Liste `allClubs` benennt daneben aber auch die bestehenden Zugehörigkeiten.
   // Eingegrenzt wird deshalb nur die Auswahl.

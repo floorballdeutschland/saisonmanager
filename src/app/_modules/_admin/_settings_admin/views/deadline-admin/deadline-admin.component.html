@@ -1,0 +1,96 @@
+<div class="container mx-auto px-4 lg:px-8">
+  <h1 class="font-bold text-[32px] lg:text-[42px] pt-4 lg:pt-0 my-4 lg:my-8">
+    {{ "settings.deadlines.title" | transloco }}
+  </h1>
+  <p class="text-sm text-fb-gray-500 mb-4">
+    {{ "settings.deadlines.intro" | transloco }}
+  </p>
+</div>
+
+<div class="bg-fb-gray-800 pt-4 lg:pt-8 pb-16">
+  <div class="container mx-auto px-4 lg:px-8">
+    @if (loading) {
+      <div class="bg-white my-[5px] py-[15px] px-[30px] text-gray-400 text-sm">
+        {{ "settings.loading" | transloco }}
+      </div>
+    } @else {
+      @for (
+        group of [
+          { heading: "settings.deadlines.datesHeading", items: dates },
+          { heading: "settings.deadlines.durationsHeading", items: durations },
+        ];
+        track group.heading
+      ) {
+        <div class="bg-white my-[5px] py-[15px] px-[30px]">
+          <div class="uppercase font-bold text-gray-400 text-sm mb-5">
+            {{ group.heading | transloco }}
+          </div>
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-left text-fb-gray-500">
+                <th class="py-1 pr-4">
+                  {{ "settings.deadlines.columns.label" | transloco }}
+                </th>
+                <th class="py-1 pr-4">
+                  {{ "settings.deadlines.columns.value" | transloco }}
+                </th>
+                <th class="py-1 pr-4">
+                  {{ "settings.deadlines.columns.default" | transloco }}
+                </th>
+                <th class="py-1">
+                  {{ "settings.deadlines.columns.source" | transloco }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (d of group.items; track d.key) {
+                <tr class="border-t border-fb-gray-600">
+                  <td class="py-2 pr-4">{{ d.label }}</td>
+                  <td class="py-2 pr-4 whitespace-nowrap">
+                    <input
+                      type="text"
+                      [attr.data-key]="d.key"
+                      [(ngModel)]="form[d.key]"
+                      [placeholder]="
+                        d.kind === 'date'
+                          ? ('settings.deadlines.datePlaceholder' | transloco)
+                          : ''
+                      "
+                      class="w-24 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+                    />
+                    @if (d.kind === "duration") {
+                      <span class="ml-1">{{ unitLabel(d) }}</span>
+                    }
+                  </td>
+                  <td class="py-2 pr-4 whitespace-nowrap">
+                    {{ d.kind === "date" ? displayDate(d.default) : d.default }}
+                    @if (!isDefault(d)) {
+                      <a
+                        class="ml-2 text-sky-600 cursor-pointer"
+                        (click)="resetToDefault(d)"
+                        >{{ "settings.deadlines.reset" | transloco }}</a
+                      >
+                    }
+                  </td>
+                  <td class="py-2 text-fb-gray-500">{{ d.source }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      <div class="my-[5px]">
+        <button
+          (click)="save()"
+          [disabled]="saving"
+          class="text-sm font-bold text-white px-5 py-2.5 bg-sky-500 hover:bg-sky-600 disabled:opacity-50 rounded-[5px] border border-sky-600"
+        >
+          {{
+            (saving ? "settings.deadlines.saving" : "settings.deadlines.save")
+              | transloco
+          }}
+        </button>
+      </div>
+    }
+  </div>
+</div>

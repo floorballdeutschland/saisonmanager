@@ -215,7 +215,10 @@
                 [(ngModel)]="effectiveDateMode"
                 value="scheduled"
               />
-              {{ "transferRequestAdmin.initiate.scheduled" | transloco }}
+              {{
+                "transferRequestAdmin.initiate.scheduled"
+                  | transloco: { days: minDesiredDays }
+              }}
             </label>
             @if (effectiveDateMode === "scheduled") {
               <input

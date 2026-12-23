@@ -9,6 +9,12 @@ const routes: Routes = [
     component: Views.SeasonAdminComponent,
     data: { scrollTop: true },
   },
+  {
+    path: 'verwaltung/fristen',
+    pathMatch: 'full',
+    component: Views.DeadlineAdminComponent,
+    data: { scrollTop: true },
+  },
 ];
 
 @NgModule({

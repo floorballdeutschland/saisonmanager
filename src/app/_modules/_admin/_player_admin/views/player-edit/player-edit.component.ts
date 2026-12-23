@@ -595,7 +595,12 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
       (this.player?.clubs || []).findIndex((club) => {
         const validUntil = new Date(club.valid_until || '');
         const now = new Date(Date.now());
-        return club.club_id === clubId && validUntil >= now;
+        // Freigaben gelten bis zum Saisonwechsel, auch über ihr Datum hinaus
+        // (api#1062); die API meldet das je Eintrag.
+        return (
+          club.club_id === clubId &&
+          (!!club.until_season_switch || validUntil >= now)
+        );
       }) >= 0
     );
   }

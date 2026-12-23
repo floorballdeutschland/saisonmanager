@@ -13,7 +13,7 @@ import * as Views from './views';
     AdminSettingsRoutingModule,
     UikitCommonModule,
   ],
-  declarations: [Views.SeasonAdminComponent],
+  declarations: [Views.SeasonAdminComponent, Views.DeadlineAdminComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

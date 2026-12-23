@@ -87,7 +87,7 @@
                   <td
                     class="px-4 py-2"
                     [ngClass]="
-                      p.valid_until && p.valid_until < today
+                      isExpired(p)
                         ? 'text-red-600 font-medium'
                         : 'text-fb-gray-400'
                     "
@@ -155,7 +155,7 @@
                   <td
                     class="px-4 py-2"
                     [ngClass]="
-                      p.valid_until && p.valid_until < today
+                      isExpired(p)
                         ? 'text-red-600 font-medium'
                         : 'text-fb-gray-400'
                     "

@@ -20,6 +20,18 @@ export class LizenzlisteComponent implements OnInit {
   loading = true;
   readonly today = new Date().toISOString().slice(0, 10);
 
+  /**
+   * Gültigkeit abgelaufen? Lizenzen gelten bis zum Saisonwechsel (api#1062),
+   * das entscheidet die API. Eine ältere API ohne das Feld: Datum wie bisher.
+   */
+  isExpired(p: {
+    valid_until?: string | null;
+    valid_until_expired?: boolean;
+  }): boolean {
+    if (p.valid_until_expired !== undefined) return p.valid_until_expired;
+    return !!p.valid_until && p.valid_until < this.today;
+  }
+
   constructor(
     private _route: ActivatedRoute,
     private _refereeService: RefereeService,
