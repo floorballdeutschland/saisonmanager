@@ -157,10 +157,23 @@ export function buildSentryOptions(): Sentry.BrowserOptions | null {
     // Trennt die Ereignisse des Testsystems von denen des Produktivsystems,
     // wie es die API über SENTRY_ENVIRONMENT bereits tut.
     environment: environment.staging ? 'staging' : 'production',
-    // Als Array ergänzt die Liste die Standard-Integrationen statt sie zu
-    // ersetzen — inboundFilters bleibt also aktiv, sonst wirkten ignoreErrors
-    // und denyUrls unten gar nicht.
-    integrations: [Sentry.browserTracingIntegration()],
+    // Welcher Stand im Browser läuft. Ohne die Kennung war einem Ereignis nicht
+    // anzusehen, ob ein behobener Fehler zurück ist oder nur aus einem seit
+    // Wochen offenen Tab stammt (SAISONMANAGER-2D). Weggelassen statt als
+    // Platzhalter gesendet, wenn das Deploy-Skript nichts eingesetzt hat.
+    ...(environment.sentryRelease &&
+    environment.sentryRelease !== 'SENTRY_RELEASE_PLACEHOLDER'
+      ? { release: environment.sentryRelease }
+      : {}),
+    // Die Standard-Integrationen bleiben erhalten, sonst wirkten ignoreErrors
+    // und denyUrls unten gar nicht. Ausnahme ist BrowserSession: Sobald ein
+    // Release gesetzt ist, meldet sie jeden Seitenaufruf und jeden
+    // Routenwechsel jedes Besuchers an Sentry, auch ohne Fehler. Wir wollen
+    // hier Fehler sehen, keine Besuche zählen.
+    integrations: (defaults) => [
+      ...defaults.filter(({ name }) => name !== 'BrowserSession'),
+      Sentry.browserTracingIntegration(),
+    ],
     // Ein Zehntel der Aufrufe genügt, um Ausreißer zu erkennen. Die
     // Performance-Analyse läuft ohnehin über die API-Seite.
     tracesSampleRate: 0.1,
