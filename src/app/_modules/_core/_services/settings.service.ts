@@ -18,6 +18,8 @@ export interface SeasonSwitchResponse {
 export interface SeasonSwitchPreview {
   forward: boolean;
   closing_releases: number;
+  /** Offene Zweitlizenz-/Tauschanträge, die der Wechsel beendet (api#1063). */
+  closing_gf_requests?: number;
 }
 
 export interface SeasonsResponse {

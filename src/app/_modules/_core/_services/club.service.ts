@@ -187,7 +187,8 @@ export class ClubService {
     express = false,
     guardianEmail?: string,
     minorConsentAt?: string,
-    gfRequestedRole?: 'erstlizenz' | 'zweitlizenz'
+    gfRequestedRole?: 'erstlizenz' | 'zweitlizenz',
+    gfOverrideReason?: string
   ) {
     const path =
       environment.apiURL + 'user/players/' + playerId + '/request_license.json';
@@ -196,6 +197,8 @@ export class ClubService {
     if (minorConsentAt) body['minor_consent_at'] = minorConsentAt;
     // Zweitlizenz-Antrag (api#1063): Rolle der neuen Lizenz.
     if (gfRequestedRole) body['gf_requested_role'] = gfRequestedRole;
+    // Admin übergeht die Sperren des Zweitlizenz-Antrags mit Begründung.
+    if (gfOverrideReason) body['gf_override_reason'] = gfOverrideReason;
     return this.http.post<{ success: boolean }>(path, body);
   }
 

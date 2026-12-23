@@ -144,4 +144,27 @@ describe('GfRequestListComponent', () => {
       .expectOne((r) => r.url.includes('admin/gf_license_requests.json'))
       .flush([]);
   });
+
+  it('blendet den Vereinsbereich für die SBK ohne eigene Anträge aus', () => {
+    const fixture = setup({ menu_item_transfer_requests_sbk: true });
+    httpMock
+      .expectOne((r) => r.url.includes('user/gf_license_requests.json'))
+      .flush([]);
+    httpMock
+      .expectOne((r) => r.url.includes('admin/gf_license_requests.json'))
+      .flush([request]);
+    expect(fixture.componentInstance.showClubSection).toBeFalse();
+  });
+
+  it('fragt vor dem Rückzug nach', () => {
+    const fixture = setup({});
+    httpMock
+      .expectOne((r) => r.url.includes('user/gf_license_requests.json'))
+      .flush([request]);
+    const component = fixture.componentInstance;
+    expect(component.showClubSection).toBeTrue();
+    spyOn(window, 'confirm').and.returnValue(false);
+    component.withdraw(component.clubRequests[0]);
+    httpMock.expectNone((r) => r.url.includes('withdraw'));
+  });
 });

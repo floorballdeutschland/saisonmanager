@@ -121,6 +121,15 @@
                               | transloco: { count: preview?.closing_releases }
                           }}
                         </li>
+                        @if (preview?.closing_gf_requests) {
+                          <li data-test="warning-gf-requests">
+                            {{
+                              "settings.warningGfRequests"
+                                | transloco
+                                  : { count: preview?.closing_gf_requests }
+                            }}
+                          </li>
+                        }
                       }
                       @if (preview && !preview.forward) {
                         <li data-test="warning-backward">

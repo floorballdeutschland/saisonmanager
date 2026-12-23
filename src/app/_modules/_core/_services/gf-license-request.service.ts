@@ -67,6 +67,8 @@ export interface GfSecondLicenseCheck {
   blocked?: string[];
   consents?: string[];
   deadline?: string | null;
+  /** Admin darf die Sperren mit Begründung übergehen (gf_override_reason). */
+  override_allowed?: boolean;
   /** Offene Anträge je Team mit Kontingent (Hinweis, keine Sperre). */
   open_requests?: {
     team_name: string;
@@ -181,6 +183,14 @@ export class GfLicenseRequestService {
     return this.http.post<GfLicenseRequest>(
       `${this.api}user/gf_license_consents/${consentId}/decide.json`,
       { given, reason }
+    );
+  }
+
+  /** Hochgeladene Zustimmung der Person (Verein, SBK, Admin). */
+  consentDocument(consentId: number): Observable<Blob> {
+    return this.http.get(
+      `${this.api}user/gf_license_consents/${consentId}/document`,
+      { responseType: 'blob' }
     );
   }
 

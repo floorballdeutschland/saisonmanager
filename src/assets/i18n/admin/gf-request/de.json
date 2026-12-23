@@ -39,5 +39,7 @@
   "lastSent": "zuletzt gesendet {{date}} an {{to}}",
   "resendPlaceholder": "andere Adresse (optional)",
   "resend": "Erneut senden",
-  "resent": "Anfrage erneut gesendet."
+  "resent": "Anfrage erneut gesendet.",
+  "confirmWithdraw": "Den Antrag wirklich zurückziehen? Nach der Karenzzeit bleibt er kostenpflichtig.",
+  "document": "Zustimmung ansehen"
 }

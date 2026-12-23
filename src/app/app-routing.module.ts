@@ -230,7 +230,7 @@ export const routes: Routes = [
             (m) => m.AdminGfRequestModule
           ),
         canActivate: [permissionGuard],
-        data: { permission: 'menu_item_transfer_requests' },
+        data: { permission: 'menu_item_gf_requests' },
       },
       {
         path: '',

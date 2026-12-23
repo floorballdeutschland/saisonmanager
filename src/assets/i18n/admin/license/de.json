@@ -415,6 +415,8 @@
     "quotaNone": "Kein Kontingent festgelegt.",
     "expressHint": "Express beschleunigt nur die Bearbeitung durch die SBK, nachdem alle Zustimmungen vorliegen. Spielberechtigt erst mit der Erteilung.",
     "openRequestsHint": "{{team}}: {{used}} von {{limit}} Plätzen erteilt, {{open}} weitere Anträge offen. Die Plätze vergibt erst die Erteilung.",
-    "quotaOpenRequests": "Dazu {{open}} offene Anträge; sie zählen erst mit der Erteilung."
+    "quotaOpenRequests": "Dazu {{open}} offene Anträge; sie zählen erst mit der Erteilung.",
+    "confirmSwap": "Tauschantrag wirklich stellen? Person, Vereine und SBK werden um Zustimmung gebeten; je Saison ist ein Tausch möglich.",
+    "overrideReason": "Begründung, um die Sperren zu übergehen (nur Admin)"
   }
 }

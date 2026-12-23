@@ -104,5 +104,6 @@
     "save": "Speichern",
     "saved": "Einstellungen gespeichert.",
     "saveError": "Fehler beim Speichern."
-  }
+  },
+  "warningGfRequests": "Offene Zweitlizenz- und Tauschanträge der alten Saison enden mit dem Wechsel (derzeit {{ count }}); die neue Lizenz wird kostenpflichtig abgelehnt."
 }

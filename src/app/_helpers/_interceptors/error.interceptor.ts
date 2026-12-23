@@ -707,6 +707,12 @@ export class ErrorInterceptor implements HttpInterceptor {
         // inzwischen weg, Liga außerhalb des FD-Spielbetriebs) heißt „diese
         // Aktion nicht“, nicht „diese Seite nicht“. Das Lesen antwortet ohne
         // Recht mit 200 und `may_grant: false`.
+        // Zweitlizenz- und Tauschanträge (api#1063): Knöpfe in Liste und
+        // Team-Lizenzwesen, ein 403 heißt „diese Aktion nicht“.
+        const gfRequestAction =
+          /\/(user|admin)\/(gf_license_requests|gf_license_consents)(\/|\.json|$)/.test(
+            request.url.split('?')[0]
+          );
         const roundGrantDecision =
           /admin\/leagues\/\d+\/eligibility_grants(\/\d+)?(\.json)?$/.test(
             request.url.split('?')[0]
@@ -780,6 +786,7 @@ export class ErrorInterceptor implements HttpInterceptor {
             licenseDecision ||
             gfRoleDecision ||
             roundGrantDecision ||
+            gfRequestAction ||
             publicLastNameDecision;
           this._notificationService.error(
             'Berechtigungsfehler: ' + (this.errorDetail(err) || 'Kein Zugriff'),

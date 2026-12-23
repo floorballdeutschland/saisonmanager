@@ -415,6 +415,8 @@
     "quotaNone": "No quota set.",
     "expressHint": "Express only speeds up processing by the committee once all consents are in. Eligible to play only after approval.",
     "openRequestsHint": "{{team}}: {{used}} of {{limit}} places granted, {{open}} more requests open. Places are only assigned on approval.",
-    "quotaOpenRequests": "Plus {{open}} open requests; they only count once approved."
+    "quotaOpenRequests": "Plus {{open}} open requests; they only count once approved.",
+    "confirmSwap": "Really submit a swap request? The person, clubs and the SBK will be asked to consent; one swap per season is possible.",
+    "overrideReason": "Reason for overriding the restrictions (admin only)"
   }
 }

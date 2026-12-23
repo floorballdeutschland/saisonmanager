@@ -55,6 +55,8 @@ export class LicenseTeamDetailComponent implements OnInit {
   gfRole: GfRole | '' = '';
   gfQuota: GfQuotaSummary | null = null;
   gfSwapBusy: string | null = null;
+  // Begründung, mit der der Admin die Sperren übergeht (api#1063).
+  gfOverrideReason = '';
 
   // Dokumente gelten pro Spieler (saisonübergreifend), nicht mehr pro Lizenz;
   // per_season-Dokumentarten zählen nur mit Upload aus der laufenden Saison.
@@ -343,13 +345,20 @@ export class LicenseTeamDetailComponent implements OnInit {
   }
 
   get submitDisabled(): boolean {
-    if (this.gfSecondLicense && (!this.gfRole || this.gfBlocked)) return true;
+    if (this.gfSecondLicense && (!this.gfRole || this.gfBlockedForUser))
+      return true;
     if (!this.needsMinorConsent) return false;
     return !this.minorConsent || !this.guardianEmail.trim();
   }
 
   get gfSecondLicense(): boolean {
     return !!this.gfCheck?.second_license;
+  }
+
+  // Gesperrt, außer der Admin übergeht die Sperre mit Begründung.
+  get gfBlockedForUser(): boolean {
+    if (!this.gfBlocked) return false;
+    return !(this.gfCheck?.override_allowed && this.gfOverrideReason.trim());
   }
 
   get gfBlocked(): boolean {
@@ -399,6 +408,8 @@ export class LicenseTeamDetailComponent implements OnInit {
   // ihn, Zustimmungen und SBK-Entscheidung folgen unter „Zweitlizenz-Anträge“.
   public requestSwap(playerId: number, licenseId: string) {
     if (this.gfSwapBusy) return;
+    if (!confirm(this._transloco.translate('licenseAdmin.gf.confirmSwap')))
+      return;
     this.gfSwapBusy = licenseId;
     this._gfRequests.createSwap(playerId, licenseId, +this.teamId).subscribe({
       next: () => {
@@ -409,12 +420,9 @@ export class LicenseTeamDetailComponent implements OnInit {
         );
         this.loadUserLicenses();
       },
-      error: (err) => {
+      // Die Absage meldet der ErrorInterceptor (4xx), kein zweiter Hinweis.
+      error: () => {
         this.gfSwapBusy = null;
-        this._showRequestError(
-          err,
-          this._transloco.translate('licenseAdmin.gf.swapError')
-        );
         this._cdr.markForCheck();
       },
     });
@@ -450,7 +458,10 @@ export class LicenseTeamDetailComponent implements OnInit {
           !this.expressClosed,
         this.needsMinorConsent ? this.guardianEmail : undefined,
         this.needsMinorConsent ? new Date().toISOString() : undefined,
-        this.gfSecondLicense && this.gfRole ? this.gfRole : undefined
+        this.gfSecondLicense && this.gfRole ? this.gfRole : undefined,
+        this.gfSecondLicense && this.gfBlocked && this.gfCheck?.override_allowed
+          ? this.gfOverrideReason.trim() || undefined
+          : undefined
       )
       .subscribe({
         next: () => {
@@ -459,6 +470,7 @@ export class LicenseTeamDetailComponent implements OnInit {
           this.guardianEmail = '';
           this.gfCheck = null;
           this.gfRole = '';
+          this.gfOverrideReason = '';
           this.loadUserLicenses();
         },
         error: (err) =>

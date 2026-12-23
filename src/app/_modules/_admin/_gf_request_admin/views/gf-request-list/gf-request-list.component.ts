@@ -135,7 +135,27 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   }
 
   withdraw(request: GfLicenseRequest): void {
+    if (!confirm(this._transloco.translate('gfRequest.confirmWithdraw')))
+      return;
     this._run(request.id, this._service.withdraw(request.id));
+  }
+
+  // Hochgeladene Zustimmung der Person herunterladen (api#1063).
+  openDocument(consent: GfLicenseConsent): void {
+    this._service
+      .consentDocument(consent.id)
+      .pipe(takeUntil(this._destroy$))
+      .subscribe((blob) => {
+        const url = URL.createObjectURL(blob);
+        window.open(url, '_blank');
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      });
+  }
+
+  // Vereinsbereich: für Vereine immer, für SBK/Admin nur mit eigenen Einträgen
+  // (eine SBK stellt keine Anträge, Festlegung 23.12.2026).
+  get showClubSection(): boolean {
+    return !this.isSbk || this.clubRequests.length > 0;
   }
 
   close(request: GfLicenseRequest): void {
@@ -189,14 +209,9 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
         done?.();
         this.load();
       },
-      error: (err) => {
+      // Die Absage meldet der ErrorInterceptor (4xx/5xx), kein zweiter Hinweis.
+      error: () => {
         this.busy = null;
-        this._notificationService.error(
-          typeof err === 'string' && err
-            ? err
-            : this._transloco.translate('gfRequest.error'),
-          { autoClose: false }
-        );
         this._cdr.markForCheck();
       },
     });

@@ -39,5 +39,7 @@
   "lastSent": "last sent {{date}} to {{to}}",
   "resendPlaceholder": "other address (optional)",
   "resend": "Resend",
-  "resent": "Request sent again."
+  "resent": "Request sent again.",
+  "confirmWithdraw": "Really withdraw the request? After the grace period it remains chargeable.",
+  "document": "View consent"
 }

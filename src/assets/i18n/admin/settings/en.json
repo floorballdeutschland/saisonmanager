@@ -104,5 +104,6 @@
     "save": "Save",
     "saved": "Settings saved.",
     "saveError": "Error while saving."
-  }
+  },
+  "warningGfRequests": "Open second-licence and swap requests of the old season end with the switch (currently {{ count }}); the new licence is rejected with fees."
 }

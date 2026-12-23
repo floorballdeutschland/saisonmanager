@@ -750,6 +750,18 @@
                             <li>{{ reason }}</li>
                           }
                         </ul>
+                        @if (gc.override_allowed) {
+                          <label class="block mt-2">
+                            {{ "licenseAdmin.gf.overrideReason" | transloco }}
+                            <input
+                              type="text"
+                              data-testid="gf-override-reason"
+                              class="block w-full border border-fb-gray-600 rounded px-2 py-1"
+                              name="gfOverrideReason"
+                              [(ngModel)]="gfOverrideReason"
+                            />
+                          </label>
+                        }
                       }
                       @if (gc.consents?.length) {
                         <div class="mt-2">
