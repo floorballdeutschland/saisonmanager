@@ -13,6 +13,7 @@ import {
   SettingsService,
   SeasonInfo,
   SeasonSwitchPreview,
+  SeasonSwitchResponse,
 } from '@floorball/core';
 
 @Component({
@@ -32,6 +33,8 @@ export class SeasonAdminComponent implements OnInit, OnDestroy {
   /** Vorschau für den gewählten Wechsel, null solange sie lädt (api#1062). */
   preview: SeasonSwitchPreview | null = null;
   closedReleases: number | null = null;
+  /** Was der letzte Wechsel sonst beendet hat (Anträge, Lizenzen). */
+  switchResult: SeasonSwitchResponse | null = null;
 
   newSeasonName = '';
   creatingSeason = false;
@@ -159,6 +162,7 @@ export class SeasonAdminComponent implements OnInit, OnDestroy {
         next: (res) => {
           this.currentSeasonId = res.current_season_id;
           this.closedReleases = res.closed_releases ?? null;
+          this.switchResult = res;
           this.preview = null;
           this.saving = false;
           this.confirmed = false;

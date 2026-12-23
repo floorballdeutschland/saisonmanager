@@ -21,6 +21,12 @@ const routes: Routes = [
     component: Views.AgeClassAdminComponent,
     data: { scrollTop: true },
   },
+  {
+    path: 'verwaltung/erst-zweitlizenz',
+    pathMatch: 'full',
+    component: Views.GfRequestSettingsComponent,
+    data: { scrollTop: true },
+  },
 ];
 
 @NgModule({

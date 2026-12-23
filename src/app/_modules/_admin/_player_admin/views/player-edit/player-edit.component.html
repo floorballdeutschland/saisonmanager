@@ -709,6 +709,33 @@
             }
           </div>
         }
+        @if (license.gf?.gf_request; as gfRequest) {
+          <!-- Offener Zweitlizenz-Antrag (api#1063): Rolle aus dem Antrag,
+               Erteilung erst nach allen Zustimmungen. -->
+          <p
+            data-testid="gf-request"
+            class="text-xs mt-1 rounded p-2 border border-sky-200 bg-sky-50 text-sky-900"
+          >
+            {{
+              "playerAdmin.edit.gfRequestInfo"
+                | transloco
+                  : {
+                      status: gfRequest.status_label,
+                      role:
+                        ("playerAdmin.edit.gfRequestRole." +
+                          gfRequest.requested_role | transloco),
+                    }
+            }}
+            @for (c of gfRequest.consents; track c.id) {
+              <span class="ml-2"
+                >{{ c.label }}:
+                {{
+                  "playerAdmin.edit.gfConsentStatus." + c.status | transloco
+                }}</span
+              >
+            }
+          </p>
+        }
         @if (license.gf?.gf_correction; as correction) {
           <!-- Korrektur einer falschen Zuordnung (api#1061). Die API
                liefert den Block nur für SBK und Admin; ob korrigiert
@@ -813,7 +840,7 @@
                     ({{ event.game_operation }})
                   }
                   @if (event.reason && event.reason !== "legacy") {
-                    · {{ event.reason }}
+                    · {{ gfEventReason(event) }}
                   }
                   @if (event.reclassified_as) {
                     <span class="block text-amber-800 ml-3">

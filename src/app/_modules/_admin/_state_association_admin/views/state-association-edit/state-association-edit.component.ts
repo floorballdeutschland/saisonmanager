@@ -384,6 +384,36 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
       : this.stateAssociation[own];
   }
 
+  // Doppellizenz-Kontingent (api#1063): mit Verbund der geerbte Wert.
+  readonly gfQuotaClassOptions = ['1fbl', '2fbl', 'rl', 'vl', 'll'];
+
+  gfQuota<
+    K extends
+      | 'gf_quota_limit'
+      | 'gf_quota_top_limit'
+      | 'gf_quota_u19_not_counted'
+      | 'gf_quota_u19_second_allowed',
+  >(key: K): number | boolean | null | undefined {
+    return this.showInheritedValues
+      ? this.stateAssociation[`effective_${key}`]
+      : this.stateAssociation[key];
+  }
+
+  get gfQuotaTopClasses(): string[] {
+    return (
+      (this.showInheritedValues
+        ? this.stateAssociation.effective_gf_quota_top_classes
+        : this.stateAssociation.gf_quota_top_classes) ?? []
+    );
+  }
+
+  toggleGfQuotaClass(key: string): void {
+    const list = this.stateAssociation.gf_quota_top_classes ?? [];
+    this.stateAssociation.gf_quota_top_classes = list.includes(key)
+      ? list.filter((c) => c !== key)
+      : [...list, key];
+  }
+
   // Antragsschluss: "Mi 23:59", leer = keiner.
   get requestCutoffDisplay(): string {
     return displayWeekdayTime(this._inheritedText('license_request_cutoff'));
@@ -577,6 +607,13 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
           this.stateAssociation.license_request_cutoff ?? null,
         express_request_cutoff:
           this.stateAssociation.express_request_cutoff ?? null,
+        gf_quota_limit: this.stateAssociation.gf_quota_limit ?? null,
+        gf_quota_top_limit: this.stateAssociation.gf_quota_top_limit ?? null,
+        gf_quota_top_classes: this.stateAssociation.gf_quota_top_classes ?? [],
+        gf_quota_u19_not_counted:
+          this.stateAssociation.gf_quota_u19_not_counted ?? null,
+        gf_quota_u19_second_allowed:
+          this.stateAssociation.gf_quota_u19_second_allowed ?? null,
       });
     }
 

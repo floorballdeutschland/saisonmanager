@@ -137,7 +137,20 @@
     "expressCutoffWeekday": "bis Wochentag und Uhrzeit vor dem Spieltag",
     "expressCutoffHours": "bis Stunden vor Spielbeginn",
     "expressCutoffHoursUnit": "Stunden vor dem ersten Spiel der Mannschaft",
-    "expressCutoffHint": "Danach ist für das nächste Spiel der Mannschaft kein Expressantrag mehr möglich; ein normaler Antrag geht weiter und gilt ab dem folgenden Spieltag."
+    "expressCutoffHint": "Danach ist für das nächste Spiel der Mannschaft kein Expressantrag mehr möglich; ein normaler Antrag geht weiter und gilt ab dem folgenden Spieltag.",
+    "gfQuotaLabel": "Doppellizenz-Kontingent je Team (§ 6.6 / § 6.7 LZO)",
+    "gfQuotaLimit": "Personen mit zwei GF-Ligalizenzen höchstens",
+    "gfQuotaTopLimit": "davon in den markierten Klassen höchstens",
+    "gfQuotaClasses": {
+      "1fbl": "1. FBL",
+      "2fbl": "2. FBL",
+      "rl": "Regionalliga",
+      "vl": "Verbandsliga",
+      "ll": "Landesliga"
+    },
+    "gfQuotaU19NotCounted": "U19-Spielberechtigte zählen nicht mit",
+    "gfQuotaU19SecondAllowed": "Zweitlizenz für U19-Spielberechtigte erlaubt",
+    "gfQuotaHint": "Leer = keine Prüfung. Gilt für Teams in Ligen dieses Verbands; im Verbund für alle Mitglieder."
   },
   "notifications": {
     "confirmDelete": "Landesverband \"{{ name }}\" wirklich löschen?",

@@ -220,7 +220,40 @@
     "gfReclassifyOpen": "als Korrektur kennzeichnen",
     "gfReclassifySubmit": "Kennzeichnen",
     "gfCupLicense": "Erstlizenz (FD-Pokal)",
-    "gfCupLicenseTitle": "Lizenz einer reinen Pokal-Mannschaft: im FD-Pokal für diese Mannschaft spielberechtigt, ohne Erst-/Zweitlizenz-Rolle."
+    "gfCupLicenseTitle": "Lizenz einer reinen Pokal-Mannschaft: im FD-Pokal für diese Mannschaft spielberechtigt, ohne Erst-/Zweitlizenz-Rolle.",
+    "gfRequestInfo": "Zweitlizenz-Antrag: {{status}}, beantragt als {{role}}.",
+    "gfRequestRole": {
+      "erstlizenz": "Erstlizenz",
+      "zweitlizenz": "Zweitlizenz",
+      "null": "–"
+    },
+    "gfConsentStatus": {
+      "pending": "ausstehend",
+      "given": "zugestimmt",
+      "refused": "abgelehnt"
+    },
+    "gfEventReason": {
+      "dissolve": {
+        "season_end": "Saisonende",
+        "unmerge": "Profile getrennt (zählt nicht)",
+        "merge": "Profile zusammengeführt",
+        "not_league": "Liga nicht mehr im Ligenwettbewerb (zählt nicht)",
+        "not_adult": "Liga nicht mehr Erwachsene (zählt nicht)",
+        "admin_release": "durch die FD-Administration gelöst",
+        "license_removed": "Lizenz entfernt",
+        "license_denied": "Lizenz abgelehnt",
+        "license_deleted": "Lizenz gelöscht",
+        "transfer": "Transfer",
+        "license_ignored": "Lizenz ignoriert",
+        "license_withdrawn": "Lizenz zurückgezogen"
+      },
+      "restore": {
+        "season_switch_reverted": "Saisonwechsel zurückgenommen",
+        "reclassified": "Liga wieder im Ligenwettbewerb",
+        "transfer": "nach Transfer",
+        "reapproved": "nach erneuter Erteilung"
+      }
+    }
   },
   "search": {
     "globalSearch": "Globale Spielersuche",

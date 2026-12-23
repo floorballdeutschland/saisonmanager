@@ -364,6 +364,33 @@ describe('LicenseAdminDetailComponent', () => {
     });
   });
 
+  describe('kostenfreie Ablehnung beim Zweitlizenz-Antrag (api#1063)', () => {
+    function playerWith(gf: Partial<GfLicenseFlags>): PlayerWithLicense {
+      return {
+        id: 1,
+        team_license: {
+          license: { id: 'new', history: [{ license_status_id: 2 }] },
+          last_status: { license_status_id: 2 },
+          gf,
+        },
+      } as unknown as PlayerWithLicense;
+    }
+
+    it('bietet sie der SBK nur an, wenn die API das Kontingent als voll meldet', () => {
+      const component = TestBed.createComponent(
+        LicenseAdminDetailComponent
+      ).componentInstance;
+      component.canFreeReject = false;
+
+      expect(component.freeRejectable(playerWith({}))).toBeFalse();
+      expect(
+        component.freeRejectable(
+          playerWith({ gf_free_rejection_allowed: true })
+        )
+      ).toBeTrue();
+    });
+  });
+
   describe('Erst-/Zweitlizenz nach den API-Kennzeichen (api#891)', () => {
     function setup(gf: Partial<GfLicenseFlags>): LicenseAdminDetailComponent {
       const fixture = TestBed.createComponent(LicenseAdminDetailComponent);

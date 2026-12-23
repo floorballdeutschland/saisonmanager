@@ -180,6 +180,13 @@ export class ErrorInterceptor implements HttpInterceptor {
           return throwError(() => err);
         }
 
+        // Download der Zustimmung zum Zweitlizenz-Antrag: Die Fehlerantwort
+        // ist ein Blob, hier stünde nur der Standardtext. Die Liste liest den
+        // API-Text selbst (Review 23.12.2026).
+        if (/user\/gf_license_consents\/\d+\/document/.test(request.url)) {
+          return throwError(() => err);
+        }
+
         // Dasselbe für den Upload des Protestformulars (/protest/:token).
         // Als Präfix, nicht als Teilstring: Der Abruf der Datei in der
         // SBK-Übersicht (admin/games/:id/protests/…) soll weiter melden.
@@ -233,6 +240,13 @@ export class ErrorInterceptor implements HttpInterceptor {
             request.url.split('?')[0]
           )
         ) {
+          return throwError(() => err);
+        }
+
+        // Die Bestätigungsseite zum Zweitlizenz-/Tauschantrag
+        // (/zweitlizenz-bestaetigung, api#1063) läuft ohne Konto und zeigt
+        // einen ungültigen Link selbst an.
+        if (request.url.split('?')[0].includes('/public/gf_consent')) {
           return throwError(() => err);
         }
 
@@ -700,6 +714,12 @@ export class ErrorInterceptor implements HttpInterceptor {
         // inzwischen weg, Liga außerhalb des FD-Spielbetriebs) heißt „diese
         // Aktion nicht“, nicht „diese Seite nicht“. Das Lesen antwortet ohne
         // Recht mit 200 und `may_grant: false`.
+        // Zweitlizenz- und Tauschanträge (api#1063): Knöpfe in Liste und
+        // Team-Lizenzwesen, ein 403 heißt „diese Aktion nicht“.
+        const gfRequestAction =
+          /\/(user|admin)\/(gf_license_requests|gf_license_consents)(\/|\.json|$)/.test(
+            request.url.split('?')[0]
+          );
         const roundGrantDecision =
           /admin\/leagues\/\d+\/eligibility_grants(\/\d+)?(\.json)?$/.test(
             request.url.split('?')[0]
@@ -773,6 +793,7 @@ export class ErrorInterceptor implements HttpInterceptor {
             licenseDecision ||
             gfRoleDecision ||
             roundGrantDecision ||
+            gfRequestAction ||
             publicLastNameDecision;
           this._notificationService.error(
             'Berechtigungsfehler: ' + (this.errorDetail(err) || 'Kein Zugriff'),

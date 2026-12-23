@@ -1,0 +1,50 @@
+{
+  "title": "Zweitlizenz-Anträge",
+  "intro": "Zweitlizenz- und Tauschanträge im Großfeld der Erwachsenen (§ 6 LZO). Ein Antrag liegt bei der SBK, sobald Person und Vereine zugestimmt haben. Er bleibt wie jeder Lizenzantrag bis zur Entscheidung stehen; ins Kontingent zählt erst die Erteilung.",
+  "showAll": "Auch beendete Anträge zeigen",
+  "showOpen": "Nur offene Anträge zeigen",
+  "loading": "Wird geladen…",
+  "sbkHeading": "Anträge im eigenen Spielbetrieb (SBK)",
+  "clubHeading": "Anträge und Zustimmungen des Vereins",
+  "none": "Keine Anträge.",
+  "kinds": {
+    "second_license": "Zweitlizenz-Antrag",
+    "swap": "Tauschantrag"
+  },
+  "roles": {
+    "erstlizenz": "Erstlizenz",
+    "zweitlizenz": "Zweitlizenz",
+    "null": "–"
+  },
+  "female": "Damen",
+  "male": "Herren",
+  "secondLicenseLine": "Neue Lizenz {{team}} ({{league}}) als {{role}}, bestehende Lizenz {{existing}}",
+  "swapLine": "Tausch von Erst- und Zweitlizenz zwischen {{team}} und {{existing}}",
+  "consentStatus": {
+    "pending": "ausstehend",
+    "given": "zugestimmt",
+    "refused": "abgelehnt"
+  },
+  "viaUpload": "per Upload",
+  "approve": "Zustimmen",
+  "refuse": "Ablehnen",
+  "reasonPlaceholder": "Grund (bei Ablehnung)",
+  "uploadConsent": "Unterschriebene Zustimmung hochladen",
+  "withdraw": "Antrag zurückziehen",
+  "close": "Antrag beenden (Admin)",
+  "closeReason": "Grund",
+  "reasonRequired": "Bitte einen Grund angeben.",
+  "error": "Die Aktion ist fehlgeschlagen.",
+  "freeOfCharge": "kostenfrei",
+  "lastSent": "zuletzt gesendet {{date}} an {{to}}",
+  "resendPlaceholder": "andere Adresse (optional)",
+  "resend": "Erneut senden",
+  "resent": "Anfrage erneut gesendet.",
+  "confirmWithdraw": "Den Antrag wirklich zurückziehen? Nach der Karenzzeit bleibt er kostenpflichtig.",
+  "document": "Zustimmung ansehen",
+  "newAddressPlaceholder": "neue Adresse (leer = bisherige)",
+  "emailChanged": "Adresse geändert am {{date}} durch {{by}}",
+  "clubAccountAddress": "Achtung: Die Adresse gehört zu einem Vereins- oder Teammanager-Konto eines beteiligten Vereins.",
+  "documentError": "Die Datei konnte nicht geladen werden.",
+  "unknownChanger": "unbekannt"
+}

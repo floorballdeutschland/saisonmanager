@@ -46,7 +46,10 @@
     "rejectFreeOfCharge": "Reject free of charge",
     "rejectFreeOfChargeHint": "For requests the club made in good faith that are not possible under the licensing rules. The license is excluded from the fee calculation and any express surcharge is dropped. A reason is required.",
     "gfRoleSwapHint": "Different role than in the existing combination: this counts as a swap.",
-    "gfSwapFormDate": "Swap form received on (prefilled with today; the swap deadline applies to this date):"
+    "gfSwapFormDate": "Swap form received on (prefilled with today; the swap deadline applies to this date):",
+    "gfRequestStatus": "Second license request: {{status}}. Consents and “resend” under “Second license requests”.",
+    "gfExceptionReason": "Reason for the exception (additional league license)",
+    "gfExceptionReasonPlaceholder": "e.g. tolerated case under § 6.3.c LZO"
   },
   "globalList": {
     "title": "License management",
@@ -303,7 +306,8 @@
     "requestCutoffOpen": "Application deadline for the game day on {{game}}: {{cutoff}}.",
     "requestCutoffPassed": "The application deadline for the game day on {{game}} has passed ({{cutoff}}). An application made now no longer counts for that game day.",
     "expressCutoffOpen": "Express application for the game day on {{game}} until {{cutoff}} ({{rule}}).",
-    "expressCutoffPassed": "An express application is no longer possible for the game day on {{game}} (deadline {{cutoff}}, {{rule}}). A normal application is still possible and counts from the following game day."
+    "expressCutoffPassed": "An express application is no longer possible for the game day on {{game}} (deadline {{cutoff}}, {{rule}}). A normal application is still possible and counts from the following game day.",
+    "gfCheckFailed": "The first/second license pre-check failed. Please select the player again or reload the page."
   },
   "userLeagueDetail": {
     "title": "License lists",
@@ -360,9 +364,6 @@
     "documentsLoadError": "Documents could not be loaded.",
     "uploadFailed": "Upload failed.",
     "documentDeleteError": "Document could not be deleted.",
-    "createRequestError": "License request could not be created.",
-    "recreateRequestError": "License request could not be submitted again.",
-    "withdrawRequestError": "License request could not be withdrawn.",
     "actionFailed": "Action failed.",
     "fileTooLarge": "The file may not exceed 5 MB.",
     "rejectionRevoked": "Rejection for player {{ firstName }} {{ lastName }} ({{ id }}) revoked, the request is pending again",
@@ -393,5 +394,29 @@
     "save": "Save assignment",
     "saved": "Assignment saved.",
     "saveError": "Assignment could not be saved."
+  },
+  "gf": {
+    "secondLicenseTitle": "Second license request",
+    "existingLicense": "Existing large-field league license: {{team}} ({{league}}), {{status}}.",
+    "roleLabel": "New license is",
+    "rolePlaceholder": "please choose",
+    "roleErst": "first license",
+    "roleZweit": "second license",
+    "consentsNeeded": "Consents required: {{parties}}. Only then does the committee decide.",
+    "notPlayable": "Until approval the person is not eligible to play with this request.",
+    "requestPending": "Second license request open",
+    "requestSwap": "Request swap",
+    "swapRequested": "Swap requested. Consents and decision under “Second license requests”.",
+    "swapError": "The swap request could not be submitted.",
+    "quotaTitle": "Double license quota",
+    "quotaUsed": "{{used}} of {{limit}} used, {{free}} left.",
+    "quotaTop": "Of these with licenses in {{classes}}: {{used}} of {{limit}}.",
+    "quotaNone": "No quota set.",
+    "expressHint": "Express only speeds up processing by the committee once all consents are in. Eligible to play only after approval.",
+    "openRequestsHint": "{{team}}: {{used}} of {{limit}} places granted, {{open}} more requests open. Places are only assigned on approval.",
+    "quotaOpenRequests": "Plus {{open}} open requests; they only count once approved.",
+    "confirmSwap": "Really submit a swap request? The person, clubs and the SBK will be asked to consent; one swap per season is possible.",
+    "overrideReason": "Reason for overriding the restrictions (admin only)",
+    "confirmReapply": "The person already holds another league licence in this competition. Applying again creates a second-licence request with consents from the person and the clubs. Continue?"
   }
 }

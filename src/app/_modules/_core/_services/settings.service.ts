@@ -13,13 +13,23 @@ export interface SeasonSwitchResponse {
   current_season_id: number;
   /** Freigaben der alten Saison, die der Wechsel beendet hat (api#1062). */
   closed_releases?: number;
+  /** Beendete Zweitlizenz-/Tauschanträge (api#1063). */
+  closed_gf_requests?: number;
+  /** Geschlossene Freigabeanträge der alten Saison. */
+  expired_release_requests?: number;
+  /** Entwertete Lizenzen aus beendeten Freigaben (Review 23.12.2026). */
+  withdrawn_release_licenses?: number;
 }
 
 export interface SeasonSwitchPreview {
   forward: boolean;
   closing_releases: number;
+  /** Offene Zweitlizenz-/Tauschanträge, die der Wechsel beendet (api#1063). */
+  closing_gf_requests?: number;
   // Offene Freigabeanträge der alten Saison, die der Wechsel schließt.
   expiring_release_requests?: number;
+  /** Lizenzen aus Freigaben, die der Wechsel entwertet. */
+  withdrawing_release_licenses?: number;
 }
 
 export interface SeasonsResponse {

@@ -1,0 +1,101 @@
+<div class="container mx-auto px-4 lg:px-8">
+  <h1 class="font-bold text-[32px] lg:text-[42px] pt-4 lg:pt-0 my-4 lg:my-8">
+    {{ "settings.gfRequests.title" | transloco }}
+  </h1>
+  <p class="text-sm text-fb-gray-500 mb-4">
+    {{ "settings.gfRequests.intro" | transloco }}
+  </p>
+</div>
+
+<div class="bg-fb-gray-800 pt-4 lg:pt-8 pb-16">
+  <div class="container mx-auto px-4 lg:px-8">
+    @if (loading) {
+      <div class="bg-white my-[5px] py-[15px] px-[30px] text-gray-400 text-sm">
+        {{ "settings.loading" | transloco }}
+      </div>
+    } @else if (settings) {
+      <div class="bg-white my-[5px] py-[15px] px-[30px] text-sm">
+        <label class="flex items-start gap-2">
+          <input
+            type="checkbox"
+            name="gf_license_requests_enabled"
+            data-testid="gf-enabled"
+            [(ngModel)]="settings.gf_license_requests_enabled"
+          />
+          <span>
+            <span class="font-bold">{{
+              "settings.gfRequests.enabled" | transloco
+            }}</span>
+            <span class="block text-xs text-fb-gray-500">{{
+              "settings.gfRequests.enabledHint" | transloco
+            }}</span>
+          </span>
+        </label>
+      </div>
+      <div class="bg-white my-[5px] py-[15px] px-[30px] text-sm">
+        <div class="uppercase font-bold text-gray-400 text-sm mb-3">
+          {{ "settings.gfRequests.quotaHeading" | transloco }}
+        </div>
+        <div class="grid grid-cols-2 gap-3 max-w-xl">
+          <span>{{ "settings.gfRequests.limit" | transloco }}</span>
+          <input
+            type="number"
+            min="0"
+            name="gf_quota_limit"
+            class="w-20 border border-fb-gray-600 rounded-[5px] px-2 py-1"
+            [(ngModel)]="settings.gf_quota_limit"
+          />
+          <span>{{ "settings.gfRequests.topLimit" | transloco }}</span>
+          <input
+            type="number"
+            min="0"
+            name="gf_quota_top_limit"
+            class="w-20 border border-fb-gray-600 rounded-[5px] px-2 py-1"
+            [(ngModel)]="settings.gf_quota_top_limit"
+          />
+          <span>{{ "settings.gfRequests.topClasses" | transloco }}</span>
+          <div class="flex flex-wrap gap-3">
+            @for (key of classOptions; track key) {
+              <label class="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  [checked]="hasClass(key)"
+                  (change)="toggleClass(key)"
+                />
+                {{ "settings.gfRequests.classes." + key | transloco }}
+              </label>
+            }
+          </div>
+        </div>
+        <label class="flex items-center gap-2 mt-3">
+          <input
+            type="checkbox"
+            name="gf_quota_u19_not_counted"
+            [(ngModel)]="settings.gf_quota_u19_not_counted"
+          />
+          {{ "settings.gfRequests.u19NotCounted" | transloco }}
+        </label>
+        <label class="flex items-center gap-2 mt-1">
+          <input
+            type="checkbox"
+            name="gf_quota_u19_second_allowed"
+            [(ngModel)]="settings.gf_quota_u19_second_allowed"
+          />
+          {{ "settings.gfRequests.u19SecondAllowed" | transloco }}
+        </label>
+        <p class="text-xs text-fb-gray-500 mt-3">
+          {{ "settings.gfRequests.quotaHint" | transloco }}
+        </p>
+      </div>
+      <div class="my-[5px]">
+        <button
+          (click)="save()"
+          [disabled]="saving"
+          class="text-sm font-bold text-white px-5 py-2.5 bg-sky-500 hover:bg-sky-600 disabled:opacity-50 rounded-[5px] border border-sky-600"
+        >
+          {{ "settings.gfRequests.save" | transloco }}
+        </button>
+      </div>
+    }
+  </div>
+</div>

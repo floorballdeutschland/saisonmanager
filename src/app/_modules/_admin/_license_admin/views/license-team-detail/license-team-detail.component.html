@@ -144,7 +144,8 @@
                               ) {
                                 <button
                                   type="button"
-                                  class="flex shrink-0 items-center px-2 py-1 sm:py-0 border border-fb-gray-600 rounded-xl hover:cursor-pointer hover:bg-fb-gray-200"
+                                  class="flex shrink-0 items-center px-2 py-1 sm:py-0 border border-fb-gray-600 rounded-xl hover:cursor-pointer hover:bg-fb-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                                  [disabled]="reapplying.has(p.team_license.id)"
                                   [attr.aria-label]="
                                     'licenseAdmin.teamDetail.reapply'
                                       | transloco
@@ -338,6 +339,38 @@
                                         | transloco
                                     }}
                                   </span>
+                                }
+                                <!-- Zweitlizenz-/Tauschantrag (api#1063) -->
+                                @if (p.team_license.gf_request_id) {
+                                  <span
+                                    data-testid="gf-request-pending"
+                                    class="inline-flex rounded-full px-2 text-[11px] font-semibold leading-5 bg-sky-100 text-sky-800"
+                                  >
+                                    {{
+                                      "licenseAdmin.gf.requestPending"
+                                        | transloco
+                                    }}
+                                  </span>
+                                }
+                                @if (
+                                  licenseHash.gf_may_request_swap &&
+                                  p.team_license.gf_role
+                                ) {
+                                  <button
+                                    type="button"
+                                    data-testid="gf-request-swap"
+                                    class="text-[11px] font-semibold underline text-fb-gray-500 hover:text-black disabled:opacity-50"
+                                    [disabled]="
+                                      gfSwapBusy === p.team_license.id
+                                    "
+                                    (click)="
+                                      requestSwap(p.id, p.team_license.id)
+                                    "
+                                  >
+                                    {{
+                                      "licenseAdmin.gf.requestSwap" | transloco
+                                    }}
+                                  </button>
                                 }
                               </div>
                             </div>
@@ -581,6 +614,63 @@
                 </p>
               }
             </div>
+            <!-- Doppellizenz-Kontingent (api#1063) -->
+            @if (gfQuota; as q) {
+              <div
+                class="bg-white my-[5px] py-[15px] px-[30px] text-sm"
+                data-testid="gf-quota"
+              >
+                <div class="uppercase font-bold text-gray-400 text-sm mb-3">
+                  {{ "licenseAdmin.gf.quotaTitle" | transloco }}
+                </div>
+                @if (q.rules && q.limit !== null && q.limit !== undefined) {
+                  <div>
+                    {{
+                      "licenseAdmin.gf.quotaUsed"
+                        | transloco
+                          : { used: q.used, limit: q.limit, free: q.free }
+                    }}
+                  </div>
+                } @else {
+                  <div class="text-fb-gray-500">
+                    {{ "licenseAdmin.gf.quotaNone" | transloco }}
+                  </div>
+                }
+                @if (
+                  q.rules && q.top_limit !== null && q.top_limit !== undefined
+                ) {
+                  <div>
+                    {{
+                      "licenseAdmin.gf.quotaTop"
+                        | transloco
+                          : {
+                              used: q.top_used,
+                              limit: q.top_limit,
+                              classes: q.top_label,
+                            }
+                    }}
+                  </div>
+                }
+                @if (q.open_requests) {
+                  <div
+                    class="text-xs text-fb-gray-500"
+                    data-testid="gf-quota-open"
+                  >
+                    {{
+                      "licenseAdmin.gf.quotaOpenRequests"
+                        | transloco: { open: q.open_requests }
+                    }}
+                  </div>
+                }
+                @if (q.persons?.length) {
+                  <ul class="mt-2 text-xs text-fb-gray-500">
+                    @for (person of q.persons; track person.player_id) {
+                      <li>{{ person.name }} – {{ person.other_team_name }}</li>
+                    }
+                  </ul>
+                }
+              </div>
+            }
             <div class="bg-white my-[5px] py-[15px] px-[30px]">
               <div class="uppercase font-bold text-gray-400 text-sm mb-5">
                 {{ "licenseAdmin.teamDetail.newLicense" | transloco }}
@@ -612,6 +702,103 @@
                       </option>
                     }
                   </select>
+                  <!-- Zweitlizenz-Antrag (api#1063) -->
+                  @if (gfCheck?.second_license && gfCheck; as gc) {
+                    <div
+                      data-testid="gf-second-license"
+                      class="mt-3 mb-2 text-xs rounded p-3 border border-sky-200 bg-sky-50 text-sky-900"
+                    >
+                      <div class="font-bold mb-1">
+                        {{ "licenseAdmin.gf.secondLicenseTitle" | transloco }}
+                      </div>
+                      <div>
+                        {{
+                          "licenseAdmin.gf.existingLicense"
+                            | transloco
+                              : {
+                                  team: gc.existing?.team_name,
+                                  league: gc.existing?.league_name,
+                                  status: gc.existing?.status,
+                                }
+                        }}
+                      </div>
+                      <label class="flex items-center gap-2 mt-2">
+                        <span class="font-bold">{{
+                          "licenseAdmin.gf.roleLabel" | transloco
+                        }}</span>
+                        <select
+                          name="gf_requested_role"
+                          data-testid="gf-requested-role"
+                          [(ngModel)]="gfRole"
+                        >
+                          <option value="">
+                            {{ "licenseAdmin.gf.rolePlaceholder" | transloco }}
+                          </option>
+                          <option value="erstlizenz">
+                            {{ "licenseAdmin.gf.roleErst" | transloco }}
+                          </option>
+                          <option value="zweitlizenz">
+                            {{ "licenseAdmin.gf.roleZweit" | transloco }}
+                          </option>
+                        </select>
+                      </label>
+                      @if (gc.blocked?.length) {
+                        <ul
+                          data-testid="gf-blocked"
+                          class="mt-2 list-disc pl-5 text-red-800"
+                        >
+                          @for (reason of gc.blocked; track reason) {
+                            <li>{{ reason }}</li>
+                          }
+                        </ul>
+                        @if (gc.override_allowed) {
+                          <label class="block mt-2">
+                            {{ "licenseAdmin.gf.overrideReason" | transloco }}
+                            <input
+                              type="text"
+                              data-testid="gf-override-reason"
+                              class="block w-full border border-fb-gray-600 rounded px-2 py-1"
+                              name="gfOverrideReason"
+                              [(ngModel)]="gfOverrideReason"
+                            />
+                          </label>
+                        }
+                      }
+                      @if (gc.consents?.length) {
+                        <div class="mt-2">
+                          {{
+                            "licenseAdmin.gf.consentsNeeded"
+                              | transloco: { parties: gc.consents?.join(", ") }
+                          }}
+                        </div>
+                      }
+                      <div class="mt-1 text-sky-800">
+                        {{ "licenseAdmin.gf.notPlayable" | transloco }}
+                      </div>
+                      @for (o of gc.open_requests ?? []; track o.team_name) {
+                        <div class="mt-1" data-testid="gf-open-requests">
+                          {{
+                            "licenseAdmin.gf.openRequestsHint"
+                              | transloco
+                                : {
+                                    team: o.team_name,
+                                    open: o.open,
+                                    used: o.used,
+                                    limit: o.limit,
+                                  }
+                          }}
+                        </div>
+                      }
+                      @if (expressLicense) {
+                        <div
+                          class="mt-1 font-semibold"
+                          data-testid="gf-express-hint"
+                        >
+                          {{ "licenseAdmin.gf.expressHint" | transloco }}
+                        </div>
+                      }
+                    </div>
+                  }
                   @if (selectedIsReactivation) {
                     <p
                       class="mt-3 mb-2 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded p-3"
@@ -825,6 +1012,16 @@
                     >
                       {{ "licenseAdmin.teamDetail.requestLicense" | transloco }}
                     </button>
+                    @if (gfCheckFailed) {
+                      <p
+                        class="text-xs text-red-700 mt-1"
+                        data-testid="gf-check-failed"
+                      >
+                        {{
+                          "licenseAdmin.teamDetail.gfCheckFailed" | transloco
+                        }}
+                      </p>
+                    }
                   </div>
                 </div>
               </div>

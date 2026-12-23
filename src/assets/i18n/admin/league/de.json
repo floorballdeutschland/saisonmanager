@@ -230,7 +230,7 @@
       "trophy": "Trophy"
     },
     "divisionKey": "Liga-Kennung (Staffeln)",
-    "divisionKeyHint": "Staffeln derselben Liga tragen dieselbe Kennung (z. B. „2fbl-herren“ für 2. FBL Nord/West und Süd/Ost). Leer = eigene Liga. Pflegen Admin und SBK FD.",
+    "divisionKeyHint": "Staffeln derselben Liga tragen dieselbe Kennung (z. B. „2fbl-herren“ für 2. FBL Nord/West und Süd/Ost). Gilt innerhalb des Spielbetriebs der Liga; leer = eigene Liga. Pflegen Admin und die SBK des Spielbetriebs.",
     "section68Leagues": "Betroffene Ligen (§ 6.8 LZO)",
     "section68Add": "Betroffene Liga hinzufügen",
     "section68FromPrerounds": "Vorrunden-Ligen übernehmen",

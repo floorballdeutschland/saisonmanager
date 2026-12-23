@@ -41,6 +41,31 @@
                     }}
                   </p>
                 }
+                @for (
+                  item of [
+                    ["closedGfRequests", switchResult?.closed_gf_requests],
+                    [
+                      "expiredReleaseRequests",
+                      switchResult?.expired_release_requests,
+                    ],
+                    [
+                      "withdrawnReleaseLicenses",
+                      switchResult?.withdrawn_release_licenses,
+                    ],
+                  ];
+                  track item[0]
+                ) {
+                  @if (item[1]) {
+                    <p
+                      class="mt-1 text-sm text-gray-600"
+                      [attr.data-test]="'switch-' + item[0]"
+                    >
+                      {{
+                        "settings." + item[0] | transloco: { count: item[1] }
+                      }}
+                    </p>
+                  }
+                }
               }
             </div>
             <div class="bg-white my-[5px] py-[15px] px-[30px]">
@@ -121,6 +146,27 @@
                               | transloco: { count: preview?.closing_releases }
                           }}
                         </li>
+                        @if (preview?.closing_gf_requests) {
+                          <li data-test="warning-gf-requests">
+                            {{
+                              "settings.warningGfRequests"
+                                | transloco
+                                  : { count: preview?.closing_gf_requests }
+                            }}
+                          </li>
+                        }
+                        @if (preview?.withdrawing_release_licenses) {
+                          <li data-test="warning-release-licenses">
+                            {{
+                              "settings.warningReleaseLicenses"
+                                | transloco
+                                  : {
+                                      count:
+                                        preview?.withdrawing_release_licenses,
+                                    }
+                            }}
+                          </li>
+                        }
                         @if (preview?.expiring_release_requests) {
                           <li data-test="warning-release-requests">
                             {{

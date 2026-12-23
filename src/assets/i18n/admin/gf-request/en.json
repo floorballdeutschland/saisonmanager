@@ -1,0 +1,50 @@
+{
+  "title": "Second license requests",
+  "intro": "Second license and swap requests in adult large-field (§ 6 LZO). A request reaches the committee once the person and the clubs have consented. Like any license request it stays until decided; only approval counts towards the quota.",
+  "showAll": "Show closed requests too",
+  "showOpen": "Show open requests only",
+  "loading": "Loading…",
+  "sbkHeading": "Requests in your competitions (committee)",
+  "clubHeading": "Requests and consents of your club",
+  "none": "No requests.",
+  "kinds": {
+    "second_license": "Second license request",
+    "swap": "Swap request"
+  },
+  "roles": {
+    "erstlizenz": "first license",
+    "zweitlizenz": "second license",
+    "null": "–"
+  },
+  "female": "women",
+  "male": "men",
+  "secondLicenseLine": "New license {{team}} ({{league}}) as {{role}}, existing license {{existing}}",
+  "swapLine": "Swap of first and second license between {{team}} and {{existing}}",
+  "consentStatus": {
+    "pending": "pending",
+    "given": "consented",
+    "refused": "refused"
+  },
+  "viaUpload": "by upload",
+  "approve": "Consent",
+  "refuse": "Refuse",
+  "reasonPlaceholder": "Reason (when refusing)",
+  "uploadConsent": "Upload signed consent",
+  "withdraw": "Withdraw request",
+  "close": "Close request (admin)",
+  "closeReason": "Reason",
+  "reasonRequired": "Please give a reason.",
+  "error": "The action failed.",
+  "freeOfCharge": "free of charge",
+  "lastSent": "last sent {{date}} to {{to}}",
+  "resendPlaceholder": "other address (optional)",
+  "resend": "Resend",
+  "resent": "Request sent again.",
+  "confirmWithdraw": "Really withdraw the request? After the grace period it remains chargeable.",
+  "document": "View consent",
+  "newAddressPlaceholder": "new address (empty = current)",
+  "emailChanged": "Address changed on {{date}} by {{by}}",
+  "clubAccountAddress": "Note: this address belongs to a club or team manager account of an involved club.",
+  "documentError": "The file could not be loaded.",
+  "unknownChanger": "unknown"
+}

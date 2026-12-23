@@ -376,6 +376,173 @@ describe('LicenseTeamDetailComponent', () => {
     });
   });
 
+  // Zweitlizenz-Antrag im SM (api#1063): Vorabprüfung, Pflicht-Rolle, kein
+  // Express.
+  describe('Zweitlizenz-Antrag', () => {
+    function build(enabled = true) {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        imports: [
+          HttpClientTestingModule,
+          RouterTestingModule,
+          UikitCommonModule,
+          FormsModule,
+          getTranslocoTestingModule({ de: {} }),
+        ],
+        declarations: [LicenseTeamDetailComponent],
+      });
+      const fixture = TestBed.createComponent(LicenseTeamDetailComponent);
+      const component = fixture.componentInstance;
+      component.teamId = 1;
+      component.licenseHash = {
+        team: { id: 1, name: 'Musterstadt' },
+        current_requests: [],
+        express_license_enabled: true,
+        gf_requests_enabled: enabled,
+        other_players: [{ id: 8, last_name: 'Neu', first_name: 'Ling' }],
+      } as unknown as LicenseHash;
+      const http = TestBed.inject(HttpTestingController);
+      return { fixture, component, http };
+    }
+
+    it('prüft vorab, verlangt die Rolle und schickt sie mit, Express bleibt möglich', () => {
+      const { component, http } = build();
+      component.playerId = 8;
+      component.expressLicense = true;
+      component.onPlayerChange();
+      http
+        .expectOne((r) =>
+          r.url.includes('user/players/8/gf_second_license_check.json')
+        )
+        .flush({
+          second_license: true,
+          existing: { license_id: 'a', team_name: 'Team A', status: 'erteilt' },
+          blocked: [],
+          consents: ['Person', 'SBK'],
+        });
+
+      expect(component.gfSecondLicense).toBeTrue();
+      expect(component.expressLicense).toBeTrue();
+      expect(component.submitDisabled).toBeTrue();
+
+      component.gfRole = 'zweitlizenz';
+      expect(component.submitDisabled).toBeFalse();
+
+      const create = spyOn(
+        component['_clubService'],
+        'userCreateLicenseRequest'
+      ).and.returnValue(NEVER);
+      component.createLicenseRequest();
+      expect(create.calls.mostRecent().args[2]).toBeTrue();
+      expect(create.calls.mostRecent().args[5]).toBe('zweitlizenz');
+    });
+
+    it('sperrt den Antrag bei Hinderungsgründen', () => {
+      const { component, http } = build();
+      component.playerId = 8;
+      component.onPlayerChange();
+      http
+        .expectOne((r) => r.url.includes('gf_second_license_check'))
+        .flush({
+          second_license: true,
+          blocked: ['Kontingent erschöpft'],
+          consents: [],
+        });
+      component.gfRole = 'erstlizenz';
+      expect(component.submitDisabled).toBeTrue();
+    });
+
+    it('prüft nicht, solange der Schalter aus ist', () => {
+      const { component, http } = build(false);
+      component.playerId = 8;
+      component.onPlayerChange();
+      http.expectNone((r) => r.url.includes('gf_second_license_check'));
+      expect(component.submitDisabled).toBeFalse();
+    });
+
+    it('setzt die Begründung des Admins beim Spielerwechsel zurück', () => {
+      const { component } = build(false);
+      component.gfOverrideReason = 'Ausnahme';
+      component.playerId = 8;
+      component.onPlayerChange();
+      expect(component.gfOverrideReason).toBe('');
+    });
+
+    function reapply(
+      component: LicenseTeamDetailComponent,
+      http: HttpTestingController,
+      check: Record<string, unknown>
+    ) {
+      spyOn(component, 'loadUserLicenses');
+      component.recreateLicenseRequest(7, 'abc');
+      const req = http.expectOne((r) =>
+        r.url.includes('user/players/7/gf_second_license_check.json')
+      );
+      expect(req.request.params.get('license_id')).toBe('abc');
+      req.flush(check);
+    }
+
+    it('fragt vor dem erneuten Beantragen, wenn ein Zweitlizenz-Antrag entsteht', () => {
+      const { component, http } = build();
+      const confirmSpy = spyOn(window, 'confirm').and.returnValue(false);
+      reapply(component, http, { second_license: true });
+      expect(confirmSpy).toHaveBeenCalled();
+      http.expectNone((r) => r.url.includes('reenable_license_request'));
+      expect(component.reapplying.has('abc')).toBeFalse();
+
+      confirmSpy.and.returnValue(true);
+      reapply2(component, http, { second_license: true });
+      http
+        .expectOne((r) => r.url.includes('reenable_license_request'))
+        .flush({});
+    });
+
+    function reapply2(
+      component: LicenseTeamDetailComponent,
+      http: HttpTestingController,
+      check: Record<string, unknown>
+    ) {
+      component.recreateLicenseRequest(7, 'abc');
+      http
+        .expectOne((r) => r.url.includes('gf_second_license_check.json'))
+        .flush(check);
+    }
+
+    it('fragt nicht beim Admin und nicht bei einem schon bestehenden Antrag', () => {
+      const { component, http } = build();
+      const confirmSpy = spyOn(window, 'confirm');
+      reapply(component, http, {
+        second_license: true,
+        override_allowed: true,
+      });
+      http
+        .expectOne((r) => r.url.includes('reenable_license_request'))
+        .flush({});
+      reapply2(component, http, {
+        second_license: true,
+        request_exists: true,
+      });
+      http
+        .expectOne((r) => r.url.includes('reenable_license_request'))
+        .flush({});
+      expect(confirmSpy).not.toHaveBeenCalled();
+    });
+
+    it('sendet bei einem Doppelklick nur einmal', () => {
+      const { component, http } = build();
+      spyOn(component, 'loadUserLicenses');
+      component.recreateLicenseRequest(7, 'abc');
+      component.recreateLicenseRequest(7, 'abc');
+      http
+        .expectOne((r) => r.url.includes('gf_second_license_check.json'))
+        .flush({ second_license: false });
+      http
+        .expectOne((r) => r.url.includes('reenable_license_request'))
+        .flush({});
+      expect(component.reapplying.size).toBe(0);
+    });
+  });
+
   // Eine Sperre auf einen Wettbewerb oder eine Liga fasst den Lizenzstatus
   // nicht an (api#605). Die Zeile stand hier deshalb weiter auf „erteilt", und
   // der Verein sah von der Sperre nichts.
@@ -509,7 +676,8 @@ describe('LicenseTeamDetailComponent', () => {
     function render(
       player: Partial<PlayerWithLicense>,
       expressEnabled = true,
-      expressLocked = false
+      expressLocked = false,
+      hash: Partial<LicenseHash> = {}
     ) {
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
@@ -553,6 +721,7 @@ describe('LicenseTeamDetailComponent', () => {
           },
         ],
         other_players: [],
+        ...hash,
       } as unknown as LicenseHash;
       fixture.detectChanges();
       return fixture;
@@ -649,6 +818,31 @@ describe('LicenseTeamDetailComponent', () => {
         grace_period_ends_at: new Date(Date.now() + 3_600_000).toISOString(),
       } as Partial<PlayerWithLicense>);
       expectVisibleButton(fixture.nativeElement, 'kostenfrei löschen');
+    });
+
+    it('zeigt „Tausch beantragen“ nur mit gf_may_request_swap', () => {
+      const approved = {
+        team_license: { id: 'abc', license: {}, gf_role: 'zweitlizenz' },
+        current_status: { license_status_id: 1, license_status: 'erteilt' },
+      } as unknown as Partial<PlayerWithLicense>;
+      const swap = (f: { nativeElement: HTMLElement }) =>
+        f.nativeElement.querySelector('[data-testid="gf-request-swap"]');
+      expect(
+        swap(
+          render(approved, true, false, {
+            gf_requests_enabled: true,
+            gf_may_request_swap: true,
+          })
+        )
+      ).not.toBeNull();
+      expect(
+        swap(
+          render(approved, true, false, {
+            gf_requests_enabled: true,
+            gf_may_request_swap: false,
+          })
+        )
+      ).toBeNull();
     });
 
     it('schickt express nur mit, wenn er gewählt ist', () => {

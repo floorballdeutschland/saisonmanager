@@ -467,6 +467,16 @@
             >
           </li>
         }
+        @if (showItem("menu_item_gf_requests")) {
+          <li class="mt-4 mb-4">
+            <a
+              class="font-bold text-fb-gray-500 hover:text-black text-base"
+              [routerLink]="['/', 'verwaltung', 'zweitlizenz-antraege']"
+              (click)="closeMenu()"
+              >{{ "nav.gfRequests" | transloco }}</a
+            >
+          </li>
+        }
         @if (showItem("menu_item_proceeding_proposal_admin")) {
           <li class="mt-4 mb-4">
             <a
@@ -644,6 +654,14 @@
               [routerLink]="['/', 'verwaltung', 'altersklassen']"
               (click)="closeMenu()"
               >{{ "nav.ageClassAdmin" | transloco }}</a
+            >
+          </li>
+          <li class="mt-4 mb-4">
+            <a
+              class="font-bold text-fb-gray-500 hover:text-black text-base"
+              [routerLink]="['/', 'verwaltung', 'erst-zweitlizenz']"
+              (click)="closeMenu()"
+              >{{ "nav.gfRequestSettings" | transloco }}</a
             >
           </li>
         }
