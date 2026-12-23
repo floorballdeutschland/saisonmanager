@@ -18,6 +18,8 @@ export interface SeasonSwitchResponse {
 export interface SeasonSwitchPreview {
   forward: boolean;
   closing_releases: number;
+  // Offene Freigabeanträge der alten Saison, die der Wechsel schließt.
+  expiring_release_requests?: number;
 }
 
 export interface SeasonsResponse {
