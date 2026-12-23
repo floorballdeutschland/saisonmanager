@@ -26,9 +26,24 @@ if [ -z "$API_KEY" ]; then
   exit 1
 fi
 
+# Kennung des Standes für Sentry, z. B. frontend@2026-12-23-bb556d2d (Datum und
+# Hash des Commits). Das Präfix trennt sie von der API, die in dasselbe
+# Sentry-Projekt meldet. VOR dem Einsetzen der Platzhalter bestimmt, weil
+# `--dirty` sonst immer anschlüge: Es soll nur eigene, nicht committete
+# Änderungen im Build kenntlich machen.
+SENTRY_RELEASE="frontend@$(git show -s --format=%cs HEAD)-$(git describe --always --dirty --exclude='*')"
+
 # Backup anlegen; trap stellt die Datei nach dem Build immer wieder her
 cp src/environments/environment.prod.ts src/environments/environment.prod.ts.bak
 trap 'mv src/environments/environment.prod.ts.bak src/environments/environment.prod.ts' EXIT
+
+if ! grep -q "SENTRY_RELEASE_PLACEHOLDER" src/environments/environment.prod.ts; then
+  echo "Fehler: SENTRY_RELEASE_PLACEHOLDER nicht in src/environments/environment.prod.ts gefunden." >&2
+  exit 1
+fi
+sed -i.sedbak "s|SENTRY_RELEASE_PLACEHOLDER|${SENTRY_RELEASE}|" src/environments/environment.prod.ts
+rm -f src/environments/environment.prod.ts.sedbak
+echo "Sentry-Release: ${SENTRY_RELEASE}"
 
 # Sentry-DSN einsetzen, sofern hinterlegt. Anders als beim API-Key ist das
 # optional: Ohne die Datei bleibt der Platzhalter stehen, und initSentry()

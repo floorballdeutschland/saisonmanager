@@ -14,11 +14,13 @@ import {
 describe('buildSentryOptions', () => {
   const originalDsn = environment.sentryDsn;
   const originalStaging = environment.staging;
+  const originalRelease = environment.sentryRelease;
   const dsn = 'https://key@o1.ingest.de.sentry.io/2';
 
   afterEach(() => {
     environment.sentryDsn = originalDsn;
     environment.staging = originalStaging;
+    environment.sentryRelease = originalRelease;
   });
 
   it('returns null without a dsn, so nothing is sent', () => {
@@ -53,6 +55,23 @@ describe('buildSentryOptions', () => {
     environment.staging = true;
 
     expect(buildSentryOptions()?.environment).toBe('staging');
+  });
+
+  it('meldet den gebauten Stand als Release', () => {
+    environment.sentryDsn = dsn;
+    environment.sentryRelease = 'frontend@2026-12-23-bb556d2d';
+
+    expect(buildSentryOptions()?.release).toBe('frontend@2026-12-23-bb556d2d');
+  });
+
+  // Ein stehen gebliebener Platzhalter sähe in Sentry wie ein echter Stand aus.
+  it('lässt das Release weg, wenn keines eingesetzt wurde', () => {
+    environment.sentryDsn = dsn;
+
+    for (const leer of ['', 'SENTRY_RELEASE_PLACEHOLDER']) {
+      environment.sentryRelease = leer;
+      expect('release' in buildSentryOptions()!).toBeFalse();
+    }
   });
 
   it('filters browser extension frames', () => {

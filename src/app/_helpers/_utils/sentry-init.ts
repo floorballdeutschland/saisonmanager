@@ -157,6 +157,14 @@ export function buildSentryOptions(): Sentry.BrowserOptions | null {
     // Trennt die Ereignisse des Testsystems von denen des Produktivsystems,
     // wie es die API über SENTRY_ENVIRONMENT bereits tut.
     environment: environment.staging ? 'staging' : 'production',
+    // Welcher Stand im Browser läuft. Ohne die Kennung war einem Ereignis nicht
+    // anzusehen, ob ein behobener Fehler zurück ist oder nur aus einem seit
+    // Wochen offenen Tab stammt (SAISONMANAGER-2D). Weggelassen statt als
+    // Platzhalter gesendet, wenn das Deploy-Skript nichts eingesetzt hat.
+    ...(environment.sentryRelease &&
+    environment.sentryRelease !== 'SENTRY_RELEASE_PLACEHOLDER'
+      ? { release: environment.sentryRelease }
+      : {}),
     // Als Array ergänzt die Liste die Standard-Integrationen statt sie zu
     // ersetzen — inboundFilters bleibt also aktiv, sonst wirkten ignoreErrors
     // und denyUrls unten gar nicht.
