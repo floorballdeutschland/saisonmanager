@@ -17,6 +17,7 @@
   "warningLicenses": "Player licenses from the old season lose their validity for new game reports.",
   "warningSbkUsers": "SBK users must create new leagues; clubs must re-register their teams.",
   "warningReleases": "Running releases of the old season end with the switch (currently {{ count }}). Releases are valid until the season switch, formally until 31 July.",
+  "warningReleaseRequests": "Open release requests of the old season are closed (currently {{ count }}). The club applies again for the new season.",
   "warningBackward": "Switching to an earlier season: releases ended by a season switch are not restored.",
   "confirmIntro": "I understand the consequences and want to switch from",
   "confirmTo": "to",

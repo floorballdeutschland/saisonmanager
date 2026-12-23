@@ -271,13 +271,9 @@ export class LicenseAdminLeagueDetailComponent implements OnInit, OnDestroy {
           );
           this.getGameOperations();
         },
-        error: (err) => {
-          this._notificationService.error(
-            err?.error?.message ??
-              this._transloco.translate('licenseAdmin.leagueDetail.grantError')
-          );
-          this._cdr.markForCheck();
-        },
+        // Die Meldung zeigt der ErrorInterceptor (4xx, 403 ohne Umleitung,
+        // 5xx); eine zweite hier wäre doppelt.
+        error: () => this._cdr.markForCheck(),
       });
   }
 
@@ -292,13 +288,9 @@ export class LicenseAdminLeagueDetailComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: () => this.getGameOperations(),
-        error: (err) => {
-          this._notificationService.error(
-            err?.error?.message ??
-              this._transloco.translate('licenseAdmin.leagueDetail.grantError')
-          );
-          this._cdr.markForCheck();
-        },
+        // Die Meldung zeigt der ErrorInterceptor (4xx, 403 ohne Umleitung,
+        // 5xx); eine zweite hier wäre doppelt.
+        error: () => this._cdr.markForCheck(),
       });
   }
 
