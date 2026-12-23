@@ -64,6 +64,10 @@ export class LicenseAdminDetailComponent implements OnInit {
 
   reasons: { [key: string]: string } = {};
   validUntilDates: { [key: string]: string } = {};
+  // Dritte Ligalizenz (§ 6.3.c): Die API verlangt vom Admin eine Begründung
+  // der Ausnahme. Das Feld erscheint, sobald sie danach fragt.
+  gfExceptionReasons: { [key: string]: string } = {};
+  gfExceptionNeeded: { [key: string]: boolean } = {};
   gfRoles: { [key: string]: GfRole } = {};
 
   hidePlayer: { [key: number]: boolean } = {};
@@ -330,8 +334,12 @@ export class LicenseAdminDetailComponent implements OnInit {
     const licenseId = player.team_license.license.id;
     if (this.approvingLicenseId === licenseId) return;
     this.approvingLicenseId = licenseId;
+    // Nur ein geändertes Datum mitschicken (Review 23.12.2026): Die Vorgabe
+    // rechnet die API nach der Saison der Lizenz, das Formular nur nach dem
+    // Kalender.
+    const chosen = this.validUntilDates[licenseId];
     const validUntil =
-      this.validUntilDates[licenseId] || this.defaultValidUntil();
+      chosen && chosen !== this.defaultValidUntil() ? chosen : undefined;
     const gfRole = this.gfRoleSelectable()
       ? this.gfRoles[licenseId]
       : undefined;
@@ -348,7 +356,10 @@ export class LicenseAdminDetailComponent implements OnInit {
         undefined,
         this.gfRoleIsSwap(licenseId)
           ? this.gfSwapFormDate(licenseId) || null
-          : null
+          : null,
+        this.gfExceptionNeeded[licenseId]
+          ? this.gfExceptionReasons[licenseId]
+          : undefined
       )
       // Der Riegel gehoert in finalize und nicht in die Rueckrufaktionen: Sonst
       // bliebe er nach einem Fehlschlag gesetzt, und der zweite Versuch waere
@@ -382,7 +393,13 @@ export class LicenseAdminDetailComponent implements OnInit {
             }
           );
         },
-        error: (err) => this.showActionError(err),
+        error: (err) => {
+          const message = String(err?.error?.message ?? '');
+          if (message.includes('Begründung der Ausnahme')) {
+            this.gfExceptionNeeded[licenseId] = true;
+          }
+          this.showActionError(err);
+        },
       });
   }
 

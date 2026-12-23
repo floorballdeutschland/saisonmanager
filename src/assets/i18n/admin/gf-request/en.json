@@ -43,8 +43,8 @@
   "confirmWithdraw": "Really withdraw the request? After the grace period it remains chargeable.",
   "document": "View consent",
   "newAddressPlaceholder": "new address (empty = current)",
-  "resendPerson": "Send to new address",
-  "emailRequired": "Please enter an email address.",
   "emailChanged": "Address changed on {{date}} by {{by}}",
-  "clubAccountAddress": "Note: this address belongs to a club or team manager account of an involved club."
+  "clubAccountAddress": "Note: this address belongs to a club or team manager account of an involved club.",
+  "documentError": "The file could not be loaded.",
+  "unknownChanger": "unknown"
 }

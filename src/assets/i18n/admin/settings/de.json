@@ -18,7 +18,7 @@
   "warningSbkUsers": "SBK-Nutzer müssen neue Ligen anlegen; Vereine müssen ihre Teams neu anmelden.",
   "warningReleases": "Laufende Freigaben der alten Saison enden mit dem Wechsel (derzeit {{ count }}). Freigaben gelten bis zum Saisonwechsel, formal bis 31.07.",
   "warningReleaseRequests": "Offene Freigabeanträge der alten Saison werden geschlossen (derzeit {{ count }}). Für die neue Saison beantragt der Verein neu.",
-  "warningBackward": "Wechsel auf eine frühere Saison: Freigaben, die beim Saisonwechsel beendet wurden, werden nicht wiederhergestellt.",
+  "warningBackward": "Wechsel auf eine frühere Saison: Erst-/Zweitlizenz-Kombinationen, die mit dem Saisonende endeten, werden wiederhergestellt. Beendete Freigaben, geschlossene Anträge und entwertete Lizenzen werden nicht wiederhergestellt.",
   "confirmIntro": "Ich verstehe die Konsequenzen und möchte von",
   "confirmTo": "auf",
   "confirmOutro": "wechseln.",
@@ -106,5 +106,9 @@
     "saved": "Einstellungen gespeichert.",
     "saveError": "Fehler beim Speichern."
   },
-  "warningGfRequests": "Offene Zweitlizenz- und Tauschanträge der alten Saison enden mit dem Wechsel (derzeit {{ count }}); die neue Lizenz wird kostenpflichtig abgelehnt."
+  "warningGfRequests": "Offene Zweitlizenz- und Tauschanträge der alten Saison enden mit dem Wechsel (derzeit {{ count }}); die neue Lizenz wird kostenpflichtig abgelehnt.",
+  "warningReleaseLicenses": "Lizenzen der neuen Saison, die nur über eine solche Freigabe bestehen, werden mit dem Wechsel entwertet (derzeit {{ count }}).",
+  "closedGfRequests": "{{ count }} offene Zweitlizenz- und Tauschanträge wurden beendet.",
+  "expiredReleaseRequests": "{{ count }} offene Freigabeanträge wurden geschlossen.",
+  "withdrawnReleaseLicenses": "{{ count }} Lizenzen aus Freigaben wurden entwertet."
 }

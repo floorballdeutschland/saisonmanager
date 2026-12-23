@@ -47,7 +47,9 @@
     "rejectFreeOfChargeHint": "For requests the club made in good faith that are not possible under the licensing rules. The license is excluded from the fee calculation and any express surcharge is dropped. A reason is required.",
     "gfRoleSwapHint": "Different role than in the existing combination: this counts as a swap.",
     "gfSwapFormDate": "Swap form received on (prefilled with today; the swap deadline applies to this date):",
-    "gfRequestStatus": "Second license request: {{status}}. Consents and “resend” under “Second license requests”."
+    "gfRequestStatus": "Second license request: {{status}}. Consents and “resend” under “Second license requests”.",
+    "gfExceptionReason": "Reason for the exception (additional league license)",
+    "gfExceptionReasonPlaceholder": "e.g. tolerated case under § 6.3.c LZO"
   },
   "globalList": {
     "title": "License management",
@@ -304,7 +306,8 @@
     "requestCutoffOpen": "Application deadline for the game day on {{game}}: {{cutoff}}.",
     "requestCutoffPassed": "The application deadline for the game day on {{game}} has passed ({{cutoff}}). An application made now no longer counts for that game day.",
     "expressCutoffOpen": "Express application for the game day on {{game}} until {{cutoff}} ({{rule}}).",
-    "expressCutoffPassed": "An express application is no longer possible for the game day on {{game}} (deadline {{cutoff}}, {{rule}}). A normal application is still possible and counts from the following game day."
+    "expressCutoffPassed": "An express application is no longer possible for the game day on {{game}} (deadline {{cutoff}}, {{rule}}). A normal application is still possible and counts from the following game day.",
+    "gfCheckFailed": "The first/second license pre-check failed. Please select the player again or reload the page."
   },
   "userLeagueDetail": {
     "title": "License lists",

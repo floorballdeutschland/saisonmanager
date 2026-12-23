@@ -52,6 +52,10 @@ export class LicenseTeamDetailComponent implements OnInit {
   // Zweitlizenz-Antrag im SM (api#1063): Vorabprüfung zur gewählten Person,
   // Rolle der neuen Lizenz (Pflicht) und Kontingent des Teams.
   gfCheck: GfSecondLicenseCheck | null = null;
+  // Vorabprüfung läuft bzw. ist fehlgeschlagen (Review 23.12.2026): Solange
+  // ist offen, ob ein Zweitlizenz-Antrag mit Rolle nötig ist.
+  gfCheckPending = false;
+  gfCheckFailed = false;
   gfRole: GfRole | '' = '';
   gfQuota: GfQuotaSummary | null = null;
   gfSwapBusy: string | null = null;
@@ -349,6 +353,7 @@ export class LicenseTeamDetailComponent implements OnInit {
   }
 
   get submitDisabled(): boolean {
+    if (this.gfCheckPending || this.gfCheckFailed) return true;
     if (this.gfSecondLicense && (!this.gfRole || this.gfBlockedForUser))
       return true;
     if (!this.needsMinorConsent) return false;
@@ -374,19 +379,26 @@ export class LicenseTeamDetailComponent implements OnInit {
     this.minorConsent = false;
     this.guardianEmail = '';
     this.gfCheck = null;
+    this.gfCheckPending = false;
+    this.gfCheckFailed = false;
     this.gfRole = '';
     this.gfOverrideReason = '';
     if (!this.licenseHash?.gf_requests_enabled || !this.playerId) return;
 
     const playerId = +this.playerId;
+    this.gfCheckPending = true;
     this._gfRequests.secondLicenseCheck(playerId, +this.teamId).subscribe({
       next: (check) => {
         if (+this.playerId !== playerId) return;
         this.gfCheck = check;
+        this.gfCheckPending = false;
         this._cdr.markForCheck();
       },
       error: () => {
+        if (+this.playerId !== playerId) return;
         this.gfCheck = null;
+        this.gfCheckPending = false;
+        this.gfCheckFailed = true;
         this._cdr.markForCheck();
       },
     });
@@ -399,7 +411,7 @@ export class LicenseTeamDetailComponent implements OnInit {
     }
     this._gfRequests.teamQuota(+this.teamId).subscribe({
       next: (quota) => {
-        this.gfQuota = quota;
+        this.gfQuota = quota?.may_view === false ? null : quota;
         this._cdr.markForCheck();
       },
       error: () => {
@@ -486,6 +498,7 @@ export class LicenseTeamDetailComponent implements OnInit {
     // Nicht für den Admin (ohne Antrag) und nicht, wenn schon einer an der
     // Lizenz hängt.
     this.reapplying.add(licenseId);
+    this._cdr.markForCheck();
     this._gfRequests
       .secondLicenseCheck(playerId, +this.teamId, licenseId)
       .subscribe({
@@ -501,6 +514,7 @@ export class LicenseTeamDetailComponent implements OnInit {
             )
           ) {
             this.reapplying.delete(licenseId);
+            this._cdr.markForCheck();
             return;
           }
           this._reenable(playerId, licenseId, express);

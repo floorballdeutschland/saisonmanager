@@ -144,7 +144,8 @@
                               ) {
                                 <button
                                   type="button"
-                                  class="flex shrink-0 items-center px-2 py-1 sm:py-0 border border-fb-gray-600 rounded-xl hover:cursor-pointer hover:bg-fb-gray-200"
+                                  class="flex shrink-0 items-center px-2 py-1 sm:py-0 border border-fb-gray-600 rounded-xl hover:cursor-pointer hover:bg-fb-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                                  [disabled]="reapplying.has(p.team_license.id)"
                                   [attr.aria-label]="
                                     'licenseAdmin.teamDetail.reapply'
                                       | transloco
@@ -1011,6 +1012,16 @@
                     >
                       {{ "licenseAdmin.teamDetail.requestLicense" | transloco }}
                     </button>
+                    @if (gfCheckFailed) {
+                      <p
+                        class="text-xs text-red-700 mt-1"
+                        data-testid="gf-check-failed"
+                      >
+                        {{
+                          "licenseAdmin.teamDetail.gfCheckFailed" | transloco
+                        }}
+                      </p>
+                    }
                   </div>
                 </div>
               </div>

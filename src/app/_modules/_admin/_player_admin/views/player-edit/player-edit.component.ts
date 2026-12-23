@@ -1430,12 +1430,27 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
     return current === 'erstlizenz' ? 'zweitlizenz' : 'erstlizenz';
   }
 
-  // Verlauf nur einmal je Kombination zeigen: an der Erstlizenz.
+  // Verlauf nur einmal je Wettbewerb zeigen: an der Erstlizenz, nach dem
+  // Auflösen (keine Rolle mehr) an der ersten Lizenz mit demselben Verlauf
+  // (Review 23.12.2026).
   public showGfEvents(license: PlayerLicense): boolean {
-    return (
-      (license.gf?.gf_events?.length ?? 0) > 0 &&
-      license.gf?.gf_pair_role === 'erstlizenz'
+    const first = license.gf?.gf_events?.[0]?.entry_id;
+    if (!first) return false;
+    if (license.gf?.gf_pair_role === 'erstlizenz') return true;
+    const same = (this.player?.licenses ?? []).filter(
+      (l) => l.gf?.gf_events?.[0]?.entry_id === first
     );
+    if (same.some((l) => l.gf?.gf_pair_role === 'erstlizenz')) return false;
+    return same[0]?.id === license.id;
+  }
+
+  // Grund eines Ereignisses lesbar, wenn er ein fester Schlüssel ist
+  // (season_end, unmerge, reclassified …), sonst der Freitext.
+  public gfEventReason(event: GfPairEvent): string {
+    const reason = event.reason ?? '';
+    const key = `playerAdmin.edit.gfEventReason.${event.kind}.${reason}`;
+    const text = this._transloco.translate(key);
+    return text && text !== key ? text : reason;
   }
 
   public openGfCorrection(license: PlayerLicense): void {

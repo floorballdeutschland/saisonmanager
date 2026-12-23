@@ -231,6 +231,28 @@
       "pending": "pending",
       "given": "consented",
       "refused": "refused"
+    },
+    "gfEventReason": {
+      "dissolve": {
+        "season_end": "end of season",
+        "unmerge": "profiles separated (not counted)",
+        "merge": "profiles merged",
+        "not_league": "league no longer in the league competition (not counted)",
+        "not_adult": "league no longer adult (not counted)",
+        "admin_release": "released by the FD administration",
+        "license_removed": "license removed",
+        "license_denied": "license denied",
+        "license_deleted": "license deleted",
+        "transfer": "transfer",
+        "license_ignored": "license ignored",
+        "license_withdrawn": "license withdrawn"
+      },
+      "restore": {
+        "season_switch_reverted": "season switch reverted",
+        "reclassified": "league back in the league competition",
+        "transfer": "after transfer",
+        "reapproved": "after re-approval"
+      }
     }
   },
   "search": {

@@ -10,8 +10,16 @@ import { GfConsentComponent } from './gf-consent.component';
 describe('GfConsentComponent', () => {
   let httpMock: HttpTestingController;
   const router = jasmine.createSpyObj('Router', ['navigate']);
+  let snapshot: {
+    queryParamMap: ReturnType<typeof convertToParamMap>;
+    fragment: string | null;
+  };
 
   beforeEach(async () => {
+    snapshot = {
+      queryParamMap: convertToParamMap({}),
+      fragment: 'token=abc',
+    };
     await TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, getTranslocoTestingModule({ de: {} })],
       declarations: [GfConsentComponent],
@@ -19,7 +27,9 @@ describe('GfConsentComponent', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            snapshot: { queryParamMap: convertToParamMap({ token: 'abc' }) },
+            get snapshot() {
+              return snapshot;
+            },
           },
         },
         { provide: Router, useValue: router },
@@ -33,15 +43,15 @@ describe('GfConsentComponent', () => {
     httpMock.verify();
   });
 
-  it('nimmt das Token aus der Adresse, lädt die Vorschau und entscheidet erst auf Klick', () => {
+  it('nimmt das Token aus dem Fragment, lädt die Vorschau per POST und entscheidet erst auf Klick', () => {
     const fixture = TestBed.createComponent(GfConsentComponent);
     fixture.detectChanges();
     expect(router.navigate).toHaveBeenCalled();
     const preview = httpMock.expectOne((r) =>
-      r.url.includes('public/gf_consent.json')
+      r.url.includes('public/gf_consent/view.json')
     );
-    expect(preview.request.method).toBe('GET');
-    expect(preview.request.params.get('token')).toBe('abc');
+    expect(preview.request.method).toBe('POST');
+    expect(preview.request.body).toEqual({ token: 'abc' });
     preview.flush({
       kind: 'second_license',
       kind_label: 'Zweitlizenz-Antrag',
@@ -62,5 +72,28 @@ describe('GfConsentComponent', () => {
     expect(post.request.body).toEqual({ token: 'abc', decision: 'approve' });
     post.flush({ success: true });
     expect(fixture.componentInstance.result).toBe('approve');
+  });
+
+  it('nimmt ältere Links mit dem Token in der Abfrage', () => {
+    snapshot = {
+      queryParamMap: convertToParamMap({ token: 'alt' }),
+      fragment: null,
+    };
+    const fixture = TestBed.createComponent(GfConsentComponent);
+    fixture.detectChanges();
+    const preview = httpMock.expectOne((r) =>
+      r.url.includes('public/gf_consent/view.json')
+    );
+    expect(preview.request.body).toEqual({ token: 'alt' });
+    preview.flush({}, { status: 404, statusText: 'Not Found' });
+    expect(fixture.componentInstance.invalid).toBeTrue();
+  });
+
+  it('ohne Token: ungültig, keine Anfrage', () => {
+    snapshot = { queryParamMap: convertToParamMap({}), fragment: null };
+    const fixture = TestBed.createComponent(GfConsentComponent);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.invalid).toBeTrue();
+    httpMock.expectNone((r) => r.url.includes('gf_consent'));
   });
 });

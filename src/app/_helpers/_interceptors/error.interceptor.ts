@@ -180,6 +180,13 @@ export class ErrorInterceptor implements HttpInterceptor {
           return throwError(() => err);
         }
 
+        // Download der Zustimmung zum Zweitlizenz-Antrag: Die Fehlerantwort
+        // ist ein Blob, hier stünde nur der Standardtext. Die Liste liest den
+        // API-Text selbst (Review 23.12.2026).
+        if (/user\/gf_license_consents\/\d+\/document/.test(request.url)) {
+          return throwError(() => err);
+        }
+
         // Dasselbe für den Upload des Protestformulars (/protest/:token).
         // Als Präfix, nicht als Teilstring: Der Abruf der Datei in der
         // SBK-Übersicht (admin/games/:id/protests/…) soll weiter melden.

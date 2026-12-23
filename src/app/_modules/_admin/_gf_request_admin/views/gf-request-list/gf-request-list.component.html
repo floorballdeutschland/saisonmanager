@@ -153,7 +153,9 @@
                                 date:
                                   (c.email_changed_at
                                   | date: "dd.MM.yyyy HH:mm"),
-                                by: c.email_changed_by_name ?? "",
+                                by:
+                                  c.email_changed_by_name ||
+                                  ("gfRequest.unknownChanger" | transloco),
                               }
                       }}
                     </span>
@@ -342,7 +344,7 @@
                       [disabled]="busy === c.id"
                       (click)="resendPerson(c)"
                     >
-                      {{ "gfRequest.resendPerson" | transloco }}
+                      {{ "gfRequest.resend" | transloco }}
                     </button>
                   }
                   @if (c.may_upload) {

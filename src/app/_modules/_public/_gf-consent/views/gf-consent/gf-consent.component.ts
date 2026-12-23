@@ -41,7 +41,11 @@ export class GfConsentComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    const token = this._route.snapshot.queryParamMap.get('token');
+    // Token im Fragment (#token=…, Review 23.12.2026): Der Browser schickt es
+    // nie an einen Server. Ältere Links trugen es in der Abfrage.
+    const fragment = new URLSearchParams(this._route.snapshot.fragment ?? '');
+    const fromQuery = this._route.snapshot.queryParamMap.get('token');
+    const token = fragment.get('token') || fromQuery;
     if (!token) {
       this.invalid = true;
       return;
@@ -52,6 +56,7 @@ export class GfConsentComponent implements OnInit, OnDestroy {
       relativeTo: this._route,
       queryParams: { token: null },
       queryParamsHandling: 'merge',
+      fragment: undefined,
       replaceUrl: true,
     });
     this.loading = true;

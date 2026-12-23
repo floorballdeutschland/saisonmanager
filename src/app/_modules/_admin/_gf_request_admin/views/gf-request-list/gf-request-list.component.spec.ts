@@ -199,9 +199,6 @@ describe('GfRequestListComponent', () => {
     const component = fixture.componentInstance;
     const consent = component.clubRequests[0].consents[0];
 
-    component.resendPerson(consent);
-    httpMock.expectNone((r) => r.url.includes('resend'));
-
     component.resendEmails['p' + consent.id] = 'eltern@example.org';
     component.resendPerson(consent);
     const req = httpMock.expectOne((r) =>

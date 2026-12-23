@@ -840,7 +840,7 @@
                     ({{ event.game_operation }})
                   }
                   @if (event.reason && event.reason !== "legacy") {
-                    · {{ event.reason }}
+                    · {{ gfEventReason(event) }}
                   }
                   @if (event.reclassified_as) {
                     <span class="block text-amber-800 ml-3">

@@ -332,6 +332,21 @@
               [(ngModel)]="validUntilDates[player.team_license.license.id]"
             />
           </div>
+          @if (gfExceptionNeeded[player.team_license.license.id]) {
+            <div class="w-full mb-2" data-testid="gf-exception-reason">
+              <label class="block text-xs text-gray-500 mb-1">{{
+                "licenseAdmin.detail.gfExceptionReason" | transloco
+              }}</label>
+              <textarea
+                rows="2"
+                class="w-full border border-amber-300 rounded px-2 py-1 text-sm"
+                [(ngModel)]="gfExceptionReasons[player.team_license.license.id]"
+                [placeholder]="
+                  'licenseAdmin.detail.gfExceptionReasonPlaceholder' | transloco
+                "
+              ></textarea>
+            </div>
+          }
           @if (player.team_license.gf?.gf_request; as gfRequest) {
             <p
               data-testid="gf-request-status"

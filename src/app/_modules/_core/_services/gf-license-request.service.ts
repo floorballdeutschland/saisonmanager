@@ -90,6 +90,8 @@ export interface GfSecondLicenseCheck {
 
 export interface GfQuotaSummary {
   team_id: number | null;
+  /** false: kein Recht am Team oder kein GF-Ligateam, Box ausblenden. */
+  may_view?: boolean;
   team_name?: string;
   rules: {
     limit: number | null;
@@ -283,10 +285,14 @@ export class GfLicenseRequestService {
     );
   }
 
+  /**
+   * Vorschau per POST (Review 23.12.2026): Das Token steht nicht in der
+   * Adresse und damit nicht in Server-Logs.
+   */
   consentPreview(token: string): Observable<GfConsentPreview> {
-    return this.http.get<GfConsentPreview>(
-      `${this.api}public/gf_consent.json`,
-      { params: { token } }
+    return this.http.post<GfConsentPreview>(
+      `${this.api}public/gf_consent/view.json`,
+      { token }
     );
   }
 

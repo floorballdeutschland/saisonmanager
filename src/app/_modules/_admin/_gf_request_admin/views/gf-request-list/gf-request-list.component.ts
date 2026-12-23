@@ -168,22 +168,35 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
           link.remove();
           setTimeout(() => URL.revokeObjectURL(url), 60_000);
         },
-        // Die Meldung zeigt der ErrorInterceptor.
-        error: () => this._cdr.markForCheck(),
+        // Der ErrorInterceptor lässt diesen Download aus: Die Fehlerantwort
+        // ist ein Blob, der API-Text steht darin als JSON.
+        error: (err) => {
+          this._blobErrorMessage(err?.error).then((message) => {
+            this._notificationService.error(
+              message ?? this._transloco.translate('gfRequest.documentError'),
+              { autoClose: true }
+            );
+            this._cdr.markForCheck();
+          });
+        },
       });
+  }
+
+  private async _blobErrorMessage(body: unknown): Promise<string | null> {
+    if (!(body instanceof Blob)) return null;
+    try {
+      const parsed = JSON.parse(await body.text()) as { message?: unknown };
+      return typeof parsed.message === 'string' ? parsed.message : null;
+    } catch {
+      return null;
+    }
   }
 
   // Antragstellender Verein: Anfrage an die Person an eine neue Adresse.
   resendPerson(consent: GfLicenseConsent): void {
     const email = (this.resendEmails['p' + consent.id] ?? '').trim();
-    // Ohne neue Adresse an die hinterlegte; gibt es keine, ist eine Pflicht.
-    if (!email && !consent.email_present) {
-      this._notificationService.error(
-        this._transloco.translate('gfRequest.emailRequired'),
-        { autoClose: true }
-      );
-      return;
-    }
+    // Ohne neue Adresse an die hinterlegte oder die aus dem Profil; fehlt
+    // beides, meldet die API das (Review 23.12.2026).
     this._run(
       consent.id,
       this._service.resendPersonConsent(consent.id, email || undefined),

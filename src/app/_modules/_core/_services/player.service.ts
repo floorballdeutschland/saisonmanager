@@ -95,7 +95,8 @@ export class PlayerService {
     gfRole?: GfRole,
     express?: boolean,
     freeOfCharge?: boolean,
-    swapFormReceivedOn?: string | null
+    swapFormReceivedOn?: string | null,
+    gfExceptionReason?: string
   ) {
     const path =
       environment.apiURL +
@@ -113,6 +114,10 @@ export class PlayerService {
       ...(freeOfCharge ? { free_of_charge: true } : {}),
       ...(swapFormReceivedOn
         ? { swap_form_received_on: swapFormReceivedOn }
+        : {}),
+      // Ausnahme für eine weitere Ligalizenz, nur der Admin (Review 23.12.2026).
+      ...(gfExceptionReason?.trim()
+        ? { gf_exception_reason: gfExceptionReason.trim() }
         : {}),
     });
   }
