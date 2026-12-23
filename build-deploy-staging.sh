@@ -11,7 +11,9 @@ set -e
 #   - deployt nach /opt/saisonmanager/saisonmanager-frontend-staging/
 
 # Kennung des Standes für Sentry, siehe build-deploy.sh.
-SENTRY_RELEASE="frontend@$(git show -s --format=%cs HEAD)-$(git describe --always --dirty --exclude='*')"
+SENTRY_DIRTY=""
+git diff --quiet HEAD -- . ':(exclude)prerender-routes.txt' || SENTRY_DIRTY="-dirty"
+SENTRY_RELEASE="frontend@$(git show -s --format=%cs HEAD)-$(git rev-parse --short HEAD)${SENTRY_DIRTY}"
 
 # Backup anlegen; trap stellt die Datei nach dem Build immer wieder her
 cp src/environments/environment.staging.ts src/environments/environment.staging.ts.bak

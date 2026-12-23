@@ -165,10 +165,15 @@ export function buildSentryOptions(): Sentry.BrowserOptions | null {
     environment.sentryRelease !== 'SENTRY_RELEASE_PLACEHOLDER'
       ? { release: environment.sentryRelease }
       : {}),
-    // Als Array ergänzt die Liste die Standard-Integrationen statt sie zu
-    // ersetzen — inboundFilters bleibt also aktiv, sonst wirkten ignoreErrors
-    // und denyUrls unten gar nicht.
-    integrations: [Sentry.browserTracingIntegration()],
+    // Die Standard-Integrationen bleiben erhalten, sonst wirkten ignoreErrors
+    // und denyUrls unten gar nicht. Ausnahme ist BrowserSession: Sobald ein
+    // Release gesetzt ist, meldet sie jeden Seitenaufruf und jeden
+    // Routenwechsel jedes Besuchers an Sentry, auch ohne Fehler. Wir wollen
+    // hier Fehler sehen, keine Besuche zählen.
+    integrations: (defaults) => [
+      ...defaults.filter(({ name }) => name !== 'BrowserSession'),
+      Sentry.browserTracingIntegration(),
+    ],
     // Ein Zehntel der Aufrufe genügt, um Ausreißer zu erkennen. Die
     // Performance-Analyse läuft ohnehin über die API-Seite.
     tracesSampleRate: 0.1,

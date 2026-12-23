@@ -1,4 +1,8 @@
-import type { Breadcrumb, ErrorEvent } from '@sentry/angular';
+import {
+  getDefaultIntegrations,
+  type Breadcrumb,
+  type ErrorEvent,
+} from '@sentry/angular';
 import { environment } from 'src/environments/environment';
 import {
   buildSentryOptions,
@@ -72,6 +76,23 @@ describe('buildSentryOptions', () => {
       environment.sentryRelease = leer;
       expect('release' in buildSentryOptions()!).toBeFalse();
     }
+  });
+
+  // Gegen die echten Standard-Integrationen des SDK: Benennt Sentry die
+  // Integration um, liefe der Filter sonst still ins Leere.
+  it('meldet keine Besuchersitzungen, behält aber die übrigen Standards', () => {
+    environment.sentryDsn = dsn;
+    const defaults = getDefaultIntegrations({});
+    const integrations = buildSentryOptions()?.integrations;
+    if (typeof integrations !== 'function') {
+      return fail('integrations muss eine Funktion sein');
+    }
+    const namen = integrations(defaults).map(({ name }) => name);
+
+    expect(defaults.map(({ name }) => name)).toContain('BrowserSession');
+    expect(namen).not.toContain('BrowserSession');
+    expect(namen).toContain('BrowserTracing');
+    expect(namen.length).toBe(defaults.length);
   });
 
   it('filters browser extension frames', () => {

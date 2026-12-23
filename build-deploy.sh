@@ -28,10 +28,13 @@ fi
 
 # Kennung des Standes für Sentry, z. B. frontend@2026-12-23-bb556d2d (Datum und
 # Hash des Commits). Das Präfix trennt sie von der API, die in dasselbe
-# Sentry-Projekt meldet. VOR dem Einsetzen der Platzhalter bestimmt, weil
-# `--dirty` sonst immer anschlüge: Es soll nur eigene, nicht committete
-# Änderungen im Build kenntlich machen.
-SENTRY_RELEASE="frontend@$(git show -s --format=%cs HEAD)-$(git describe --always --dirty --exclude='*')"
+# Sentry-Projekt meldet. `-dirty` macht eigene, nicht committete Änderungen
+# kenntlich. Deshalb VOR dem Einsetzen der Platzhalter, und ohne
+# prerender-routes.txt: Die schreibt dieses Skript bei jedem Lauf neu, sie
+# bleibt danach geändert liegen.
+SENTRY_DIRTY=""
+git diff --quiet HEAD -- . ':(exclude)prerender-routes.txt' || SENTRY_DIRTY="-dirty"
+SENTRY_RELEASE="frontend@$(git show -s --format=%cs HEAD)-$(git rev-parse --short HEAD)${SENTRY_DIRTY}"
 
 # Backup anlegen; trap stellt die Datei nach dem Build immer wieder her
 cp src/environments/environment.prod.ts src/environments/environment.prod.ts.bak
