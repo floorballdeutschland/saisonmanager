@@ -51,7 +51,8 @@
     "save": "Speichern",
     "saving": "Wird gespeichert…",
     "saved": "Fristen gespeichert.",
-    "saveError": "Fehler beim Speichern der Fristen"
+    "saveError": "Fehler beim Speichern der Fristen",
+    "untilGameStart": "bis Spielbeginn"
   },
   "ageClasses": {
     "title": "Altersklassen",

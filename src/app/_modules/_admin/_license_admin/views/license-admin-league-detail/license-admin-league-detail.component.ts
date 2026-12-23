@@ -229,9 +229,9 @@ export class LicenseAdminLeagueDetailComponent implements OnInit, OnDestroy {
       .getRoundEligibilityGrants(this._leagueId)
       .pipe(takeUntil(this._destroy$))
       .subscribe({
-        next: (grants) => {
-          this.grants = grants;
-          this.canGrantRound = true;
+        next: (res) => {
+          this.grants = res.grants;
+          this.canGrantRound = res.may_grant;
           this._cdr.markForCheck();
         },
         error: () => {

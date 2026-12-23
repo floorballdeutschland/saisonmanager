@@ -353,9 +353,11 @@ export class LicenseTeamDetailComponent implements OnInit {
   }
 
   // Express-Schluss vor dem nächsten Spiel vorbei (api#1062 Teil B): Der
-  // Haken ist gesperrt, ein normaler Antrag geht weiter.
+  // Haken ist gesperrt, ein normaler Antrag geht weiter. Für den Admin nicht
+  // (`express_locked`, API nimmt ihn von der Absage aus).
   get expressClosed(): boolean {
-    return !!this.licenseHash?.license_request_cutoff?.after_express_cutoff;
+    const rc = this.licenseHash?.license_request_cutoff;
+    return !!(rc?.express_locked ?? rc?.after_express_cutoff);
   }
 
   public createLicenseRequest() {

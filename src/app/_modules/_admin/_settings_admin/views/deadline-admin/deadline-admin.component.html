@@ -63,8 +63,19 @@
                               | transloco)
                             : ''
                       "
-                      class="w-24 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+                      [disabled]="!!untilGameStart[d.key]"
+                      class="w-24 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm disabled:opacity-50"
                     />
+                    @if (d.until_game_start) {
+                      <label class="ml-2 text-sm">
+                        <input
+                          type="checkbox"
+                          [attr.data-until-key]="d.key"
+                          [(ngModel)]="untilGameStart[d.key]"
+                        />
+                        {{ "settings.deadlines.untilGameStart" | transloco }}
+                      </label>
+                    }
                     @if (d.kind === "duration") {
                       <span class="ml-1">{{ unitLabel(d) }}</span>
                     }

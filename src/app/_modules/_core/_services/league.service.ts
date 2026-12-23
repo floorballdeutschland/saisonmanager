@@ -464,8 +464,9 @@ export class LeagueService {
 
   // Spielberechtigungen für FD-Runden nach der Frist (api#1062 Teil B). Nur
   // SBK FD und Admin; sonst antwortet die API mit 403.
+  // 200 auch ohne Recht, dann may_grant false (kein 403 → keine Umleitung).
   public getRoundEligibilityGrants(leagueId: number) {
-    return this.http.get<RoundEligibilityGrant[]>(
+    return this.http.get<RoundEligibilityGrants>(
       `${environment.apiURL}/admin/leagues/${leagueId}/eligibility_grants`
     );
   }
@@ -598,6 +599,11 @@ export class LeagueService {
 }
 
 // Spielberechtigung je Person für eine FD-Runde (SPO § 23.16, api#1062 Teil B).
+export interface RoundEligibilityGrants {
+  may_grant: boolean;
+  grants: RoundEligibilityGrant[];
+}
+
 export interface RoundEligibilityGrant {
   id: number;
   league_id: number;
