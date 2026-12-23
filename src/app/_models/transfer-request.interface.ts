@@ -84,6 +84,12 @@ export interface TransferRequest {
   rejection_reason?: string;
   revocation_reason?: string;
   effective_date?: string | null;
+  /**
+   * Offener Freigabeantrag, dessen Freigabe mit dem nächsten Saisonwechsel
+   * endet: Die laufende Saison ist formal vorbei, der Wechsel steht noch aus
+   * (api#1062, Festlegung 23.12.2026).
+   */
+  ends_with_season_switch?: boolean;
   player: TransferRequestPlayer;
   requesting_club: TransferRequestClub;
   former_club: TransferRequestClub;

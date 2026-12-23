@@ -110,6 +110,7 @@
     "releaseFor": "Release for:",
     "to": "To:",
     "submittedAt": "Submitted on:",
+    "endsWithSeasonSwitch": "The season has formally ended but the season switch is still pending: this release belongs to the current season and ends with the season switch. Apply again for the new season afterwards.",
     "desiredDate": "Preferred date:",
     "immediate": "As soon as possible",
     "validUntil": "Valid until:",
