@@ -76,6 +76,11 @@ export interface SecretaryLicenseList {
     suspended_league_ids?: number[];
     /** Geltungsbereich der Sperre im Klartext, ohne Begründung. */
     suspension_scope?: string | null;
+    /**
+     * Nicht spielberechtigt je Liga dieses Links am Spieltag (api#892, § 6.8),
+     * mit `league_id` der Überschrift. Fehlt bei einer älteren API.
+     */
+    playability?: { code: string; message: string; league_id: number }[];
     approved_at?: string;
     valid_until?: string;
     /**

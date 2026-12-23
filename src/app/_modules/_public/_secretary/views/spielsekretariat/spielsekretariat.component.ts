@@ -554,6 +554,23 @@ export class SpielSekretariatComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Nicht spielberechtigt unter DIESER Überschrift (api#892, § 6.8): FD-Pokal
+   * mit Zweitlizenz, Pokal-Lizenz bei einem anderen Team, Relegation. Der
+   * Status bleibt, der Hinweis steht daneben.
+   */
+  playabilityMessage(
+    player: SecretaryLicenseList['players'][number],
+    leagueId: number | null
+  ): string | null {
+    if (leagueId === null) return null;
+
+    return (
+      (player.playability ?? []).find((p) => p.league_id === leagueId)
+        ?.message ?? null
+    );
+  }
+
+  /**
    * Der Status unter DIESER Überschrift.
    *
    * `license_status` trägt die Sperre bereits, sobald sie irgendeine Liga des

@@ -563,7 +563,27 @@
           {{ "playerAdmin.edit.suspended" | transloco }}
         </span>
       }
-      @if (license.gf_role === "erstlizenz") {
+      @if (isLicenseCopy(license)) {
+        <span
+          class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700"
+          [title]="'playerAdmin.edit.licenseCopyTitle' | transloco"
+        >
+          {{
+            "playerAdmin.edit.licenseCopy"
+              | transloco
+                : { team: licenseCopySource(license)?.team?.name ?? "" }
+          }}
+        </span>
+      }
+      @if (isGfCupLicense(license)) {
+        <span
+          class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800"
+          [title]="'playerAdmin.edit.gfCupLicenseTitle' | transloco"
+        >
+          {{ "playerAdmin.edit.gfCupLicense" | transloco }}
+        </span>
+      }
+      @if (displayGfRole(license) === "erstlizenz") {
         <span
           class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-600 text-white"
           [title]="'playerAdmin.edit.gfRoleErstTitle' | transloco"
@@ -571,7 +591,7 @@
           {{ "playerAdmin.edit.gfRoleErstlizenz" | transloco }}
         </span>
       }
-      @if (license.gf_role === "zweitlizenz") {
+      @if (displayGfRole(license) === "zweitlizenz") {
         <span
           class="text-xs font-bold px-2 py-0.5 rounded bg-amber-500 text-white"
           [title]="'playerAdmin.edit.gfRoleZweitTitle' | transloco"
@@ -618,7 +638,8 @@
             <div class="flex flex-wrap gap-3 items-center">
               @if (license.gf_role !== "erstlizenz") {
                 <button
-                  class="font-bold text-indigo-700 leading-[17px] text-xs px-3 py-1.5 border bg-white hover:bg-indigo-100 border-indigo-400 rounded-[5px] cursor-pointer"
+                  class="font-bold text-indigo-700 leading-[17px] text-xs px-3 py-1.5 border bg-white hover:bg-indigo-100 border-indigo-400 rounded-[5px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  [disabled]="gfSwapBlocked(license)"
                   (click)="setGfRole(license, 'erstlizenz')"
                 >
                   {{ "playerAdmin.edit.gfRoleMakeErst" | transloco }}
@@ -626,13 +647,14 @@
               }
               @if (license.gf_role !== "zweitlizenz") {
                 <button
-                  class="font-bold text-indigo-700 leading-[17px] text-xs px-3 py-1.5 border bg-white hover:bg-indigo-100 border-indigo-400 rounded-[5px] cursor-pointer"
+                  class="font-bold text-indigo-700 leading-[17px] text-xs px-3 py-1.5 border bg-white hover:bg-indigo-100 border-indigo-400 rounded-[5px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  [disabled]="gfSwapBlocked(license)"
                   (click)="setGfRole(license, 'zweitlizenz')"
                 >
                   {{ "playerAdmin.edit.gfRoleMakeZweit" | transloco }}
                 </button>
               }
-              @if (license.gf_role) {
+              @if (gfRoleReleasable(license)) {
                 <button
                   class="font-bold text-gray-600 leading-[17px] text-xs px-3 py-1.5 border bg-white hover:bg-fb-gray-200 border-fb-gray-600 rounded-[5px] cursor-pointer"
                   (click)="setGfRole(license, null)"
@@ -647,7 +669,26 @@
                   | transloco: { count: gfSwapCount(license) }
               }}
               {{ "playerAdmin.edit.gfRoleSwapHint" | transloco }}
+              @if (license.gf?.gf_swap_end) {
+                {{
+                  "playerAdmin.edit.gfRoleSwapEnd"
+                    | transloco
+                      : { date: (license.gf?.gf_swap_end | date: "dd.MM.yyyy") }
+                }}
+              }
             </p>
+            @if (license.gf?.gf_authority) {
+              <p class="text-[11px] text-indigo-900 mt-1">
+                {{
+                  "playerAdmin.edit.gfRoleAuthority"
+                    | transloco
+                      : {
+                          authority: license.gf?.gf_authority,
+                          reason: license.gf?.gf_authority_reason ?? "",
+                        }
+                }}
+              </p>
+            }
           </div>
         }
         @if (suspendLicenseId === license.id) {

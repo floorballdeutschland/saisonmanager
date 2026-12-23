@@ -473,6 +473,58 @@ describe('PlayerEditComponent', () => {
       return fixture.componentInstance;
     }
 
+    function buildAs(
+      permissions: Record<string, boolean>,
+      licenses: PlayerLicense[]
+    ): PlayerEditComponent {
+      currentUser$.next({ permissions } as unknown as User);
+      const fixture = TestBed.createComponent(PlayerEditComponent);
+      fixture.componentInstance.player = { id: 7, licenses } as Player;
+      fixture.detectChanges(false);
+      return fixture.componentInstance;
+    }
+
+    // api#891: Lösen und neu vergeben nur als Admin, Tausch nach API-Auskunft.
+    it('bietet das Lösen der Zuordnung nur dem Admin an', () => {
+      const own = gfLicense('eigen', true, 'erstlizenz');
+      const sbk = buildAs({ player_set_gf_role: true }, [own]);
+      expect(sbk.gfRoleReleasable(own)).toBe(false);
+
+      const admin = buildAs({ player_set_gf_role: true, admin: true }, [own]);
+      expect(admin.gfRoleReleasable(own)).toBe(true);
+    });
+
+    it('sperrt den Tausch, wenn die API ihn in der Kombination nicht zulässt', () => {
+      const own = {
+        ...gfLicense('eigen', true, 'erstlizenz'),
+        gf: {
+          gf_league_competition: true,
+          gf_role_required: false,
+          gf_role_allowed: true,
+          gf_pair_id: 3,
+          gf_may_swap: false,
+          gf_swap_count: 1,
+        },
+      } as PlayerLicense;
+      const component = build([own]);
+
+      expect(component.gfSwapBlocked(own)).toBe(true);
+      expect(component.gfSwapCount(own)).toBe(1);
+    });
+
+    it('zeigt an einer Kopie die Rolle der Quelle und bietet keine Zuordnung an', () => {
+      const source = gfLicense('quelle', true, 'zweitlizenz');
+      const copy = {
+        ...gfLicense('kopie', true),
+        copied_from_license_id: 'quelle',
+      } as PlayerLicense;
+      const component = build([source, copy]);
+
+      expect(component.isLicenseCopy(copy)).toBe(true);
+      expect(component.displayGfRole(copy)).toBe('zweitlizenz');
+      expect(component.gfRoleEditable(copy)).toBe(false);
+    });
+
     it('bietet die Zuordnung im eigenen Spielbetrieb an', () => {
       const own = gfLicense('eigen', true);
       const component = build([own, gfLicense('partner', true)]);

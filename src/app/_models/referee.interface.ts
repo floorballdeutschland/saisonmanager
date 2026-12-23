@@ -649,6 +649,8 @@ export interface PublicLicenseEntry {
    * Antwort – am Spieltisch zählt, wo die Sperre gilt.
    */
   suspension_scope?: string | null;
+  /** Nicht spielberechtigt in der Liga dieses Spiels am Spieltag (api#892, § 6.8). */
+  playability?: { code: string; message: string } | null;
   approved_at?: string;
   valid_until?: string;
   /**

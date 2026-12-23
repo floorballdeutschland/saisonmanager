@@ -310,6 +310,15 @@
                                zusammengedrueckt worden und innerhalb
                                umgebrochen -- quer ueber die feste Zeilenhoehe
                                des Belegs hinaus. -->
+                          @if (p.team_license.playability; as pb) {
+                            <!-- Spielberechtigung in DIESER Liste (api#892,
+                                 § 6.8): Status bleibt, Hinweis daneben. -->
+                            <p
+                              class="col-span-3 text-[11px] print:text-[9px] font-medium text-amber-800 leading-5 print:leading-4"
+                            >
+                              {{ pb.message }}
+                            </p>
+                          }
                           @if (p.team_license.suspension; as sperre) {
                             <p
                               class="col-span-3 text-[11px] print:text-[9px] font-medium text-red-700 leading-5 print:leading-4"

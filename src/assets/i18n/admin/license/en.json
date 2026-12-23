@@ -44,7 +44,8 @@
     "gfRoleDemoteHint": "Existing large-field licenses in this competition will automatically become the second license upon approval.",
     "reactivation": "Reactivation, free of charge",
     "rejectFreeOfCharge": "Reject free of charge",
-    "rejectFreeOfChargeHint": "For requests the club made in good faith that are not possible under the licensing rules. The license is excluded from the fee calculation and any express surcharge is dropped. A reason is required."
+    "rejectFreeOfChargeHint": "For requests the club made in good faith that are not possible under the licensing rules. The license is excluded from the fee calculation and any express surcharge is dropped. A reason is required.",
+    "gfRoleSwapHint": "Different role than in the existing combination: this counts as a swap."
   },
   "globalList": {
     "title": "License management",
@@ -175,7 +176,11 @@
     "csvReactivation": "Reactivation (free)",
     "freeRejectionBadge": "Rejected free of charge",
     "freeRejectionTitle": "Rejected free of charge by an admin, no license fee",
-    "csvFreeRejection": "Rejected free of charge"
+    "csvFreeRejection": "Rejected free of charge",
+    "onlyCopies": "Copies only (continuations)",
+    "copyBadge": "Copy",
+    "copyTitle": "Copy in a continuation: not a separate license, not billed.",
+    "csvKopie": "Copy"
   },
   "leagueDetail": {
     "title": "License management",

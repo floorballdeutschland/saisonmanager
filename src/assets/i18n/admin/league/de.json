@@ -228,7 +228,13 @@
       "league_championship": "Meisterschaft im Ligenwettbewerb (z. B. RL-Meisterschaft)",
       "dm": "Deutsche Meisterschaft",
       "trophy": "Trophy"
-    }
+    },
+    "divisionKey": "Liga-Kennung (Staffeln)",
+    "divisionKeyHint": "Staffeln derselben Liga tragen dieselbe Kennung (z. B. „2fbl-herren“ für 2. FBL Nord/West und Süd/Ost). Leer = eigene Liga. Pflegen Admin und SBK FD.",
+    "section68Leagues": "Betroffene Ligen (§ 6.8 LZO)",
+    "section68Add": "Betroffene Liga hinzufügen",
+    "section68FromPrerounds": "Vorrunden-Ligen übernehmen",
+    "section68Hint": "Relegation oder Meisterschaft: Wer eine Zweitlizenz hat und dessen Erstlizenz-Team in einer dieser Ligen spielt, ist hier nicht spielberechtigt. Staffeln derselben Liga kommen über die Liga-Kennung mit. Leer = keine Einschränkung."
   },
   "notifications": {
     "orderSaved": "Reihenfolge gespeichert.",

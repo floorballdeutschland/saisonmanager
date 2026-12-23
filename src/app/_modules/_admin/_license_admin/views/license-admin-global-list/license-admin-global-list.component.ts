@@ -551,7 +551,9 @@ export class LicenseAdminGlobalListComponent implements OnInit, OnDestroy {
         ? t('licenseAdmin.globalList.csvHauptlizenz')
         : e.license_type === 'secondary'
           ? t('licenseAdmin.globalList.csvZusatzlizenz')
-          : '',
+          : e.license_type === 'copy'
+            ? t('licenseAdmin.globalList.csvKopie')
+            : '',
       e.gf_role === 'erstlizenz'
         ? t('licenseAdmin.globalList.csvErstlizenz')
         : e.gf_role === 'zweitlizenz'

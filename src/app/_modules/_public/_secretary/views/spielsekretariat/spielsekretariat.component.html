@@ -244,6 +244,15 @@
                                 p.suspension_scope
                               }}</span>
                             }
+                            @if (
+                              playabilityMessage(p, group.leagueId);
+                              as hinweis
+                            ) {
+                              <span
+                                class="block text-[11px] font-medium text-amber-800"
+                                >{{ hinweis }}</span
+                              >
+                            }
                           </td>
                           <td class="px-4 py-2 text-fb-gray-400">
                             {{

@@ -18,6 +18,7 @@ import { UikitCommonModule } from '@floorball/uikit/common';
 import { UikitPlayerModule } from '@floorball/uikit/player';
 import {
   GenderKey,
+  GfLicenseFlags,
   League,
   PlayerLicense,
   PlayerLicenseHistory,
@@ -360,6 +361,60 @@ describe('LicenseAdminDetailComponent', () => {
       expect(setup([{}]).otherGfLicenseStatusKey()).toBe(
         'licenseAdmin.detail.gfRoleOtherUnknown'
       );
+    });
+  });
+
+  describe('Erst-/Zweitlizenz nach den API-Kennzeichen (api#891)', () => {
+    function setup(gf: Partial<GfLicenseFlags>): LicenseAdminDetailComponent {
+      const fixture = TestBed.createComponent(LicenseAdminDetailComponent);
+      const component = fixture.componentInstance;
+      component.league = {
+        field_size: 'GF',
+        age_group: 'Herren',
+        female: false,
+      } as League;
+      component.player = {
+        team_license: {
+          license: { id: 'new' },
+          gf: {
+            gf_league_competition: true,
+            gf_role_required: false,
+            gf_role_allowed: false,
+            ...gf,
+          },
+        },
+        other_licenses: [
+          { gf_adult: true, female: false, last_status_id: 1 },
+        ] as PlayerOtherLicense[],
+      } as unknown as PlayerWithLicense;
+      component.ngOnInit();
+      return component;
+    }
+
+    it('bietet keine Rolle an, wenn die API sie nicht erlaubt (einzige Ligalizenz, Pokal)', () => {
+      expect(setup({ gf_role_allowed: false }).gfRoleSelectable()).toBe(false);
+    });
+
+    it('verlangt die Rolle bei der zweiten Ligalizenz', () => {
+      const component = setup({
+        gf_role_required: true,
+        gf_role_allowed: true,
+      });
+      expect(component.gfRoleSelectable()).toBe(true);
+      expect(component.gfRoles['new']).toBe('zweitlizenz');
+    });
+
+    it('schlägt in einer Kombination deren Rolle vor; eine andere Wahl ist ein Tausch', () => {
+      const component = setup({
+        gf_role_allowed: true,
+        gf_pair_role: 'erstlizenz',
+      });
+      expect(component.gfRoles['new']).toBe('erstlizenz');
+      expect(component.gfRoleIsSwap('new')).toBe(false);
+      expect(component.gfRoleDemotesPartners('new')).toBe(false);
+
+      component.gfRoles['new'] = 'zweitlizenz';
+      expect(component.gfRoleIsSwap('new')).toBe(true);
     });
   });
 
