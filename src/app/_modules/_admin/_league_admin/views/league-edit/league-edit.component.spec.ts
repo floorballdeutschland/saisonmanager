@@ -280,6 +280,22 @@ describe('LeagueEditComponent', () => {
       expect(component.preroundLeagueLabel(99)).toBe('#99');
     });
 
+    it('meldet fehlende Quellligen nur fuer Arten, die sie brauchen (api#1065)', () => {
+      const { component, league } = setup();
+      league.continuation_type = 'playoff';
+      expect(component.continuationNeedsSources(league)).toBeTrue();
+
+      component.addPreroundLeague(league, 7);
+      expect(component.continuationNeedsSources(league)).toBeFalse();
+
+      component.removePreroundLeague(league, 7);
+      league.continuation_type = 'trophy';
+      expect(component.continuationNeedsSources(league)).toBeFalse();
+
+      league.continuation_type = null;
+      expect(component.continuationNeedsSources(league)).toBeFalse();
+    });
+
     it('setzt die Uebernahme zurueck, wenn die letzte Vorrunde entfernt wird', () => {
       const { component, league } = setup();
       component.addPreroundLeague(league, 7);

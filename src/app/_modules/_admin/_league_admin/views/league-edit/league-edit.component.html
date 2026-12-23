@@ -734,6 +734,43 @@
                   </div>
                   <div class="grid grid-cols-2 gap-4">
                     <div class="font-bold">
+                      {{ "leagueAdmin.edit.continuationType" | transloco }}
+                    </div>
+                    <div>
+                      <select
+                        class="w-full"
+                        name="continuation_type"
+                        data-testid="continuation-type"
+                        [(ngModel)]="league.continuation_type"
+                      >
+                        <option [ngValue]="null">
+                          {{ "leagueAdmin.edit.noContinuation" | transloco }}
+                        </option>
+                        @for (type of continuationTypes; track type) {
+                          <option [ngValue]="type">
+                            {{
+                              "leagueAdmin.edit.continuationTypes." + type
+                                | transloco
+                            }}
+                          </option>
+                        }
+                      </select>
+                      <p class="text-xs text-gray-500 mt-1">
+                        {{ "leagueAdmin.edit.continuationHint" | transloco }}
+                      </p>
+                      @if (continuationNeedsSources(league)) {
+                        <p
+                          class="text-xs text-red-600 mt-1"
+                          data-testid="continuation-needs-sources"
+                        >
+                          {{
+                            "leagueAdmin.edit.continuationNeedsSources"
+                              | transloco
+                          }}
+                        </p>
+                      }
+                    </div>
+                    <div class="font-bold">
                       {{ "leagueAdmin.edit.preroundLeagues" | transloco }}
                     </div>
                     <div class="flex flex-col gap-2">

@@ -67,6 +67,8 @@ export interface League {
    * leer), Punkte und Tore, oder die komplette Bilanz.
    */
   preround_transfer_scope?: PreroundTransferScope | null;
+  /** Art der Fortführung (api#1065); null = keine Fortführung. */
+  continuation_type?: ContinuationType | null;
   preround_scorer_modus?: string;
   league_id_direct_encounters?: number;
 
@@ -141,4 +143,62 @@ export interface LeagueGroup {
   name: string;
   /** Ligen aller Saisons in dieser Gruppe. */
   league_count: number;
+}
+
+/** Art der Fortführung einer Liga (api#1065). */
+export type ContinuationType =
+  | 'playoff'
+  | 'placement'
+  | 'relegation'
+  | 'league_championship'
+  | 'dm'
+  | 'trophy';
+
+export const CONTINUATION_TYPES: ContinuationType[] = [
+  'playoff',
+  'placement',
+  'relegation',
+  'league_championship',
+  'dm',
+  'trophy',
+];
+
+/** Arten, die Quellligen verlangen (wie League::CONTINUATION_TYPES_WITH_SOURCES). */
+export const CONTINUATION_TYPES_WITH_SOURCES: ContinuationType[] = [
+  'playoff',
+  'placement',
+  'relegation',
+  'league_championship',
+];
+
+/** Eine Mannschaft der Fortführung (GET admin/leagues/:id/continuation_teams). */
+export interface ContinuationTeamRow {
+  team_id: number;
+  name: string;
+  club_id: number;
+  form: 'same_team' | 'mapped' | 'unmapped' | 'no_preround';
+  preround_team_id: number | null;
+  preround_team_name: string | null;
+  preround_league_id: number | null;
+  proposal_team_id: number | null;
+  proposal_team_name: string | null;
+}
+
+export interface ContinuationTeams {
+  continuation_type: ContinuationType | null;
+  preround_league_ids: number[];
+  teams: ContinuationTeamRow[];
+  choices: {
+    team_id: number;
+    name: string;
+    club_id: number;
+    league_id: number;
+  }[];
+}
+
+/** Antwort des Kopier-Knopfs (api#1065): kopiert wird nur an zugeordnete Mannschaften. */
+export interface CopyPreroundResult {
+  copied: number;
+  unmapped?: { team_id: number; name: string }[];
+  same_team?: number;
 }

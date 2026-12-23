@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import {
   Club,
+  CopyPreroundResult,
   League,
   PlayerWithLicense,
   TeamWithPlayers,
@@ -51,7 +52,7 @@ export class LicenseAdminLeagueDetailComponent implements OnInit, OnDestroy {
   focusPlayerId?: number;
   private _focusApplied = false;
   copyLoading = false;
-  copyResult?: { copied: number };
+  copyResult?: CopyPreroundResult;
 
   // Sperren aufheben darf, wer sperren darf (Admin und SBK). Die Zeile zeigt
   // die Sperre auch allen anderen, aber ohne Knopf.
@@ -291,6 +292,10 @@ export class LicenseAdminLeagueDetailComponent implements OnInit, OnDestroy {
           this._cdr.markForCheck();
         },
       });
+  }
+
+  public unmappedNames(): string {
+    return (this.copyResult?.unmapped ?? []).map((t) => t.name).join(', ');
   }
 
   public docTypeLabel(docType: string): string {
