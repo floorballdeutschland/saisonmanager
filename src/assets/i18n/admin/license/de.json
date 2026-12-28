@@ -417,6 +417,24 @@
     "quotaOpenRequests": "Dazu {{open}} offene Anträge; sie zählen erst mit der Erteilung.",
     "confirmSwap": "Tauschantrag wirklich stellen? Person, Vereine und SBK werden um Zustimmung gebeten; je Saison ist ein Tausch möglich.",
     "overrideReason": "Begründung, um die Sperren zu übergehen (nur Admin)",
-    "confirmReapply": "Die Person hat im Wettbewerb schon eine weitere Ligalizenz. Mit dem erneuten Antrag entsteht ein Zweitlizenz-Antrag mit Zustimmungen von Person und Vereinen. Fortfahren?"
+    "confirmReapply": "Die Person hat im Wettbewerb schon eine weitere Ligalizenz. Mit dem erneuten Antrag entsteht ein Zweitlizenz-Antrag mit Zustimmungen von Person und Vereinen. Fortfahren?",
+    "quotaNoneUsed": "{{used}} Doppellizenzen, kein Kontingent festgelegt.",
+    "quotaNoneUsedOne": "1 Doppellizenz, kein Kontingent festgelegt.",
+    "quotaOpenRequestsOne": "Dazu 1 offener Antrag; er zählt erst mit der Erteilung.",
+    "openRequestsHintOne": "{{team}}: {{used}} von {{limit}} Plätzen erteilt, 1 weiterer Antrag offen. Die Plätze vergibt erst die Erteilung.",
+    "quotaU19NotCounted": "U19-Spielberechtigte zählen nicht ins Kontingent.",
+    "quotaColName": "Name",
+    "quotaRoleOpen": "Erst-/Zweitlizenz noch nicht zugeordnet",
+    "quotaNotCounted": "Nicht gezählt",
+    "quotaReasonU19": "U19-spielberechtigt",
+    "thirdLicenseTitle": "Keine weitere GF-Lizenz möglich",
+    "thirdLicenseAdmin": "Als Admin kannst du einen normalen Lizenzantrag stellen; die Ausnahme entscheidest du beim Erteilen.",
+    "personConsentTitle": "Zustimmung der Person",
+    "personEmailOnFile": "Eine Adresse der Person ist hinterlegt; die Anfrage geht dorthin. Eine andere Adresse kannst du unten angeben.",
+    "personEmailMissing": "Für die Person ist keine Adresse hinterlegt. Bitte eine Adresse der Person bzw. der Erziehungsberechtigten angeben oder die unterschriebene Zustimmung hochladen.",
+    "personEmailLabel": "Adresse der Person bzw. der Erziehungsberechtigten (keine Vereinsadresse)",
+    "personFileLabel": "oder unterschriebene Zustimmung hochladen (PDF, PNG, JPG)",
+    "personUploaded": "Zustimmung der Person hochgeladen.",
+    "personUploadLater": "Der Antrag ist gestellt, die Zustimmung wurde aber nicht hochgeladen. Bitte unter „Zweitlizenz-Anträge“ erneut hochladen."
   }
 }

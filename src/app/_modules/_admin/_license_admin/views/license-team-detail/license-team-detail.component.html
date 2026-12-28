@@ -614,17 +614,18 @@
                 </p>
               }
             </div>
-            <!-- Doppellizenz-Kontingent (api#1063) -->
+            <!-- Doppellizenz-Kontingent (api#1063). Auffälliger und als
+                 Tabelle Erst-/Zweitlizenz (Staging-Funde 18/19). -->
             @if (gfQuota; as q) {
               <div
-                class="bg-white my-[5px] py-[15px] px-[30px] text-sm"
+                class="bg-sky-50 border-l-4 border-sky-600 my-[5px] py-[15px] px-[30px] text-sm text-sky-950"
                 data-testid="gf-quota"
               >
-                <div class="uppercase font-bold text-gray-400 text-sm mb-3">
+                <div class="uppercase font-bold text-sky-800 text-sm mb-3">
                   {{ "licenseAdmin.gf.quotaTitle" | transloco }}
                 </div>
                 @if (q.rules && q.limit !== null && q.limit !== undefined) {
-                  <div>
+                  <div class="font-semibold">
                     {{
                       "licenseAdmin.gf.quotaUsed"
                         | transloco
@@ -632,8 +633,13 @@
                     }}
                   </div>
                 } @else {
-                  <div class="text-fb-gray-500">
-                    {{ "licenseAdmin.gf.quotaNone" | transloco }}
+                  <div class="font-semibold" data-testid="gf-quota-none">
+                    {{
+                      (q.used === 1
+                        ? "licenseAdmin.gf.quotaNoneUsedOne"
+                        : "licenseAdmin.gf.quotaNoneUsed"
+                      ) | transloco: { used: q.used ?? 0 }
+                    }}
                   </div>
                 }
                 @if (
@@ -652,22 +658,78 @@
                   </div>
                 }
                 @if (q.open_requests) {
-                  <div
-                    class="text-xs text-fb-gray-500"
-                    data-testid="gf-quota-open"
-                  >
+                  <div class="text-xs text-sky-900" data-testid="gf-quota-open">
                     {{
-                      "licenseAdmin.gf.quotaOpenRequests"
-                        | transloco: { open: q.open_requests }
+                      (q.open_requests === 1
+                        ? "licenseAdmin.gf.quotaOpenRequestsOne"
+                        : "licenseAdmin.gf.quotaOpenRequests"
+                      ) | transloco: { open: q.open_requests }
                     }}
                   </div>
                 }
+                @if (q.rules?.u19_not_counted) {
+                  <div class="text-xs text-sky-900" data-testid="gf-quota-u19">
+                    {{ "licenseAdmin.gf.quotaU19NotCounted" | transloco }}
+                  </div>
+                }
                 @if (q.persons?.length) {
-                  <ul class="mt-2 text-xs text-fb-gray-500">
-                    @for (person of q.persons; track person.player_id) {
-                      <li>{{ person.name }} – {{ person.other_team_name }}</li>
-                    }
-                  </ul>
+                  <div class="overflow-x-auto">
+                    <table
+                      class="mt-2 w-full text-xs text-left"
+                      data-testid="gf-quota-table"
+                    >
+                      <thead>
+                        <tr class="text-sky-800">
+                          <th class="pr-3 py-1">
+                            {{ "licenseAdmin.gf.quotaColName" | transloco }}
+                          </th>
+                          <th class="pr-3 py-1">
+                            {{ "licenseAdmin.gf.roleErst" | transloco }}
+                          </th>
+                          <th class="py-1">
+                            {{ "licenseAdmin.gf.roleZweit" | transloco }}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (person of q.persons; track person.player_id) {
+                          <tr class="border-t border-sky-200 align-top">
+                            <td class="pr-3 py-1 font-semibold">
+                              {{ person.name }}
+                            </td>
+                            @if (gfQuotaRow(person); as row) {
+                              <td class="pr-3 py-1">{{ row.erst }}</td>
+                              <td class="py-1">{{ row.zweit }}</td>
+                            } @else {
+                              <td class="py-1" colspan="2">
+                                {{ gfOtherLabel(person) }} ·
+                                {{
+                                  "licenseAdmin.gf.quotaRoleOpen" | transloco
+                                }}
+                              </td>
+                            }
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+                @if (q.not_counted?.length) {
+                  <div class="mt-3" data-testid="gf-quota-not-counted">
+                    <div class="text-xs font-bold text-sky-800">
+                      {{ "licenseAdmin.gf.quotaNotCounted" | transloco }}
+                    </div>
+                    <ul class="text-xs">
+                      @for (n of q.not_counted; track n.player_id) {
+                        <li>
+                          {{ n.name }} – {{ gfOtherLabel(n) }}
+                          @if (n.reason === "u19") {
+                            · {{ "licenseAdmin.gf.quotaReasonU19" | transloco }}
+                          }
+                        </li>
+                      }
+                    </ul>
+                  </div>
                 }
               </div>
             }
@@ -702,8 +764,32 @@
                       </option>
                     }
                   </select>
+                  <!-- Dritte GF-Lizenz (Staging-Fund 27): kein Antrag, nur
+                       der rote Sperrkasten. Der Admin stellt einen normalen
+                       Antrag und entscheidet die Ausnahme beim Erteilen. -->
+                  @if (gfThirdLicense && gfCheck; as gc) {
+                    <div
+                      data-testid="gf-third-license"
+                      class="mt-3 mb-2 text-xs rounded p-3 border border-red-300 bg-red-50 text-red-900"
+                    >
+                      <div class="font-bold mb-1">
+                        {{ "licenseAdmin.gf.thirdLicenseTitle" | transloco }}
+                      </div>
+                      @for (reason of gc.blocked ?? []; track reason) {
+                        <p>{{ reason }}</p>
+                      }
+                      @if (isAdmin) {
+                        <p
+                          class="mt-1 font-semibold"
+                          data-testid="gf-third-admin"
+                        >
+                          {{ "licenseAdmin.gf.thirdLicenseAdmin" | transloco }}
+                        </p>
+                      }
+                    </div>
+                  }
                   <!-- Zweitlizenz-Antrag (api#1063) -->
-                  @if (gfCheck?.second_license && gfCheck; as gc) {
+                  @if (gfSecondLicense && gfCheck; as gc) {
                     <div
                       data-testid="gf-second-license"
                       class="mt-3 mb-2 text-xs rounded p-3 border border-sky-200 bg-sky-50 text-sky-900"
@@ -772,13 +858,64 @@
                           }}
                         </div>
                       }
+                      <!-- Zustimmung der Person (Staging-Fund 3): Adresse
+                           immer angebbar, alternativ die unterschriebene
+                           Zustimmung als Datei. Die Vereinsadresse nimmt die
+                           API nie als Adresse der Person. -->
+                      <div
+                        class="mt-2 rounded border border-sky-200 bg-white p-2"
+                        data-testid="gf-person-consent"
+                      >
+                        <div class="font-bold">
+                          {{ "licenseAdmin.gf.personConsentTitle" | transloco }}
+                        </div>
+                        @if (gc.person_email_on_file) {
+                          <div data-testid="gf-person-email-on-file">
+                            {{
+                              "licenseAdmin.gf.personEmailOnFile" | transloco
+                            }}
+                          </div>
+                        } @else if (gc.person_email_on_file === false) {
+                          <div
+                            class="text-amber-900"
+                            data-testid="gf-person-email-missing"
+                          >
+                            {{
+                              "licenseAdmin.gf.personEmailMissing" | transloco
+                            }}
+                          </div>
+                        }
+                        <label class="block mt-1">
+                          {{ "licenseAdmin.gf.personEmailLabel" | transloco }}
+                          <input
+                            type="email"
+                            data-testid="gf-person-email"
+                            class="block w-full border border-fb-gray-600 rounded px-2 py-1"
+                            name="gfPersonEmail"
+                            [(ngModel)]="gfPersonEmail"
+                          />
+                        </label>
+                        <label class="block mt-1">
+                          {{ "licenseAdmin.gf.personFileLabel" | transloco }}
+                          <input
+                            type="file"
+                            data-testid="gf-person-file"
+                            class="block text-xs"
+                            accept="application/pdf,image/png,image/jpeg"
+                            (change)="onGfPersonFile($event)"
+                          />
+                        </label>
+                      </div>
                       <div class="mt-1 text-sky-800">
                         {{ "licenseAdmin.gf.notPlayable" | transloco }}
                       </div>
                       @for (o of gc.open_requests ?? []; track o.team_name) {
                         <div class="mt-1" data-testid="gf-open-requests">
                           {{
-                            "licenseAdmin.gf.openRequestsHint"
+                            (o.open === 1
+                              ? "licenseAdmin.gf.openRequestsHintOne"
+                              : "licenseAdmin.gf.openRequestsHint"
+                            )
                               | transloco
                                 : {
                                     team: o.team_name,

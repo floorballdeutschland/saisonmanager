@@ -417,6 +417,24 @@
     "quotaOpenRequests": "Plus {{open}} open requests; they only count once approved.",
     "confirmSwap": "Really submit a swap request? The person, clubs and the SBK will be asked to consent; one swap per season is possible.",
     "overrideReason": "Reason for overriding the restrictions (admin only)",
-    "confirmReapply": "The person already holds another league licence in this competition. Applying again creates a second-licence request with consents from the person and the clubs. Continue?"
+    "confirmReapply": "The person already holds another league licence in this competition. Applying again creates a second-licence request with consents from the person and the clubs. Continue?",
+    "quotaNoneUsed": "{{used}} double licenses, no quota set.",
+    "quotaNoneUsedOne": "1 double license, no quota set.",
+    "quotaOpenRequestsOne": "Plus 1 open request; it only counts once approved.",
+    "openRequestsHintOne": "{{team}}: {{used}} of {{limit}} places approved, 1 more request open. Places are only allocated on approval.",
+    "quotaU19NotCounted": "Players eligible for U19 do not count towards the quota.",
+    "quotaColName": "Name",
+    "quotaRoleOpen": "first/second license not yet assigned",
+    "quotaNotCounted": "Not counted",
+    "quotaReasonU19": "eligible for U19",
+    "thirdLicenseTitle": "No further large-field license possible",
+    "thirdLicenseAdmin": "As admin you can file a regular license request; you decide on the exception when approving.",
+    "personConsentTitle": "Consent of the person",
+    "personEmailOnFile": "An address of the person is on file; the request goes there. You can enter a different address below.",
+    "personEmailMissing": "No address of the person is on file. Please enter an address of the person or their legal guardians, or upload the signed consent.",
+    "personEmailLabel": "Address of the person or their legal guardians (not a club address)",
+    "personFileLabel": "or upload the signed consent (PDF, PNG, JPG)",
+    "personUploaded": "Consent of the person uploaded.",
+    "personUploadLater": "The request has been filed, but the consent was not uploaded. Please upload it again under “Second license requests”."
   }
 }

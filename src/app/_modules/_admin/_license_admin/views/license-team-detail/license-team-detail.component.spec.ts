@@ -528,6 +528,234 @@ describe('LicenseTeamDetailComponent', () => {
       expect(confirmSpy).not.toHaveBeenCalled();
     });
 
+    function check(
+      component: LicenseTeamDetailComponent,
+      http: HttpTestingController,
+      body: Record<string, unknown>
+    ) {
+      component.playerId = 8;
+      component.onPlayerChange();
+      http
+        .expectOne((r) => r.url.includes('gf_second_license_check'))
+        .flush(body);
+    }
+
+    it('verlangt ohne hinterlegte Adresse eine Adresse oder die Datei', () => {
+      const { fixture, component, http } = build();
+      check(component, http, {
+        second_license: true,
+        blocked: [],
+        consents: ['Person'],
+        person_email_on_file: false,
+      });
+      component.gfRole = 'zweitlizenz';
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(
+        el.querySelector('[data-testid="gf-person-email-missing"]')
+      ).toBeTruthy();
+      expect(el.querySelector('[data-testid="gf-person-email"]')).toBeTruthy();
+      expect(component.submitDisabled).toBeTrue();
+
+      component.gfPersonEmail = ' person@example.org ';
+      expect(component.submitDisabled).toBeFalse();
+      const create = spyOn(
+        component['_clubService'],
+        'userCreateLicenseRequest'
+      ).and.returnValue(NEVER);
+      component.createLicenseRequest();
+      expect(create.calls.mostRecent().args[7]).toEqual({
+        email: 'person@example.org',
+        consentUpload: false,
+      });
+
+      component.gfPersonEmail = '';
+      component.gfPersonFile = new File(['x'], 'z.pdf');
+      expect(component.submitDisabled).toBeFalse();
+    });
+
+    it('zeigt das Adressfeld auch bei hinterlegter Adresse, mit Hinweis', () => {
+      const { fixture, component, http } = build();
+      check(component, http, {
+        second_license: true,
+        blocked: [],
+        person_email_on_file: true,
+      });
+      component.gfRole = 'erstlizenz';
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(
+        el.querySelector('[data-testid="gf-person-email-on-file"]')
+      ).toBeTruthy();
+      expect(el.querySelector('[data-testid="gf-person-email"]')).toBeTruthy();
+      expect(component.submitDisabled).toBeFalse();
+    });
+
+    it('lädt nach der Anlage die Zustimmung der Person hoch', () => {
+      const { component, http } = build();
+      spyOn(component, 'loadUserLicenses');
+      check(component, http, {
+        second_license: true,
+        blocked: [],
+        person_email_on_file: false,
+      });
+      component.gfRole = 'zweitlizenz';
+      const file = new File(['x'], 'z.pdf', { type: 'application/pdf' });
+      component.gfPersonFile = file;
+      component.createLicenseRequest();
+      const req = http.expectOne((r) =>
+        r.url.includes('user/players/8/request_license.json')
+      );
+      expect(req.request.body.gf_person_consent_upload).toBeTrue();
+      expect(req.request.body.gf_person_email).toBeUndefined();
+      req.flush({
+        success: true,
+        gf_license_request: {
+          id: 5,
+          consents: [
+            { id: 40, party: 'home_club', status: 'pending' },
+            { id: 41, party: 'person', status: 'pending' },
+          ],
+        },
+      });
+      const upload = http.expectOne((r) =>
+        r.url.includes('user/gf_license_consents/41/upload.json')
+      );
+      expect((upload.request.body as FormData).get('file')).toBe(file);
+      upload.flush({});
+      expect(component.gfPersonFile).toBeNull();
+    });
+
+    it('zeigt bei einer dritten GF-Lizenz nur den Sperrkasten', () => {
+      const { fixture, component, http } = build();
+      check(component, http, {
+        second_license: true,
+        third_license: true,
+        blocked: ['Die Person hat bereits zwei erteilte GF-Lizenzen.'],
+        override_allowed: false,
+      });
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('[data-testid="gf-third-license"]')).toBeTruthy();
+      expect(el.querySelector('[data-testid="gf-requested-role"]')).toBeNull();
+      expect(el.querySelector('[data-testid="gf-second-license"]')).toBeNull();
+      expect(component.submitDisabled).toBeTrue();
+    });
+
+    it('lässt den Admin bei einer dritten GF-Lizenz normal beantragen', () => {
+      const { fixture, component, http } = build();
+      component.isAdmin = true;
+      check(component, http, {
+        second_license: true,
+        third_license: true,
+        blocked: ['Die Person hat bereits zwei erteilte GF-Lizenzen.'],
+        override_allowed: false,
+      });
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('[data-testid="gf-third-admin"]')).toBeTruthy();
+      expect(component.submitDisabled).toBeFalse();
+      const create = spyOn(
+        component['_clubService'],
+        'userCreateLicenseRequest'
+      ).and.returnValue(NEVER);
+      component.createLicenseRequest();
+      expect(create.calls.mostRecent().args[5]).toBeUndefined();
+      expect(create.calls.mostRecent().args[6]).toBeUndefined();
+    });
+
+    it('fragt beim erneuten Beantragen einer dritten GF-Lizenz nicht nach', () => {
+      const { component, http } = build();
+      const confirmSpy = spyOn(window, 'confirm');
+      reapply(component, http, { second_license: true, third_license: true });
+      http
+        .expectOne((r) => r.url.includes('reenable_license_request'))
+        .flush({});
+      expect(confirmSpy).not.toHaveBeenCalled();
+    });
+
+    it('ordnet die Kontingent-Tabelle nach Erst- und Zweitlizenz', () => {
+      const { component } = build();
+      component.licenseHash.team = {
+        id: 1,
+        name: 'Musterstadt',
+        league_short_name: 'RL',
+        game_operation_short_name: 'SBK Nord',
+      } as unknown as LicenseHash['team'];
+      const person = {
+        player_id: 1,
+        name: 'P',
+        other_team_name: 'Beispielhausen',
+        other_league_name: 'VL',
+        other_game_operation: 'SBK Süd',
+        top: false,
+      };
+      expect(
+        component.gfQuotaRow({ ...person, role_here: 'zweitlizenz' })
+      ).toEqual({
+        erst: 'Beispielhausen (VL, SBK Süd)',
+        zweit: 'Musterstadt (RL, SBK Nord)',
+      });
+      expect(
+        component.gfQuotaRow({ ...person, other_role: 'zweitlizenz' })
+      ).toEqual({
+        erst: 'Musterstadt (RL, SBK Nord)',
+        zweit: 'Beispielhausen (VL, SBK Süd)',
+      });
+      expect(component.gfQuotaRow(person)).toBeNull();
+    });
+
+    it('zeigt das Kontingent ohne Grenze mit Zahl, U19-Hinweis und nicht Gezählten', () => {
+      const { fixture, component, http } = build();
+      component.loadGfQuota();
+      http
+        .expectOne((r) => r.url.includes('user/teams/1/gf_quota.json'))
+        .flush({
+          team_id: 1,
+          rules: {
+            limit: null,
+            top_limit: null,
+            top_classes: [],
+            u19_not_counted: true,
+            u19_second_allowed: true,
+            source: 'fd',
+          },
+          limit: null,
+          used: 1,
+          open_requests: 1,
+          persons: [
+            {
+              player_id: 1,
+              name: 'P',
+              other_team_name: 'Beispielhausen',
+              top: false,
+              role_here: 'erstlizenz',
+            },
+          ],
+          not_counted: [
+            {
+              player_id: 2,
+              name: 'Q',
+              other_team_name: 'U19 Beispielhausen',
+              reason: 'u19',
+            },
+          ],
+        });
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(
+        el.querySelector('[data-testid="gf-quota-none"]')?.textContent
+      ).toContain('licenseAdmin.gf.quotaNoneUsedOne');
+      expect(
+        el.querySelector('[data-testid="gf-quota-open"]')?.textContent
+      ).toContain('licenseAdmin.gf.quotaOpenRequestsOne');
+      expect(el.querySelector('[data-testid="gf-quota-u19"]')).toBeTruthy();
+      expect(el.querySelector('[data-testid="gf-quota-table"]')).toBeTruthy();
+      expect(
+        el.querySelector('[data-testid="gf-quota-not-counted"]')?.textContent
+      ).toContain('Q');
+    });
+
     it('sendet bei einem Doppelklick nur einmal', () => {
       const { component, http } = build();
       spyOn(component, 'loadUserLicenses');

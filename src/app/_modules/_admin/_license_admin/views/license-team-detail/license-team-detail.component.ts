@@ -16,11 +16,14 @@ import {
   AssociationService,
   ClubService,
   GfLicenseRequestService,
+  GfQuotaPerson,
   GfQuotaSummary,
   GfRole,
   GfSecondLicenseCheck,
+  LicenseRequestResponse,
   NotificationService,
   PlayerService,
+  SessionService,
 } from '@floorball/core';
 import { Observable, take } from 'rxjs';
 import { Title } from '@angular/platform-browser';
@@ -61,6 +64,12 @@ export class LicenseTeamDetailComponent implements OnInit {
   gfSwapBusy: string | null = null;
   // Begründung, mit der der Admin die Sperren übergeht (api#1063).
   gfOverrideReason = '';
+  // Zustimmung der Person (Staging-Fund 3): Adresse oder Datei.
+  gfPersonEmail = '';
+  gfPersonFile: File | null = null;
+  // Admin: Bei einer dritten GF-Lizenz bleibt ein normaler Antrag möglich,
+  // die Ausnahme entscheidet er beim Erteilen (Staging-Fund 27).
+  isAdmin = false;
   /** Lizenzen, deren „erneut beantragen“ gerade läuft (kein Doppelklick). */
   reapplying = new Set<string>();
 
@@ -85,7 +94,8 @@ export class LicenseTeamDetailComponent implements OnInit {
     private _metaTitle: Title,
     private _notificationService: NotificationService,
     private _transloco: TranslocoService,
-    private _gfRequests: GfLicenseRequestService
+    private _gfRequests: GfLicenseRequestService,
+    private _sessionService: SessionService
   ) {
     this.associations$ = this._associationService.associations$;
   }
@@ -110,6 +120,10 @@ export class LicenseTeamDetailComponent implements OnInit {
     this._associationService.realCurrentSeasonId$.subscribe((seasonId) => {
       this.currentSeasonId = seasonId;
       this._cdr.markForCheck();
+    });
+
+    this._sessionService.currentUser$.pipe(take(1)).subscribe((user) => {
+      this.isAdmin = !!user?.permissions?.['admin'];
     });
 
     this._route.params.subscribe((params) => {
@@ -354,14 +368,38 @@ export class LicenseTeamDetailComponent implements OnInit {
 
   get submitDisabled(): boolean {
     if (this.gfCheckPending || this.gfCheckFailed) return true;
+    // Dritte GF-Lizenz: gesperrt, nur der Admin stellt einen normalen Antrag.
+    if (this.gfThirdLicense && !this.isAdmin) return true;
     if (this.gfSecondLicense && (!this.gfRole || this.gfBlockedForUser))
       return true;
+    if (this.gfPersonConsentMissing) return true;
     if (!this.needsMinorConsent) return false;
     return !this.minorConsent || !this.guardianEmail.trim();
   }
 
+  // Ein Zweitlizenz-Antrag mit Rolle und Zustimmungen entsteht. Nicht bei der
+  // dritten GF-Lizenz (Staging-Fund 27): Dort gibt es keinen Antrag.
   get gfSecondLicense(): boolean {
-    return !!this.gfCheck?.second_license;
+    return !!this.gfCheck?.second_license && !this.gfThirdLicense;
+  }
+
+  get gfThirdLicense(): boolean {
+    return !!this.gfCheck?.third_license;
+  }
+
+  // Ohne hinterlegte Adresse braucht der Antrag eine Adresse der Person
+  // (bei Minderjährigen der Erziehungsberechtigten) oder die Datei
+  // (Staging-Fund 3). Nur bei ausdrücklichem `false`: Eine ältere API kennt
+  // das Feld nicht.
+  get gfPersonConsentMissing(): boolean {
+    if (!this.gfSecondLicense) return false;
+    if (this.gfCheck?.person_email_on_file !== false) return false;
+    if (this.gfPersonEmail.trim() || this.gfPersonFile) return false;
+    return !(this.needsMinorConsent && this.guardianEmail.trim());
+  }
+
+  public onGfPersonFile(event: Event): void {
+    this.gfPersonFile = (event.target as HTMLInputElement).files?.[0] ?? null;
   }
 
   // Gesperrt, außer der Admin übergeht die Sperre mit Begründung.
@@ -383,6 +421,8 @@ export class LicenseTeamDetailComponent implements OnInit {
     this.gfCheckFailed = false;
     this.gfRole = '';
     this.gfOverrideReason = '';
+    this.gfPersonEmail = '';
+    this.gfPersonFile = null;
     if (!this.licenseHash?.gf_requests_enabled || !this.playerId) return;
 
     const playerId = +this.playerId;
@@ -402,6 +442,59 @@ export class LicenseTeamDetailComponent implements OnInit {
         this._cdr.markForCheck();
       },
     });
+  }
+
+  // Kontingent-Tabelle (Staging-Fund 18): Erst- und Zweitlizenz je Person,
+  // die Lizenz hier und die andere mit Liga und Spielbetrieb. Ohne bekannte
+  // Rollen bleibt die Zuordnung offen (null).
+  public gfQuotaRow(
+    person: GfQuotaPerson
+  ): { erst: string; zweit: string } | null {
+    const team = this.licenseHash?.team;
+    const here = team
+      ? this._teamLabel(
+          team.name,
+          team.league_short_name,
+          team.game_operation_short_name
+        )
+      : '';
+    const other = this._teamLabel(
+      person.other_team_name,
+      person.other_league_name,
+      person.other_game_operation
+    );
+    if (
+      person.role_here === 'erstlizenz' ||
+      person.other_role === 'zweitlizenz'
+    )
+      return { erst: here, zweit: other };
+    if (
+      person.role_here === 'zweitlizenz' ||
+      person.other_role === 'erstlizenz'
+    )
+      return { erst: other, zweit: here };
+    return null;
+  }
+
+  public gfOtherLabel(person: {
+    other_team_name: string | null;
+    other_league_name?: string | null;
+    other_game_operation?: string | null;
+  }): string {
+    return this._teamLabel(
+      person.other_team_name,
+      person.other_league_name,
+      person.other_game_operation
+    );
+  }
+
+  private _teamLabel(
+    name: string | null | undefined,
+    league: string | null | undefined,
+    gameOperation: string | null | undefined
+  ): string {
+    const extra = [league, gameOperation].filter((x) => !!x).join(', ');
+    return extra ? `${name ?? ''} (${extra})` : (name ?? '');
   }
 
   public loadGfQuota() {
@@ -466,21 +559,60 @@ export class LicenseTeamDetailComponent implements OnInit {
         this.gfSecondLicense && this.gfRole ? this.gfRole : undefined,
         this.gfSecondLicense && this.gfBlocked && this.gfCheck?.override_allowed
           ? this.gfOverrideReason.trim() || undefined
+          : undefined,
+        this.gfSecondLicense
+          ? {
+              email: this.gfPersonEmail.trim() || undefined,
+              consentUpload: !!this.gfPersonFile,
+            }
           : undefined
       )
       .subscribe({
-        next: () => {
+        next: (res) => {
+          const file = this.gfSecondLicense ? this.gfPersonFile : null;
           this.expressLicense = false;
           this.minorConsent = false;
           this.guardianEmail = '';
           this.gfCheck = null;
           this.gfRole = '';
           this.gfOverrideReason = '';
+          this.gfPersonEmail = '';
+          this.gfPersonFile = null;
+          if (file) this._uploadPersonConsent(res, file);
           this.loadUserLicenses();
         },
         // Die Absage (4xx mit Text der API, 5xx) meldet der ErrorInterceptor.
         error: () => this._cdr.markForCheck(),
       });
+  }
+
+  // Nach der Anlage die Zustimmung der Person über den bestehenden
+  // Upload-Endpunkt nachreichen (Staging-Fund 3, Entscheidung 1).
+  private _uploadPersonConsent(res: LicenseRequestResponse, file: File) {
+    const consent = res?.gf_license_request?.consents?.find(
+      (c) => c.party === 'person'
+    );
+    if (!consent) {
+      this._notificationService.error(
+        this._transloco.translate('licenseAdmin.gf.personUploadLater'),
+        { autoClose: true }
+      );
+      return;
+    }
+    this._gfRequests.uploadPersonConsent(consent.id, file).subscribe({
+      next: () =>
+        this._notificationService.success(
+          this._transloco.translate('licenseAdmin.gf.personUploaded'),
+          { autoClose: true }
+        ),
+      // Die Absage meldet der ErrorInterceptor; der Antrag steht, die Datei
+      // lässt sich unter „Zweitlizenz-Anträge“ erneut hochladen.
+      error: () =>
+        this._notificationService.error(
+          this._transloco.translate('licenseAdmin.gf.personUploadLater'),
+          { autoClose: true }
+        ),
+    });
   }
 
   public recreateLicenseRequest(
@@ -505,6 +637,8 @@ export class LicenseTeamDetailComponent implements OnInit {
         next: (check) => {
           const createsRequest =
             check.second_license &&
+            // Dritte GF-Lizenz: kein Antrag, die API sagt ab (Fund 27).
+            !check.third_license &&
             !check.override_allowed &&
             !check.request_exists;
           if (
