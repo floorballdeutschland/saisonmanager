@@ -188,7 +188,8 @@
     "onlyCopies": "Nur Kopien (Fortführungen)",
     "copyBadge": "Kopie",
     "copyTitle": "Kopie in einer Fortführung: keine eigene Lizenz, wird nicht abgerechnet.",
-    "csvKopie": "Kopie"
+    "csvKopie": "Kopie",
+    "gfException": "Ausnahme"
   },
   "leagueDetail": {
     "title": "Lizenzverwaltung",
@@ -335,7 +336,8 @@
     "zweitlizenzTitle": "Zweitlizenz im GF-Erwachsenenbereich – eingeschränkte Spielberechtigung (z. B. kein FD-Pokal)",
     "suspendedLabel": "Gesperrt:",
     "gamesRemaining": "noch {{ remaining }} von {{ total }} Spielen",
-    "suspendedUntil": "bis"
+    "suspendedUntil": "bis",
+    "gfException": "Ausnahme"
   },
   "userLeagueIndex": {
     "title": "Lizenzlisten",

@@ -314,6 +314,70 @@ describe('LicenseUserLeagueDetailComponent', () => {
 
   // api#906: Die Liga-Lizenzliste bekommt kein Geburtsdatum mehr, sondern
   // `adult_on` (18. Geburtstag, höchstens ein Jahr zurück, sonst null).
+  // Staging-Test GF-Paket (28.12.2026), Funde 4 und 28.
+  describe('Hinweise der Erst-/Zweitlizenz', () => {
+    const render = (teamLicense: Record<string, unknown>): HTMLElement => {
+      const fixture = TestBed.createComponent(LicenseUserLeagueDetailComponent);
+      fixture.componentInstance.setGamedayDate(0);
+      fixture.componentInstance.teams = [
+        {
+          id: 1,
+          name: 'Musterstadt',
+          players: [
+            {
+              id: 7,
+              last_name: 'Meier',
+              first_name: 'Anna',
+              birthdate: '1990-01-01',
+              team_license: {
+                last_status: { license_status_id: 1 },
+                last_status_id: 1,
+                last_status_code: 'erteilt',
+                license: {},
+                requested_at: '2026-01-05T10:00:00Z',
+                ...teamLicense,
+              },
+            },
+          ],
+        },
+      ] as unknown as TeamWithPlayers[];
+      fixture.detectChanges();
+      return fixture.nativeElement as HTMLElement;
+    };
+
+    it('zeigt „noch nicht spielberechtigt“, sobald die API es liefert', () => {
+      const el = render({
+        playability: {
+          code: 'second_license_pending',
+          message: 'Noch nicht spielberechtigt.',
+          team_id: 1,
+        },
+      });
+      expect(
+        el.querySelector('[data-testid="playability"]')?.textContent
+      ).toContain('Noch nicht spielberechtigt.');
+    });
+
+    it('trägt das Abzeichen „Ausnahme“ mit dem Grund als Titel', () => {
+      const el = render({
+        license: {
+          gf_exception: {
+            reason: 'Beschluss des Präsidiums',
+            created_at: '2026-12-01',
+          },
+        },
+      });
+      const badge = el.querySelector('[data-testid="gf-exception-badge"]');
+      expect(badge).toBeTruthy();
+      expect(badge?.getAttribute('title')).toBe('Beschluss des Präsidiums');
+    });
+
+    it('zeigt ohne Ausnahme kein Abzeichen', () => {
+      const el = render({});
+      expect(el.querySelector('[data-testid="gf-exception-badge"]')).toBeNull();
+    });
+  });
+
   describe('Brillensymbol für Minderjährige', () => {
     const player = (fields: object) =>
       ({ id: 7, ...fields }) as unknown as PlayerWithLicense;

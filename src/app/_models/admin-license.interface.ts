@@ -59,6 +59,8 @@ export interface AdminLicenseEntry {
   // Von einem Admin kostenfrei abgelehnt: keine Lizenzgebühr, kein
   // Expresszuschlag (dann ist `express` schon false).
   free_rejection?: boolean;
+  /** Grund der Ausnahme der FD-Administration (Staging-Fund 28). */
+  gf_exception_reason?: string | null;
   requested_at: string | null;
   approved_at: string | null;
   // Letzte Statusänderung der Zeile: wann, wer, warum (api#787). Für eine

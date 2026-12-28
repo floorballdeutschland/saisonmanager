@@ -274,7 +274,9 @@ describe('LicenseAdminLeagueDetailComponent', () => {
   });
 
   describe('Recht zum kostenfreien Ablehnen', () => {
-    function canFreeReject(permissions: Record<string, boolean>): boolean {
+    function create(
+      permissions: Record<string, boolean>
+    ): LicenseAdminLeagueDetailComponent {
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
         imports: [HttpClientTestingModule, getTranslocoTestingModule()],
@@ -298,8 +300,17 @@ describe('LicenseAdminLeagueDetailComponent', () => {
         LicenseAdminLeagueDetailComponent
       );
       fixture.detectChanges();
-      return fixture.componentInstance.canFreeReject;
+      return fixture.componentInstance;
     }
+
+    const canFreeReject = (permissions: Record<string, boolean>) =>
+      create(permissions).canFreeReject;
+
+    // Staging-Fund 20: Teamname als Link zur Teamseite nur für den Admin.
+    it('erkennt den Admin für den Teamlink', () => {
+      expect(create({ admin: true }).isAdmin).toBeTrue();
+      expect(create({ player_suspend: true }).isAdmin).toBeFalse();
+    });
 
     it('folgt player_free_reject_license', () => {
       expect(canFreeReject({ player_free_reject_license: true })).toBeTrue();

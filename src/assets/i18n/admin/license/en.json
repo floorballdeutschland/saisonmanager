@@ -188,7 +188,8 @@
     "onlyCopies": "Copies only (continuations)",
     "copyBadge": "Copy",
     "copyTitle": "Copy in a continuation: not a separate license, not billed.",
-    "csvKopie": "Copy"
+    "csvKopie": "Copy",
+    "gfException": "Exception"
   },
   "leagueDetail": {
     "title": "License management",
@@ -335,7 +336,8 @@
     "zweitlizenzTitle": "Second license in adult large-field play – restricted eligibility (e.g. no FD cup)",
     "suspendedLabel": "Suspended:",
     "gamesRemaining": "{{ remaining }} of {{ total }} games remaining",
-    "suspendedUntil": "until"
+    "suspendedUntil": "until",
+    "gfException": "Exception"
   },
   "userLeagueIndex": {
     "title": "License lists",
