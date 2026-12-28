@@ -358,6 +358,237 @@ describe('PlayerEditComponent', () => {
     });
   });
 
+  // Staging-Test GF-Paket (28.12.2026): Anzeige im Reiter Lizenzen.
+  describe('Erst-/Zweitlizenz im Profil (Staging-Funde)', () => {
+    beforeEach(() =>
+      queryParamMap$.next(convertToParamMap({ reiter: 'lizenzen' }))
+    );
+
+    function render(
+      licenses: Partial<PlayerLicense>[],
+      permissions: Record<string, boolean> = { player_set_gf_role: true }
+    ): HTMLElement {
+      currentUser$.next({ permissions } as unknown as User);
+      const fixture = TestBed.createComponent(PlayerEditComponent);
+      fixture.componentInstance.seasons = [
+        { id: 18, name: '2026/2027', current: true },
+      ] as Season[];
+      fixture.componentInstance.currentSeasonId = 18;
+      fixture.componentInstance.player = {
+        id: 7,
+        licenses: licenses.map((l) => ({
+          team_id: 1,
+          season_id: 18,
+          league_class_id: '',
+          requested_at: '',
+          history: [{ license_status_id: 1, created_at: '2026-09-01' }],
+          league: { field_size: 'GF', age_group: 'Herren', female: false },
+          ...l,
+        })),
+      } as Player;
+      fixture.detectChanges(false);
+      return fixture.nativeElement as HTMLElement;
+    }
+
+    const flags = {
+      gf_league_competition: true,
+      gf_role_required: false,
+      gf_role_allowed: true,
+    };
+
+    it('nennt den Grund der Tauschsperre und blendet das Datumsfeld aus', () => {
+      const el = render([
+        {
+          id: 'a',
+          gf_role: 'erstlizenz',
+          gf_role_editable: true,
+          gf: {
+            ...flags,
+            gf_pair_id: 3,
+            gf_may_swap: false,
+            gf_swap_form_required: true,
+            gf_swap_blocked_reason: 'Tauschfrist abgelaufen.',
+          },
+        },
+      ]);
+      expect(
+        el.querySelector('[data-testid="gf-swap-blocked-reason"]')?.textContent
+      ).toContain('Tauschfrist abgelaufen.');
+      expect(el.querySelector('[data-testid="gf-swap-form-date"]')).toBeNull();
+    });
+
+    it('zeigt das Datumsfeld, wenn getauscht werden darf', () => {
+      const el = render([
+        {
+          id: 'a',
+          gf_role: 'erstlizenz',
+          gf_role_editable: true,
+          gf: { ...flags, gf_pair_id: 3, gf_may_swap: true },
+        },
+      ]);
+      expect(
+        el.querySelector('[data-testid="gf-swap-form-date"]')
+      ).toBeTruthy();
+      expect(
+        el.querySelector('[data-testid="gf-swap-blocked-reason"]')
+      ).toBeNull();
+    });
+
+    it('zeigt die Korrektur im Erst-/Zweitlizenz-Kasten, auch ohne Zuordnungsrecht', () => {
+      const el = render(
+        [
+          {
+            id: 'a',
+            gf_role: 'erstlizenz',
+            gf_role_editable: false,
+            gf: {
+              ...flags,
+              gf_correction: { allowed: true, message: 'Korrektur möglich.' },
+            },
+          },
+        ],
+        { player_set_gf_role: true }
+      );
+      const box = el.querySelector('[data-testid="gf-role-box"]');
+      expect(box).toBeTruthy();
+      expect(box?.querySelector('[data-testid="gf-correction"]')).toBeTruthy();
+      expect(el.querySelectorAll('[data-testid="gf-correction"]').length).toBe(
+        1
+      );
+    });
+
+    it('nennt im Verlauf kostenfrei, kostenpflichtig und den gestrichenen Express', () => {
+      const el = render([
+        {
+          id: 'a',
+          history: [
+            {
+              license_status_id: 3,
+              license_status: 'abgelehnt',
+              created_at: new Date('2026-09-01'),
+              created_by: 1,
+              free_rejection: true,
+            },
+          ],
+        },
+        {
+          id: 'b',
+          history: [
+            {
+              license_status_id: 8,
+              license_status: 'zurückgezogen',
+              created_at: new Date('2026-09-02'),
+              created_by: 1,
+            },
+          ],
+        },
+        {
+          id: 'c',
+          history: [
+            {
+              license_status_id: 1,
+              license_status: 'erteilt',
+              created_at: new Date('2026-09-03'),
+              created_by: 1,
+              express_waived: true,
+            },
+          ],
+        },
+      ]);
+      const costs = Array.from(
+        el.querySelectorAll('[data-testid="history-cost"]')
+      ).map((n) => n.textContent?.trim());
+      expect(costs).toEqual([
+        '(playerAdmin.edit.historyFree)',
+        '(playerAdmin.edit.historyCharged)',
+      ]);
+      expect(
+        el.querySelector('[data-testid="history-express-waived"]')
+      ).toBeTruthy();
+    });
+
+    it('zeigt einen Tausch per Antrag mit den SBKs statt des Spielbetriebs', () => {
+      const el = render([
+        {
+          id: 'a',
+          gf_role: 'erstlizenz',
+          gf: {
+            ...flags,
+            gf_pair_role: 'erstlizenz',
+            gf_events: [
+              {
+                entry_id: 'e1',
+                kind: 'swap',
+                at: '2026-12-20T10:00:00Z',
+                via_request: true,
+                request_game_operations: ['SBK Nord', 'SBK Süd'],
+              },
+            ],
+          },
+        },
+      ]);
+      const text =
+        el.querySelector('[data-testid="gf-events"]')?.textContent ?? '';
+      expect(text).toContain('playerAdmin.edit.gfEventViaRequest');
+      expect(text).toContain('(SBK Nord, SBK Süd)');
+    });
+
+    it('nimmt die beantragte Rolle aus den Kennzeichen der Lizenz', () => {
+      currentUser$.next({ permissions: {} } as unknown as User);
+      const component =
+        TestBed.createComponent(PlayerEditComponent).componentInstance;
+      const license = {
+        id: 'a',
+        gf: {
+          ...flags,
+          gf_requested_role: 'erstlizenz',
+          gf_request: { requested_role: 'zweitlizenz' },
+        },
+      } as unknown as PlayerLicense;
+      expect(component.gfRequestedRole(license)).toBe('erstlizenz');
+      expect(
+        component.gfRequestedRole({
+          ...license,
+          gf: { ...license.gf!, gf_requested_role: undefined },
+        })
+      ).toBe('zweitlizenz');
+      const el = render([
+        {
+          id: 'a',
+          gf: {
+            ...flags,
+            gf_requested_role: 'erstlizenz',
+            gf_request: {
+              id: 1,
+              kind: 'second_license',
+              status: 'approved',
+              status_label: 'erteilt',
+              requested_role: 'zweitlizenz',
+              consents: [],
+            },
+          },
+        },
+      ]);
+      expect(el.querySelector('[data-testid="gf-request"]')).toBeTruthy();
+    });
+
+    it('zeigt die Ausnahme mit Grund und Datum an der Lizenz', () => {
+      const el = render([
+        {
+          id: 'a',
+          gf_exception: {
+            reason: 'Ausnahme nach Beschluss',
+            created_at: '2026-12-01T10:00:00+01:00',
+          },
+        },
+      ]);
+      const text =
+        el.querySelector('[data-testid="gf-exception"]')?.textContent ?? '';
+      expect(text).toContain('Ausnahme nach Beschluss');
+      expect(text).toContain('01.12.2026');
+    });
+  });
+
   // 292 Profile aus dem Altdaten-Import tragen kein Geburtsdatum, 161 davon sind
   // aktiv und rund 40 hängen an echten Vereinen, sind für den Vereinsmanager also
   // über die Spielerliste erreichbar. `errorMsg` griff mit `player.birthdate.length`

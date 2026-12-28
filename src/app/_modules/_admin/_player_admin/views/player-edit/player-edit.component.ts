@@ -1289,6 +1289,28 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
     return chronologicalLicenseHistory(license.history);
   }
 
+  // Rolle des Antrags: zuerst die Kennzeichen der Lizenz, die die API je
+  // Lizenz richtig zuordnet (Staging-Fund 26), sonst die des Antrags.
+  public gfRequestedRole(license: PlayerLicense): GfRole | null {
+    return (
+      license.gf?.gf_requested_role ??
+      license.gf?.gf_request?.requested_role ??
+      null
+    );
+  }
+
+  // Kosten im Verlauf (Staging-Fund 22): Eine Ablehnung ist kostenpflichtig,
+  // außer sie war kostenfrei; ein Rückzug (nach der Karenzzeit) ebenso.
+  public historyCostKey(hist: PlayerLicenseHistory): string | null {
+    const status = Number(hist.license_status_id);
+    if (status === 3)
+      return hist.free_rejection
+        ? 'playerAdmin.edit.historyFree'
+        : 'playerAdmin.edit.historyCharged';
+    if (status === 8) return 'playerAdmin.edit.historyCharged';
+    return null;
+  }
+
   // Weitere aktive Lizenzen im selben GF-Erwachsenen-Wettbewerb
   // (gleiche Saison, gleiches female-Flag der Liga).
   public gfPartnerLicenses(license: PlayerLicense): PlayerLicense[] {

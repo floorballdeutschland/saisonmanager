@@ -249,6 +249,10 @@ export interface PlayerLicenseHistory {
   license_status?: string;
   // Antrag, der eine Lizenz „ungültig wg. Transfer" reaktiviert (api#760).
   reactivation?: boolean;
+  /** Kostenfreie Ablehnung (License::FREE_REJECTION_KEY, Staging-Fund 22). */
+  free_rejection?: boolean;
+  /** Mit diesem Eintrag hat der Verband den Expresszuschlag gestrichen. */
+  express_waived?: boolean;
 }
 
 export interface PlayerSearchResult {
@@ -332,6 +336,18 @@ export interface PlayerLicense {
   copied_from_license_id?: string | null;
   /** Erst-/Zweitlizenz-Kennzeichen der API (api#891), nur `admin/players/:id`. */
   gf?: GfLicenseFlags;
+  /**
+   * Ausnahme der FD-Administration (zählt nicht als Erst-/Zweitlizenz),
+   * roh aus der Lizenz (Staging-Fund 28).
+   */
+  gf_exception?: GfLicenseException | null;
+}
+
+export interface GfLicenseException {
+  reason: string;
+  created_at?: string | null;
+  created_by?: number | null;
+  until_season_id?: number | string | null;
 }
 
 /**
@@ -355,6 +371,8 @@ export interface GfLicenseFlags {
   gf_authority_reason?: string | null;
   gf_authority_permitted?: boolean | null;
   gf_may_swap?: boolean;
+  /** Warum nicht getauscht werden darf; null, wenn gf_may_swap (Staging-Fund 1). */
+  gf_swap_blocked_reason?: string | null;
   /** Tausch durch die SBK nur mit Eingangsdatum des Formulars (api#1062 Teil B). */
   gf_swap_form_required?: boolean;
   /** Zweitlizenz- und Tauschantrag im SM eingeschaltet (api#1063). */
@@ -417,6 +435,10 @@ export interface GfPairEvent {
   reclassified_at?: string;
   reclassified_by?: string;
   reclassified_entry_id?: string;
+  /** Tausch per Antrag; game_operation ist dann null (Staging-Fund 24). */
+  via_request?: boolean;
+  /** Kurznamen der SBKs, die dem Tausch zugestimmt haben. */
+  request_game_operations?: string[];
 }
 
 /**
