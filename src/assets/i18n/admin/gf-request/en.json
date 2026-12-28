@@ -23,7 +23,8 @@
   "consentStatus": {
     "pending": "pending",
     "given": "consented",
-    "refused": "refused"
+    "refused": "refused",
+    "void": "no longer required"
   },
   "viaUpload": "by upload",
   "approve": "Consent",
@@ -46,5 +47,9 @@
   "emailChanged": "Address changed on {{date}} by {{by}}",
   "clubAccountAddress": "Note: this address belongs to a club or team manager account of an involved club.",
   "documentError": "The file could not be loaded.",
-  "unknownChanger": "unknown"
+  "unknownChanger": "unknown",
+  "adminHeading": "All requests (FD administration)",
+  "season": "Season",
+  "seasonCurrent": "current and upcoming season",
+  "openLicenseAdmin": "Open license administration"
 }

@@ -5,14 +5,33 @@
   <p class="text-sm text-fb-gray-500 mb-4">
     {{ "gfRequest.intro" | transloco }}
   </p>
-  <button
-    type="button"
-    class="text-xs underline text-fb-gray-500 hover:text-black mb-4"
-    data-testid="toggle-all"
-    (click)="toggleAll()"
-  >
-    {{ (showAll ? "gfRequest.showOpen" : "gfRequest.showAll") | transloco }}
-  </button>
+  <div class="flex flex-wrap items-center gap-4 mb-4">
+    <label class="flex items-center gap-2 text-xs text-fb-gray-500">
+      {{ "gfRequest.season" | transloco }}
+      <select
+        class="border border-fb-gray-600 rounded px-2 py-0.5 text-xs text-black"
+        data-testid="gf-season"
+        [ngModel]="seasonId"
+        (ngModelChange)="changeSeason($event)"
+        name="gf-season"
+      >
+        <option [ngValue]="null">
+          {{ "gfRequest.seasonCurrent" | transloco }}
+        </option>
+        @for (s of seasons; track s.id) {
+          <option [ngValue]="+s.id">{{ s.name }}</option>
+        }
+      </select>
+    </label>
+    <button
+      type="button"
+      class="text-xs underline text-fb-gray-500 hover:text-black"
+      data-testid="toggle-all"
+      (click)="toggleAll()"
+    >
+      {{ (showAll ? "gfRequest.showOpen" : "gfRequest.showAll") | transloco }}
+    </button>
+  </div>
 </div>
 
 <div class="bg-fb-gray-800 pt-4 lg:pt-8 pb-16">
@@ -23,8 +42,14 @@
       </div>
     } @else {
       @if (sbkRequests) {
-        <h2 class="font-bold text-white text-lg mt-2 mb-2">
-          {{ "gfRequest.sbkHeading" | transloco }}
+        <h2
+          class="font-bold text-gray-900 text-lg mt-2 mb-2"
+          data-testid="gf-sbk-heading"
+        >
+          {{
+            (isAdmin ? "gfRequest.adminHeading" : "gfRequest.sbkHeading")
+              | transloco
+          }}
         </h2>
         @for (r of sbkRequests; track r.id) {
           <div
@@ -72,19 +97,40 @@
                   </div>
                 }
               </div>
-              <div class="font-semibold">{{ r.status_label }}</div>
+              <div class="text-right">
+                <div class="font-semibold">{{ r.status_label }}</div>
+                @if (showLicenseLink(r)) {
+                  <a
+                    class="text-xs underline text-sky-800 hover:text-black"
+                    data-testid="gf-license-link"
+                    [routerLink]="[
+                      '/',
+                      'verwaltung',
+                      'lizenzwesen',
+                      'verband',
+                      'liga',
+                      r.league_id,
+                    ]"
+                    [queryParams]="{ spieler: r.player_id }"
+                  >
+                    {{ "gfRequest.openLicenseAdmin" | transloco }}
+                  </a>
+                }
+              </div>
             </div>
             <ul class="mt-2 space-y-1">
               @for (c of r.consents; track c.id) {
                 <li class="flex flex-wrap items-center gap-2">
                   <span [class]="consentClass(c)">
                     {{ c.label }}:
-                    {{ "gfRequest.consentStatus." + c.status | transloco }}
+                    {{
+                      "gfRequest.consentStatus." + consentStatus(c) | transloco
+                    }}
                     @if (c.via === "upload") {
                       ({{ "gfRequest.viaUpload" | transloco }})
                     }
                   </span>
-                  @if (c.document) {
+                  @if (c.document || c.may_download) {
                     <button
                       type="button"
                       class="text-xs underline"
@@ -93,7 +139,7 @@
                       {{ "gfRequest.document" | transloco }}
                     </button>
                   }
-                  @if (c.may_decide) {
+                  @if (mayDecide(r, c)) {
                     <input
                       type="text"
                       class="border border-fb-gray-600 rounded px-2 py-0.5 text-xs"
@@ -103,6 +149,7 @@
                     />
                     <button
                       type="button"
+                      data-testid="gf-sbk-approve"
                       class="text-xs font-bold px-2 py-0.5 rounded border border-emerald-600 text-emerald-800 disabled:opacity-50"
                       [disabled]="busy === c.id"
                       (click)="decideSbk(c, true)"
@@ -127,6 +174,21 @@
                         {{ "gfRequest.freeOfCharge" | transloco }}
                       </label>
                     }
+                  }
+                  @if (c.may_upload) {
+                    <!-- Vereins-Knopf in der Admin-Liste (Staging-Fund 6). -->
+                    <label
+                      class="text-xs underline cursor-pointer"
+                      data-testid="gf-sbk-upload"
+                    >
+                      {{ "gfRequest.uploadConsent" | transloco }}
+                      <input
+                        type="file"
+                        class="hidden"
+                        accept="application/pdf,image/png,image/jpeg"
+                        (change)="upload(c, $event)"
+                      />
+                    </label>
                   }
                   @if (c.last_sent_at) {
                     <span class="text-xs text-fb-gray-500">
@@ -194,6 +256,18 @@
                 </li>
               }
             </ul>
+            @if (r.may_withdraw) {
+              <!-- Vereins-Knopf in der Admin-Liste (Staging-Fund 6). -->
+              <button
+                type="button"
+                data-testid="gf-sbk-withdraw"
+                class="mt-2 text-xs underline text-fb-gray-500 hover:text-black disabled:opacity-50"
+                [disabled]="busy === r.id"
+                (click)="withdraw(r)"
+              >
+                {{ "gfRequest.withdraw" | transloco }}
+              </button>
+            }
             @if (r.may_close) {
               <div class="mt-2 flex flex-wrap items-center gap-2">
                 <input
@@ -231,7 +305,10 @@
         }
       }
       @if (showClubSection) {
-        <h2 class="font-bold text-white text-lg mt-6 mb-2">
+        <h2
+          class="font-bold text-gray-900 text-lg mt-6 mb-2"
+          data-testid="gf-club-heading"
+        >
           {{ "gfRequest.clubHeading" | transloco }}
         </h2>
         @for (r of clubRequests; track r.id) {
@@ -287,7 +364,9 @@
                 <li class="flex flex-wrap items-center gap-2">
                   <span [class]="consentClass(c)">
                     {{ c.label }}:
-                    {{ "gfRequest.consentStatus." + c.status | transloco }}
+                    {{
+                      "gfRequest.consentStatus." + consentStatus(c) | transloco
+                    }}
                     @if (c.via === "upload") {
                       ({{ "gfRequest.viaUpload" | transloco }})
                     }
@@ -301,7 +380,7 @@
                       {{ "gfRequest.document" | transloco }}
                     </button>
                   }
-                  @if (c.may_decide) {
+                  @if (mayDecide(r, c)) {
                     <input
                       type="text"
                       class="border border-fb-gray-600 rounded px-2 py-0.5 text-xs"
@@ -311,6 +390,7 @@
                     />
                     <button
                       type="button"
+                      data-testid="gf-club-approve"
                       class="text-xs font-bold px-2 py-0.5 rounded border border-emerald-600 text-emerald-800 disabled:opacity-50"
                       [disabled]="busy === c.id"
                       (click)="decideClub(c, true)"

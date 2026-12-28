@@ -9,25 +9,33 @@ import {
 import {
   Observable,
   Subject,
-  forkJoin,
   of,
   catchError,
+  map,
+  switchMap,
   take,
   takeUntil,
 } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import {
+  AssociationService,
   GfLicenseConsent,
   GfLicenseRequest,
+  GfLicenseRequestEnvelope,
   GfLicenseRequestService,
   NotificationService,
   SessionService,
 } from '@floorball/core';
+import { Season } from '@floorball/models';
+
+// Erste Saison mit Zweitlizenz-Anträgen im SM (api#1063, 2026/2027).
+const FIRST_GF_REQUEST_SEASON_ID = 18;
 
 // Zweitlizenz- und Tauschanträge (api#1063). Vereine sehen ihre Anträge und
 // die Zustimmungen, die bei ihnen ausstehen; SBK und Admin die Anträge ihres
-// Spielbetriebs mit den Entscheidungen der SBK. Wer beides ist, sieht beide
-// Listen.
+// Spielbetriebs mit den Entscheidungen der SBK. Eine SBK, die zugleich
+// Vereinskonto ist, sieht beide Listen; der Admin nur die eine Liste, deren
+// Einträge die Vereins-Knöpfe mittragen (Staging-Fund 6).
 @Component({
   templateUrl: './gf-request-list.component.html',
   encapsulation: ViewEncapsulation.None,
@@ -50,6 +58,10 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   // Abweichende Adresse für „Erneut senden“ (SBK-Liste: Schlüssel s<id>) bzw.
   // neue Adresse der Person (Vereinsliste: Schlüssel p<id>).
   resendEmails: Record<string, string> = {};
+  // Saisonauswahl (Staging-Fund 31): null = laufende und kommende Saison wie
+  // bisher, sonst genau diese Saison (z. B. die Vorsaison nach dem Wechsel).
+  seasons: Season[] = [];
+  seasonId: number | null = null;
 
   private _destroy$ = new Subject<void>();
 
@@ -58,12 +70,29 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     private _notificationService: NotificationService,
     private _transloco: TranslocoService,
     private _sessionService: SessionService,
+    private _associationService: AssociationService,
     private _cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
-    // Die SBK-Liste nur mit SBK-/Admin-Recht abfragen: Für Vereine antwortet
-    // sie mit 403, und das meldet der ErrorInterceptor als Fehler.
+    this._associationService.seasons$
+      .pipe(
+        take(1),
+        catchError(() => of([] as Season[])),
+        takeUntil(this._destroy$)
+      )
+      .subscribe((seasons) => {
+        // Anträge gibt es erst seit Saison 18; neueste zuerst. Nach Zahl
+        // verglichen: Saison-IDs kommen teils als String.
+        this.seasons = (seasons ?? [])
+          .filter((s) => Number(s.id) >= FIRST_GF_REQUEST_SEASON_ID)
+          .sort((x, y) => Number(y.id) - Number(x.id));
+        this._cdr.markForCheck();
+      });
+    // Welche Abschnitte erscheinen, sagt die API (Staging-Fund 12): Die
+    // Rechte im localStorage können veraltet sein, dann fehlte der
+    // SBK-Abschnitt oder es kam ein 403-Hinweis. Sie gelten nur noch als
+    // Rückfall für eine API, die `envelope` noch nicht kennt.
     this._sessionService.currentUser$.pipe(take(1)).subscribe((user) => {
       this.isSbk = !!user?.permissions?.['menu_item_transfer_requests_sbk'];
       this.isAdmin = !!user?.permissions?.['admin'];
@@ -78,17 +107,33 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
 
   load(): void {
     this.loading = true;
-    forkJoin({
-      club: this._service
-        .userRequests(this.showAll)
-        .pipe(catchError(() => of([] as GfLicenseRequest[]))),
-      sbk: this.isSbk
-        ? this._service
-            .adminRequests(this.showAll)
-            .pipe(catchError(() => of(null)))
-        : of(null),
-    })
-      .pipe(takeUntil(this._destroy$))
+    this._service
+      .adminRequestsEnvelope(this.showAll, this.seasonId)
+      .pipe(
+        map((res) => this._envelope(res)),
+        // Die Hülle antwortet immer mit 200; ein Fehler (Netz, 5xx) meldet
+        // der ErrorInterceptor, die Vereinsliste soll trotzdem kommen.
+        catchError(() =>
+          of<GfLicenseRequestEnvelope>({
+            sbk: false,
+            admin: false,
+            requests: [],
+          })
+        ),
+        switchMap((env) => {
+          this.isAdmin = env.admin;
+          this.isSbk = env.sbk || env.admin;
+          const sbk = this.isSbk ? env.requests : null;
+          // Der Admin stellt keine eigenen Anträge; seine Liste trägt die
+          // Vereins-Knöpfe schon mit, eine zweite wäre doppelt (Fund 6).
+          if (env.admin) return of({ club: [] as GfLicenseRequest[], sbk });
+          return this._service.userRequests(this.showAll, this.seasonId).pipe(
+            catchError(() => of([] as GfLicenseRequest[])),
+            map((club) => ({ club, sbk }))
+          );
+        }),
+        takeUntil(this._destroy$)
+      )
       .subscribe(({ club, sbk }) => {
         this.clubRequests = club;
         this.sbkRequests = sbk;
@@ -97,9 +142,47 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
       });
   }
 
+  // Ältere API ohne `envelope`: blanke Liste, Rollen dann wie bisher aus den
+  // gespeicherten Rechten.
+  private _envelope(
+    res: GfLicenseRequestEnvelope | GfLicenseRequest[]
+  ): GfLicenseRequestEnvelope {
+    if (Array.isArray(res))
+      return { sbk: this.isSbk, admin: this.isAdmin, requests: res };
+    return {
+      sbk: !!res?.sbk,
+      admin: !!res?.admin,
+      requests: res?.requests ?? [],
+    };
+  }
+
   toggleAll(): void {
     this.showAll = !this.showAll;
     this.load();
+  }
+
+  changeSeason(seasonId: number | string | null): void {
+    this.seasonId =
+      seasonId === null || seasonId === '' ? null : Number(seasonId);
+    this.load();
+  }
+
+  // Zustimmen/Ablehnen nur an offenen Anträgen (Staging-Fund 14). Die API
+  // setzt `may_decide` inzwischen selbst nur bei offenem Antrag; `open`
+  // fehlt bei einer älteren API, dann zählt allein `may_decide`.
+  mayDecide(request: GfLicenseRequest, consent: GfLicenseConsent): boolean {
+    return request.open !== false && !!consent.may_decide;
+  }
+
+  // Anzeige-Status einer Zustimmung: „entfällt“ bei beendetem Antrag.
+  consentStatus(consent: GfLicenseConsent): string {
+    return consent.effective_status ?? consent.status;
+  }
+
+  // „bereit zur Entscheidung“: Weg in die Lizenzverwaltung der Liga, dort
+  // wird die Lizenz erteilt (Staging-Fund 15).
+  showLicenseLink(request: GfLicenseRequest): boolean {
+    return request.status === 'ready' && !!request.league_id;
   }
 
   decideClub(consent: GfLicenseConsent, given: boolean): void {
@@ -213,6 +296,7 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   // Vereinsbereich: für Vereine immer, für SBK/Admin nur mit eigenen Einträgen
   // (eine SBK stellt keine Anträge, Festlegung 23.12.2026).
   get showClubSection(): boolean {
+    if (this.isAdmin) return false;
     return !this.isSbk || this.clubRequests.length > 0;
   }
 
@@ -251,8 +335,10 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   }
 
   consentClass(consent: GfLicenseConsent): string {
-    if (consent.status === 'given') return 'text-emerald-800';
-    if (consent.status === 'refused') return 'text-red-800';
+    const status = this.consentStatus(consent);
+    if (status === 'given') return 'text-emerald-800';
+    if (status === 'refused') return 'text-red-800';
+    if (status === 'void') return 'text-fb-gray-500';
     return 'text-amber-900';
   }
 
