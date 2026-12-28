@@ -1,3 +1,4 @@
+import { ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { By } from '@angular/platform-browser';
@@ -953,6 +954,127 @@ describe('LicenseAdminDetailComponent', () => {
       http.verify();
     });
   });
+  // Staging-Test GF-Paket (28.12.2026), Funde 8, 10 und 28.
+  describe('Zweitlizenz-Antrag in der Antragskarte', () => {
+    function render(gf: Partial<GfLicenseFlags>): {
+      fixture: ComponentFixture<LicenseAdminDetailComponent>;
+      root: HTMLElement;
+      http: HttpTestingController;
+    } {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        imports: [
+          HttpClientTestingModule,
+          RouterTestingModule,
+          UikitPlayerModule,
+          UikitCommonModule,
+          FormsModule,
+          getTranslocoTestingModule({ de: {} }),
+        ],
+        declarations: [LicenseAdminDetailComponent],
+      });
+      const fixture = TestBed.createComponent(LicenseAdminDetailComponent);
+      const component = fixture.componentInstance;
+      component.initiallyOpen = true;
+      component.allClubs = [];
+      component.player = {
+        id: 7,
+        first_name: 'Mia',
+        last_name: 'Muster',
+        birthdate: '2000-05-01',
+        gender: 'W',
+        clubs: [],
+        licenses: [],
+        team_license: {
+          license: {
+            id: 'l1',
+            team_id: 1,
+            history: [
+              { license_status_id: 2, created_at: '2026-09-28T10:00:00Z' },
+            ],
+          },
+          last_status: { license_status_id: 2 },
+          documents: {},
+          required_documents: [],
+          gf: {
+            gf_league_competition: true,
+            gf_role_required: false,
+            gf_role_allowed: false,
+            ...gf,
+          },
+        },
+      } as unknown as PlayerWithLicense;
+      component.team = {
+        id: 1,
+        name: 'Musterstadt',
+      } as unknown as TeamWithPlayers;
+      fixture.detectChanges();
+      return {
+        fixture,
+        root: fixture.nativeElement,
+        http: TestBed.inject(HttpTestingController),
+      };
+    }
+
+    const gfRequest = {
+      id: 3,
+      kind: 'second_license' as const,
+      status: 'ready',
+      status_label: 'bereit zur Entscheidung',
+      requested_role: 'zweitlizenz' as const,
+      consents: [],
+    };
+
+    it('nennt die beantragte Rolle in der Statuszeile', () => {
+      const { root } = render({
+        gf_request: gfRequest,
+        gf_requested_role: 'zweitlizenz',
+      });
+      expect(
+        root.querySelector('[data-testid="gf-requested-as"]')?.textContent
+      ).toContain('licenseAdmin.detail.gfRequestedAsZweit');
+    });
+
+    it('lehnt einen Zweitlizenz-Antrag nicht ohne Grund ab', () => {
+      const { fixture, root, http } = render({ gf_request: gfRequest });
+      const reject = root.querySelector<HTMLButtonElement>(
+        '[data-testid="reject-request"]'
+      );
+      expect(reject?.disabled).toBeTrue();
+      expect(
+        root.querySelector('[data-testid="reject-reason-required"]')
+      ).toBeTruthy();
+      const component = fixture.componentInstance;
+      component.cancelLicense(component.player);
+      http.expectNone((r) => r.url.includes('update_license_status'));
+
+      const input = root.querySelector<HTMLInputElement>('input[type="text"]')!;
+      input.value = 'Kontingent erschöpft';
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(reject?.disabled).toBeFalse();
+    });
+
+    it('lehnt ohne Zweitlizenz-Antrag weiter ohne Grund ab', () => {
+      const { root } = render({});
+      expect(
+        root.querySelector<HTMLButtonElement>('[data-testid="reject-request"]')
+          ?.disabled
+      ).toBeFalse();
+    });
+
+    it('benennt das untere Feld als Begründung der Ablehnung neben der Ausnahme', () => {
+      const { fixture, root } = render({});
+      const label = () =>
+        root.querySelector('[data-testid="reason-label"]')?.textContent;
+      expect(label()).toContain('licenseAdmin.detail.reason');
+      fixture.componentInstance.gfExceptionNeeded['l1'] = true;
+      fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
+      fixture.detectChanges();
+      expect(label()).toContain('licenseAdmin.detail.rejectionReason');
+    });
+  });
+
   describe('Kostenfrei ablehnen', () => {
     function render(
       canFreeReject: boolean,

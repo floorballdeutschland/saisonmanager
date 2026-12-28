@@ -403,8 +403,21 @@ export class LicenseAdminDetailComponent implements OnInit {
       });
   }
 
+  // Einen Zweitlizenz-Antrag lehnt niemand ohne Grund ab: Er steht später am
+  // Antrag und in der Mail an den Verein (Staging-Fund 10, API antwortet 422).
+  public rejectNeedsReason(player: PlayerWithLicense): boolean {
+    return !!player.team_license.gf?.gf_request && !this.hasReason(player);
+  }
+
   public cancelLicense(player: PlayerWithLicense) {
     const licenseId = player.team_license.license.id;
+    if (this.rejectNeedsReason(player)) {
+      this._notificationService.error(
+        this._transloco.translate('licenseAdmin.detail.rejectReasonRequired'),
+        { autoClose: true }
+      );
+      return;
+    }
 
     this._playerService
       .updateLicenseStatus(player.id, licenseId, 3, this.reasons[licenseId])

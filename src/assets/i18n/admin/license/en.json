@@ -49,7 +49,11 @@
     "gfSwapFormDate": "Swap form received on (prefilled with today; the swap deadline applies to this date):",
     "gfRequestStatus": "Second license request: {{status}}. Consents and “resend” under “Second license requests”.",
     "gfExceptionReason": "Reason for the exception (additional league license)",
-    "gfExceptionReasonPlaceholder": "e.g. tolerated case under § 6.3.c LZO"
+    "gfExceptionReasonPlaceholder": "e.g. tolerated case under § 6.3.c LZO",
+    "gfRequestedAsErst": "Requested as first license.",
+    "gfRequestedAsZweit": "Requested as second license.",
+    "rejectReasonRequired": "Please enter a reason.",
+    "rejectionReason": "Reason for rejection"
   },
   "globalList": {
     "title": "License management",

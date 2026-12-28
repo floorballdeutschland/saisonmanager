@@ -49,7 +49,11 @@
     "gfSwapFormDate": "Eingangsdatum Tauschformular (vorbelegt mit heute; die Tauschfrist gilt für dieses Datum):",
     "gfRequestStatus": "Zweitlizenz-Antrag: {{status}}. Zustimmungen und „Erneut senden“ unter „Zweitlizenz-Anträge“.",
     "gfExceptionReason": "Begründung der Ausnahme (weitere Ligalizenz)",
-    "gfExceptionReasonPlaceholder": "z. B. geduldeter Fall nach § 6.3.c LZO"
+    "gfExceptionReasonPlaceholder": "z. B. geduldeter Fall nach § 6.3.c LZO",
+    "gfRequestedAsErst": "Beantragt als Erstlizenz.",
+    "gfRequestedAsZweit": "Beantragt als Zweitlizenz.",
+    "rejectReasonRequired": "Bitte einen Grund angeben.",
+    "rejectionReason": "Begründung der Ablehnung"
   },
   "globalList": {
     "title": "Lizenzverwaltung",
