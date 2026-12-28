@@ -39,7 +39,7 @@
 
 @if ((isLoading$ | async) === false) {
   <div
-    class="lg:grid lg:grid-cols-[300px_1fr] min-h-screen print:lg:grid-cols-1"
+    class="lg:grid lg:grid-cols-[300px_minmax(0,1fr)] min-h-screen print:lg:grid-cols-1"
   >
     <div class="lg:block h-full w-full print:lg:hidden">
       <fb-sidebar
@@ -67,7 +67,7 @@
       </fb-sidebar>
     </div>
     <div
-      class="h-full mt-[95px] lg:mt-0 lg:max-w-[calc(100vw-300px)] print:mt-0"
+      class="h-full min-w-0 mt-[95px] lg:mt-0 lg:max-w-[calc(100vw-300px)] print:mt-0"
     >
       <div class="absolute flex justify-center items-center z-60">
         <fb-notification></fb-notification>

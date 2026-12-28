@@ -21,7 +21,7 @@
   "warningBackward": "Wechsel auf eine frühere Saison: Erst-/Zweitlizenz-Kombinationen, die mit dem Saisonende endeten, werden wiederhergestellt. Beendete Freigaben, geschlossene Anträge und entwertete Lizenzen werden nicht wiederhergestellt.",
   "confirmIntro": "Ich verstehe die Konsequenzen und möchte von",
   "confirmTo": "auf",
-  "confirmOutro": "wechseln.",
+  "confirmOutro": " wechseln.",
   "switching": "Wird umgestellt…",
   "switchNow": "Saison jetzt umstellen",
   "notifications": {
