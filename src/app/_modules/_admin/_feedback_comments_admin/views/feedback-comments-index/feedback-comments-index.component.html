@@ -22,7 +22,7 @@
       <select
         [(ngModel)]="filter.tag_id"
         name="tag_id"
-        class="border border-fb-gray-600 rounded-[5px] px-3 py-2 text-sm focus:outline-none focus:border-black"
+        class="border border-fb-gray-600 rounded-[5px] pl-3 pr-10 py-2 text-sm focus:outline-none focus:border-black"
       >
         <option [ngValue]="null">
           {{ "feedbackComments.filter.all" | transloco }}
@@ -40,7 +40,7 @@
       <select
         [(ngModel)]="filter.theme_id"
         name="theme_id"
-        class="border border-fb-gray-600 rounded-[5px] px-3 py-2 text-sm focus:outline-none focus:border-black"
+        class="border border-fb-gray-600 rounded-[5px] pl-3 pr-10 py-2 text-sm focus:outline-none focus:border-black"
       >
         <option [ngValue]="null">
           {{ "feedbackComments.filter.all" | transloco }}
@@ -51,6 +51,80 @@
       </select>
     </div>
 
+    <div class="flex flex-col gap-1 max-w-full">
+      <label
+        for="feedback-filter-league"
+        class="text-xs font-bold uppercase text-fb-gray-500"
+        >{{ "feedbackComments.filter.league" | transloco }}</label
+      >
+      <select
+        id="feedback-filter-league"
+        [(ngModel)]="filter.league_id"
+        name="league_id"
+        class="max-w-full border border-fb-gray-600 rounded-[5px] pl-3 pr-10 py-2 text-sm focus:outline-none focus:border-black"
+      >
+        <option [ngValue]="null">
+          {{ "feedbackComments.filter.all" | transloco }}
+        </option>
+        @for (league of leagues; track league.id) {
+          <option [ngValue]="league.id">{{ league.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="flex flex-col gap-1 max-w-full">
+      <label
+        for="feedback-filter-team"
+        class="text-xs font-bold uppercase text-fb-gray-500"
+        >{{ "feedbackComments.filter.team" | transloco }}</label
+      >
+      <select
+        id="feedback-filter-team"
+        [(ngModel)]="filter.team_name"
+        name="team_name"
+        class="max-w-full border border-fb-gray-600 rounded-[5px] pl-3 pr-10 py-2 text-sm focus:outline-none focus:border-black"
+      >
+        <option [ngValue]="null">
+          {{ "feedbackComments.filter.all" | transloco }}
+        </option>
+        @for (name of teamNames; track name) {
+          <option [ngValue]="name">{{ name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label
+        for="feedback-filter-license-numbers"
+        class="text-xs font-bold uppercase text-fb-gray-500"
+        >{{ "feedbackComments.filter.licenseNumbers" | transloco }}</label
+      >
+      <input
+        id="feedback-filter-license-numbers"
+        type="text"
+        autocomplete="off"
+        [(ngModel)]="filter.license_numbers"
+        name="license_numbers"
+        (keyup.enter)="apply()"
+        [placeholder]="
+          'feedbackComments.filter.licenseNumbersPlaceholder' | transloco
+        "
+        class="w-48 border border-fb-gray-600 rounded-[5px] px-3 py-2 text-sm focus:outline-none focus:border-black"
+      />
+      @if (invalidLicenseNumbers) {
+        <span
+          id="feedback-filter-license-numbers-hint"
+          role="alert"
+          class="w-48 text-xs text-red-600 break-words"
+        >
+          {{
+            "feedbackComments.filter.licenseNumbersInvalid"
+              | transloco: { value: invalidLicenseNumbers }
+          }}
+        </span>
+      }
+    </div>
+
     <div class="flex flex-col gap-1">
       <label class="text-xs font-bold uppercase text-fb-gray-500">{{
         "feedbackComments.filter.maxRating" | transloco
@@ -58,7 +132,7 @@
       <input
         type="number"
         min="1"
-        max="6"
+        max="10"
         [(ngModel)]="filter.max_rating"
         name="max_rating"
         [placeholder]="
@@ -150,7 +224,13 @@
         </div>
       }
 
-      @if (!statsLoading && statThemes.length === 0) {
+      @if (!statsLoading && statsError) {
+        <div class="text-red-600 text-sm py-4 text-center">
+          {{ "feedbackComments.stats.loadError" | transloco }}
+        </div>
+      }
+
+      @if (!statsLoading && !statsError && statThemes.length === 0) {
         <div class="text-fb-gray-500 text-sm py-4 text-center">
           {{ "feedbackComments.stats.empty" | transloco }}
         </div>

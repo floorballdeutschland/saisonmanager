@@ -31,6 +31,8 @@ export interface FeedbackComment {
   game_number?: string | null;
   date?: string | null;
   league?: string | null;
+  league_id?: number | null;
+  season_name?: string | null;
   team_name?: string | null;
   referee_names?: string | null;
   referee1_id?: number | null;
@@ -57,6 +59,10 @@ export interface FeedbackCommentsFilter {
   to?: string | null;
   max_rating?: number | null;
   theme_id?: number | null;
+  /** Name der abgebenden Mannschaft, gilt über Ligen und Saisons hinweg. */
+  team_name?: string | null;
+  /** Exakte Schiedsrichternummern, mehrere durch Komma getrennt. */
+  license_numbers?: string | null;
   /**
    * Nur Rückmeldungen mit Freitext. Ohne den Schalter führt der Feed jede
    * sichtbare Bewertung auf, auch die reine Notenvergabe.
