@@ -6,6 +6,8 @@ export const environment = {
   // Datei, bleibt der Platzhalter stehen und Sentry startet nicht (siehe
   // initSentry): kein DSN, keine Übertragung.
   sentryDsn: 'SENTRY_DSN_PLACEHOLDER',
+  // Wird von build-deploy.sh durch die Kennung des gebauten Commits ersetzt.
+  sentryRelease: 'SENTRY_RELEASE_PLACEHOLDER',
   // OAuth-Client-Kennung fuer das Anlegen der YouTube-Uebertragungen im
   // Browser. KEIN Geheimnis -- eine Client-ID ist oeffentlich und liegt ohnehin
   // im Bundle; geschuetzt ist der Zugang durch die zugelassenen Herkuenfte im

@@ -10,9 +10,22 @@ set -e
 #     Server-Rendering, das einen Key braeuchte
 #   - deployt nach /opt/saisonmanager/saisonmanager-frontend-staging/
 
+# Kennung des Standes für Sentry, siehe build-deploy.sh.
+SENTRY_DIRTY=""
+git diff --quiet HEAD -- . ':(exclude)prerender-routes.txt' || SENTRY_DIRTY="-dirty"
+SENTRY_RELEASE="frontend@$(git show -s --format=%cs HEAD)-$(git rev-parse --short HEAD)${SENTRY_DIRTY}"
+
 # Backup anlegen; trap stellt die Datei nach dem Build immer wieder her
 cp src/environments/environment.staging.ts src/environments/environment.staging.ts.bak
 trap 'mv src/environments/environment.staging.ts.bak src/environments/environment.staging.ts' EXIT
+
+if ! grep -q "SENTRY_RELEASE_PLACEHOLDER" src/environments/environment.staging.ts; then
+  echo "Fehler: SENTRY_RELEASE_PLACEHOLDER nicht in src/environments/environment.staging.ts gefunden." >&2
+  exit 1
+fi
+sed -i.sedbak "s|SENTRY_RELEASE_PLACEHOLDER|${SENTRY_RELEASE}|" src/environments/environment.staging.ts
+rm -f src/environments/environment.staging.ts.sedbak
+echo "Sentry-Release: ${SENTRY_RELEASE}"
 
 # Sentry-DSN einsetzen, sofern hinterlegt (optional, siehe build-deploy.sh).
 # Derselbe DSN wie Prod; getrennt werden die Ereignisse über environment: 'staging'.
