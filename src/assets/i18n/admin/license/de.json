@@ -436,11 +436,13 @@
     "thirdLicenseTitle": "Keine weitere GF-Lizenz möglich",
     "thirdLicenseAdmin": "Als Admin kannst du einen normalen Lizenzantrag stellen; die Ausnahme entscheidest du beim Erteilen.",
     "personConsentTitle": "Zustimmung der Person",
-    "personEmailOnFile": "Eine Adresse der Person ist hinterlegt; die Anfrage geht dorthin. Eine andere Adresse kannst du unten angeben.",
+    "personEmailOnFile": "Eine Adresse der Person ist hinterlegt; die Anfrage geht dorthin. Du kannst unten eine andere Adresse angeben oder stattdessen die unterschriebene Zustimmung hochladen.",
     "personEmailMissing": "Für die Person ist keine Adresse hinterlegt. Bitte eine Adresse der Person bzw. der Erziehungsberechtigten angeben oder die unterschriebene Zustimmung hochladen.",
     "personEmailLabel": "Adresse der Person bzw. der Erziehungsberechtigten (keine Vereinsadresse)",
-    "personFileLabel": "oder unterschriebene Zustimmung hochladen (PDF, PNG, JPG)",
+    "personFileLabel": "oder statt Mail an die Person die unterschriebene Zustimmung hochladen (PDF, PNG, JPG)",
     "personUploaded": "Zustimmung der Person hochgeladen.",
-    "personUploadLater": "Der Antrag ist gestellt, die Zustimmung wurde aber nicht hochgeladen. Bitte unter „Zweitlizenz-Anträge“ erneut hochladen."
+    "personUploadLater": "Der Antrag ist gestellt, die Zustimmung wurde aber nicht hochgeladen. Bitte unter „Zweitlizenz-Anträge“ erneut hochladen.",
+    "personFileChosen": "Die Zustimmung wird mit dem Antrag hochgeladen; es geht keine Mail an die Person.",
+    "personFileClear": "Datei entfernen"
   }
 }

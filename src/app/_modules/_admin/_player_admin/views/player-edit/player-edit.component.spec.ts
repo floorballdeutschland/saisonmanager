@@ -572,6 +572,61 @@ describe('PlayerEditComponent', () => {
       expect(el.querySelector('[data-testid="gf-request"]')).toBeTruthy();
     });
 
+    it('nennt in einer kostenfreien Liga nichts kostenpflichtig', () => {
+      const el = render([
+        {
+          id: 'a',
+          licenses_free: true,
+          history: [
+            {
+              license_status_id: 8,
+              license_status: 'zurückgezogen',
+              created_at: new Date('2026-09-02'),
+              created_by: 1,
+            },
+            {
+              license_status_id: 3,
+              license_status: 'abgelehnt',
+              created_at: new Date('2026-09-03'),
+              created_by: 1,
+              free_rejection: true,
+            },
+          ],
+        },
+      ]);
+      const costs = Array.from(
+        el.querySelectorAll('[data-testid="history-cost"]')
+      ).map((n) => n.textContent?.trim());
+      expect(costs).toEqual(['(playerAdmin.edit.historyFree)']);
+    });
+
+    it('zeigt „Tausch per Antrag“ nur bei einem Tausch', () => {
+      const el = render([
+        {
+          id: 'a',
+          gf_role: 'erstlizenz',
+          gf: {
+            ...flags,
+            gf_pair_role: 'erstlizenz',
+            gf_events: [
+              {
+                entry_id: 'e2',
+                kind: 'assign',
+                at: '2026-12-20T10:00:00Z',
+                via_request: true,
+                game_operation: 'SBK West',
+              },
+            ],
+          },
+        },
+      ]);
+      const text =
+        el.querySelector('[data-testid="gf-events"]')?.textContent ?? '';
+      expect(text).not.toContain('playerAdmin.edit.gfEventViaRequest');
+      expect(text).toContain('playerAdmin.edit.gfEvent.assign');
+      expect(text).toContain('(SBK West)');
+    });
+
     it('zeigt die Ausnahme mit Grund und Datum an der Lizenz', () => {
       const el = render([
         {

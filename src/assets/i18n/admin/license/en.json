@@ -436,11 +436,13 @@
     "thirdLicenseTitle": "No further large-field license possible",
     "thirdLicenseAdmin": "As admin you can file a regular license request; you decide on the exception when approving.",
     "personConsentTitle": "Consent of the person",
-    "personEmailOnFile": "An address of the person is on file; the request goes there. You can enter a different address below.",
+    "personEmailOnFile": "An address of the person is on file; the request goes there. You can enter a different address below or upload the signed consent instead.",
     "personEmailMissing": "No address of the person is on file. Please enter an address of the person or their legal guardians, or upload the signed consent.",
     "personEmailLabel": "Address of the person or their legal guardians (not a club address)",
-    "personFileLabel": "or upload the signed consent (PDF, PNG, JPG)",
+    "personFileLabel": "or, instead of an email to the person, upload the signed consent (PDF, PNG, JPG)",
     "personUploaded": "Consent of the person uploaded.",
-    "personUploadLater": "The request has been filed, but the consent was not uploaded. Please upload it again under “Second license requests”."
+    "personUploadLater": "The request has been filed, but the consent was not uploaded. Please upload it again under “Second license requests”.",
+    "personFileChosen": "The consent will be uploaded with the request; no email is sent to the person.",
+    "personFileClear": "Remove file"
   }
 }

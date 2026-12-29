@@ -239,7 +239,7 @@
                               <span
                                 class="shrink-0 text-[10px] font-bold px-1.5 rounded bg-violet-100 text-violet-800 print:text-[8px]"
                                 data-testid="gf-exception-badge"
-                                [title]="exc.reason"
+                                [attr.title]="exc.reason || null"
                               >
                                 {{
                                   "licenseAdmin.userLeagueDetail.gfException"

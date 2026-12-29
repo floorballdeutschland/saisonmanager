@@ -599,7 +599,7 @@
           {{ "playerAdmin.edit.gfRoleZweitlizenz" | transloco }}
         </span>
       }
-      @if (license.gf_exception?.reason) {
+      @if (license.gf_exception) {
         <!-- Ausnahme der FD-Administration (Staging-Fund 28): zählt nicht
              als Erst-/Zweitlizenz; Grund und Datum stehen an der Lizenz. -->
         <span
@@ -880,7 +880,7 @@
               ) {
                 <li>
                   {{ event.at | date: "dd.MM.yyyy HH:mm" }} ·
-                  @if (event.via_request) {
+                  @if (gfEventViaRequest(event)) {
                     <!-- Tausch per Antrag (Staging-Fund 24): zuständig
                          waren die SBKs der Zustimmungen, nicht „FD“. -->
                     {{ "playerAdmin.edit.gfEventViaRequest" | transloco }}
@@ -893,7 +893,7 @@
                   @if (event.by) {
                     · {{ event.by }}
                   }
-                  @if (event.game_operation && !event.via_request) {
+                  @if (event.game_operation && !gfEventViaRequest(event)) {
                     ({{ event.game_operation }})
                   }
                   @if (event.reason && event.reason !== "legacy") {
@@ -1058,7 +1058,7 @@
           <div>
             {{ hist.created_at | safeDate: "dd.MM.yyyy HH:mm:ss" }},
             <b>{{ hist.license_status }}</b>
-            @if (historyCostKey(hist); as costKey) {
+            @if (historyCostKey(hist, license); as costKey) {
               <span data-testid="history-cost">
                 ({{ costKey | transloco }})</span
               >

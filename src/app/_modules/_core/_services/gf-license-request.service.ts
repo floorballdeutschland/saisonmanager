@@ -33,6 +33,8 @@ export interface GfLicenseConsent {
   /** Nur Admin/SBK: Die Adresse der Person gehört zu einem VM-/TM-Konto eines beteiligten Vereins. */
   club_account_address?: boolean;
   may_decide?: boolean;
+  /** Admin-Liste: Zustimmung eines Vereins, die der Admin für ihn entscheidet. */
+  may_decide_club?: boolean;
   may_upload?: boolean;
   // Vereinsliste: neu senden an eine neue Adresse (nur Zustimmung der Person);
   // SBK-Liste: erneut senden (Admin, erteilende SBK).

@@ -171,6 +171,56 @@ describe('GfRequestListComponent', () => {
     expect(el.querySelector('[data-testid="gf-sbk-withdraw"]')).toBeTruthy();
   });
 
+  it('lässt den Admin Vereins-Zustimmungen über den Vereins-Endpunkt entscheiden', () => {
+    const fixture = setup({});
+    flushEnvelope(
+      [
+        {
+          ...request,
+          consents: [
+            {
+              ...request.consents[0],
+              id: 13,
+              party: 'home_club',
+              may_decide: false,
+              may_resend: false,
+              may_decide_club: true,
+            },
+          ],
+        },
+      ],
+      { admin: true }
+    );
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('[data-testid="gf-sbk-approve"]')).toBeNull();
+    (
+      el.querySelector('[data-testid="gf-admin-club-approve"]') as HTMLElement
+    ).click();
+    const req = httpMock.expectOne((r) =>
+      r.url.includes('user/gf_license_consents/13/decide.json')
+    );
+    expect(req.request.body.given).toBeTrue();
+    req.flush(request);
+    flushEnvelope([], { admin: true });
+  });
+
+  it('verwirft eine überholte Antwort beim schnellen Saisonwechsel', () => {
+    const fixture = setup({});
+    flushEnvelope([]);
+    flushClub([]);
+    const component = fixture.componentInstance;
+    component.changeSeason(17);
+    const stale = httpMock.expectOne(isEnvelope);
+    component.changeSeason(18);
+    expect(stale.cancelled).toBeTrue();
+    const fresh = httpMock.expectOne(isEnvelope);
+    expect(fresh.request.params.get('season_id')).toBe('18');
+    fresh.flush({ sbk: false, admin: false, requests: [] });
+    flushClub([request]);
+    expect(component.clubRequests.length).toBe(1);
+  });
+
   it('nimmt bei einer älteren API die blanke Liste und die Rechte', () => {
     const fixture = setup({ menu_item_transfer_requests_sbk: true });
     httpMock.expectOne(isEnvelope).flush([request]);

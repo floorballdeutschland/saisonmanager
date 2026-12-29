@@ -1301,14 +1301,23 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
 
   // Kosten im Verlauf (Staging-Fund 22): Eine Ablehnung ist kostenpflichtig,
   // außer sie war kostenfrei; ein Rückzug (nach der Karenzzeit) ebenso.
-  public historyCostKey(hist: PlayerLicenseHistory): string | null {
+  // In einer kostenfreien Liga (`licenses_free`) ist nichts kostenpflichtig.
+  public historyCostKey(
+    hist: PlayerLicenseHistory,
+    license?: PlayerLicense
+  ): string | null {
     const status = Number(hist.license_status_id);
-    if (status === 3)
-      return hist.free_rejection
-        ? 'playerAdmin.edit.historyFree'
-        : 'playerAdmin.edit.historyCharged';
-    if (status === 8) return 'playerAdmin.edit.historyCharged';
+    if (status === 3 && hist.free_rejection)
+      return 'playerAdmin.edit.historyFree';
+    if (license?.licenses_free) return null;
+    if (status === 3 || status === 8) return 'playerAdmin.edit.historyCharged';
     return null;
+  }
+
+  // „Tausch per Antrag“ nur bei einem Tausch (Review zu Fund 24); andere
+  // Ereignisse zeigen weiter ihren Spielbetrieb.
+  public gfEventViaRequest(event: GfPairEvent): boolean {
+    return !!event.via_request && event.kind === 'swap';
   }
 
   // Weitere aktive Lizenzen im selben GF-Erwachsenen-Wettbewerb

@@ -372,6 +372,15 @@ describe('LicenseUserLeagueDetailComponent', () => {
       expect(badge?.getAttribute('title')).toBe('Beschluss des Präsidiums');
     });
 
+    it('trägt das Abzeichen auch ohne Grund (fremder Verein), ohne Titel', () => {
+      const el = render({
+        license: { gf_exception: { created_at: '2026-12-01' } },
+      });
+      const badge = el.querySelector('[data-testid="gf-exception-badge"]');
+      expect(badge).toBeTruthy();
+      expect(badge?.hasAttribute('title')).toBeFalse();
+    });
+
     it('zeigt ohne Ausnahme kein Abzeichen', () => {
       const el = render({});
       expect(el.querySelector('[data-testid="gf-exception-badge"]')).toBeNull();

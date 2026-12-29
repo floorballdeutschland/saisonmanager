@@ -398,8 +398,22 @@ export class LicenseTeamDetailComponent implements OnInit {
     return !(this.needsMinorConsent && this.guardianEmail.trim());
   }
 
+  // Adresse und Datei schließen sich aus (Review zu Fund 3): Mit der Datei
+  // legt die API die Zustimmung ohne Adresse an und schickt keine Mail.
   public onGfPersonFile(event: Event): void {
     this.gfPersonFile = (event.target as HTMLInputElement).files?.[0] ?? null;
+    if (this.gfPersonFile) this.gfPersonEmail = '';
+  }
+
+  public onGfPersonEmailChange(value: string, fileInput?: HTMLInputElement) {
+    this.gfPersonEmail = value ?? '';
+    if (this.gfPersonEmail.trim() && this.gfPersonFile)
+      this.clearGfPersonFile(fileInput);
+  }
+
+  public clearGfPersonFile(fileInput?: HTMLInputElement) {
+    this.gfPersonFile = null;
+    if (fileInput) fileInput.value = '';
   }
 
   // Gesperrt, außer der Admin übergeht die Sperre mit Begründung.
@@ -454,7 +468,8 @@ export class LicenseTeamDetailComponent implements OnInit {
     const here = team
       ? this._teamLabel(
           team.name,
-          team.league_short_name,
+          // Voller Liganame wie bei der anderen Lizenz (Review, Optik).
+          team.league_name ?? team.league_short_name,
           team.game_operation_short_name
         )
       : '';
@@ -562,7 +577,9 @@ export class LicenseTeamDetailComponent implements OnInit {
           : undefined,
         this.gfSecondLicense
           ? {
-              email: this.gfPersonEmail.trim() || undefined,
+              email: this.gfPersonFile
+                ? undefined
+                : this.gfPersonEmail.trim() || undefined,
               consentUpload: !!this.gfPersonFile,
             }
           : undefined
@@ -635,6 +652,21 @@ export class LicenseTeamDetailComponent implements OnInit {
       .secondLicenseCheck(playerId, +this.teamId, licenseId)
       .subscribe({
         next: (check) => {
+          // Dritte GF-Lizenz: nicht absenden, Sperrtext zeigen (Review zu
+          // Fund 27). Der Admin stellt einen normalen Antrag.
+          if (check.third_license && !this.isAdmin) {
+            this._notificationService.error(
+              check.blocked?.length
+                ? check.blocked.join(' ')
+                : this._transloco.translate(
+                    'licenseAdmin.gf.thirdLicenseTitle'
+                  ),
+              { autoClose: true }
+            );
+            this.reapplying.delete(licenseId);
+            this._cdr.markForCheck();
+            return;
+          }
           const createsRequest =
             check.second_license &&
             // Dritte GF-Lizenz: kein Antrag, die API sagt ab (Fund 27).

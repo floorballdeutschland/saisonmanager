@@ -890,14 +890,19 @@
                           <input
                             type="email"
                             data-testid="gf-person-email"
-                            class="block w-full border border-fb-gray-600 rounded px-2 py-1"
+                            class="block w-full border border-fb-gray-600 rounded px-2 py-1 disabled:opacity-50"
                             name="gfPersonEmail"
-                            [(ngModel)]="gfPersonEmail"
+                            [disabled]="!!gfPersonFile"
+                            [ngModel]="gfPersonEmail"
+                            (ngModelChange)="
+                              onGfPersonEmailChange($event, gfPersonFileInput)
+                            "
                           />
                         </label>
                         <label class="block mt-1">
                           {{ "licenseAdmin.gf.personFileLabel" | transloco }}
                           <input
+                            #gfPersonFileInput
                             type="file"
                             data-testid="gf-person-file"
                             class="block text-xs"
@@ -905,6 +910,21 @@
                             (change)="onGfPersonFile($event)"
                           />
                         </label>
+                        @if (gfPersonFile) {
+                          <div class="mt-1" data-testid="gf-person-file-hint">
+                            {{ "licenseAdmin.gf.personFileChosen" | transloco }}
+                            <button
+                              type="button"
+                              class="underline ml-1"
+                              data-testid="gf-person-file-clear"
+                              (click)="clearGfPersonFile(gfPersonFileInput)"
+                            >
+                              {{
+                                "licenseAdmin.gf.personFileClear" | transloco
+                              }}
+                            </button>
+                          </div>
+                        }
                       </div>
                       <div class="mt-1 text-sky-800">
                         {{ "licenseAdmin.gf.notPlayable" | transloco }}

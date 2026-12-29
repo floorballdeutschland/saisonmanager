@@ -175,6 +175,35 @@
                       </label>
                     }
                   }
+                  @if (mayDecideClub(r, c)) {
+                    <!-- Vereins-Zustimmung, die der Admin für den Verein
+                         entscheidet (Vereins-Endpunkt, Review zu Fund 6). -->
+                    <input
+                      type="text"
+                      class="border border-fb-gray-600 rounded px-2 py-0.5 text-xs"
+                      [placeholder]="'gfRequest.reasonPlaceholder' | transloco"
+                      [(ngModel)]="reasons['c' + c.id]"
+                      [name]="'club-reason-' + c.id"
+                    />
+                    <button
+                      type="button"
+                      data-testid="gf-admin-club-approve"
+                      class="text-xs font-bold px-2 py-0.5 rounded border border-emerald-600 text-emerald-800 disabled:opacity-50"
+                      [disabled]="busy === c.id"
+                      (click)="decideClub(c, true)"
+                    >
+                      {{ "gfRequest.approve" | transloco }}
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="gf-admin-club-refuse"
+                      class="text-xs font-bold px-2 py-0.5 rounded border border-red-600 text-red-800 disabled:opacity-50"
+                      [disabled]="busy === c.id"
+                      (click)="decideClub(c, false)"
+                    >
+                      {{ "gfRequest.refuse" | transloco }}
+                    </button>
+                  }
                   @if (c.may_upload) {
                     <!-- Vereins-Knopf in der Admin-Liste (Staging-Fund 6). -->
                     <label

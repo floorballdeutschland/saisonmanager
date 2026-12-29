@@ -341,10 +341,13 @@ export interface PlayerLicense {
    * roh aus der Lizenz (Staging-Fund 28).
    */
   gf_exception?: GfLicenseException | null;
+  /** Liga kostenfrei (z. B. Trophy): nichts im Verlauf ist kostenpflichtig. */
+  licenses_free?: boolean;
 }
 
 export interface GfLicenseException {
-  reason: string;
+  /** Fehlt in der VM-Lizenzliste für fremde Vereine. */
+  reason?: string | null;
   created_at?: string | null;
   created_by?: number | null;
   until_season_id?: number | string | null;

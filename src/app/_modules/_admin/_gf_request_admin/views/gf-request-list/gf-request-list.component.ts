@@ -64,6 +64,10 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   seasonId: number | null = null;
 
   private _destroy$ = new Subject<void>();
+  // Jeder Ladeanstoß (Start, Saison, „alle“, nach einer Aktion) läuft über
+  // diesen Strom; switchMap verwirft ältere Antworten, damit eine langsame
+  // Antwort nicht die der neueren Auswahl überschreibt.
+  private _load$ = new Subject<void>();
 
   constructor(
     private _service: GfLicenseRequestService,
@@ -75,6 +79,17 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this._load$
+      .pipe(
+        switchMap(() => this._fetch()),
+        takeUntil(this._destroy$)
+      )
+      .subscribe(({ club, sbk }) => {
+        this.clubRequests = club;
+        this.sbkRequests = sbk;
+        this.loading = false;
+        this._cdr.markForCheck();
+      });
     this._associationService.seasons$
       .pipe(
         take(1),
@@ -107,7 +122,14 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
 
   load(): void {
     this.loading = true;
-    this._service
+    this._load$.next();
+  }
+
+  private _fetch(): Observable<{
+    club: GfLicenseRequest[];
+    sbk: GfLicenseRequest[] | null;
+  }> {
+    return this._service
       .adminRequestsEnvelope(this.showAll, this.seasonId)
       .pipe(
         map((res) => this._envelope(res)),
@@ -131,15 +153,8 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
             catchError(() => of([] as GfLicenseRequest[])),
             map((club) => ({ club, sbk }))
           );
-        }),
-        takeUntil(this._destroy$)
-      )
-      .subscribe(({ club, sbk }) => {
-        this.clubRequests = club;
-        this.sbkRequests = sbk;
-        this.loading = false;
-        this._cdr.markForCheck();
-      });
+        })
+      );
   }
 
   // Ältere API ohne `envelope`: blanke Liste, Rollen dann wie bisher aus den
@@ -172,6 +187,12 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   // fehlt bei einer älteren API, dann zählt allein `may_decide`.
   mayDecide(request: GfLicenseRequest, consent: GfLicenseConsent): boolean {
     return request.open !== false && !!consent.may_decide;
+  }
+
+  // Admin-Liste: Vereins-Zustimmungen entscheidet der Admin wie der Verein
+  // (Review zu Fund 6), über den Vereins-Endpunkt.
+  mayDecideClub(request: GfLicenseRequest, consent: GfLicenseConsent): boolean {
+    return request.open !== false && !!consent.may_decide_club;
   }
 
   // Anzeige-Status einer Zustimmung: „entfällt“ bei beendetem Antrag.

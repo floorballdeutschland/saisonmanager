@@ -626,6 +626,57 @@ describe('LicenseTeamDetailComponent', () => {
       expect(component.gfPersonFile).toBeNull();
     });
 
+    it('schließt Adresse und Datei gegenseitig aus', () => {
+      const { fixture, component, http } = build();
+      check(component, http, {
+        second_license: true,
+        blocked: [],
+        person_email_on_file: true,
+      });
+      component.gfRole = 'zweitlizenz';
+      component.gfPersonEmail = 'person@example.org';
+      const file = new File(['x'], 'z.pdf');
+      component.onGfPersonFile({
+        target: { files: [file] },
+      } as unknown as Event);
+      expect(component.gfPersonEmail).toBe('');
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(
+        el.querySelector('[data-testid="gf-person-file-hint"]')
+      ).toBeTruthy();
+
+      const create = spyOn(
+        component['_clubService'],
+        'userCreateLicenseRequest'
+      ).and.returnValue(NEVER);
+      component.createLicenseRequest();
+      expect(create.calls.mostRecent().args[7]).toEqual({
+        email: undefined,
+        consentUpload: true,
+      });
+
+      const input = { value: 'C:\\fakepath\\z.pdf' } as HTMLInputElement;
+      component.gfPersonFile = file;
+      component.onGfPersonEmailChange('neu@example.org', input);
+      expect(component.gfPersonFile).toBeNull();
+      expect(input.value).toBe('');
+      expect(component.gfPersonEmail).toBe('neu@example.org');
+    });
+
+    it('stellt eine dritte GF-Lizenz für den Verein nicht erneut ein', () => {
+      const { component, http } = build();
+      const error = spyOn(component['_notificationService'], 'error');
+      reapply(component, http, {
+        second_license: true,
+        third_license: true,
+        blocked: ['Keine weitere GF-Lizenz.'],
+      });
+      http.expectNone((r) => r.url.includes('reenable_license_request'));
+      expect(error.calls.mostRecent().args[0]).toBe('Keine weitere GF-Lizenz.');
+      expect(component.reapplying.size).toBe(0);
+    });
+
     it('zeigt bei einer dritten GF-Lizenz nur den Sperrkasten', () => {
       const { fixture, component, http } = build();
       check(component, http, {
@@ -666,6 +717,7 @@ describe('LicenseTeamDetailComponent', () => {
 
     it('fragt beim erneuten Beantragen einer dritten GF-Lizenz nicht nach', () => {
       const { component, http } = build();
+      component.isAdmin = true;
       const confirmSpy = spyOn(window, 'confirm');
       reapply(component, http, { second_license: true, third_license: true });
       http
@@ -679,6 +731,7 @@ describe('LicenseTeamDetailComponent', () => {
       component.licenseHash.team = {
         id: 1,
         name: 'Musterstadt',
+        league_name: 'Regionalliga Nord',
         league_short_name: 'RL',
         game_operation_short_name: 'SBK Nord',
       } as unknown as LicenseHash['team'];
@@ -694,12 +747,12 @@ describe('LicenseTeamDetailComponent', () => {
         component.gfQuotaRow({ ...person, role_here: 'zweitlizenz' })
       ).toEqual({
         erst: 'Beispielhausen (VL, SBK Süd)',
-        zweit: 'Musterstadt (RL, SBK Nord)',
+        zweit: 'Musterstadt (Regionalliga Nord, SBK Nord)',
       });
       expect(
         component.gfQuotaRow({ ...person, other_role: 'zweitlizenz' })
       ).toEqual({
-        erst: 'Musterstadt (RL, SBK Nord)',
+        erst: 'Musterstadt (Regionalliga Nord, SBK Nord)',
         zweit: 'Beispielhausen (VL, SBK Süd)',
       });
       expect(component.gfQuotaRow(person)).toBeNull();
