@@ -14,11 +14,15 @@ export const DEFAULT_LANG: AppLanguage = 'de';
  * Fällt bei fehlendem/ungültigem Wert auf `de` zurück.
  */
 export function readInitialLang(): AppLanguage {
-  // Beim Server-Rendering (SSR/Prerender) existiert kein localStorage.
-  if (typeof localStorage === 'undefined') {
-    return DEFAULT_LANG;
-  }
   try {
+    // Beim Server-Rendering (SSR/Prerender) existiert kein localStorage. Die
+    // Abfrage steht im try, weil schon `typeof localStorage` wirft, wo der
+    // Browser Website-Daten blockiert (Safari: SecurityError). Diese Funktion
+    // läuft im APP_INITIALIZER, ein Wurf hier verhindert den Start der
+    // Anwendung (SAISONMANAGER-3D).
+    if (typeof localStorage === 'undefined') {
+      return DEFAULT_LANG;
+    }
     const stored = localStorage.getItem('user');
     const lang = stored
       ? (JSON.parse(stored)?.language as string | undefined)

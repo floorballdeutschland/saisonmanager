@@ -49,8 +49,7 @@ export class SessionService implements OnDestroy {
   ) {
     // Beim Server-Rendering (SSR/Prerender) existiert kein localStorage –
     // dann startet die App ohne persistierte Session.
-    const stored_user =
-      typeof localStorage === 'undefined' ? null : localStorage.getItem('user');
+    const stored_user = this._readStoredUser();
 
     // Unangemeldet gestartet (z. B. Spielsekretariat per Link): Dieser Tab lädt
     // bei Kontoänderungen in anderen Tabs nie neu, siehe _onStorageChange.
@@ -244,8 +243,12 @@ export class SessionService implements OnDestroy {
     this.currentUserSubject.next(null);
     // logout() wird beim Prerender via ErrorInterceptor (401) ausgelöst, wo
     // kein localStorage existiert – dort gibt es keine persistierte Session.
-    if (typeof localStorage !== 'undefined') {
-      localStorage.removeItem('user');
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.removeItem('user');
+      }
+    } catch {
+      // Blockierter Speicher: Dort liegt auch nichts, was zu löschen wäre.
     }
 
     const path = environment.apiURL + 'logout.json';
@@ -499,10 +502,22 @@ export class SessionService implements OnDestroy {
    * Wird von den Route-Guards genutzt, die synchron entscheiden müssen.
    */
   public get currentUserValue(): User | null {
-    const stored =
-      typeof localStorage === 'undefined' ? null : localStorage.getItem('user');
+    const stored = this._readStoredUser();
 
     return stored ? (JSON.parse(stored) as User) : null;
+  }
+
+  // Schon `typeof localStorage` wirft, wo der Browser Website-Daten blockiert
+  // (Safari: SecurityError). Dann gilt der Besuch als unangemeldet, statt dass
+  // der Dienst und mit ihm die ganze Seite nicht startet (SAISONMANAGER-3D).
+  private _readStoredUser(): string | null {
+    try {
+      return typeof localStorage === 'undefined'
+        ? null
+        : localStorage.getItem('user');
+    } catch {
+      return null;
+    }
   }
 
   public canLoadPage(page: string): boolean {
