@@ -49,7 +49,11 @@
     "gfSwapFormDate": "Eingangsdatum Tauschformular (vorbelegt mit heute; die Tauschfrist gilt für dieses Datum):",
     "gfRequestStatus": "Zweitlizenz-Antrag: {{status}}. Zustimmungen und „Erneut senden“ unter „Zweitlizenz-Anträge“.",
     "gfExceptionReason": "Begründung der Ausnahme (weitere Ligalizenz)",
-    "gfExceptionReasonPlaceholder": "z. B. geduldeter Fall nach § 6.3.c LZO"
+    "gfExceptionReasonPlaceholder": "z. B. geduldeter Fall nach § 6.3.c LZO",
+    "gfRequestedAsErst": "Beantragt als Erstlizenz.",
+    "gfRequestedAsZweit": "Beantragt als Zweitlizenz.",
+    "rejectReasonRequired": "Bitte einen Grund angeben.",
+    "rejectionReason": "Begründung der Ablehnung"
   },
   "globalList": {
     "title": "Lizenzverwaltung",
@@ -184,7 +188,8 @@
     "onlyCopies": "Nur Kopien (Fortführungen)",
     "copyBadge": "Kopie",
     "copyTitle": "Kopie in einer Fortführung: keine eigene Lizenz, wird nicht abgerechnet.",
-    "csvKopie": "Kopie"
+    "csvKopie": "Kopie",
+    "gfException": "Ausnahme"
   },
   "leagueDetail": {
     "title": "Lizenzverwaltung",
@@ -331,7 +336,8 @@
     "zweitlizenzTitle": "Zweitlizenz im GF-Erwachsenenbereich – eingeschränkte Spielberechtigung (z. B. kein FD-Pokal)",
     "suspendedLabel": "Gesperrt:",
     "gamesRemaining": "noch {{ remaining }} von {{ total }} Spielen",
-    "suspendedUntil": "bis"
+    "suspendedUntil": "bis",
+    "gfException": "Ausnahme"
   },
   "userLeagueIndex": {
     "title": "Lizenzlisten",
@@ -417,6 +423,26 @@
     "quotaOpenRequests": "Dazu {{open}} offene Anträge; sie zählen erst mit der Erteilung.",
     "confirmSwap": "Tauschantrag wirklich stellen? Person, Vereine und SBK werden um Zustimmung gebeten; je Saison ist ein Tausch möglich.",
     "overrideReason": "Begründung, um die Sperren zu übergehen (nur Admin)",
-    "confirmReapply": "Die Person hat im Wettbewerb schon eine weitere Ligalizenz. Mit dem erneuten Antrag entsteht ein Zweitlizenz-Antrag mit Zustimmungen von Person und Vereinen. Fortfahren?"
+    "confirmReapply": "Die Person hat im Wettbewerb schon eine weitere Ligalizenz. Mit dem erneuten Antrag entsteht ein Zweitlizenz-Antrag mit Zustimmungen von Person und Vereinen. Fortfahren?",
+    "quotaNoneUsed": "{{used}} Doppellizenzen, kein Kontingent festgelegt.",
+    "quotaNoneUsedOne": "1 Doppellizenz, kein Kontingent festgelegt.",
+    "quotaOpenRequestsOne": "Dazu 1 offener Antrag; er zählt erst mit der Erteilung.",
+    "openRequestsHintOne": "{{team}}: {{used}} von {{limit}} Plätzen erteilt, 1 weiterer Antrag offen. Die Plätze vergibt erst die Erteilung.",
+    "quotaU19NotCounted": "U19-Spielberechtigte zählen nicht ins Kontingent.",
+    "quotaColName": "Name",
+    "quotaRoleOpen": "Erst-/Zweitlizenz noch nicht zugeordnet",
+    "quotaNotCounted": "Nicht gezählt",
+    "quotaReasonU19": "U19-spielberechtigt",
+    "thirdLicenseTitle": "Keine weitere GF-Lizenz möglich",
+    "thirdLicenseAdmin": "Als Admin kannst du einen normalen Lizenzantrag stellen; die Ausnahme entscheidest du beim Erteilen.",
+    "personConsentTitle": "Zustimmung der Person",
+    "personEmailOnFile": "Eine Adresse der Person ist hinterlegt; die Anfrage geht dorthin. Du kannst unten eine andere Adresse angeben oder stattdessen die unterschriebene Zustimmung hochladen.",
+    "personEmailMissing": "Für die Person ist keine Adresse hinterlegt. Bitte eine Adresse der Person bzw. der Erziehungsberechtigten angeben oder die unterschriebene Zustimmung hochladen.",
+    "personEmailLabel": "Adresse der Person bzw. der Erziehungsberechtigten (keine Vereinsadresse)",
+    "personFileLabel": "oder statt Mail an die Person die unterschriebene Zustimmung hochladen (PDF, PNG, JPG)",
+    "personUploaded": "Zustimmung der Person hochgeladen.",
+    "personUploadLater": "Der Antrag ist gestellt, die Zustimmung wurde aber nicht hochgeladen. Bitte unter „Zweitlizenz-Anträge“ erneut hochladen.",
+    "personFileChosen": "Die Zustimmung wird mit dem Antrag hochgeladen; es geht keine Mail an die Person.",
+    "personFileClear": "Datei entfernen"
   }
 }

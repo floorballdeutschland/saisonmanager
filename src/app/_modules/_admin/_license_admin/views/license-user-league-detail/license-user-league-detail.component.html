@@ -146,7 +146,7 @@
                     >
                       <div class="py-3 print:py-0">
                         <div
-                          class="license-direction grid grid-cols-[140px_40px_1fr] print:grid-cols-[115px_40px_1fr]"
+                          class="license-direction grid grid-cols-[140px_40px_1fr] print:grid-cols-[115px_40px_1fr] gap-x-2 print:gap-x-1"
                         >
                           <div class="ml-2 flex flex-shrink-0">
                             <div class="">
@@ -233,6 +233,20 @@
                             >
                               {{ p.last_name }}, {{ p.first_name }}
                             </p>
+                            <!-- Ausnahme der FD-Administration (Staging-Fund
+                                 28): zählt nicht als Erst-/Zweitlizenz. -->
+                            @if (p.team_license.license.gf_exception; as exc) {
+                              <span
+                                class="shrink-0 text-[10px] font-bold px-1.5 rounded bg-violet-100 text-violet-800 print:text-[8px]"
+                                data-testid="gf-exception-badge"
+                                [attr.title]="exc.reason || null"
+                              >
+                                {{
+                                  "licenseAdmin.userLeagueDetail.gfException"
+                                    | transloco
+                                }}
+                              </span>
+                            }
                             <!-- Beantragungs-, Erteilungs- und Freigabedatum.
                                  "Beantragt" bleibt nach der Erteilung stehen:
                                  Die SBK liest daran ab, ob die Lizenz
@@ -315,6 +329,7 @@
                                  § 6.8): Status bleibt, Hinweis daneben. -->
                             <p
                               class="col-span-3 text-[11px] print:text-[9px] font-medium text-amber-800 leading-5 print:leading-4"
+                              data-testid="playability"
                             >
                               {{ pb.message }}
                             </p>

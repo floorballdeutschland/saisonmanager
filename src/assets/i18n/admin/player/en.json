@@ -197,7 +197,7 @@
     "licenseCopy": "Copy from {{team}}",
     "licenseCopyTitle": "Copy in a continuation: not a separate license, not billed, carries the role of its source.",
     "gfRoleSwapEnd": "Swaps until {{date}}.",
-    "gfRoleAuthority": "Responsible for the combination: {{authority}} ({{reason}}).",
+    "gfRoleAuthority": "Responsible for correction and release: {{authority}} ({{reason}}).",
     "gfSwapFormDate": "Swap form received on:",
     "gfSwapFormRequired": "(prefilled with today; enter an earlier date if the form arrived earlier – the swap deadline applies to this date)",
     "gfCorrectionNextGame": "Next game: {{date}}, {{team}}.",
@@ -253,7 +253,12 @@
         "transfer": "after transfer",
         "reapproved": "after re-approval"
       }
-    }
+    },
+    "gfException": "Exception",
+    "historyFree": "free of charge",
+    "historyCharged": "chargeable",
+    "historyExpressWaived": "express surcharge waived",
+    "gfEventViaRequest": "Swap by request"
   },
   "search": {
     "globalSearch": "Global player search",

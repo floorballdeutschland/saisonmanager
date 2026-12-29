@@ -67,6 +67,8 @@ export class LicenseAdminLeagueDetailComponent implements OnInit, OnDestroy {
   // Sperren aufheben darf, wer sperren darf (Admin und SBK). Die Zeile zeigt
   // die Sperre auch allen anderen, aber ohne Knopf.
   canLiftSuspension = false;
+  // Admin: Teamname als Weg zur Teamseite (Staging-Fund 20).
+  isAdmin = false;
 
   // Kostenfrei ablehnen ist vorerst dem Admin vorbehalten (die API prüft es
   // selbst noch einmal).
@@ -140,6 +142,7 @@ export class LicenseAdminLeagueDetailComponent implements OnInit, OnDestroy {
         user?.permissions['player_suspend'] || user?.permissions['admin']
       );
       this.canFreeReject = !!user?.permissions['player_free_reject_license'];
+      this.isAdmin = !!user?.permissions['admin'];
       this._cdr.markForCheck();
     });
 

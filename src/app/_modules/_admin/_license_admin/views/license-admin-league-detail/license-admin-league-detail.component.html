@@ -160,7 +160,23 @@
         @for (team of teams; track team) {
           <div class="bg-white my-[5px] py-[15px] px-[30px]">
             <div class="uppercase font-bold text-gray-400 text-sm mb-5">
-              {{ team.name }}
+              @if (isAdmin) {
+                <!-- Admin ohne Menüweg zur Teamseite (Staging-Fund 20). -->
+                <a
+                  class="hover:underline hover:text-black"
+                  data-testid="team-link"
+                  [routerLink]="[
+                    '/',
+                    'verwaltung',
+                    'lizenzwesen',
+                    'team',
+                    team.id,
+                  ]"
+                  >{{ team.name }}</a
+                >
+              } @else {
+                {{ team.name }}
+              }
               <!-- Die API prueft keine Hoechstzahl je Mannschaft (reine
                    Maedchenteams duerfen ganz aus Overage-Spielerinnen
                    bestehen); gezaehlt wird hier fuer die SBK. -->

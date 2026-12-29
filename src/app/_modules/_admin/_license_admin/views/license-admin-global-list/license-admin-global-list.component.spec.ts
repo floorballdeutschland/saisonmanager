@@ -885,6 +885,45 @@ describe('LicenseAdminGlobalListComponent', () => {
     });
   });
 
+  // Staging-Test GF-Paket (28.12.2026), Funde 20 und 28.
+  describe('Teamlink und Ausnahme', () => {
+    function render(
+      e: Partial<AdminLicenseEntry>,
+      isAdmin: boolean
+    ): HTMLElement {
+      const fixture = TestBed.createComponent(LicenseAdminGlobalListComponent);
+      const component = fixture.componentInstance;
+      component.allEntries = [
+        { ...entry('Muster'), express: false, ...e } as AdminLicenseEntry,
+      ];
+      component.applyFilters();
+      component.loading = false;
+      component.isAdmin = isAdmin;
+      fixture.detectChanges();
+      return fixture.nativeElement;
+    }
+
+    it('verlinkt den Teamnamen nur für den Admin', () => {
+      expect(
+        render({}, true).querySelector('[data-testid="team-link"]')
+      ).toBeTruthy();
+      expect(
+        render({}, false).querySelector('[data-testid="team-link"]')
+      ).toBeNull();
+    });
+
+    it('zeigt das Abzeichen „Ausnahme“ mit dem Grund als Titel', () => {
+      const badge = render(
+        { gf_exception_reason: 'Beschluss des Präsidiums' },
+        false
+      ).querySelector('[data-testid="gf-exception-badge"]');
+      expect(badge?.getAttribute('title')).toBe('Beschluss des Präsidiums');
+      expect(
+        render({}, false).querySelector('[data-testid="gf-exception-badge"]')
+      ).toBeNull();
+    });
+  });
+
   describe('Kostenfrei abgelehnt', () => {
     function render(e: Partial<AdminLicenseEntry>): HTMLElement {
       const fixture = TestBed.createComponent(LicenseAdminGlobalListComponent);

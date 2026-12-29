@@ -23,7 +23,8 @@
   "consentStatus": {
     "pending": "ausstehend",
     "given": "zugestimmt",
-    "refused": "abgelehnt"
+    "refused": "abgelehnt",
+    "void": "entfällt"
   },
   "viaUpload": "per Upload",
   "approve": "Zustimmen",
@@ -46,5 +47,9 @@
   "emailChanged": "Adresse geändert am {{date}} durch {{by}}",
   "clubAccountAddress": "Achtung: Die Adresse gehört zu einem Vereins- oder Teammanager-Konto eines beteiligten Vereins.",
   "documentError": "Die Datei konnte nicht geladen werden.",
-  "unknownChanger": "unbekannt"
+  "unknownChanger": "unbekannt",
+  "adminHeading": "Alle Anträge (FD-Administration)",
+  "season": "Saison",
+  "seasonCurrent": "laufende und kommende Saison",
+  "openLicenseAdmin": "Zur Lizenzverwaltung"
 }

@@ -11,6 +11,19 @@ import {
   Team,
 } from '@floorball/types';
 
+/**
+ * Antwort auf den Lizenzantrag. Ist dabei ein Zweitlizenz-Antrag entstanden,
+ * nennt die API ihn samt Zustimmungen (Staging-Fund 3), damit die Seite die
+ * Zustimmung der Person gleich hochladen kann.
+ */
+export interface LicenseRequestResponse {
+  success: boolean;
+  gf_license_request?: {
+    id: number;
+    consents: { id: number; party: string; status: string }[];
+  };
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -188,7 +201,8 @@ export class ClubService {
     guardianEmail?: string,
     minorConsentAt?: string,
     gfRequestedRole?: 'erstlizenz' | 'zweitlizenz',
-    gfOverrideReason?: string
+    gfOverrideReason?: string,
+    gfPerson?: { email?: string; consentUpload?: boolean }
   ) {
     const path =
       environment.apiURL + 'user/players/' + playerId + '/request_license.json';
@@ -199,7 +213,11 @@ export class ClubService {
     if (gfRequestedRole) body['gf_requested_role'] = gfRequestedRole;
     // Admin übergeht die Sperren des Zweitlizenz-Antrags mit Begründung.
     if (gfOverrideReason) body['gf_override_reason'] = gfOverrideReason;
-    return this.http.post<{ success: boolean }>(path, body);
+    // Zustimmung der Person (Staging-Fund 3): Adresse angeben oder ankündigen,
+    // dass die unterschriebene Zustimmung gleich hochgeladen wird.
+    if (gfPerson?.email) body['gf_person_email'] = gfPerson.email;
+    if (gfPerson?.consentUpload) body['gf_person_consent_upload'] = true;
+    return this.http.post<LicenseRequestResponse>(path, body);
   }
 
   public userWithdrawLicenseRequest(playerId: number, licenseId: string) {

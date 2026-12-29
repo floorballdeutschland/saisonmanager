@@ -14,6 +14,12 @@ export interface GfLicenseConsent {
   club_id: number | null;
   game_operation_id: number | null;
   status: 'pending' | 'given' | 'refused';
+  /**
+   * Status für die Anzeige (Staging-Fund 14): `void` („entfällt“), wenn der
+   * Antrag beendet ist und diese Zustimmung noch ausstand; sonst = status.
+   */
+  effective_status?: 'pending' | 'given' | 'refused' | 'void';
+  status_label?: string;
   via: 'link' | 'sm' | 'upload' | null;
   decided_at: string | null;
   reason: string | null;
@@ -27,6 +33,8 @@ export interface GfLicenseConsent {
   /** Nur Admin/SBK: Die Adresse der Person gehört zu einem VM-/TM-Konto eines beteiligten Vereins. */
   club_account_address?: boolean;
   may_decide?: boolean;
+  /** Admin-Liste: Zustimmung eines Vereins, die der Admin für ihn entscheidet. */
+  may_decide_club?: boolean;
   may_upload?: boolean;
   // Vereinsliste: neu senden an eine neue Adresse (nur Zustimmung der Person);
   // SBK-Liste: erneut senden (Admin, erteilende SBK).
@@ -60,7 +68,26 @@ export interface GfLicenseRequest {
   may_close?: boolean;
   /** Kostenfrei ablehnen: Admin immer, SBK nur bei vollem Kontingent. */
   free_rejection_allowed?: boolean;
+  /** Antrag noch offen (Staging-Fund 14); fehlt bei älterer API. */
+  open?: boolean;
+  /** Liga der neuen Lizenz, Weg in die Lizenzverwaltung (Staging-Fund 15). */
+  league_id?: number | null;
 }
+
+/**
+ * `admin/gf_license_requests?envelope=true` (Staging-Funde 6/12): immer 200,
+ * die Abschnitte richten sich nach `sbk`/`admin` statt nach den
+ * zwischengespeicherten Rechten. Für den Admin tragen die Einträge zusätzlich
+ * die Vereins-Flags (may_withdraw, may_upload, may_download).
+ */
+export interface GfLicenseRequestEnvelope {
+  sbk: boolean;
+  admin: boolean;
+  requests: GfLicenseRequest[];
+}
+
+/** Eine bestimmte Saison der Antragslisten (Staging-Fund 31); leer = wie bisher. */
+export type GfRequestSeasonFilter = number | string | null | undefined;
 
 export interface GfSecondLicenseCheck {
   second_license: boolean;
@@ -79,6 +106,10 @@ export interface GfSecondLicenseCheck {
   override_allowed?: boolean;
   /** Erneut beantragen: An der Lizenz hängt schon ein Antrag, es entsteht kein neuer. */
   request_exists?: boolean;
+  /** Für die Person ist eine Adresse hinterlegt (Staging-Fund 3). */
+  person_email_on_file?: boolean;
+  /** Dritte GF-Lizenz: gesperrt, keine Übersteuerung (Staging-Fund 27). */
+  third_license?: boolean;
   /** Offene Anträge je Team mit Kontingent (Hinweis, keine Sperre). */
   open_requests?: {
     team_name: string;
@@ -109,12 +140,32 @@ export interface GfQuotaSummary {
   top_label?: string;
   /** Offene Zweitlizenz-Anträge; zählen erst mit der Erteilung. */
   open_requests?: number;
-  persons?: {
-    player_id: number;
-    name: string;
-    other_team_name: string | null;
-    top: boolean;
-  }[];
+  persons?: GfQuotaPerson[];
+  /** Nicht gezählte Doppellizenzen, z. B. U19-Spielberechtigte (Staging-Fund 19). */
+  not_counted?: GfQuotaNotCounted[];
+}
+
+export interface GfQuotaPerson {
+  player_id: number;
+  name: string;
+  other_team_name: string | null;
+  top: boolean;
+  /** Rolle der Lizenz in diesem Team (Staging-Fund 18). */
+  role_here?: GfRole | null;
+  other_role?: GfRole | null;
+  other_team_id?: number | null;
+  other_league_name?: string | null;
+  /** Kurzname des Spielbetriebs der anderen Lizenz. */
+  other_game_operation?: string | null;
+}
+
+export interface GfQuotaNotCounted {
+  player_id: number;
+  name: string;
+  other_team_name: string | null;
+  other_league_name?: string | null;
+  other_game_operation?: string | null;
+  reason: 'u19' | string;
 }
 
 export interface GfRequestSettings {
@@ -158,18 +209,49 @@ export class GfLicenseRequestService {
     );
   }
 
-  userRequests(all = false): Observable<GfLicenseRequest[]> {
+  userRequests(
+    all = false,
+    seasonId?: GfRequestSeasonFilter
+  ): Observable<GfLicenseRequest[]> {
     return this.http.get<GfLicenseRequest[]>(
       `${this.api}user/gf_license_requests.json`,
-      { params: all ? { all: 'true' } : {} }
+      { params: this._listParams(all, seasonId) }
     );
   }
 
-  adminRequests(all = false): Observable<GfLicenseRequest[]> {
+  adminRequests(
+    all = false,
+    seasonId?: GfRequestSeasonFilter
+  ): Observable<GfLicenseRequest[]> {
     return this.http.get<GfLicenseRequest[]>(
       `${this.api}admin/gf_license_requests.json`,
-      { params: all ? { all: 'true' } : {} }
+      { params: this._listParams(all, seasonId) }
     );
+  }
+
+  /**
+   * SBK-/Admin-Liste samt Rollen (Staging-Funde 6/12). Eine ältere API kennt
+   * `envelope` nicht und liefert die blanke Liste; das löst der Aufrufer auf.
+   */
+  adminRequestsEnvelope(
+    all = false,
+    seasonId?: GfRequestSeasonFilter
+  ): Observable<GfLicenseRequestEnvelope | GfLicenseRequest[]> {
+    return this.http.get<GfLicenseRequestEnvelope | GfLicenseRequest[]>(
+      `${this.api}admin/gf_license_requests.json`,
+      { params: { ...this._listParams(all, seasonId), envelope: 'true' } }
+    );
+  }
+
+  private _listParams(
+    all: boolean,
+    seasonId?: GfRequestSeasonFilter
+  ): Record<string, string> {
+    const params: Record<string, string> = {};
+    if (all) params['all'] = 'true';
+    if (seasonId != null && seasonId !== '')
+      params['season_id'] = String(seasonId);
+    return params;
   }
 
   createSwap(
