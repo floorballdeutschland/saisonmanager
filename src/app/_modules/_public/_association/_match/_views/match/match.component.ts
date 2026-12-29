@@ -104,7 +104,11 @@ export class MatchComponent implements OnInit, OnDestroy {
     const secretaryToken =
       this._route.snapshot.queryParamMap.get('secretary_token');
     if (secretaryToken) {
-      sessionStorage.setItem('secretary_token', secretaryToken);
+      try {
+        sessionStorage.setItem('secretary_token', secretaryToken);
+      } catch {
+        // Blockierter Speicher: Die Spielseite soll trotzdem aufgehen.
+      }
       // 'secretary', nicht 'sbb': isTabActive() vergleicht nur gegen 'public'
       // und 'secretary'. Mit 'sbb' war keiner der beiden Bereiche aktiv, es
       // rendete nur der Kopfbereich und die Seite blieb ohne Inhalt.
@@ -154,7 +158,13 @@ export class MatchComponent implements OnInit, OnDestroy {
   }
 
   get hasSecretaryToken(): boolean {
-    return !!sessionStorage.getItem('secretary_token');
+    // Das Template fragt hier an; ein Wurf bei blockiertem Speicher risse die
+    // ganze Spielseite mit.
+    try {
+      return !!sessionStorage.getItem('secretary_token');
+    } catch {
+      return false;
+    }
   }
 
   /**
