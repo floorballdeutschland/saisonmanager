@@ -91,6 +91,7 @@
     "lt-onair",
     "sb-position",
     "sb-compact",
+    "shot-period",
     "jersey-reset",
     "jersey-home-team",
     "jersey-home-name",
@@ -474,6 +475,20 @@
     renderJerseys();
     renderInterview();
     renderOverride();
+    renderShotmap();
+  }
+
+  // Zeitraum des Vollbilds „Schussbild". Das Bild selbst schaltet OBS, hier
+  // steht nur, was es zeigt. Ohne Wahl das ganze Spiel (SmShotmap.periodMode).
+  function renderShotmap() {
+    // Siehe renderLowerThird: ältere Fassung des dock.html im Cache.
+    if (!el["shot-period"]) return;
+
+    var abschnitt = state.control.shotmap_period === "current_period";
+    el["shot-period"].textContent = abschnitt
+      ? "Letzter Abschnitt"
+      : "Ganzes Spiel";
+    el["shot-period"].classList.toggle("dk-toggle--on", abschnitt);
   }
 
   // Welche Einblendung steht gerade in der Bühne? Der Zustand liegt auf dem
@@ -1653,6 +1668,15 @@
 
   on("col-reset", "click", function () {
     writeState({ colors: null });
+  });
+
+  on("shot-period", "click", function () {
+    writeState({
+      shotmap_period:
+        state.control.shotmap_period === "current_period"
+          ? "all"
+          : "current_period",
+    });
   });
 
   on("sb-compact", "click", function () {

@@ -24,12 +24,12 @@ describe('buildObsSceneCollection', () => {
     }) as unknown as ObsCollection;
   }
 
-  it('legt die Bühne und elf Vollbilder als Szenen an', () => {
+  it('legt die Bühne und zwölf Vollbilder als Szenen an', () => {
     const collection = build();
     const scenes = collection.sources.filter((s) => s.id === 'scene');
 
-    expect(scenes.length).toBe(12);
-    expect(collection.scene_order.length).toBe(12);
+    expect(scenes.length).toBe(13);
+    expect(collection.scene_order.length).toBe(13);
   });
 
   it('macht die Bühne zur aktiven Szene', () => {
@@ -45,7 +45,7 @@ describe('buildObsSceneCollection', () => {
   it('setzt jede Browser-Quelle auf 1920 x 1080', () => {
     const browsers = build().sources.filter((s) => s.id === 'browser_source');
 
-    expect(browsers.length).toBe(12);
+    expect(browsers.length).toBe(13);
     browsers.forEach((source) => {
       expect(source.settings['width']).toBe(1920);
       expect(source.settings['height']).toBe(1080);
@@ -66,7 +66,7 @@ describe('buildObsSceneCollection', () => {
     );
 
     expect(stage!.settings['shutdown']).toBeFalse();
-    expect(fullscreens.length).toBe(11);
+    expect(fullscreens.length).toBe(12);
     fullscreens.forEach((source) => {
       expect(source.settings['shutdown']).toBeTrue();
     });
@@ -92,6 +92,7 @@ describe('buildObsSceneCollection', () => {
       'naechste-spiele',
       'spieltag',
       'formkurve',
+      'schussbild',
     ].forEach((slug) => {
       expect(urls).toContain(
         `https://saisonmanager.de/overlay/index.html?token=abc123&only=fullscreen&scene=${slug}`
@@ -126,7 +127,7 @@ describe('buildObsSceneCollection', () => {
       .flatMap((s) => (s.settings['items'] as { name: string }[]) ?? [])
       .map((item) => item.name);
 
-    expect(referenced.length).toBe(12);
+    expect(referenced.length).toBe(13);
     expect(referenced.slice().sort()).toEqual(sourceNames.slice().sort());
   });
 

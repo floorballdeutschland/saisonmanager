@@ -21,6 +21,9 @@
   // eigene OBS-Szene und ersetzt das Kamerabild, die Bühne liegt darin.
   var onlyFullscreen = params.get("only") === "fullscreen";
   var scene = params.get("scene") || "";
+  // Zeitraum des Schussbilds, wenn kein Dock ihn setzt (Lesetoken eines
+  // Vereins): `abschnitt` für den letzten Abschnitt, sonst das ganze Spiel.
+  var shotmapPeriodParam = params.get("zeitraum") || "";
 
   // Der Poll-Takt bestimmt, wie schnell ein Tor auf Sendung geht. Eine Sekunde
   // ist mit dem Versionsabgleich (siehe `v` unten) günstig: Ohne Änderung am
@@ -1268,6 +1271,9 @@
     "naechste-spiele": { source: "upcoming", render: fsUpcoming },
     spieltag: { source: "schedule", render: fsSchedule },
     formkurve: { source: "form", render: fsForm },
+    // Schüsse ändern sich während des Spiels laufend, deshalb ein kürzerer
+    // Takt als die ligaweiten Listen. Der Server hält sie 10 s vor.
+    schussbild: { source: "shots", render: fsShotmap, pollMs: 10000 },
   };
 
   // Tabelle und Torschützenliste ändern sich nur, wenn ein Spiel endet. Der
@@ -1437,7 +1443,7 @@
         // im Standardaussehen.
         applyCompetitionTheme();
         renderFullscreen();
-        window.setTimeout(pollLeague, LEAGUE_POLL_MS);
+        window.setTimeout(pollLeague, def.pollMs || LEAGUE_POLL_MS);
       })
       .catch(function (error) {
         window.clearTimeout(timer);
@@ -1452,6 +1458,216 @@
         if (state.terminal) return;
         window.setTimeout(pollLeague, LEAGUE_ERROR_MS);
       });
+  }
+
+  // ── Schussbild ──────────────────────────────────────────────────────────
+
+  var SVG_NS = "http://www.w3.org/2000/svg";
+
+  // Ergebnisfarben auf dunklem Grund. Bewusst nicht die Farben der Spielseite
+  // (die sind für weißen Grund gewählt): Das Blau der Paraden und das Grau
+  // der Fehlschüsse versänken hier nach der Videokompression im Hintergrund.
+  var SHOT_RESULTS = [
+    { key: "goal", label: "Tor", color: "#2ecc71" },
+    { key: "saved", label: "Gehalten", color: "#4ea8ff" },
+    { key: "post", label: "Pfosten", color: "#c08bff" },
+    { key: "blocked", label: "Geblockt", color: "#ffb02e" },
+    { key: "missed", label: "Daneben", color: "#b9b9c8" },
+  ];
+
+  function shotColor(result) {
+    for (var i = 0; i < SHOT_RESULTS.length; i++) {
+      if (SHOT_RESULTS[i].key === result) return SHOT_RESULTS[i].color;
+    }
+    return "#b9b9c8";
+  }
+
+  function fsShotmap() {
+    var game = state.game;
+    var data = state.league;
+    // Beides muss da sein: Die Mannschaften stehen im Spielabruf, die Schüsse
+    // im eigenen. Und sie müssen zum SELBEN Spiel gehören. Schaltet das Dock
+    // um, kommt der Spielabruf nach Sekunden, der Schussabruf erst nach bis
+    // zu zehn; dazwischen stünden die Schüsse unter der falschen Paarung.
+    if (!game || !data || data.game_id !== game.id) return null;
+
+    var frame = {
+      league: leagueName(),
+      title: "Schussbild",
+      sub: teamLabel(game.home) + " gegen " + teamLabel(game.guest),
+    };
+
+    if (!data.available) {
+      frame.body = node(
+        "p",
+        "ov-fs-empty ov-fs-empty--center",
+        "Für dieses Spiel werden keine Schüsse erfasst."
+      );
+      frame.center = true;
+      return frame;
+    }
+
+    var mode = window.SmShotmap.periodMode(
+      state.control.shotmap_period,
+      shotmapPeriodParam
+    );
+    var view = window.SmShotmap.build(data.shots, game, mode, data.field_size);
+    if (view.periodTitle) frame.sub += " · " + view.periodTitle;
+
+    var grid = node("div", "ov-fs-shotmap");
+    grid.appendChild(shotmapTeam(game.home, view.teams.home));
+    var middle = node("div", "ov-fs-shotmap-field");
+    middle.appendChild(shotmapSvg(view));
+    middle.appendChild(shotmapLegend());
+    grid.appendChild(middle);
+    grid.appendChild(shotmapTeam(game.guest, view.teams.guest));
+    frame.body = grid;
+
+    return frame;
+  }
+
+  function shotmapTeam(team, sums) {
+    var box = node("div", "ov-fs-shotmap-team");
+    box.appendChild(crest(team && (team.logo || team.logo_small), "small"));
+    box.appendChild(node("div", "ov-fs-shotmap-name", teamLabel(team)));
+
+    [
+      { label: "Schüsse", value: sums.shots },
+      { label: "Aufs Tor", value: sums.on_goal },
+      { label: "Geblockt", value: sums.blocked },
+    ].forEach(function (entry) {
+      var row = node("div", "ov-fs-shotmap-stat");
+      row.appendChild(node("span", "ov-fs-shotmap-value", entry.value));
+      row.appendChild(node("span", "ov-fs-shotmap-label", entry.label));
+      box.appendChild(row);
+    });
+    return box;
+  }
+
+  function svgNode(tag, attrs) {
+    var element = document.createElementNS(SVG_NS, tag);
+    Object.keys(attrs).forEach(function (key) {
+      element.setAttribute(key, String(attrs[key]));
+    });
+    return element;
+  }
+
+  // Feld wie auf der Spielseite (rink-markings), auf dunklem Grund.
+  function shotmapSvg(view) {
+    var f = view.field;
+    var marks = window.SmShotmap.markings(f);
+    var line = "rgba(255,255,255,0.32)";
+    var svg = svgNode("svg", {
+      class: "ov-fs-shotmap-svg",
+      viewBox: "-0.5 -0.5 " + (f.length + 1) + " " + (f.width + 1),
+      "data-field-size": f.size,
+    });
+
+    svg.appendChild(
+      svgNode("rect", {
+        x: 0,
+        y: 0,
+        width: f.length,
+        height: f.width,
+        rx: f.cornerRadius,
+        fill: "rgba(255,255,255,0.05)",
+        stroke: "rgba(255,255,255,0.55)",
+        "stroke-width": 0.15,
+      })
+    );
+    svg.appendChild(
+      svgNode("line", {
+        x1: marks.center.x,
+        y1: 0,
+        x2: marks.center.x,
+        y2: f.width,
+        stroke: line,
+        "stroke-width": 0.12,
+      })
+    );
+    svg.appendChild(
+      svgNode("circle", {
+        cx: marks.center.x,
+        cy: marks.center.y,
+        r: 0.25,
+        fill: line,
+      })
+    );
+    marks.faceoffSpots.forEach(function (spot) {
+      svg.appendChild(
+        svgNode("circle", { cx: spot.x, cy: spot.y, r: 0.15, fill: line })
+      );
+    });
+    marks.goalAreas.concat(marks.goalkeeperAreas).forEach(function (area) {
+      svg.appendChild(
+        svgNode("rect", {
+          x: area.x,
+          y: area.y,
+          width: area.width,
+          height: area.height,
+          fill: "none",
+          stroke: line,
+          "stroke-width": 0.12,
+        })
+      );
+    });
+    marks.goals.forEach(function (goal) {
+      svg.appendChild(
+        svgNode("rect", {
+          x: goal.x,
+          y: goal.y,
+          width: goal.width,
+          height: goal.height,
+          fill: "rgba(255,255,255,0.75)",
+          stroke: "none",
+        })
+      );
+    });
+
+    // Punkte bleiben gleich groß: Das Kleinfeld füllt mit 28 m dieselbe
+    // Breite wie das Großfeld mit 40 m.
+    var scale = f.length / 40;
+    view.points.forEach(function (point) {
+      var goal = point.result === "goal";
+      if (point.penalty_shot) {
+        svg.appendChild(
+          svgNode("circle", {
+            cx: point.cx,
+            cy: point.cy,
+            r: 0.95 * scale,
+            fill: "none",
+            stroke: "#ffffff",
+            "stroke-width": 0.15 * scale,
+          })
+        );
+      }
+      svg.appendChild(
+        svgNode("circle", {
+          cx: point.cx,
+          cy: point.cy,
+          r: (goal ? 0.6 : 0.42) * scale,
+          fill: shotColor(point.result),
+          stroke: goal ? "#ffffff" : "rgba(15,15,35,0.85)",
+          "stroke-width": (goal ? 0.14 : 0.08) * scale,
+          "data-result": point.result,
+        })
+      );
+    });
+
+    return svg;
+  }
+
+  function shotmapLegend() {
+    var legend = node("div", "ov-fs-shotmap-legend");
+    SHOT_RESULTS.forEach(function (entry) {
+      var item = node("span", "ov-fs-shotmap-legend-item");
+      var dot = node("span", "ov-fs-shotmap-dot");
+      dot.style.background = entry.color;
+      item.appendChild(dot);
+      item.appendChild(document.createTextNode(entry.label));
+      legend.appendChild(item);
+    });
+    return legend;
   }
 
   // ── Bausteine ───────────────────────────────────────────────────────────

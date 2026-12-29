@@ -34,6 +34,7 @@ const FULLSCREEN_SCENES: { scene: string; label: string }[] = [
   { scene: 'naechste-spiele', label: 'Nächste Spiele' },
   { scene: 'spieltag', label: 'Spieltag' },
   { scene: 'formkurve', label: 'Formkurve' },
+  { scene: 'schussbild', label: 'Schussbild' },
 ];
 
 const WIDTH = 1920;
