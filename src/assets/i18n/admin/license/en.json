@@ -401,8 +401,7 @@
     "newTeam": "New, no preliminary round (new licences)",
     "applyProposals": "Apply suggestions",
     "save": "Save assignment",
-    "saved": "Assignment saved.",
-    "saveError": "Assignment could not be saved."
+    "saved": "Assignment saved."
   },
   "gf": {
     "secondLicenseTitle": "Second license request",

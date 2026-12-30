@@ -401,8 +401,7 @@
     "newTeam": "Neu, ohne Vorrunde (neue Lizenzen)",
     "applyProposals": "Vorschläge übernehmen",
     "save": "Zuordnung speichern",
-    "saved": "Zuordnung gespeichert.",
-    "saveError": "Zuordnung konnte nicht gespeichert werden."
+    "saved": "Zuordnung gespeichert."
   },
   "gf": {
     "secondLicenseTitle": "Zweitlizenz-Antrag",
