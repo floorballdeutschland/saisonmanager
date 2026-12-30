@@ -20,7 +20,7 @@
         data-testid="license-summary-season"
         [disabled]="loading"
         (change)="selectSeason($any($event.target).value)"
-        class="border border-fb-gray-300 rounded px-2 py-1 text-sm bg-white"
+        class="border border-fb-gray-300 rounded pl-2 pr-8 py-1 text-sm bg-white"
       >
         @for (s of seasons; track s.id) {
           <option [value]="s.id" [selected]="s.id === seasonId">
