@@ -212,6 +212,15 @@ describe('scrubUrl', () => {
     );
   });
 
+  it('removes a token from the fragment (GF consent link)', () => {
+    expect(
+      scrubUrl('https://saisonmanager.de/gf-zustimmung#token=abc123')
+    ).toBe('https://saisonmanager.de/gf-zustimmung#token=[gefiltert]');
+    expect(
+      scrubUrl('https://saisonmanager.de/gf-zustimmung#x=1&token=abc123')
+    ).toBe('https://saisonmanager.de/gf-zustimmung#x=1&token=[gefiltert]');
+  });
+
   it('leaves harmless urls untouched', () => {
     const url = 'https://saisonmanager.de/verwaltung/teams/9885/bearbeiten';
     expect(scrubUrl(url)).toBe(url);

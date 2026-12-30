@@ -75,6 +75,7 @@
                     <input
                       type="text"
                       [ngModel]="displayDay(a.reference_day)"
+                      [ngModelOptions]="{ updateOn: 'blur' }"
                       (ngModelChange)="setDay(a, $event)"
                       [name]="'day-' + a.key"
                       class="w-20 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"

@@ -32,6 +32,7 @@ export class SeasonAdminComponent implements OnInit, OnDestroy {
   success = false;
   /** Vorschau für den gewählten Wechsel, null solange sie lädt (api#1062). */
   preview: SeasonSwitchPreview | null = null;
+  previewFailed = false;
   closedReleases: number | null = null;
   /** Was der letzte Wechsel sonst beendet hat (Anträge, Lizenzen). */
   switchResult: SeasonSwitchResponse | null = null;
@@ -82,6 +83,12 @@ export class SeasonAdminComponent implements OnInit, OnDestroy {
     );
   }
 
+  // Wechseln erst mit geladener Vorschau: Sie nennt, was der Wechsel beendet
+  // (Freigaben, GF-Anträge). Ohne sie bestätigte man blind (Review 30.12.2026).
+  get canSwitch(): boolean {
+    return this.isChanging && this.confirmed && !this.saving && !!this.preview;
+  }
+
   get isChanging(): boolean {
     return (
       this.selectedSeasonId !== null &&
@@ -93,6 +100,7 @@ export class SeasonAdminComponent implements OnInit, OnDestroy {
     this.confirmed = false;
     this.success = false;
     this.preview = null;
+    this.previewFailed = false;
     this._cdr.markForCheck();
     if (!this.isChanging || this.selectedSeasonId === null) return;
 
@@ -108,6 +116,8 @@ export class SeasonAdminComponent implements OnInit, OnDestroy {
           this._cdr.markForCheck();
         },
         error: () => {
+          if (this.selectedSeasonId !== seasonId) return;
+          this.previewFailed = true;
           this._cdr.markForCheck();
         },
       });
@@ -146,13 +156,7 @@ export class SeasonAdminComponent implements OnInit, OnDestroy {
   }
 
   submit(): void {
-    if (
-      !this.isChanging ||
-      !this.confirmed ||
-      this.saving ||
-      this.selectedSeasonId === null
-    )
-      return;
+    if (!this.canSwitch || this.selectedSeasonId === null) return;
 
     this.saving = true;
     this._settingsService

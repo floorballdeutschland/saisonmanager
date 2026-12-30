@@ -82,9 +82,12 @@ export function scrubUrl(url: string): string {
   for (const route of TOKEN_ROUTES) {
     cleaned = cleaned.replace(route, '$1[gefiltert]');
   }
+  // Auch im Fragment: Der GF-Zustimmungslink trägt das Token als `#token=…`
+  // (gf-consent). Der Browser schickt das Fragment nicht an den Server, Sentry
+  // nimmt aber die volle Adresse mit (Review 30.12.2026).
   for (const param of TOKEN_QUERY_PARAMS) {
     cleaned = cleaned.replace(
-      new RegExp(`([?&]${param}=)[^&#]*`, 'gi'),
+      new RegExp(`([?&#]${param}=)[^&#]*`, 'gi'),
       '$1[gefiltert]'
     );
   }

@@ -100,13 +100,10 @@ export class GfRequestSettingsComponent implements OnInit, OnDestroy {
             { autoClose: true }
           );
         },
-        error: (err) =>
-          this._notificationService.error(
-            typeof err === 'string' && err
-              ? err
-              : this._transloco.translate('settings.gfRequests.saveError'),
-            { autoClose: false }
-          ),
+        error: () => {
+          // Die Absage meldet der ErrorInterceptor schon; ein eigener Hinweis
+          // stand bisher doppelt da (Review 30.12.2026).
+        },
       });
   }
 }

@@ -479,6 +479,7 @@
                 data-test="license-deadline"
                 name="license_deadline"
                 [(ngModel)]="licenseDeadlineDisplay"
+                [ngModelOptions]="{ updateOn: 'blur' }"
                 [disabled]="hasParent"
                 [placeholder]="
                   'stateAssociationAdmin.edit.licenseDeadlinePlaceholder'
