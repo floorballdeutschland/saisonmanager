@@ -181,6 +181,28 @@ describe('LicenseUserLeagueDetailComponent', () => {
       expect(text).not.toContain('Erteilt');
       expect(text).not.toContain('Freigabe');
     });
+
+    // Nachtest-Fund 39: Der Name steht in beiden Ansichten links. Das Raster
+    // läuft am Bildschirm rtl; der Namensblock setzt immer ltr zurück.
+    it('setzt den Namensblock mit und ohne Datumsangaben auf ltr', () => {
+      for (const showDates of [true, false]) {
+        localStorage.removeItem(STORAGE_KEY);
+        if (!showDates) localStorage.setItem(STORAGE_KEY, 'false');
+        const fixture = TestBed.createComponent(
+          LicenseUserLeagueDetailComponent
+        );
+        fixture.componentInstance.setGamedayDate(0);
+        fixture.componentInstance.teams = teams(null);
+        fixture.detectChanges();
+        const el: HTMLElement = fixture.nativeElement;
+        const name = Array.from(el.querySelectorAll('p')).find((p) =>
+          p.textContent?.includes('Meier')
+        );
+        expect(name?.closest('[dir]')?.getAttribute('dir'))
+          .withContext(`showDates=${showDates}`)
+          .toBe('ltr');
+      }
+    });
   });
 
   // Der wirksame Status einer Zeile ist `last_status_id`; `last_status` bleibt

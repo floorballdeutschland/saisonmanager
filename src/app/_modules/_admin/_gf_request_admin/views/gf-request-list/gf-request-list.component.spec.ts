@@ -6,6 +6,7 @@ import {
   HttpTestingController,
 } from '@angular/common/http/testing';
 import { of } from 'rxjs';
+import { TranslocoService } from '@jsverse/transloco';
 import {
   AssociationService,
   SessionService,
@@ -526,5 +527,71 @@ describe('GfRequestListComponent', () => {
     spyOn(window, 'confirm').and.returnValue(false);
     component.withdraw(component.clubRequests[0]);
     httpMock.expectNone((r) => r.url.includes('withdraw'));
+  });
+
+  // Nachtest-Fund 35: Entscheidung mit Zeitpunkt und Stelle, Grund mit Label.
+  const decided = {
+    ...request,
+    status: 'rejected',
+    status_label: 'abgelehnt',
+    open: false,
+    decided_at: '2026-12-29T23:21:31Z',
+    decided_by_label: 'SBK FD',
+    decision_reason: 'Testbegründung',
+  };
+
+  function spyTranslate() {
+    return spyOn(TestBed.inject(TranslocoService), 'translate').and.callFake(
+      ((key: string) => key) as never
+    );
+  }
+
+  it('zeigt dem Verein Zeitpunkt und Stelle der Entscheidung und den Grund', () => {
+    const fixture = setup({});
+    const translate = spyTranslate();
+    flushEnvelope([]);
+    flushClub([decided]);
+    fixture.detectChanges();
+    expect(translate).toHaveBeenCalledWith('gfRequest.decidedAtBy', {
+      status: 'Abgelehnt',
+      at: '30.12.2026 00:21',
+      by: 'SBK FD',
+    });
+    const el: HTMLElement = fixture.nativeElement;
+    expect(
+      el.querySelector('[data-testid="gf-request-decision"]')
+    ).toBeTruthy();
+    expect(el.querySelector('[data-testid="gf-request-reason"]')).toBeTruthy();
+  });
+
+  it('nennt SBK und Admin zusätzlich die entscheidende Person', () => {
+    const fixture = setup({});
+    const translate = spyTranslate();
+    flushEnvelope([{ ...decided, decided_by_name: 'Sina Beispiel' }], {
+      sbk: true,
+    });
+    flushClub([]);
+    fixture.detectChanges();
+    expect(translate).toHaveBeenCalledWith('gfRequest.decidedAtBy', {
+      status: 'Abgelehnt',
+      at: '30.12.2026 00:21',
+      by: 'SBK FD (Sina Beispiel)',
+    });
+  });
+
+  it('zeigt ohne Stelle nur den Zeitpunkt, bei offenem Antrag nichts', () => {
+    const fixture = setup({});
+    flushEnvelope([]);
+    flushClub([]);
+    const component = fixture.componentInstance;
+    const translate = spyTranslate();
+    component.decisionLine({ ...decided, decided_by_label: null } as never);
+    expect(translate).toHaveBeenCalledWith('gfRequest.decidedAt', {
+      status: 'Abgelehnt',
+      at: '30.12.2026 00:21',
+    });
+    expect(
+      component.decisionLine({ ...request, open: true } as never)
+    ).toBeNull();
   });
 });

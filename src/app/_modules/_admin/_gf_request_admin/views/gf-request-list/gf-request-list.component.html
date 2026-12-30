@@ -91,9 +91,25 @@
                     }}
                   }
                 </div>
+                <!-- Entscheidung mit Zeitpunkt und Stelle, Grund mit Label
+                     (Nachtest-Fund 35). -->
+                @if (decisionLine(r); as line) {
+                  <div
+                    class="text-xs text-fb-gray-500"
+                    data-testid="gf-request-decision"
+                  >
+                    {{ line }}
+                  </div>
+                }
                 @if (r.decision_reason) {
-                  <div class="text-xs text-fb-gray-500">
-                    {{ r.decision_reason }}
+                  <div
+                    class="text-xs text-fb-gray-500"
+                    data-testid="gf-request-reason"
+                  >
+                    {{
+                      "gfRequest.decisionReason"
+                        | transloco: { reason: r.decision_reason }
+                    }}
                   </div>
                 }
               </div>
@@ -380,9 +396,25 @@
                     }}
                   }
                 </div>
+                <!-- Entscheidung mit Zeitpunkt und Stelle, Grund mit Label
+                     (Nachtest-Fund 35). -->
+                @if (decisionLine(r); as line) {
+                  <div
+                    class="text-xs text-fb-gray-500"
+                    data-testid="gf-request-decision"
+                  >
+                    {{ line }}
+                  </div>
+                }
                 @if (r.decision_reason) {
-                  <div class="text-xs text-fb-gray-500">
-                    {{ r.decision_reason }}
+                  <div
+                    class="text-xs text-fb-gray-500"
+                    data-testid="gf-request-reason"
+                  >
+                    {{
+                      "gfRequest.decisionReason"
+                        | transloco: { reason: r.decision_reason }
+                    }}
                   </div>
                 }
               </div>

@@ -51,5 +51,8 @@
   "adminHeading": "All requests (FD administration)",
   "season": "Season",
   "seasonCurrent": "current and upcoming season",
-  "openLicenseAdmin": "Open license administration"
+  "openLicenseAdmin": "Open license administration",
+  "decidedAt": "{{status}} on {{at}}",
+  "decidedAtBy": "{{status}} on {{at}} by {{by}}",
+  "decisionReason": "Reason: {{reason}}"
 }

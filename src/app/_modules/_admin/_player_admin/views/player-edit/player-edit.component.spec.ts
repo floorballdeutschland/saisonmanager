@@ -434,6 +434,29 @@ describe('PlayerEditComponent', () => {
       ).toBeNull();
     });
 
+    // Nachtest-Fund 37: Ohne Tauschantrag im SM tauscht die zuständige SBK.
+    it('nennt den Tausch in der Zuständigkeit nur, wenn der Tauschantrag aus ist', () => {
+      const license = (enabled: boolean) => ({
+        id: 'a',
+        gf_role: 'erstlizenz' as const,
+        gf_role_editable: true,
+        gf: {
+          ...flags,
+          gf_pair_id: 3,
+          gf_may_swap: true,
+          gf_authority: 'FD',
+          gf_authority_reason: 'höhere Ligaklasse',
+          gf_requests_enabled: enabled,
+        },
+      });
+      expect(render([license(false)]).textContent).toContain(
+        'playerAdmin.edit.gfRoleAuthoritySwap'
+      );
+      const on = render([license(true)]).textContent ?? '';
+      expect(on).toContain('playerAdmin.edit.gfRoleAuthority');
+      expect(on).not.toContain('gfRoleAuthoritySwap');
+    });
+
     it('zeigt die Korrektur im Erst-/Zweitlizenz-Kasten, auch ohne Zuordnungsrecht', () => {
       const el = render(
         [

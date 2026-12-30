@@ -215,18 +215,17 @@
                               >
                             }
                           </div>
-                          <!-- dir="ltr" nur bei sichtbaren Daten: Das umgebende
-                               Raster laeuft am Bildschirm rtl (siehe
-                               .license-direction), damit der Status rechts
-                               steht; im Druck ist es ltr. Ohne das Zuruecksetzen
-                               waeren Name und Daten am Bildschirm vertauscht.
-                               Weil `dir` zugleich die Textausrichtung des Namens
-                               von rechts auf links kippt, wird es abgewaehlt
-                               nicht gesetzt -- die Liste sieht dann aus wie
-                               bisher. -->
+                          <!-- dir="ltr" immer: Das umgebende Raster laeuft am
+                               Bildschirm rtl (siehe .license-direction), damit
+                               der Status rechts steht; im Druck ist es ltr.
+                               Ohne das Zuruecksetzen waeren Name und Daten am
+                               Bildschirm vertauscht, und der Name stuende
+                               rechtsbuendig an den Symbolen. Frueher nur bei
+                               sichtbaren Daten gesetzt; der Name steht jetzt in
+                               beiden Ansichten links (Nachtest-Fund 39). -->
                           <div
                             class="flex flex-wrap print:flex-nowrap items-baseline gap-x-3 min-w-0"
-                            [attr.dir]="showDates ? 'ltr' : null"
+                            dir="ltr"
                           >
                             <p
                               class="truncate text-sm print:text-xs font-medium print:leading-[22px]"

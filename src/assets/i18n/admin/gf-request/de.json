@@ -51,5 +51,8 @@
   "adminHeading": "Alle Anträge (FD-Administration)",
   "season": "Saison",
   "seasonCurrent": "laufende und kommende Saison",
-  "openLicenseAdmin": "Zur Lizenzverwaltung"
+  "openLicenseAdmin": "Zur Lizenzverwaltung",
+  "decidedAt": "{{status}} am {{at}}",
+  "decidedAtBy": "{{status}} am {{at}} durch {{by}}",
+  "decisionReason": "Begründung: {{reason}}"
 }
