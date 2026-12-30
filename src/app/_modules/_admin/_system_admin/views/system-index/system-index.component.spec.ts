@@ -369,6 +369,9 @@ describe('SystemIndexComponent', () => {
   // statt „1 Tage“ (api#771).
   describe('secretDaysKey', () => {
     it('wählt je Restlaufzeit den passenden Schlüssel', () => {
+      // Eigene Komponente: Ohne setup() hing der Test an der Reihenfolge und
+      // scheiterte, wenn Karma ihn zufällig zuerst ausführte.
+      setup();
       expect(component.secretDaysKey(-1)).toBe('system.mail.expired');
       expect(component.secretDaysKey(0)).toBe('system.mail.expiresToday');
       expect(component.secretDaysKey(1)).toBe('system.mail.oneDayLeft');
