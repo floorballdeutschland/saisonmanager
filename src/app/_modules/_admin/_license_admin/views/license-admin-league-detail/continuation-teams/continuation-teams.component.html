@@ -12,6 +12,14 @@
       <p class="text-sm text-gray-600 mb-3">
         {{ "licenseAdmin.continuation.ownTeamsHint" | transloco }}
       </p>
+      @if (hasChainGap) {
+        <p
+          class="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded px-3 py-2 mb-3"
+          data-testid="chain-gap-hint"
+        >
+          {{ "licenseAdmin.continuation.chainGapHint" | transloco }}
+        </p>
+      }
       <div class="grid grid-cols-2 gap-2 items-center mb-3">
         @for (row of ownTeams; track row.team_id) {
           <div class="text-sm font-medium" data-testid="own-team">
@@ -23,6 +31,16 @@
                 {{ "licenseAdmin.continuation.unmapped" | transloco }}
               </span>
             }
+            @if (
+              row.chain_gap && selection[row.team_id] === row.preround_team_id
+            ) {
+              <span
+                class="block mt-1 text-xs font-normal text-amber-800"
+                data-testid="chain-gap"
+              >
+                {{ "licenseAdmin.continuation.chainGap" | transloco }}
+              </span>
+            }
           </div>
           <select
             class="w-full text-sm"
@@ -31,6 +49,9 @@
           >
             <option [ngValue]="null">
               {{ "licenseAdmin.continuation.noPreroundTeam" | transloco }}
+            </option>
+            <option ngValue="new" data-testid="new-team-option">
+              {{ "licenseAdmin.continuation.newTeam" | transloco }}
             </option>
             @for (c of data.choices; track c.team_id) {
               <option [ngValue]="c.team_id">{{ c.name }}</option>

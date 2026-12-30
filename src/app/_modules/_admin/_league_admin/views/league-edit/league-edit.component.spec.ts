@@ -234,6 +234,58 @@ describe('LeagueEditComponent', () => {
     });
   });
 
+  // Feldgröße als Pflicht, wo die API sie verlangt (api#1077 Teil 2).
+  describe('Feldgröße (api#1077)', () => {
+    const errFieldSize = 'leagueAdmin.notifications.errFieldSize';
+
+    function setupLeague(changes: Partial<League>) {
+      const component =
+        TestBed.createComponent(LeagueEditComponent).componentInstance;
+      component.newLeague();
+      let league!: League;
+      component.league$?.subscribe((l) => (league = l));
+      Object.assign(league, changes);
+      return { component, league };
+    }
+
+    it('verlangt die Feldgröße bei einer Liga mit Modus ohne Quellligen', () => {
+      const { component, league } = setupLeague({
+        league_modus: 'league',
+        field_size: '',
+        league_ids_preround: [],
+        league_id_preround: null,
+      });
+      expect(component.fieldSizeRequired(league)).toBeTrue();
+      expect(component.errorMsg(league)).toContain(errFieldSize);
+      league.field_size = 'KF';
+      expect(component.errorMsg(league)).not.toContain(errFieldSize);
+    });
+
+    it('lässt die Feldgröße bei einer Fortführung frei', () => {
+      const { component, league } = setupLeague({
+        league_modus: 'playoff',
+        field_size: '',
+        league_ids_preround: [7],
+        league_id_preround: 7,
+      });
+      expect(component.fieldSizeRequired(league)).toBeFalse();
+      expect(component.errorMsg(league)).not.toContain(errFieldSize);
+    });
+
+    it('lässt die Feldgröße bei einer Altliga und ohne Modus frei', () => {
+      const { component, league } = setupLeague({
+        league_modus: 'league',
+        field_size: '',
+        legacy_league: true,
+      });
+      expect(component.fieldSizeRequired(league)).toBeFalse();
+      league.legacy_league = false;
+      league.league_modus = '';
+      expect(component.fieldSizeRequired(league)).toBeFalse();
+      expect(component.errorMsg(league)).not.toContain(errFieldSize);
+    });
+  });
+
   describe('errorMsg: Overage-Regel', () => {
     const errFemaleOverage = 'leagueAdmin.notifications.errFemaleOverage';
 
@@ -364,6 +416,7 @@ describe('LeagueEditComponent', () => {
       league_modus: 'league',
       league_class_id: 'll',
       age_group: 'Herren',
+      field_size: 'GF',
       periods: 3,
       period_length: 20,
       overtime_length: 10,

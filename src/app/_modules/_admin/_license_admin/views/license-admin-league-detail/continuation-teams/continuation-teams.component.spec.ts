@@ -4,7 +4,10 @@ import {
   HttpClientTestingModule,
   HttpTestingController,
 } from '@angular/common/http/testing';
-import { getTranslocoTestingModule } from '@floorball/core';
+import {
+  getTranslocoTestingModule,
+  NotificationService,
+} from '@floorball/core';
 import { ContinuationTeams } from '@floorball/types';
 import { ContinuationTeamsComponent } from './continuation-teams.component';
 
@@ -93,5 +96,78 @@ describe('ContinuationTeamsComponent', () => {
     http
       .expectOne((r) => r.method === 'GET' && r.url.endsWith(url(5)))
       .flush(data);
+  });
+  // api#1079: Neu dazugekommene Mannschaften ausdrücklich ohne Vorrunde.
+  it('kennzeichnet eine Mannschaft als neu, ohne Vorrunde', () => {
+    const c = fixture.componentInstance;
+    c.selection[20] = 'new';
+    expect(c.dirty).toBeTrue();
+
+    c.save();
+    const req = http.expectOne(
+      (r) => r.method === 'PUT' && r.url.endsWith(url(5))
+    );
+    expect(req.request.body).toEqual({ mappings: { 20: 'new' } });
+    req.flush({ teams: [] });
+    http
+      .expectOne((r) => r.method === 'GET' && r.url.endsWith(url(5)))
+      .flush({
+        ...data,
+        teams: [
+          data.teams[0],
+          { ...data.teams[1], form: 'new_team', proposal_team_id: null },
+        ],
+      });
+    fixture.detectChanges();
+
+    expect(c.selection[20]).toBe('new');
+    expect(c.dirty).toBeFalse();
+    expect(c.hasProposals).toBeFalse();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelectorAll('[data-testid="own-team"]').length).toBe(1);
+    expect(el.textContent).not.toContain('licenseAdmin.continuation.unmapped');
+  });
+
+  // api#1079: Kette endet an einer Zwischenstufe ohne Zuordnung.
+  it('zeigt den Hinweis, wenn die Kette an einer Stufe ohne Zuordnung endet', () => {
+    const c = fixture.componentInstance;
+    c.ngOnChanges();
+    http
+      .expectOne((r) => r.method === 'GET' && r.url.endsWith(url(5)))
+      .flush({
+        ...data,
+        teams: [
+          data.teams[0],
+          {
+            ...data.teams[1],
+            form: 'mapped',
+            preround_team_id: 21,
+            preround_team_name: 'Vorrunde',
+            proposal_team_id: null,
+            chain_gap: true,
+          },
+        ],
+      });
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(c.hasChainGap).toBeTrue();
+    expect(el.querySelector('[data-testid="chain-gap-hint"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="chain-gap"]')).toBeTruthy();
+  });
+
+  // Review 30.12.2026: Die Absage meldet der ErrorInterceptor, die
+  // Komponente nicht noch einmal.
+  it('meldet einen Fehler beim Speichern nicht doppelt', () => {
+    const c = fixture.componentInstance;
+    const notification = TestBed.inject(NotificationService);
+    const errorSpy = spyOn(notification, 'error');
+    c.applyProposals();
+    c.save();
+    http
+      .expectOne((r) => r.method === 'PUT' && r.url.endsWith(url(5)))
+      .flush({ message: 'nein' }, { status: 422, statusText: 'Unprocessable' });
+    expect(c.saving).toBeFalse();
+    expect(errorSpy).not.toHaveBeenCalled();
   });
 });
