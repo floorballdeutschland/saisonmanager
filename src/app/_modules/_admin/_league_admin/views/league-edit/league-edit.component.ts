@@ -423,6 +423,18 @@ export class LeagueEditComponent implements OnInit, OnDestroy {
     );
   }
 
+  // Feldgröße ist Pflicht, wo die API sie verlangt (api#1077 Teil 2): Liga mit
+  // Modus, keine Altliga, keine Quellligen. Fortführungen übernehmen sie aus
+  // der Vorrunde (League#competition_fields_present und
+  // #inherit_competition_fields_from_preround), dort darf das Feld leer bleiben.
+  public fieldSizeRequired(league: League): boolean {
+    return (
+      !!league.league_modus &&
+      !league.legacy_league &&
+      this.preroundIds(league).length === 0
+    );
+  }
+
   // Liga-Kennung: Admin und SBK FD (api#891 Abschnitt 6).
   public canEditDivisionKey = false;
 
@@ -693,6 +705,9 @@ export class LeagueEditComponent implements OnInit, OnDestroy {
     }
 
     if (!league.age_group) add('errAgeGroup', 'liga');
+    if (this.fieldSizeRequired(league) && !league.field_size) {
+      add('errFieldSize', 'liga');
+    }
 
     if (league.league_modus === 'league' && !league.league_class_id) {
       add('errLeagueClass', 'liga');

@@ -725,6 +725,15 @@ export class ErrorInterceptor implements HttpInterceptor {
             request.url.split('?')[0]
           );
 
+        // Die Fortführungsteams (api#1065) lädt die Lizenzseite einer Liga als
+        // eigenen Abschnitt. Die Seite selbst darf jeder Admin lesen, die
+        // Zuordnung verlangt aber das Recht an der Liga. Ein 403 darf deshalb
+        // nicht die ganze Lizenzseite verlassen (Review 30.12.2026).
+        const continuationTeamsRequest =
+          /admin\/leagues\/\d+\/continuation_teams(\.json)?$/.test(
+            request.url.split('?')[0]
+          );
+
         // Den Nachnamen aus der öffentlichen Anzeige nehmen und zurückholen
         // läuft aus dem geöffneten Spielerprofil heraus, es ist kein
         // Seiteneinstieg. Der 403 ist erreichbar, ohne dass
@@ -794,6 +803,7 @@ export class ErrorInterceptor implements HttpInterceptor {
             gfRoleDecision ||
             roundGrantDecision ||
             gfRequestAction ||
+            continuationTeamsRequest ||
             publicLastNameDecision;
           this._notificationService.error(
             'Berechtigungsfehler: ' + (this.errorDetail(err) || 'Kein Zugriff'),

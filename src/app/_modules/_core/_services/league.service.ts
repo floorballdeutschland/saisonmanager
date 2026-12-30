@@ -6,6 +6,7 @@ import {
   AdminLicenseEntry,
   Arena,
   Club,
+  ContinuationMapping,
   ContinuationTeamRow,
   ContinuationTeams,
   CopyPreroundResult,
@@ -314,7 +315,7 @@ export class LeagueService {
   /** Zuordnung eigener Mannschaften zu Vorrundenteams speichern (api#1065). */
   public updateContinuationTeams(
     leagueId: number,
-    mappings: Record<number, number | null>
+    mappings: Record<number, ContinuationMapping>
   ) {
     const path = `${environment.apiURL}admin/leagues/${leagueId}/continuation_teams.json`;
     return this.http.put<{ teams: ContinuationTeamRow[] }>(path, { mappings });

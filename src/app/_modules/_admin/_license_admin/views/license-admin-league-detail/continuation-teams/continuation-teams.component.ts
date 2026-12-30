@@ -8,7 +8,11 @@ import {
   OnDestroy,
   Output,
 } from '@angular/core';
-import { ContinuationTeams } from '@floorball/types';
+import {
+  ContinuationMapping,
+  ContinuationTeamRow,
+  ContinuationTeams,
+} from '@floorball/types';
 import { LeagueService, NotificationService } from '@floorball/core';
 import { Subject, takeUntil } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
@@ -17,7 +21,10 @@ import { TranslocoService } from '@jsverse/transloco';
  * Zuordnung der Mannschaften einer Fortführung zu ihren Vorrundenteams
  * (api#1065). In der Regel spielt dieselbe Mannschaft weiter, dann gibt es
  * nichts zuzuordnen. Nur eigene Mannschaften der Fortführung brauchen ein
- * Vorrundenteam, bevor der Kopier-Knopf ihre Lizenzen überträgt.
+ * Vorrundenteam, bevor der Kopier-Knopf ihre Lizenzen überträgt. Eine
+ * Mannschaft, die neu dazugekommen ist, wird ausdrücklich als „neu, ohne
+ * Vorrunde“ gekennzeichnet; sonst ordnen Abrechnung und Kopien sie per
+ * Heuristik womöglich einer Vorrundenmannschaft ihres Vereins zu (api#1079).
  */
 @Component({
   selector: 'fb-continuation-teams',
@@ -31,7 +38,7 @@ export class ContinuationTeamsComponent implements OnChanges, OnDestroy {
 
   data?: ContinuationTeams;
   /** Bearbeitete Zuordnung je eigener Mannschaft. */
-  selection: Record<number, number | null> = {};
+  selection: Record<number, ContinuationMapping> = {};
   loading = false;
   saving = false;
 
@@ -63,14 +70,15 @@ export class ContinuationTeamsComponent implements OnChanges, OnDestroy {
         next: (data) => {
           this.data = data;
           this.selection = {};
-          for (const row of data.teams) {
-            if (row.form === 'mapped' || row.form === 'unmapped') {
-              this.selection[row.team_id] = row.preround_team_id;
-            }
+          for (const row of this.ownTeams) {
+            this.selection[row.team_id] = this._initial(row);
           }
           this.loading = false;
           this._cdr.markForCheck();
         },
+        // Ohne Recht an der Liga (403) oder bei einem anderen Fehler bleibt
+        // der Abschnitt leer. Den Hinweis zeigt der ErrorInterceptor; die
+        // Lizenzseite der Liga bleibt stehen (Review 30.12.2026).
         error: () => {
           this.loading = false;
           this._cdr.markForCheck();
@@ -78,10 +86,16 @@ export class ContinuationTeamsComponent implements OnChanges, OnDestroy {
       });
   }
 
-  get ownTeams() {
+  get ownTeams(): ContinuationTeamRow[] {
     return (this.data?.teams ?? []).filter(
-      (r) => r.form === 'mapped' || r.form === 'unmapped'
+      (r) =>
+        r.form === 'mapped' || r.form === 'unmapped' || r.form === 'new_team'
     );
+  }
+
+  /** Mindestens eine Zuordnung endet an einer Stufe ohne eigene Zuordnung. */
+  get hasChainGap(): boolean {
+    return this.ownTeams.some((r) => r.chain_gap);
   }
 
   get sameTeams() {
@@ -96,7 +110,7 @@ export class ContinuationTeamsComponent implements OnChanges, OnDestroy {
 
   get dirty(): boolean {
     return this.ownTeams.some(
-      (r) => (this.selection[r.team_id] ?? null) !== r.preround_team_id
+      (r) => (this.selection[r.team_id] ?? null) !== this._initial(r)
     );
   }
 
@@ -110,7 +124,7 @@ export class ContinuationTeamsComponent implements OnChanges, OnDestroy {
 
   save(): void {
     if (!this.leagueId) return;
-    const mappings: Record<number, number | null> = {};
+    const mappings: Record<number, ContinuationMapping> = {};
     for (const row of this.ownTeams) {
       mappings[row.team_id] = this.selection[row.team_id] ?? null;
     }
@@ -127,14 +141,16 @@ export class ContinuationTeamsComponent implements OnChanges, OnDestroy {
           this.saved.emit();
           this.load();
         },
-        error: (err) => {
+        // Die Absage der API zeigt der ErrorInterceptor schon an; ein
+        // zweiter Hinweis wäre doppelt (Review 30.12.2026).
+        error: () => {
           this.saving = false;
-          this._notification.error(
-            err?.error?.message ??
-              this._transloco.translate('licenseAdmin.continuation.saveError')
-          );
           this._cdr.markForCheck();
         },
       });
+  }
+
+  private _initial(row: ContinuationTeamRow): ContinuationMapping {
+    return row.form === 'new_team' ? 'new' : row.preround_team_id;
   }
 }

@@ -245,6 +245,7 @@
                     }
                     <div class="font-bold">
                       {{ "leagueAdmin.edit.ageGroup" | transloco }}
+                      <span class="text-red-600" aria-hidden="true">*</span>
                     </div>
                     <div>
                       <select
@@ -327,13 +328,30 @@
                   <div class="grid grid-cols-2 gap-4">
                     <div class="font-bold">
                       {{ "leagueAdmin.edit.fieldSize" | transloco }}
+                      @if (fieldSizeRequired(league)) {
+                        <span
+                          class="text-red-600"
+                          aria-hidden="true"
+                          data-testid="field-size-required"
+                          >*</span
+                        >
+                      }
                     </div>
                     <div>
                       <select
                         class="w-full"
                         name="field_size"
                         [(ngModel)]="league.field_size"
+                        [required]="fieldSizeRequired(league)"
                       >
+                        <option [ngValue]="null">
+                          {{
+                            (fieldSizeRequired(league)
+                              ? "leagueAdmin.edit.fieldSizeChoose"
+                              : "leagueAdmin.edit.fieldSizeFromPreround"
+                            ) | transloco
+                          }}
+                        </option>
                         <option value="GF">
                           {{ "leagueAdmin.edit.fieldGf" | transloco }}
                         </option>
@@ -341,6 +359,16 @@
                           {{ "leagueAdmin.edit.fieldKf" | transloco }}
                         </option>
                       </select>
+                      @if (fieldSizeRequired(league) && !league.field_size) {
+                        <p
+                          class="text-xs text-red-600 mt-1"
+                          data-testid="field-size-missing"
+                        >
+                          {{
+                            "leagueAdmin.notifications.errFieldSize" | transloco
+                          }}
+                        </p>
+                      }
                     </div>
                     <div>
                       <div class="font-bold">

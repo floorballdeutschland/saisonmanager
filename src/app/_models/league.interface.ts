@@ -203,13 +203,24 @@ export interface ContinuationTeamRow {
   team_id: number;
   name: string;
   club_id: number;
-  form: 'same_team' | 'mapped' | 'unmapped' | 'no_preround';
+  form: 'same_team' | 'mapped' | 'unmapped' | 'no_preround' | 'new_team';
   preround_team_id: number | null;
   preround_team_name: string | null;
   preround_league_id: number | null;
   proposal_team_id: number | null;
   proposal_team_name: string | null;
+  /**
+   * Die zugeordnete Vorrundenmannschaft spielt selbst in einer Fortführung
+   * ohne gespeicherte Zuordnung: Die Kette endet dort (api#1079).
+   */
+  chain_gap?: boolean;
 }
+
+/**
+ * Zuordnung je eigener Mannschaft: Vorrundenteam, `null` (keine) oder
+ * `'new'` (ausdrücklich neu, ohne Vorrunde; api#1079).
+ */
+export type ContinuationMapping = number | 'new' | null;
 
 export interface ContinuationTeams {
   continuation_type: ContinuationType | null;
