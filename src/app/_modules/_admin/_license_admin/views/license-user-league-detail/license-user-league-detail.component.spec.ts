@@ -36,6 +36,8 @@ describe('LicenseUserLeagueDetailComponent', () => {
                 suspendedLabel: 'Gesperrt:',
                 gamesRemaining: 'noch {{ remaining }} von {{ total }} Spielen',
                 suspendedUntil: 'bis',
+                createdAt:
+                  'Diese Lizenzliste wurde am {{ date }} Uhr erstellt.',
               },
             },
           },
@@ -61,6 +63,13 @@ describe('LicenseUserLeagueDetailComponent', () => {
 
   it('should create', () => {
     expect(create().componentInstance).toBeTruthy();
+  });
+
+  // #792: Der Text enthält „Uhr“ schon; die Vorlage hängt es nicht noch einmal an.
+  it('nennt das Erstellungsdatum mit genau einem „Uhr“', () => {
+    const text: string = create().nativeElement.textContent ?? '';
+    expect(text).toMatch(/am \d{2}\.\d{2}\.\d{4} \d{2}:\d{2} Uhr erstellt\./);
+    expect(text).not.toContain('Uhr Uhr');
   });
 
   describe('Schalter für die Datumsangaben', () => {

@@ -15,8 +15,7 @@
     <span class="block text-[22px] lg:text-[24px]">{{ league?.name }}</span>
     <span class="block text-[14px] pt-2">{{
       "licenseAdmin.userLeagueDetail.createdAt"
-        | transloco
-          : { date: (currentTime() | date: "dd.MM.yyyy HH:mm") + " Uhr" }
+        | transloco: { date: currentTime() | date: "dd.MM.yyyy HH:mm" }
     }}</span>
   </h2>
 </div>
@@ -121,10 +120,7 @@
                 <span class="block text-[10px] pb-2">{{
                   "licenseAdmin.userLeagueDetail.createdAt"
                     | transloco
-                      : {
-                          date:
-                            (currentTime() | date: "dd.MM.yyyy HH:mm") + " Uhr",
-                        }
+                      : { date: currentTime() | date: "dd.MM.yyyy HH:mm" }
                 }}</span>
               </p>
               <div class="uppercase font-bold text-gray-400 text-sm mb-5">
