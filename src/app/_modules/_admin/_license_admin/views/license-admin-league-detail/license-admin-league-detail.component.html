@@ -51,7 +51,7 @@
         </ng-template>
 
         @if (league?.league_id_preround) {
-          <div class="col-span-2">
+          <div class="xl:col-span-2">
             <div class="bg-white my-[5px] py-[15px] px-[30px]">
               <div class="uppercase font-bold text-gray-400 text-sm mb-5">
                 {{
@@ -99,7 +99,7 @@
           </div>
         }
 
-        <div class="col-span-2">
+        <div class="xl:col-span-2">
           <div class="bg-white my-[5px] py-[15px] px-[30px]">
             <div class="uppercase font-bold text-gray-400 text-sm mb-5">
               {{ "licenseAdmin.leagueDetail.openRequests" | transloco }}
@@ -471,8 +471,12 @@
                               </p>
                             }
                             @if (p.team_license.documents) {
+                              <!-- flex-wrap: Im schmalen Fenster brechen die
+                                   Dokumente um, statt die Zeile zu verbreitern
+                                   und das Status-Abzeichen aus dem Bild zu
+                                   schieben (Nachtest-Fund 38). -->
                               <div
-                                class="flex items-center gap-1.5 text-sm text-gray-500"
+                                class="flex flex-wrap items-center gap-1.5 min-w-0 text-sm text-gray-500"
                               >
                                 <span class="font-medium mr-1">{{
                                   "licenseAdmin.leagueDetail.documents"

@@ -739,8 +739,13 @@
             }
             @if (license.gf?.gf_authority) {
               <p class="text-[11px] text-indigo-900 mt-1">
+                <!-- Ohne Tauschantrag im SM tauscht die zuständige SBK selbst:
+                     Dann gehört der Tausch in die Zeile (Nachtest-Fund 37). -->
                 {{
-                  "playerAdmin.edit.gfRoleAuthority"
+                  (license.gf?.gf_requests_enabled
+                    ? "playerAdmin.edit.gfRoleAuthority"
+                    : "playerAdmin.edit.gfRoleAuthoritySwap"
+                  )
                     | transloco
                       : {
                           authority: license.gf?.gf_authority,

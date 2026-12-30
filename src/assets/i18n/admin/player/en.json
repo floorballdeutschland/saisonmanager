@@ -198,6 +198,7 @@
     "licenseCopyTitle": "Copy in a continuation: not a separate license, not billed, carries the role of its source.",
     "gfRoleSwapEnd": "Swaps until {{date}}.",
     "gfRoleAuthority": "Responsible for correction and release: {{authority}} ({{reason}}).",
+    "gfRoleAuthoritySwap": "Responsible for swap, correction and release: {{authority}} ({{reason}}).",
     "gfSwapFormDate": "Swap form received on:",
     "gfSwapFormRequired": "(prefilled with today; enter an earlier date if the form arrived earlier – the swap deadline applies to this date)",
     "gfCorrectionNextGame": "Next game: {{date}}, {{team}}.",

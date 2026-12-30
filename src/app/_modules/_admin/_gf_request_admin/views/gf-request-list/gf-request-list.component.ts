@@ -206,6 +206,39 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     return request.status === 'ready' && !!request.league_id;
   }
 
+  // Nachtest-Fund 35: „Abgelehnt am 30.12.2026 00:21 durch SBK FD“. Den Namen
+  // der Person liefert die API nur SBK und Admin; Vereine sehen die Stelle.
+  decisionLine(request: GfLicenseRequest): string | null {
+    if (request.open || !request.decided_at) return null;
+
+    const label = request.status_label ?? '';
+    const status = label.charAt(0).toUpperCase() + label.slice(1);
+    const at = this.berlinDateTime(request.decided_at);
+    const by = [
+      request.decided_by_label,
+      request.decided_by_name ? `(${request.decided_by_name})` : null,
+    ]
+      .filter(Boolean)
+      .join(' ');
+    return by
+      ? this._transloco.translate('gfRequest.decidedAtBy', { status, at, by })
+      : this._transloco.translate('gfRequest.decidedAt', { status, at });
+  }
+
+  private berlinDateTime(iso: string): string {
+    const parts = new Intl.DateTimeFormat('de-DE', {
+      timeZone: 'Europe/Berlin',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).formatToParts(new Date(iso));
+    const get = (type: Intl.DateTimeFormatPartTypes) =>
+      parts.find((p) => p.type === type)?.value ?? '';
+    return `${get('day')}.${get('month')}.${get('year')} ${get('hour')}:${get('minute')}`;
+  }
+
   decideClub(consent: GfLicenseConsent, given: boolean): void {
     this._run(
       consent.id,

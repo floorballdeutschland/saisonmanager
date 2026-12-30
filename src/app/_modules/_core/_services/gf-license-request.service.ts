@@ -63,6 +63,13 @@ export interface GfLicenseRequest {
   created_at: string | null;
   decided_at: string | null;
   decision_reason: string | null;
+  /**
+   * Wer entschieden hat, als Stelle (Nachtest-Fund 35): „FD-Administration“,
+   * „SBK <Spielbetrieb>“ oder beim Rückzug der Verein; null ohne Person.
+   */
+  decided_by_label?: string | null;
+  /** Name der entscheidenden Person, nur in der Liste für SBK und Admin. */
+  decided_by_name?: string | null;
   consents: GfLicenseConsent[];
   may_withdraw?: boolean;
   may_close?: boolean;
