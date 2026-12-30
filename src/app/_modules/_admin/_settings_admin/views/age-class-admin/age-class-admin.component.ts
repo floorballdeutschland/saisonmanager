@@ -68,6 +68,8 @@ export class AgeClassAdminComponent implements OnInit, OnDestroy {
     return day && month ? `${day}.${month}.` : value;
   }
 
+  // Übernahme erst beim Verlassen des Felds (updateOn: 'blur' im Template):
+  // Sonst formatierte displayDay schon beim Tippen um (Review 30.12.2026).
   setDay(ageClass: AgeClass, input: string): void {
     const match = (input ?? '').trim().match(/^(\d{1,2})\.(\d{1,2})\.?$/);
     ageClass.reference_day = match

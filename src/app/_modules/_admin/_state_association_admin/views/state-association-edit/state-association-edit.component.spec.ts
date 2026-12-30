@@ -753,4 +753,34 @@ describe('StateAssociationEditComponent Reiter', () => {
       .args[1] as StateAssociation;
     expect(payload.requested_license_playable).toBeTrue();
   });
+  // Review 30.12.2026: Die Frist formatiert erst beim Verlassen um, und Enter
+  // im Feld speichert den getippten Wert, nicht den alten.
+  it('übernimmt die getippte Frist auch beim Speichern per Enter', async () => {
+    service.adminGet.and.callFake(() =>
+      of({ ...OHNE_VERBUND, license_deadline: '03-31' })
+    );
+    const harness = await open(
+      '/verwaltung/landesverbaende/2/bearbeiten?reiter=einstellungen'
+    );
+    const input = activePanel(harness)!.querySelector(
+      '[data-test="license-deadline"]'
+    ) as HTMLInputElement;
+    expect(input.value).toBe('31.03.');
+
+    input.focus();
+    input.value = '1.8';
+    input.dispatchEvent(new Event('input'));
+    harness.detectChanges();
+    // Beim Tippen formatiert nichts um.
+    expect(input.value).toBe('1.8');
+
+    // Enter im Feld: Das Formular wird abgeschickt, der Fokus bleibt im Feld.
+    (input.form as HTMLFormElement).requestSubmit();
+    await settle(harness);
+
+    expect(service.adminUpdate).toHaveBeenCalledTimes(1);
+    const payload = service.adminUpdate.calls.mostRecent()
+      .args[1] as StateAssociation;
+    expect(payload.license_deadline).toBe('08-01');
+  });
 });

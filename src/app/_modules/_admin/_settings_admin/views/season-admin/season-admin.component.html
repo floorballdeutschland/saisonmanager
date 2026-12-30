@@ -185,6 +185,24 @@
                         </li>
                       }
                     </ul>
+                    @if (!preview && !previewFailed) {
+                      <p
+                        class="mt-2 text-amber-800"
+                        data-test="preview-loading"
+                      >
+                        {{ "settings.previewLoading" | transloco }}
+                      </p>
+                    }
+                    @if (previewFailed) {
+                      <p class="mt-2 text-red-700" data-test="preview-failed">
+                        {{ "settings.previewFailed" | transloco }}
+                        <a
+                          class="underline cursor-pointer"
+                          (click)="onSeasonChange()"
+                          >{{ "settings.previewRetry" | transloco }}</a
+                        >
+                      </p>
+                    }
                   </div>
                   <label class="flex items-center gap-2 text-sm cursor-pointer">
                     <input type="checkbox" [(ngModel)]="confirmed" />
@@ -197,9 +215,10 @@
                     >
                   </label>
                   <a
-                    [class.opacity-50]="!confirmed || saving"
-                    [class.cursor-not-allowed]="!confirmed || saving"
-                    [class.cursor-pointer]="confirmed && !saving"
+                    [class.opacity-50]="!canSwitch"
+                    [class.cursor-not-allowed]="!canSwitch"
+                    [class.cursor-pointer]="canSwitch"
+                    data-test="switch-now"
                     class="inline-block font-bold text-white leading-[17px] text-sm px-5 py-2.5 border bg-red-500 hover:bg-red-600 border-red-600 rounded-[5px]"
                     (click)="submit()"
                   >

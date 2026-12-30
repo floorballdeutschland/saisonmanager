@@ -364,7 +364,10 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
   }
 
   // Ende der Lizenzierung (api#1062 Teil B): Anzeige "TT.MM.", gespeichert als
-  // "MM-DD"; mit Verbund der geerbte Wert.
+  // "MM-DD"; mit Verbund der geerbte Wert. Das Feld übernimmt erst beim
+  // Verlassen (updateOn: 'blur'): Sonst formatierte der Getter schon während
+  // des Tippens um, aus "1.0" wurde "01.00." und der Cursor sprang
+  // (Review 30.12.2026).
   get licenseDeadlineDisplay(): string {
     const value = this.showInheritedValues
       ? this.stateAssociation.effective_license_deadline
@@ -542,6 +545,15 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
   }
 
   submit(): void {
+    // Die Fristfelder übernehmen ihren Wert erst beim Verlassen. Enter im Feld
+    // schickt das Formular ab, ohne dass es den Fokus verliert; ohne das blur()
+    // ginge der alte Wert hinaus (Review 30.12.2026). blur() löst die Übernahme
+    // synchron aus, das Payload unten sieht also schon den neuen Wert.
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active !== document.body) {
+      active.blur();
+    }
+
     if (!this.stateAssociation.name?.trim()) return;
 
     this.saving = true;

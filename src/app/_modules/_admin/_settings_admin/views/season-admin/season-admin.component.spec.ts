@@ -133,4 +133,45 @@ describe('SeasonAdminComponent', () => {
       fixture.nativeElement.querySelector('[data-test="closed-releases"]')
     ).toBeTruthy();
   });
+  // Review 30.12.2026: Ohne geladene Vorschau lässt sich nicht wechseln.
+  it('wechselt erst, wenn die Vorschau geladen ist', () => {
+    const { fixture, component } = load();
+    component.selectedSeasonId = 19;
+    component.onSeasonChange();
+    const req = httpMock.expectOne((r) =>
+      r.url.includes('season_switch_preview.json')
+    );
+    component.confirmed = true;
+    fixture.detectChanges();
+    expect(component.canSwitch).toBeFalse();
+    expect(
+      fixture.nativeElement.querySelector('[data-test="preview-loading"]')
+    ).toBeTruthy();
+    component.submit();
+    httpMock.expectNone((r) => r.url.includes('current_season.json'));
+
+    req.flush({ forward: true, closing_releases: 0 });
+    expect(component.canSwitch).toBeTrue();
+  });
+
+  it('bietet nach einer fehlgeschlagenen Vorschau erneutes Laden an', () => {
+    const { fixture, component } = load();
+    component.selectedSeasonId = 19;
+    component.onSeasonChange();
+    httpMock
+      .expectOne((r) => r.url.includes('season_switch_preview.json'))
+      .flush({}, { status: 500, statusText: 'Server Error' });
+    component.confirmed = true;
+    fixture.detectChanges();
+
+    expect(component.previewFailed).toBeTrue();
+    expect(component.canSwitch).toBeFalse();
+    const el: HTMLElement = fixture.nativeElement;
+    (el.querySelector('[data-test="preview-failed"] a') as HTMLElement).click();
+    httpMock
+      .expectOne((r) => r.url.includes('season_switch_preview.json'))
+      .flush({ forward: true, closing_releases: 0 });
+    expect(component.previewFailed).toBeFalse();
+    expect(component.preview).toBeTruthy();
+  });
 });
