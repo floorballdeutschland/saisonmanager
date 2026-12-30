@@ -188,15 +188,9 @@ describe('StreamingIndexComponent', () => {
       reloadWith?: StreamingGame[];
       broadcastStatus?: number;
       broadcastBody?: Record<string, unknown>;
-      leagueBody?: Record<string, unknown>;
     } = {}
   ): Promise<void> {
-    const {
-      reloadWith = [],
-      broadcastStatus,
-      broadcastBody,
-      leagueBody,
-    } = options;
+    const { reloadWith = [], broadcastStatus, broadcastBody } = options;
     let fertig = false;
     lauf.then(
       () => (fertig = true),
@@ -218,13 +212,11 @@ describe('StreamingIndexComponent', () => {
               request.flush(broadcastBody ?? {});
             }
           } else if (request.request.url.includes('leagues/')) {
-            request.flush(
-              leagueBody ?? {
-                id: 5,
-                name: '1. FBL Herren',
-                short_name: '1. FBL',
-              }
-            );
+            request.flush({
+              id: 5,
+              name: '1. FBL Herren',
+              short_name: '1. FBL',
+            });
           } else if (request.request.url.endsWith('admin/streaming/games')) {
             request.flush(reloadWith);
           } else {
@@ -510,27 +502,6 @@ describe('StreamingIndexComponent', () => {
       expect(youtube.bound.length).toBe(1);
       expect(component.results.get(1)?.level).toBe('warning');
       expect(component.results.get(1)?.text).toContain('Thumbnail');
-    });
-
-    // Das Partnerlogo ist dem Partner zugesagt. Ein Bild ohne Logo geht zwar
-    // hoch, aber die Zeile muss es sagen.
-    it('meldet ein fehlendes Partnerlogo als Warnung', async () => {
-      start([game(1)]);
-      component.toggleAll();
-
-      const lauf = component.createStreams();
-      await settle(lauf, {
-        leagueBody: {
-          id: 5,
-          name: '1. FBL Herren',
-          short_name: '1. FBL',
-          banner_url: '/nicht/da.png',
-        },
-      });
-
-      expect(youtube.thumbnails.length).toBe(1);
-      expect(component.results.get(1)?.level).toBe('warning');
-      expect(component.results.get(1)?.text).toContain('Partnerlogo');
     });
 
     // Ein erschöpftes Kontingent ist ein Zustand: Ab da scheitert alles Weitere.

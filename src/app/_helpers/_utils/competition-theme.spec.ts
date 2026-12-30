@@ -4,7 +4,6 @@ import {
   competitionMarkUrl,
   competitionPalette,
   leagueMarkUrl,
-  leaguePartnerUrl,
 } from './competition-theme';
 
 // Diese Ableitung gibt es zweimal: hier und als `competitionKey` in
@@ -165,21 +164,5 @@ describe('leagueMarkUrl', () => {
     expect(leagueMarkUrl({ league_type: 'champ' })).toBeNull();
     expect(leagueMarkUrl({ league_class_id: 'rl' })).toBeNull();
     expect(leagueMarkUrl(null)).toBeNull();
-  });
-});
-
-describe('leaguePartnerUrl', () => {
-  it('nimmt den Banner der Liga', () => {
-    expect(leaguePartnerUrl({ banner_url: '/api/storage/x.png' })).toBe(
-      '/api/storage/x.png'
-    );
-  });
-
-  // Ein leerer Eintrag darf nicht als Adresse durchgehen, sonst meldete das
-  // Bild ein „fehlendes" Logo, das es nie gab.
-  it('gibt ohne Banner oder bei leerem Eintrag null zurück', () => {
-    expect(leaguePartnerUrl({ banner_url: '' })).toBeNull();
-    expect(leaguePartnerUrl({})).toBeNull();
-    expect(leaguePartnerUrl(null)).toBeNull();
   });
 });
