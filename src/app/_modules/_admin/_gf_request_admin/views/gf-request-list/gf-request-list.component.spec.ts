@@ -646,6 +646,7 @@ describe('GfRequestListComponent', () => {
       document_status: 'pending',
       may_review_form: true,
       signer_name: 'Kim Muster',
+      document_uploaded_at: 'v1',
     });
     const fixture = setup({});
     flushEnvelope([pending], { sbk: true });
@@ -662,24 +663,117 @@ describe('GfRequestListComponent', () => {
     const accept = httpMock.expectOne((r) =>
       r.url.includes('admin/gf_license_consents/12/review_form.json')
     );
-    expect(accept.request.body).toEqual({ accept: true });
+    expect(accept.request.body).toEqual({
+      accept: true,
+      document_uploaded_at: 'v1',
+    });
     accept.flush(pending);
     flushEnvelope([pending], { sbk: true });
     flushClub([]);
 
-    fixture.componentInstance.reviewForm(
-      fixture.componentInstance.sbkRequests![0].consents[0],
-      false,
-      'Unterschrift fehlt'
-    );
+    fixture.detectChanges();
+    const field = el.querySelector<HTMLInputElement>(
+      '[data-testid="gf-form-reject-reason"]'
+    )!;
+    field.value = ' Unterschrift fehlt ';
+    field.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    button('reject').click();
     const reject = httpMock.expectOne((r) => r.url.includes('review_form'));
     expect(reject.request.body).toEqual({
       accept: false,
+      document_uploaded_at: 'v1',
       reason: 'Unterschrift fehlt',
     });
     reject.flush(pending);
     flushEnvelope([], { sbk: true });
     flushClub([]);
+  });
+
+  it('verwirft nach Upload und Zurückweisung die alte Datei und alle Eingaben', () => {
+    const open = personRequestWith({ may_upload: true, person_minor: false });
+    const fixture = setup({});
+    flushEnvelope([]);
+    flushClub([open]);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    el.querySelector<HTMLElement>('[data-testid="gf-form-open"]')!.click();
+    fixture.detectChanges();
+    const form = () =>
+      fixture.debugElement.query(
+        (d) => d.componentInstance instanceof GfPersonFormComponent
+      ).componentInstance as GfPersonFormComponent;
+    const file = new File(['x'], 'alt.pdf', { type: 'application/pdf' });
+    form().onFile({ target: { files: [file] } } as unknown as Event);
+    form().signerName = 'Kim Muster';
+    form().submit();
+    const upload = () =>
+      httpMock.expectOne((r) => r.url.includes('/12/upload.json'));
+    // Absage: Eingaben bleiben stehen.
+    upload().flush({ message: 'x' }, { status: 422, statusText: 'x' });
+    fixture.detectChanges();
+    expect(form().complete).toBeTrue();
+
+    form().submit();
+    upload().flush(open);
+    flushEnvelope([]);
+    flushClub([
+      personRequestWith({
+        may_upload: true,
+        person_minor: false,
+        document_status: 'rejected',
+        document_uploaded_at: 'v1',
+      }),
+    ]);
+    fixture.detectChanges();
+    expect(form().file).toBeNull();
+    expect(form().complete).toBeFalse();
+    expect(el.querySelector('[data-testid="gf-form-upload"]')).toBeNull();
+    expect(el.querySelector('[data-testid="gf-form-rejected"]')).toBeTruthy();
+  });
+
+  it('beendeter Antrag: kein Hinweis auf ausstehende Bestätigung', () => {
+    const fixture = setup({});
+    flushEnvelope([]);
+    flushClub([
+      personRequestWith({
+        document_status: 'pending',
+        effective_status: 'void',
+      }),
+    ]);
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="gf-form-pending"]')
+    ).toBeNull();
+  });
+
+  it('Formular gewählt: erneut senden erst mit eingetragener Adresse', () => {
+    const fixture = setup({});
+    flushEnvelope([]);
+    flushClub([personRequestWith({ may_resend: true, email_present: false })]);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const button = el.querySelector<HTMLButtonElement>(
+      '[data-testid="gf-resend-person"]'
+    )!;
+    expect(button.disabled).toBeTrue();
+    const field = el.querySelector<HTMLInputElement>(
+      '[data-testid="gf-resend-person-email"]'
+    )!;
+    field.value = 'neu@example.org';
+    field.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(button.disabled).toBeFalse();
+  });
+
+  it('zeigt den Grund der Person an der Zustimmung', () => {
+    const fixture = setup({});
+    flushEnvelope([]);
+    flushClub([personRequestWith({ status: 'refused', reason: 'zu viel' })]);
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="gf-person-reason"]')
+    ).toBeTruthy();
   });
 
   it('nennt, wer wann und auf welchem Weg zugestimmt hat', () => {
@@ -695,7 +789,7 @@ describe('GfRequestListComponent', () => {
       decided_at: '2027-01-03T14:05:00+01:00',
       signer_name: 'Kim Muster',
       second_signer_name: 'Alex Beispiel',
-      custody: 'joint_apart',
+      signed_by_guardian: true,
     };
     component.signerLine(given as never);
     expect(translate).toHaveBeenCalledWith('gfRequest.signedAt', {

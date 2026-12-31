@@ -567,7 +567,7 @@ export class LicenseTeamDetailComponent implements OnInit {
       .subscribe({
         next: () => {
           this.gfSwapBusy = null;
-          this.gfPanel = null;
+          if (this.gfPanel === p) this.gfPanel = null;
           this._notificationService.success(
             this._transloco.translate('licenseAdmin.gf.swapRequested'),
             { autoClose: true }
@@ -738,7 +738,8 @@ export class LicenseTeamDetailComponent implements OnInit {
         next: () => {
           this.reapplying.delete(licenseId);
           if (person?.consentForm) this._notifyForm();
-          this.gfPanel = null;
+          // Einen inzwischen für eine andere Person geöffneten Kasten lassen.
+          if (this.gfPanel?.licenseId === licenseId) this.gfPanel = null;
           // reload user licenses
           this.loadUserLicenses();
         },

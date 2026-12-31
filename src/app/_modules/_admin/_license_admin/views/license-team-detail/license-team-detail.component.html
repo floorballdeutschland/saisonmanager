@@ -413,7 +413,9 @@
                             </div>
                           </div>
                           @if (
-                            gfPanel?.licenseId === p.team_license.id && gfPanel;
+                            gfPanel?.licenseId === p.team_license.id &&
+                              gfPanel?.playerId === p.id &&
+                              gfPanel;
                             as ra
                           ) {
                             <!-- Angaben vor dem erneuten Beantragen

@@ -143,6 +143,14 @@
                       "gfRequest.consentStatus." + consentStatus(c) | transloco
                     }}
                   </span>
+                  @if (personReason(c); as reason) {
+                    <span
+                      class="text-xs text-fb-gray-500"
+                      data-testid="gf-person-reason"
+                    >
+                      {{ "gfRequest.decisionReason" | transloco: { reason } }}
+                    </span>
+                  }
                   @if (signerLine(c); as line) {
                     <span
                       class="text-xs text-fb-gray-500"
@@ -272,7 +280,10 @@
                         class="border border-fb-gray-600 rounded px-2 py-0.5 text-xs"
                         data-testid="gf-resend-email"
                         [placeholder]="
-                          'gfRequest.resendPlaceholder' | transloco
+                          (c.email_present || !isPerson(c)
+                            ? 'gfRequest.resendPlaceholder'
+                            : 'gfRequest.addAddressPlaceholder'
+                          ) | transloco
                         "
                         [(ngModel)]="resendEmails['s' + c.id]"
                         [name]="'resend-' + c.id"
@@ -282,7 +293,9 @@
                       type="button"
                       data-testid="gf-resend"
                       class="text-xs underline text-fb-gray-500 hover:text-black disabled:opacity-50"
-                      [disabled]="busy === c.id"
+                      [disabled]="
+                        busy === c.id || resendNeedsAddress(c, 's' + c.id)
+                      "
                       (click)="resend(c)"
                     >
                       {{ "gfRequest.resend" | transloco }}
@@ -430,6 +443,14 @@
                       "gfRequest.consentStatus." + consentStatus(c) | transloco
                     }}
                   </span>
+                  @if (personReason(c); as reason) {
+                    <span
+                      class="text-xs text-fb-gray-500"
+                      data-testid="gf-person-reason"
+                    >
+                      {{ "gfRequest.decisionReason" | transloco: { reason } }}
+                    </span>
+                  }
                   @if (signerLine(c); as line) {
                     <span
                       class="text-xs text-fb-gray-500"
@@ -479,7 +500,10 @@
                       class="border border-fb-gray-600 rounded px-2 py-0.5 text-xs"
                       data-testid="gf-resend-person-email"
                       [placeholder]="
-                        'gfRequest.newAddressPlaceholder' | transloco
+                        (c.email_present || !isPerson(c)
+                          ? 'gfRequest.newAddressPlaceholder'
+                          : 'gfRequest.addAddressPlaceholder'
+                        ) | transloco
                       "
                       [(ngModel)]="resendEmails['p' + c.id]"
                       [name]="'resend-person-' + c.id"
@@ -488,7 +512,9 @@
                       type="button"
                       data-testid="gf-resend-person"
                       class="text-xs underline text-fb-gray-500 hover:text-black disabled:opacity-50"
-                      [disabled]="busy === c.id"
+                      [disabled]="
+                        busy === c.id || resendNeedsAddress(c, 'p' + c.id)
+                      "
                       (click)="resendPerson(c)"
                     >
                       {{ "gfRequest.resend" | transloco }}

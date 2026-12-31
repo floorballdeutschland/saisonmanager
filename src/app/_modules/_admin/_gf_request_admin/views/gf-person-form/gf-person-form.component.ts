@@ -3,7 +3,9 @@ import {
   Component,
   EventEmitter,
   Input,
+  OnChanges,
   Output,
+  SimpleChanges,
 } from '@angular/core';
 import {
   GfConsentFormUpload,
@@ -23,7 +25,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
-export class GfPersonFormComponent {
+export class GfPersonFormComponent implements OnChanges {
   @Input({ required: true }) request!: GfLicenseRequest;
   @Input({ required: true }) consent!: GfLicenseConsent;
   @Input() busy = false;
@@ -38,6 +40,35 @@ export class GfPersonFormComponent {
   custody: GfCustody | '' = '';
   rejectReason = '';
   readonly custodies: GfCustody[] = ['sole', 'joint_together', 'joint_apart'];
+
+  // Neuer Stand des Formulars (hochgeladen, zurückgewiesen, ersetzt): alte
+  // Datei und Eingaben verwerfen. Nach einer Absage bleibt der Stand gleich,
+  // dann auch die Eingaben.
+  ngOnChanges(changes: SimpleChanges): void {
+    const before = changes['consent']?.previousValue as
+      | GfLicenseConsent
+      | undefined;
+    if (!before) return;
+    const now = this.consent;
+    if (
+      before.id === now.id &&
+      before.document_status === now.document_status &&
+      before.document_uploaded_at === now.document_uploaded_at &&
+      !!before.may_upload === !!now.may_upload
+    )
+      return;
+    this.open = false;
+    this.file = null;
+    this.signerName = '';
+    this.secondName = '';
+    this.custody = '';
+    this.rejectReason = '';
+  }
+
+  /** Zustimmung am noch offenen Antrag; danach „entfällt“. */
+  get pending(): boolean {
+    return (this.consent.effective_status ?? this.consent.status) === 'pending';
+  }
 
   onFile(event: Event): void {
     this.file = (event.target as HTMLInputElement).files?.[0] ?? null;

@@ -89,6 +89,8 @@
     "loadFailed": "Das Formular konnte nicht geladen werden.",
     "printButton": "Drucken",
     "printHint": "Drucken oder im Druckdialog als PDF speichern, unterschreiben lassen und unter „Zweitlizenz-Anträge“ hochladen.",
-    "closed": "Dieser Antrag ist bereits beendet."
-  }
+    "closed": "Dieser Antrag ist bereits beendet.",
+    "rejectedWaiting": "Formular zurückgewiesen, neues Formular ausstehend."
+  },
+  "addAddressPlaceholder": "Adresse eintragen, um per Mail zu fragen"
 }

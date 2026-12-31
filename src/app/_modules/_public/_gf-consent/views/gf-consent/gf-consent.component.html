@@ -83,10 +83,16 @@
       </p>
     </div>
     @if (failed) {
-      <p class="text-red-800 mb-4">{{ "gfConsent.failed" | transloco }}</p>
+      <p class="text-red-800 mb-4" role="alert">
+        {{ "gfConsent.failed" | transloco }}
+      </p>
     }
     @if (refusal) {
-      <p class="text-red-800 mb-4" data-testid="gf-consent-refusal">
+      <p
+        class="text-red-800 mb-4"
+        role="alert"
+        data-testid="gf-consent-refusal"
+      >
         {{ refusal }}
       </p>
     }

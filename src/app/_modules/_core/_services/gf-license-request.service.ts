@@ -93,7 +93,12 @@ export interface GfLicenseConsent {
   /** Wer unterschrieben hat; nur in den Antragslisten (api#1087). */
   signer_name?: string | null;
   second_signer_name?: string | null;
+  /** Sorgeberechtigte haben unterschrieben, für alle Beteiligten sichtbar. */
+  signed_by_guardian?: boolean;
+  /** Nur für den Kreis, der das Formular sieht. */
   custody?: GfCustody | null;
+  /** Fassung des Formulars, auf die sich Bestätigen/Zurückweisen bezieht. */
+  document_uploaded_at?: string | null;
   /** Hochgeladenes Formular: liegt der SBK vor, zurückgewiesen, bestätigt. */
   document_status?: 'pending' | 'rejected' | 'accepted' | null;
   document_reject_reason?: string | null;
@@ -409,11 +414,16 @@ export class GfLicenseRequestService {
   reviewForm(
     consentId: number,
     accept: boolean,
+    documentUploadedAt: string | null | undefined,
     reason?: string
   ): Observable<GfLicenseRequest> {
     return this.http.post<GfLicenseRequest>(
       `${this.api}admin/gf_license_consents/${consentId}/review_form.json`,
-      { accept, ...(reason ? { reason } : {}) }
+      {
+        accept,
+        document_uploaded_at: documentUploadedAt ?? null,
+        ...(reason ? { reason } : {}),
+      }
     );
   }
 

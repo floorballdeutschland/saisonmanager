@@ -123,6 +123,7 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
 
   load(): void {
     this.loading = true;
+    this._cdr.markForCheck();
     this._load$.next();
   }
 
@@ -316,7 +317,15 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     accept: boolean,
     reason?: string
   ): void {
-    this._run(consent.id, this._service.reviewForm(consent.id, accept, reason));
+    this._run(
+      consent.id,
+      this._service.reviewForm(
+        consent.id,
+        accept,
+        consent.document_uploaded_at,
+        reason
+      )
+    );
   }
 
   hasForm(consent: GfLicenseConsent): boolean {
@@ -324,25 +333,47 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
       consent.may_upload ||
       consent.may_print_form ||
       consent.may_review_form ||
-      (consent.status === 'pending' &&
+      (this.consentStatus(consent) === 'pending' &&
         (consent.document_status === 'pending' ||
           consent.document_status === 'rejected'))
     );
   }
 
+  // Zustimmung der Person ohne Adresse: Der Verein hat das Formular gewählt.
+  // Erneut senden dann nur mit einer ausdrücklich eingetragenen Adresse.
+  resendNeedsAddress(consent: GfLicenseConsent, key: string): boolean {
+    return (
+      this.isPerson(consent) &&
+      !consent.email_present &&
+      !(this.resendEmails[key] ?? '').trim()
+    );
+  }
+
+  isPerson(consent: GfLicenseConsent): boolean {
+    return consent.party === 'person' || consent.party === 'second_guardian';
+  }
+
+  // Grund einer Ablehnung durch die Person; am Antrag steht nur, dass die
+  // Zustimmung fehlt (api#1087).
+  personReason(consent: GfLicenseConsent): string | null {
+    return this.isPerson(consent) && consent.status === 'refused'
+      ? consent.reason || null
+      : null;
+  }
+
   // „am 03.01.2027 14:05 durch Kim Muster (Sorgeberechtigte/r), per Mail“.
   // Nach der Löschfrist fehlen die Namen, Datum und Weg bleiben.
   signerLine(consent: GfLicenseConsent): string | null {
-    if (consent.party !== 'person' && consent.party !== 'second_guardian')
-      return null;
+    if (!this.isPerson(consent)) return null;
     if (consent.status !== 'given' || !consent.decided_at) return null;
     const names = [consent.signer_name, consent.second_signer_name]
       .filter(Boolean)
       .join(', ');
-    const guardian = !!consent.custody || consent.party === 'second_guardian';
     const by = names
       ? this._transloco.translate(
-          guardian ? 'gfRequest.signedByGuardian' : 'gfRequest.signedBy',
+          consent.signed_by_guardian
+            ? 'gfRequest.signedByGuardian'
+            : 'gfRequest.signedBy',
           { names }
         )
       : '';

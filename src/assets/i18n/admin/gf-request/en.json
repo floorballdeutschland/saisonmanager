@@ -89,6 +89,8 @@
     "loadFailed": "The form could not be loaded.",
     "printButton": "Print",
     "printHint": "Print or save as PDF, have it signed and upload it under “Second license requests”. The form itself is in German.",
-    "closed": "This request is already closed."
-  }
+    "closed": "This request is already closed.",
+    "rejectedWaiting": "Form sent back, a new form is pending."
+  },
+  "addAddressPlaceholder": "enter an address to ask by email"
 }

@@ -37,5 +37,5 @@
   "secondName": "First and last name of the other legal guardian",
   "secondEmail": "Email address of the other legal guardian (not a club address)",
   "secondAsked": "{{name}} now receives their own link by email; the request only continues with that consent.",
-  "privacy": "The name and the custody details are stored in Saisonmanager. The name is visible to the clubs involved, the competent competition committees (SBK) and the administration of Floorball Deutschland. Both are deleted on 31 July of the season in which the player turns 18."
+  "privacy": "Your name and the custody details and, if given, the name and email address of the other legal guardian are stored in Saisonmanager. The names are visible to the clubs involved, the competent competition committees (SBK) and the administration of Floorball Deutschland. Of these, only the requesting club, the committees and the administration see the custody details. Everything is deleted on 31 July of the season in which the player turns 18."
 }

@@ -530,6 +530,24 @@ describe('LicenseTeamDetailComponent', () => {
       expect(success).toHaveBeenCalledTimes(2);
     });
 
+    it('eine späte Antwort schließt nicht den Kasten einer anderen Person', () => {
+      const { component, http } = build();
+      spyOn(component, 'loadUserLicenses');
+      component.requestSwap(7, 'abc');
+      component.submitGfPanel();
+      component.gfPanel = {
+        ...component.gfPanel!,
+        mode: 'reapply',
+        playerId: 8,
+        licenseId: 'def',
+        email: 'b@example.org',
+      };
+      http
+        .expectOne((r) => r.url.includes('gf_license_requests/swap'))
+        .flush({});
+      expect(component.gfPanel?.email).toBe('b@example.org');
+    });
+
     it('Tausch: eine Absage lässt den Kasten mit den Angaben stehen', () => {
       const { component, http } = build();
       component.requestSwap(7, 'abc');
