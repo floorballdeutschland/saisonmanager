@@ -5,6 +5,8 @@ import {
   OnDestroy,
   OnInit,
 } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { TranslocoService } from '@jsverse/transloco';
 import { Meta } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
@@ -25,7 +27,14 @@ export class GfConsentComponent implements OnInit, OnDestroy {
   loading = false;
   sending = false;
   invalid = false;
+  loadFailed = false;
+  // Netz oder Server gestört: derselbe Klick kann später gelingen.
   failed = false;
+  // Absage der API (z. B. Antrag schon beendet): Wiederholen hilft nicht.
+  refusal = '';
+  // „Ablehnen“ fragt erst nach: Es beendet den Antrag.
+  confirmReject = false;
+  reason = '';
   preview: GfConsentPreview | null = null;
   result: 'approve' | 'reject' | null = null;
 
@@ -37,6 +46,7 @@ export class GfConsentComponent implements OnInit, OnDestroy {
     private _router: Router,
     private _service: GfLicenseRequestService,
     private _meta: Meta,
+    private _transloco: TranslocoService,
     private _cdr: ChangeDetectorRef
   ) {}
 
@@ -59,9 +69,14 @@ export class GfConsentComponent implements OnInit, OnDestroy {
       fragment: undefined,
       replaceUrl: true,
     });
+    this.load();
+  }
+
+  load(): void {
     this.loading = true;
+    this.loadFailed = false;
     this._service
-      .consentPreview(token)
+      .consentPreview(this._token)
       .pipe(takeUntil(this._destroy$))
       .subscribe({
         next: (preview) => {
@@ -69,8 +84,9 @@ export class GfConsentComponent implements OnInit, OnDestroy {
           this.loading = false;
           this._cdr.markForCheck();
         },
-        error: () => {
-          this.invalid = true;
+        error: (err: HttpErrorResponse) => {
+          if (this._retryable(err)) this.loadFailed = true;
+          else this.invalid = true;
           this.loading = false;
           this._cdr.markForCheck();
         },
@@ -87,8 +103,13 @@ export class GfConsentComponent implements OnInit, OnDestroy {
     if (this.sending || !this._token) return;
     this.sending = true;
     this.failed = false;
+    this.refusal = '';
     this._service
-      .consentDecide(this._token, decision)
+      .consentDecide(
+        this._token,
+        decision,
+        decision === 'reject' ? this.reason.trim() || undefined : undefined
+      )
       .pipe(takeUntil(this._destroy$))
       .subscribe({
         next: () => {
@@ -96,11 +117,23 @@ export class GfConsentComponent implements OnInit, OnDestroy {
           this.result = decision;
           this._cdr.markForCheck();
         },
-        error: () => {
+        error: (err: HttpErrorResponse) => {
           this.sending = false;
-          this.failed = true;
+          // Der Link gilt nicht mehr (Antrag beendet, neuer Link verschickt).
+          if (err?.status === 404) this.invalid = true;
+          else if (this._retryable(err)) this.failed = true;
+          else
+            this.refusal =
+              err?.error?.message ||
+              this._transloco.translate('gfConsent.refused');
           this._cdr.markForCheck();
         },
       });
+  }
+
+  // Keine Verbindung, zu viele Anfragen oder Serverfehler.
+  private _retryable(err: HttpErrorResponse): boolean {
+    const status = err?.status ?? 0;
+    return status === 0 || status === 429 || status >= 500;
   }
 }

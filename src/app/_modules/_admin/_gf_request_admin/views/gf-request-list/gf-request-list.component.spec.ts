@@ -298,11 +298,12 @@ describe('GfRequestListComponent', () => {
     const component = fixture.componentInstance;
     const consent = component.sbkRequests![0].consents[0];
 
-    component.decideSbk(consent, false);
+    component.decideSbk(component.sbkRequests![0], consent, false);
     httpMock.expectNone((r) => r.url.includes('decide'));
 
     component.reasons['c11'] = 'Kontingent';
-    component.decideSbk(consent, false);
+    spyOn(window, 'confirm').and.returnValue(true);
+    component.decideSbk(component.sbkRequests![0], consent, false);
     const req = httpMock.expectOne((r) =>
       r.url.includes('admin/gf_license_consents/11/decide.json')
     );
@@ -514,6 +515,39 @@ describe('GfRequestListComponent', () => {
     flushEnvelope([request], { sbk: true });
     flushClub([]);
     expect(fixture.componentInstance.showClubSection).toBeFalse();
+  });
+
+  it('Verein lehnt nur mit Grund und nach Rückfrage ab', () => {
+    const fixture = setup({});
+    flushEnvelope([]);
+    httpMock
+      .expectOne((r) => r.url.includes('user/gf_license_requests.json'))
+      .flush([request]);
+    const component = fixture.componentInstance;
+    const r = component.clubRequests[0];
+    const consent = r.consents[0];
+    const confirmSpy = spyOn(window, 'confirm').and.returnValue(false);
+    component.decideClub(r, consent, false);
+    expect(confirmSpy).not.toHaveBeenCalled();
+    component.reasons['c11'] = 'zu viele Spiele';
+    component.decideClub(r, consent, false);
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    httpMock.expectNone((q) => q.url.includes('decide'));
+
+    confirmSpy.and.returnValue(true);
+    component.decideClub(r, consent, false);
+    const req = httpMock.expectOne((q) =>
+      q.url.includes('user/gf_license_consents/11/decide.json')
+    );
+    expect(req.request.body).toEqual({
+      given: false,
+      reason: 'zu viele Spiele',
+    });
+    req.flush(request);
+    flushEnvelope([]);
+    httpMock
+      .expectOne((q) => q.url.includes('user/gf_license_requests.json'))
+      .flush([]);
   });
 
   it('fragt vor dem Rückzug nach', () => {

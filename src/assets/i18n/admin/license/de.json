@@ -446,6 +446,10 @@
     "personUploaded": "Zustimmung der Person hochgeladen.",
     "personUploadLater": "Der Antrag ist gestellt, die Zustimmung wurde aber nicht hochgeladen. Bitte unter „Zweitlizenz-Anträge“ erneut hochladen.",
     "personFileChosen": "Die Zustimmung wird mit dem Antrag hochgeladen; es geht keine Mail an die Person.",
-    "personFileClear": "Datei entfernen"
+    "personFileClear": "Datei entfernen",
+    "reapplyIntro": "Die Person hat im Wettbewerb schon eine weitere Ligalizenz. Mit dem erneuten Antrag entsteht ein Zweitlizenz-Antrag mit Zustimmungen von Person und Vereinen.",
+    "roleLabelReapply": "Diese Lizenz ist",
+    "reapplySubmit": "Erneut beantragen",
+    "reapplyCancel": "Abbrechen"
   }
 }

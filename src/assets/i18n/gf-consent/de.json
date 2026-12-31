@@ -14,5 +14,14 @@
   "reject": "Ablehnen",
   "approved": "Danke, deine Zustimmung ist gespeichert.",
   "rejected": "Du hast abgelehnt. Der Antrag ist damit beendet.",
-  "failed": "Die Entscheidung konnte nicht gespeichert werden. Bitte versuche es erneut."
+  "failed": "Die Entscheidung konnte wegen einer Störung nicht gespeichert werden. Bitte versuche es in ein paar Minuten erneut.",
+  "refused": "Die Entscheidung wurde nicht angenommen. Bitte wende dich an deinen Verein.",
+  "loadFailed": "Der Antrag konnte wegen einer Störung nicht geladen werden.",
+  "retry": "Erneut versuchen",
+  "confirmRejectTitle": "Antrag wirklich ablehnen?",
+  "confirmRejectSecond": "Der Antrag ist damit beendet und die neue Lizenz wird abgelehnt. Das lässt sich nicht zurücknehmen. Für den Verein bleibt der abgelehnte Lizenzantrag kostenpflichtig.",
+  "confirmRejectSwap": "Der Tauschantrag ist damit beendet, die Zuordnung bleibt wie sie ist. Das lässt sich nicht zurücknehmen.",
+  "reasonLabel": "Grund (freiwillig, sehen die beteiligten Vereine und die SBK)",
+  "confirmReject": "Ja, ablehnen",
+  "back": "Zurück"
 }

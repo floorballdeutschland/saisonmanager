@@ -14,5 +14,14 @@
   "reject": "Refuse",
   "approved": "Thank you, your consent has been saved.",
   "rejected": "You refused. The request is closed.",
-  "failed": "The decision could not be saved. Please try again."
+  "failed": "The decision could not be saved because of a technical problem. Please try again in a few minutes.",
+  "refused": "The decision was not accepted. Please contact your club.",
+  "loadFailed": "The request could not be loaded because of a technical problem.",
+  "retry": "Try again",
+  "confirmRejectTitle": "Really decline the request?",
+  "confirmRejectSecond": "This ends the request and the new licence is declined. It cannot be undone. The club still has to pay for the declined licence request.",
+  "confirmRejectSwap": "This ends the swap request and the current assignment stays in place. It cannot be undone.",
+  "reasonLabel": "Reason (optional, visible to the clubs involved and the SBK)",
+  "confirmReject": "Yes, decline",
+  "back": "Back"
 }

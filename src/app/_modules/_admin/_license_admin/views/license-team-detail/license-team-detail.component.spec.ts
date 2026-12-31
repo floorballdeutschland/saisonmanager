@@ -508,6 +508,26 @@ describe('LicenseTeamDetailComponent', () => {
         .flush(check);
     }
 
+    it('verlangt ohne früheren Antrag die Rolle, statt still „Zweitlizenz“ zu nehmen', () => {
+      const { component, http } = build();
+      const confirmSpy = spyOn(window, 'confirm');
+      reapply(component, http, { second_license: true, role_required: true });
+      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(component.gfReapply?.licenseId).toBe('abc');
+      component.submitGfReapply();
+      http.expectNone((r) => r.url.includes('reenable_license_request'));
+
+      component.gfReapply!.role = 'erstlizenz';
+      component.submitGfReapply();
+      component.submitGfReapply();
+      const req = http.expectOne((r) =>
+        r.url.includes('reenable_license_request')
+      );
+      expect(req.request.body.gf_requested_role).toBe('erstlizenz');
+      req.flush({});
+      expect(component.gfReapply).toBeNull();
+    });
+
     it('fragt nicht beim Admin und nicht bei einem schon bestehenden Antrag', () => {
       const { component, http } = build();
       const confirmSpy = spyOn(window, 'confirm');

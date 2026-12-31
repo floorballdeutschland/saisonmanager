@@ -72,6 +72,14 @@ export class LicenseTeamDetailComponent implements OnInit {
   isAdmin = false;
   /** Lizenzen, deren „erneut beantragen“ gerade läuft (kein Doppelklick). */
   reapplying = new Set<string>();
+  // Erneut beantragen als Zweitlizenz-Antrag ohne früheren Antrag: Der Verein
+  // wählt die Rolle (api#1077).
+  gfReapply: {
+    playerId: number;
+    licenseId: string;
+    express: boolean;
+    role: GfRole | '';
+  } | null = null;
 
   // Dokumente gelten pro Spieler (saisonübergreifend), nicht mehr pro Lizenz;
   // per_season-Dokumentarten zählen nur mit Upload aus der laufenden Saison.
@@ -675,10 +683,17 @@ export class LicenseTeamDetailComponent implements OnInit {
             !check.request_exists;
           if (
             createsRequest &&
+            !check.role_required &&
             !confirm(
               this._transloco.translate('licenseAdmin.gf.confirmReapply')
             )
           ) {
+            this.reapplying.delete(licenseId);
+            this._cdr.markForCheck();
+            return;
+          }
+          if (createsRequest && check.role_required) {
+            this.gfReapply = { playerId, licenseId, express, role: '' };
             this.reapplying.delete(licenseId);
             this._cdr.markForCheck();
             return;
@@ -692,13 +707,26 @@ export class LicenseTeamDetailComponent implements OnInit {
       });
   }
 
-  private _reenable(playerId: number, licenseId: string, express: boolean) {
+  // Erneut beantragen mit der gewählten Rolle.
+  public submitGfReapply(): void {
+    const r = this.gfReapply;
+    if (!r?.role || this.reapplying.has(r.licenseId)) return;
+    this._reenable(r.playerId, r.licenseId, r.express, r.role);
+  }
+
+  private _reenable(
+    playerId: number,
+    licenseId: string,
+    express: boolean,
+    role?: GfRole
+  ) {
     this.reapplying.add(licenseId);
     this._playerService
-      .reenableLicenseRequest(playerId, licenseId, express)
+      .reenableLicenseRequest(playerId, licenseId, express, role)
       .subscribe({
         next: () => {
           this.reapplying.delete(licenseId);
+          this.gfReapply = null;
           // reload user licenses
           this.loadUserLicenses();
         },

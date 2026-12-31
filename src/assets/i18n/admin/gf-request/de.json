@@ -29,7 +29,7 @@
   "viaUpload": "per Upload",
   "approve": "Zustimmen",
   "refuse": "Ablehnen",
-  "reasonPlaceholder": "Grund (bei Ablehnung)",
+  "reasonPlaceholder": "Grund (Pflicht bei Ablehnung)",
   "uploadConsent": "Unterschriebene Zustimmung hochladen",
   "withdraw": "Antrag zurückziehen",
   "close": "Antrag beenden (Admin)",
@@ -54,5 +54,8 @@
   "openLicenseAdmin": "Zur Lizenzverwaltung",
   "decidedAt": "{{status}} am {{at}}",
   "decidedAtBy": "{{status}} am {{at}} durch {{by}}",
-  "decisionReason": "Begründung: {{reason}}"
+  "decisionReason": "Begründung: {{reason}}",
+  "confirmRefuse": "Wirklich ablehnen? Der Antrag ist damit beendet und die neue Lizenz wird kostenpflichtig abgelehnt. Das lässt sich nicht zurücknehmen.",
+  "confirmRefuseFree": "Wirklich ablehnen? Der Antrag ist damit beendet und die neue Lizenz wird kostenfrei abgelehnt. Das lässt sich nicht zurücknehmen.",
+  "confirmRefuseSwap": "Wirklich ablehnen? Der Tauschantrag ist damit beendet, die Zuordnung bleibt wie sie ist."
 }
