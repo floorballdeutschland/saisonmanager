@@ -140,6 +140,8 @@ export class MatchReportIndexComponent implements OnInit, OnDestroy {
   // Serverseitige Filter der zuletzt geholten Antwort – nur wenn sich einer davon
   // ändert, muss neu geladen werden.
   private _loadedKey: string | null = null;
+  // Enthält die Antwort nur Spieltage mit offenem Bericht?
+  private _loadedOpenOnly = false;
   private _destroy$ = new Subject<void>();
 
   constructor(
@@ -189,10 +191,12 @@ export class MatchReportIndexComponent implements OnInit, OnDestroy {
   applyFilter(): void {
     this.currentPage = 1;
     // Der Status wird clientseitig ausgewertet: Wenn sich nur er geändert hat,
-    // genügt ein Neugruppieren der bereits geladenen Daten.
+    // genügt ein Neugruppieren der bereits geladenen Daten, solange sie die
+    // gesuchten Spiele auch enthalten.
     if (
       this._loadedKey !== null &&
-      this._loadedKey === this._serverFilterKey()
+      this._loadedKey === this._serverFilterKey() &&
+      this._loadedRowsCoverStatus()
     ) {
       this._applyFilterAndGroup();
       return;
@@ -210,6 +214,15 @@ export class MatchReportIndexComponent implements OnInit, OnDestroy {
       this.filterDateTo,
       this.filterLeagueId,
     ].join('|');
+  }
+
+  // Unter „Noch nicht abgeschlossen" liefert der Server nur Spieltage mit offenem
+  // Bericht; für jeden anderen Status fehlen dann Spiele. Umgekehrt fehlen in
+  // einer gekürzten Antwort die ältesten offenen Berichte.
+  private _loadedRowsCoverStatus(): boolean {
+    return this.filterStatus === 'open'
+      ? this._loadedOpenOnly || !this.truncated
+      : !this._loadedOpenOnly;
   }
 
   setViewMode(mode: ViewMode): void {
@@ -723,12 +736,14 @@ export class MatchReportIndexComponent implements OnInit, OnDestroy {
   private _load(): void {
     this.loading = true;
     const key = this._serverFilterKey();
+    const openOnly = this.filterStatus === 'open';
     this._gameService
       .getGameDayReportOverview({
         game_operation_id: this.filterGameOperationId || undefined,
         date_from: this.filterDateFrom || undefined,
         date_to: this.filterDateTo || undefined,
         league_id: this.filterLeagueId || undefined,
+        open_reports: openOnly ? 'true' : undefined,
       })
       .pipe(takeUntil(this._destroy$))
       .subscribe({
@@ -736,6 +751,7 @@ export class MatchReportIndexComponent implements OnInit, OnDestroy {
           this.truncated = result.truncated;
           this._allRows = [...(result.games ?? [])].sort(byDateAscending);
           this._loadedKey = key;
+          this._loadedOpenOnly = openOnly;
           this._collectLeagues(result);
           this._applyFilterAndGroup();
           this.loading = false;
@@ -830,6 +846,8 @@ export class MatchReportIndexComponent implements OnInit, OnDestroy {
 
   // Der Status wird clientseitig gefiltert: Die Serverantwort ist ohnehin schon
   // auf Saison und Zeitraum eingegrenzt, und beide Sichten teilen sich die Daten.
+  // Für „offen" grenzt zusätzlich der Server ein (`open_reports`), sonst fielen
+  // die ältesten offenen Berichte der Deckelung zum Opfer.
   private _matchesStatus(row: GameDayReportRow): boolean {
     if (!this.filterStatus) return true;
     if (this.filterStatus === 'open') {

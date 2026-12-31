@@ -169,6 +169,8 @@ export interface GameDayReportFilter {
   league_id?: string;
   date_from?: string;
   date_to?: string;
+  // 'true': nur Spieltage mit mindestens einem offenen Bericht
+  open_reports?: string;
 }
 
 /** Antwort von `POST`/`DELETE admin/games/:id/report_review`. */

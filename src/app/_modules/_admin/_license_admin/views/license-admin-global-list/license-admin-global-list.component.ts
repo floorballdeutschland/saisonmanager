@@ -107,6 +107,9 @@ export class LicenseAdminGlobalListComponent implements OnInit, OnDestroy {
 
   allEntries: AdminLicenseEntry[] = [];
   filteredEntries: AdminLicenseEntry[] = [];
+  // Verschiedene Lizenzen hinter den Einträgen: Spielt die Mannschaft auch im
+  // Pokal oder in einer weiteren Runde, steht dieselbe Lizenz dort noch einmal.
+  licenseCount = 0;
   loading = true;
   loadError = false;
 
@@ -448,6 +451,9 @@ export class LicenseAdminGlobalListComponent implements OnInit, OnDestroy {
       if (this.filterExpressOnly && !e.express) return false;
       return true;
     });
+    this.licenseCount = new Set(
+      this.filteredEntries.map((e) => e.license_id ?? e)
+    ).size;
     // Nach jeder Filteränderung wieder auf Seite 1: die alte Seitenzahl liegt
     // sonst oft hinter dem Ende der neuen Treffermenge und die Tabelle wirkt leer.
     this.currentPage = 1;

@@ -74,6 +74,7 @@
     "onlySecondary": "Nur Zusatzlizenzen",
     "onlyExpress": "Nur Expresslizenzen",
     "licensesFound": "{{ count }} Lizenzen gefunden",
+    "licensesFoundInEntries": "{{ count }} Lizenzen in {{ entries }} Einträgen gefunden. Spielt die Mannschaft auch im Pokal oder in einer weiteren Runde, steht die Lizenz dort noch einmal.",
     "perPage": "Einträge pro Seite",
     "perPageAll": "Alle",
     "loadingShort": "Daten werden geladen...",
