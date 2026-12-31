@@ -82,14 +82,14 @@
                 [class.bg-blue-200]="!day.past && day.available && day.inRange"
                 [class.rounded-l-[3px]]="day.rangeStart"
                 [class.rounded-r-[3px]]="day.rangeEnd"
-                [class.hover:bg-fb-gray-100]="
+                [class.hover:bg-fb-gray-200]="
                   !day.past && !day.available && !day.inRange
                 "
                 [title]="
                   (day.past
-                    ? (day.available
-                        ? 'refereeSelf.availabilities.pastAvailable'
-                        : 'refereeSelf.availabilities.pastUnmarked')
+                    ? day.available
+                      ? 'refereeSelf.availabilities.pastAvailable'
+                      : 'refereeSelf.availabilities.pastUnmarked'
                     : day.available
                       ? 'refereeSelf.availabilities.removeAvailability'
                       : 'refereeSelf.availabilities.markDay'
@@ -120,7 +120,7 @@
       </span>
       <span class="flex items-center gap-1">
         <span
-          class="inline-block w-4 h-4 rounded-[3px] bg-fb-gray-100 border border-fb-gray-300"
+          class="inline-block w-4 h-4 rounded-[3px] bg-fb-gray-200 border border-fb-gray-300"
         ></span>
         {{ "refereeSelf.availabilities.legendUnmarked" | transloco }}
       </span>

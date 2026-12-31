@@ -14,7 +14,7 @@
       </span>
       <button
         type="button"
-        class="px-4 py-2 border border-fb-gray-800 text-sm font-bold rounded-[5px] hover:bg-fb-gray-900 disabled:opacity-50"
+        class="px-4 py-2 border border-fb-gray-800 text-sm font-bold rounded-[5px] hover:bg-fb-gray-200 disabled:opacity-50"
         [disabled]="exporting || loading || observations.length === 0"
         (click)="export('csv')"
         data-test="export-csv"
@@ -23,7 +23,7 @@
       </button>
       <button
         type="button"
-        class="px-4 py-2 border border-fb-gray-800 text-sm font-bold rounded-[5px] hover:bg-fb-gray-900 disabled:opacity-50"
+        class="px-4 py-2 border border-fb-gray-800 text-sm font-bold rounded-[5px] hover:bg-fb-gray-200 disabled:opacity-50"
         [disabled]="exporting || loading || observations.length === 0"
         (click)="export('xlsx')"
         data-test="export-xlsx"
@@ -32,7 +32,7 @@
       </button>
       <button
         type="button"
-        class="px-4 py-2 border border-fb-gray-800 text-sm font-bold rounded-[5px] hover:bg-fb-gray-900 disabled:opacity-50"
+        class="px-4 py-2 border border-fb-gray-800 text-sm font-bold rounded-[5px] hover:bg-fb-gray-200 disabled:opacity-50"
         [disabled]="loading || selected.size === 0"
         [title]="'refereeObservationReport.print.hint' | transloco"
         (click)="printSelected()"

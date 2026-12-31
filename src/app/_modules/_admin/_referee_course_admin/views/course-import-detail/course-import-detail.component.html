@@ -44,7 +44,7 @@
       </div>
     }
     @if (importData.skipped_duplicates?.length) {
-      <details class="bg-fb-gray-50 rounded p-4 mb-6 text-sm">
+      <details class="bg-fb-gray-800 rounded p-4 mb-6 text-sm">
         <summary class="cursor-pointer">
           {{
             "refereeCourseAdmin.detail.skippedSummary"
@@ -78,7 +78,7 @@
       </details>
     }
     @if (isEditable()) {
-      <div class="bg-fb-gray-50 rounded p-4 mb-6">
+      <div class="bg-fb-gray-800 rounded p-4 mb-6">
         <p class="text-sm">
           {{ "refereeCourseAdmin.detail.reviewHint" | transloco }}
         </p>
@@ -89,7 +89,7 @@
     }
     <table class="w-full border-collapse text-sm">
       <thead>
-        <tr class="border-b border-fb-gray-300 bg-fb-gray-50">
+        <tr class="border-b border-fb-gray-300 bg-fb-gray-800">
           <th class="text-left py-2 px-2">
             {{ "refereeCourseAdmin.detail.colMatch" | transloco }}
           </th>
