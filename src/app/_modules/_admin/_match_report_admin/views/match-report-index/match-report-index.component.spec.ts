@@ -4,6 +4,8 @@ import {
 } from '@floorball/core';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import {
@@ -64,7 +66,11 @@ describe('MatchReportIndexComponent', () => {
   // Filter und Aktionen, nicht das Laden von Saisons und Spielbetrieben.
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [getTranslocoTestingModule(), HttpClientTestingModule],
+      imports: [
+        getTranslocoTestingModule(),
+        HttpClientTestingModule,
+        RouterTestingModule,
+      ],
       declarations: [MatchReportIndexComponent],
     })
       .overrideTemplate(MatchReportIndexComponent, '')
@@ -86,6 +92,27 @@ describe('MatchReportIndexComponent', () => {
     );
     req.flush({ truncated, games: rows });
   }
+
+  it('übernimmt Status und Zeitraum aus „Meine Aufgaben“', () => {
+    TestBed.inject(ActivatedRoute).snapshot = {
+      queryParamMap: convertToParamMap({
+        status: 'open',
+        vermerk: 'offen',
+        bis: '2026-12-30',
+      }),
+    } as ActivatedRoute['snapshot'];
+    component.ngOnInit();
+
+    expect(component.filterStatus).toBe('open');
+    expect(component.filterReview).toBe('open');
+    const request = httpMock.expectOne((r) =>
+      r.url.includes('game_days/report_overview')
+    );
+    expect(request.request.params.get('date_to')).toBe('2026-12-30');
+    expect(request.request.params.get('open_reports')).toBe('true');
+    request.flush({ truncated: false, leagues: [], games: [] });
+    httpMock.match(() => true);
+  });
 
   it('gibt den Fragetext eines verneinten Punktes aus', () => {
     expect(
@@ -802,9 +829,35 @@ describe('MatchReportIndexComponent', () => {
     expect(component.rows.map((r) => r.id)).toEqual([2]);
   });
 
-  it('entfernt die Zeile nach dem Abschließen aus dem Offen-Filter', () => {
+  function expectReload(openReports: string | null) {
+    const req = httpMock.expectOne((r) =>
+      r.url.includes('game_days/report_overview')
+    );
+    expect(req.request.params.get('open_reports')).toBe(openReports);
+    req.flush({ truncated: false, games: [row({ id: 7 })] });
+  }
+
+  it('holt die offenen Berichte vom Server, wenn die Liste gekürzt war', () => {
+    loadWith([row({ id: 1, game_status: 'finalized' })], true);
+
     component.filterStatus = 'open';
+    component.applyFilter();
+    expectReload('true');
+  });
+
+  it('lädt die ganze Liste nach, wenn der Offen-Filter wegfällt', () => {
+    component.filterStatus = 'open';
+    loadWith([row({ id: 1, game_status: 'aftergame' })]);
+
+    component.filterStatus = '';
+    component.applyFilter();
+    expectReload(null);
+  });
+
+  it('entfernt die Zeile nach dem Abschließen aus dem Offen-Filter', () => {
     loadWith([row({ id: 1, game_status: 'match_record_closed' })]);
+    component.filterStatus = 'open';
+    component.applyFilter();
     expect(component.rows.length).toBe(0);
 
     component.filterStatus = '';
@@ -1149,6 +1202,7 @@ describe('MatchReportIndexComponent (Uploader-Kontakt)', () => {
           },
         }),
         HttpClientTestingModule,
+        RouterTestingModule,
       ],
       declarations: [MatchReportIndexComponent],
       schemas: [NO_ERRORS_SCHEMA],

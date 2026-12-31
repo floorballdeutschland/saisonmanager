@@ -6,6 +6,17 @@
     neu einsortieren. Die Reihenfolge folgt bewusst dem deutschen Label, auch
     bei englischer Oberfläche.
   -->
+  <!-- Meine Aufgaben: ueber allen Abschnitten, weil es sie alle betrifft -->
+  @if (showItem("menu_item_tasks")) {
+    <nav class="mt-12">
+      <a
+        class="font-bold text-fb-gray-500 hover:text-black text-base"
+        [routerLink]="['/', 'aufgaben']"
+        (click)="closeMenu()"
+        >{{ "nav.tasks" | transloco }}</a
+      >
+    </nav>
+  }
   <!-- Spielbetrieb -->
   @if (
     showItem("menu_item_league_admin") ||

@@ -15,6 +15,7 @@ import {
   StorageService,
 } from '@floorball/core';
 import { Title } from '@angular/platform-browser';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, finalize, take, takeUntil } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import { downloadCsv } from 'src/app/_helpers/_utils/csv-export';
@@ -106,6 +107,9 @@ export class LicenseAdminGlobalListComponent implements OnInit, OnDestroy {
 
   allEntries: AdminLicenseEntry[] = [];
   filteredEntries: AdminLicenseEntry[] = [];
+  // Verschiedene Lizenzen hinter den Einträgen: Spielt die Mannschaft auch im
+  // Pokal oder in einer weiteren Runde, steht dieselbe Lizenz dort noch einmal.
+  licenseCount = 0;
   loading = true;
   loadError = false;
 
@@ -173,10 +177,12 @@ export class LicenseAdminGlobalListComponent implements OnInit, OnDestroy {
     private _metaTitle: Title,
     private _transloco: TranslocoService,
     private _storageService: StorageService,
-    private _filterState: LicenseGlobalListFilterState
+    private _filterState: LicenseGlobalListFilterState,
+    private _route: ActivatedRoute,
+    private _router: Router
   ) {
     this.restorePageSize();
-    this.restoreFilters();
+    if (!this.presetFromUrl()) this.restoreFilters();
     this.moreFiltersOpen = this.moreFiltersCount > 0;
   }
 
@@ -196,6 +202,27 @@ export class LicenseAdminGlobalListComponent implements OnInit, OnDestroy {
       !!this.filterGfRole,
       this.filterExpressOnly,
     ].filter(Boolean).length;
+  }
+
+  /**
+   * Vorauswahl „beantragt“ aus „Meine Aufgaben“ (`?status=beantragt`). Sie
+   * ersetzt die gemerkte Auswahl; ein stehen gebliebener Vereinsfilter zeigte
+   * sonst weniger Antraege als die Kachel. Der Parameter verschwindet danach aus
+   * der Adresse, damit der Browser beim Zurueckgehen die inzwischen verfeinerte
+   * Auswahl wiederherstellt statt diese Vorgabe.
+   */
+  private presetFromUrl(): boolean {
+    if (this._route.snapshot.queryParamMap.get('status') !== 'beantragt') {
+      return false;
+    }
+    this.filterStatusId = 2;
+    this._router.navigate([], {
+      relativeTo: this._route,
+      queryParams: { status: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+    return true;
   }
 
   private restoreFilters(): void {
@@ -424,6 +451,9 @@ export class LicenseAdminGlobalListComponent implements OnInit, OnDestroy {
       if (this.filterExpressOnly && !e.express) return false;
       return true;
     });
+    this.licenseCount = new Set(
+      this.filteredEntries.map((e) => e.license_id ?? e)
+    ).size;
     // Nach jeder Filteränderung wieder auf Seite 1: die alte Seitenzahl liegt
     // sonst oft hinter dem Ende der neuen Treffermenge und die Tabelle wirkt leer.
     this.currentPage = 1;

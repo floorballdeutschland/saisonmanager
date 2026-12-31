@@ -34,7 +34,13 @@
     "invitationSentTo": "Einladung ging an {{ email }}",
     "submitted": "Abgegeben",
     "fillableFrom": "Möglich ab",
-    "openForm": "Feedback abgeben"
+    "openForm": "Feedback abgeben",
+    "dismiss": "Ausblenden",
+    "restore": "Wieder einblenden",
+    "dismissConfirm": "Spiel ausblenden? Es zählt dann nicht mehr zu den offenen Aufgaben, und zwar für alle, die diese Mannschaft betreuen. Das Feedback bleibt verpflichtend und kann weiter abgegeben werden.",
+    "dismissedInfo": "Ausgeblendet am {{ date }}",
+    "dismissedTitle": "Ausgeblendet ({{ count }})",
+    "dismissedHint": "Diese Spiele zählen nicht zu den offenen Aufgaben. Das Feedback kannst du trotzdem noch abgeben."
   },
   "notifications": {
     "submitSuccess": "Feedback abgegeben. Vielen Dank!",

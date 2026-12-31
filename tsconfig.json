@@ -164,6 +164,7 @@
       ],
       "@floorball/referee": ["src/app/_modules/_referee"],
       "@floorball/account": ["src/app/_modules/_account"],
+      "@floorball/tasks": ["src/app/_modules/_tasks"],
       "@floorball/team-game-days": ["src/app/_modules/_team_game_days"],
       "@floorball/club-game-day": ["src/app/_modules/_club_game_day"],
       "@floorball/secretary-links": ["src/app/_modules/_secretary_links"],

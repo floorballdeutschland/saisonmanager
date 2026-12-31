@@ -123,7 +123,7 @@ export class AvailabilityIndexComponent implements OnInit, OnDestroy {
       case 'available':
         return 'bg-green-100 text-green-800';
       default:
-        return 'bg-fb-gray-100 text-fb-gray-500';
+        return 'bg-fb-gray-200 text-fb-gray-500';
     }
   }
 

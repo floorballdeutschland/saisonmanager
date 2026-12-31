@@ -1,0 +1,89 @@
+{
+  "title": "Meine Aufgaben",
+  "intro": "Was gerade auf dich wartet: Zustimmungen, Entscheidungen und Nacharbeit rund um den Spieltag. Jede Kachel führt zur passenden Liste.",
+  "loading": "Aufgaben werden geladen …",
+  "error": "Die Aufgaben konnten nicht geladen werden.",
+  "retry": "Erneut versuchen",
+  "nothingOpen": "Zurzeit ist nichts offen.",
+  "done": "Hier ist nichts offen",
+  "countUnknown": "Die Zahl konnte nicht ermittelt werden. Bitte in der Liste nachsehen.",
+  "express": "davon Express: {{count}}",
+  "waiting": "davon warten auf Zustimmungen: {{count}}",
+  "oldest": "ältester Vorgang seit {{days}} Tagen",
+  "oldestOne": "ältester Vorgang seit 1 Tag",
+  "groups": {
+    "consent": "Zustimmungen",
+    "decision": "Entscheidungen",
+    "followUp": "Spieltag und Nacharbeit"
+  },
+  "items": {
+    "transfer_club": {
+      "title": "Transfers und Freigaben",
+      "hint": "Zustimmung als abgebender Verein"
+    },
+    "gf_club_consent": {
+      "title": "Zweitlizenz und Tausch",
+      "hint": "Zustimmung deines Vereins"
+    },
+    "gf_person_consent": {
+      "title": "Zustimmung der Person hochladen",
+      "hint": "Zweitlizenz oder Tausch, keine E-Mail-Adresse hinterlegt"
+    },
+    "course_club_confirmation": {
+      "title": "Schiri-Kursanmeldungen",
+      "hint": "Kostenübernahme durch deinen Verein bestätigen"
+    },
+    "transfer_association": {
+      "title": "Transfers und Freigaben",
+      "hint": "Zustimmung des Verbands"
+    },
+    "gf_association_consent": {
+      "title": "Zweitlizenz und Tausch",
+      "hint": "Zustimmung der SBK, Person und Vereine haben zugestimmt"
+    },
+    "license_requests": {
+      "title": "Lizenzanträge",
+      "hint": "Beantragte Lizenzen erteilen oder ablehnen"
+    },
+    "player_change_requests": {
+      "title": "Spielerdaten-Korrekturen",
+      "hint": "Korrekturanträge der Vereine"
+    },
+    "proceeding_proposals": {
+      "title": "Verfahrensvorschläge",
+      "hint": "Verfahren eröffnen oder ablehnen"
+    },
+    "api_key_applications": {
+      "title": "API-Anträge",
+      "hint": "Anträge auf einen API-Zugang"
+    },
+    "referee_change_requests": {
+      "title": "Schiri-Stammdaten",
+      "hint": "Korrekturanträge der Schiedsrichter*innen"
+    },
+    "referee_exclusion_requests": {
+      "title": "Vereins-Ausschlüsse",
+      "hint": "Anträge der Schiedsrichter*innen"
+    },
+    "course_results_review": {
+      "title": "Kursergebnisse",
+      "hint": "Ergebnisse freigeben oder ablehnen"
+    },
+    "course_licensing": {
+      "title": "Kurs-Lizenzvergabe",
+      "hint": "Lizenzen nach bestandenem Kurs vergeben"
+    },
+    "match_reports_open": {
+      "title": "Offene Spielberichte",
+      "hint": "Spiele bis gestern ohne abgeschlossenen Bericht"
+    },
+    "game_day_reports": {
+      "title": "Spieltagsbericht der Ausrichter",
+      "hint": "Bestätigen oder widersprechen, sonst gilt er nach Fristablauf als bestätigt"
+    },
+    "referee_feedback": {
+      "title": "Schiri-Feedback",
+      "hint": "Rückmeldung zum Schiedsrichterpaar abgeben"
+    }
+  }
+}

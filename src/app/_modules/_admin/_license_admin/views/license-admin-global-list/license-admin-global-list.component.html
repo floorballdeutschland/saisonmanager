@@ -216,9 +216,13 @@
       <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
         <span class="text-sm text-gray-500">
           @if (!loading) {
-            <span>{{
-              "licenseAdmin.globalList.licensesFound"
-                | transloco: { count: filteredEntries.length }
+            <span data-testid="license-count">{{
+              (licenseCount === filteredEntries.length
+                ? "licenseAdmin.globalList.licensesFound"
+                : "licenseAdmin.globalList.licensesFoundInEntries"
+              )
+                | transloco
+                  : { count: licenseCount, entries: filteredEntries.length }
             }}</span>
           }
           @if (loading) {
@@ -386,7 +390,7 @@
               </tr>
             }
             @for (e of pagedEntries; track e) {
-              <tr class="group hover:bg-fb-gray-100 transition-colors">
+              <tr class="group hover:bg-fb-gray-200 transition-colors">
                 <!-- Spieler. bg-white ist nicht Zierde: eine durchsichtige
                      Zelle liesse die waagerecht darunter geschobenen Spalten
                      durchscheinen. Weil sie damit deckend ist, kommt das
@@ -402,7 +406,7 @@
                      LicenseAdminLeagueDetailComponent: sie klappt dessen
                      Antrag auf und springt hin. -->
                 <td
-                  class="sticky left-0 z-10 bg-white group-hover:bg-fb-gray-100 shadow-[inset_-1px_0_0_#e5e7eb] px-4 py-3 whitespace-nowrap transition-colors"
+                  class="sticky left-0 z-10 bg-white group-hover:bg-fb-gray-200 shadow-[inset_-1px_0_0_#e5e7eb] px-4 py-3 whitespace-nowrap transition-colors"
                 >
                   <a
                     [routerLink]="[
