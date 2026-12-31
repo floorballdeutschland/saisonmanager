@@ -332,6 +332,44 @@
               [(ngModel)]="validUntilDates[player.team_license.license.id]"
             />
           </div>
+          @if (gfExceptionNeeded[player.team_license.license.id]) {
+            <div class="w-full mb-2" data-testid="gf-exception-reason">
+              <label class="block text-xs text-gray-500 mb-1">{{
+                "licenseAdmin.detail.gfExceptionReason" | transloco
+              }}</label>
+              <textarea
+                rows="2"
+                class="w-full border border-amber-300 rounded px-2 py-1 text-sm"
+                [(ngModel)]="gfExceptionReasons[player.team_license.license.id]"
+                [placeholder]="
+                  'licenseAdmin.detail.gfExceptionReasonPlaceholder' | transloco
+                "
+              ></textarea>
+            </div>
+          }
+          @if (player.team_license.gf?.gf_request; as gfRequest) {
+            <p
+              data-testid="gf-request-status"
+              class="text-xs mb-2 rounded p-2 border border-sky-200 bg-sky-50 text-sky-900"
+            >
+              {{
+                "licenseAdmin.detail.gfRequestStatus"
+                  | transloco: { status: gfRequest.status_label }
+              }}
+              <!-- Beantragte Rolle (Staging-Fund 8): Beim Erteilen sieht die
+                   SBK, als was der Verein die Lizenz beantragt hat. -->
+              @if (player.team_license.gf?.gf_requested_role; as role) {
+                <span class="font-semibold" data-testid="gf-requested-as">
+                  {{
+                    (role === "erstlizenz"
+                      ? "licenseAdmin.detail.gfRequestedAsErst"
+                      : "licenseAdmin.detail.gfRequestedAsZweit"
+                    ) | transloco
+                  }}
+                </span>
+              }
+            </p>
+          }
           @if (gfRoleSelectable()) {
             <div
               class="w-full mb-2 border border-indigo-200 bg-indigo-50 rounded p-2"
@@ -368,6 +406,25 @@
                         }
                 }}
               </p>
+              @if (gfRoleIsSwap(player.team_license.license.id)) {
+                <p class="text-[11px] font-semibold text-amber-800 mt-1">
+                  {{ "licenseAdmin.detail.gfRoleSwapHint" | transloco }}
+                </p>
+                <label
+                  class="flex items-center gap-2 text-[11px] text-amber-800 mt-1"
+                >
+                  {{ "licenseAdmin.detail.gfSwapFormDate" | transloco }}
+                  <input
+                    type="date"
+                    data-testid="gf-swap-form-date"
+                    class="text-xs border border-amber-300 rounded px-1 py-0.5"
+                    [ngModel]="gfSwapFormDate(player.team_license.license.id)"
+                    (ngModelChange)="
+                      gfSwapFormDates[player.team_license.license.id] = $event
+                    "
+                  />
+                </label>
+              }
               @if (gfRoleDemotesPartners(player.team_license.license.id)) {
                 <p class="text-[11px] font-semibold text-indigo-900 mt-1">
                   {{ "licenseAdmin.detail.gfRoleDemoteHint" | transloco }}
@@ -422,11 +479,22 @@
             </button>
           }
           <button
-            class="w-full h-10 font-bold text-center text-red-700 leading-[17px] text-sm px-5 py-2.5 mr-4 border bg-red-100 hover:bg-fb-gray-200 border-red-900 rounded-[5px] cursor-pointer"
+            class="w-full h-10 font-bold text-center text-red-700 leading-[17px] text-sm px-5 py-2.5 mr-4 border bg-red-100 hover:bg-fb-gray-200 border-red-900 rounded-[5px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            data-testid="reject-request"
+            [disabled]="rejectNeedsReason(player)"
             (click)="cancelLicense(player)"
           >
             {{ "licenseAdmin.detail.rejectRequest" | transloco }}
           </button>
+          @if (rejectNeedsReason(player)) {
+            <!-- Zweitlizenz-Antrag: Ablehnen nur mit Grund (Staging-Fund 10). -->
+            <p
+              class="text-[11px] text-red-800 mt-1"
+              data-testid="reject-reason-required"
+            >
+              {{ "licenseAdmin.detail.rejectReasonRequired" | transloco }}
+            </p>
+          }
           @if (freeRejectable(player)) {
             <button
               class="w-full h-10 font-bold text-center text-red-800 leading-[17px] text-sm px-5 py-2.5 mr-4 mt-2 border bg-white hover:bg-red-50 border-red-800 rounded-[5px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
@@ -455,9 +523,17 @@
             </button>
           }
           <div class="mt-2">
-            <label class="font-bold text-[14px] leading-[12px]">{{
-              "licenseAdmin.detail.reason" | transloco
-            }}</label>
+            <!-- Neben dem Ausnahmefeld eindeutig benannt (Staging-Fund 28). -->
+            <label
+              class="font-bold text-[14px] leading-[12px]"
+              data-testid="reason-label"
+              >{{
+                (gfExceptionNeeded[player.team_license.license.id]
+                  ? "licenseAdmin.detail.rejectionReason"
+                  : "licenseAdmin.detail.reason"
+                ) | transloco
+              }}</label
+            >
             <input
               type="text"
               class="w-full rounded"

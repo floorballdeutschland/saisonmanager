@@ -193,7 +193,73 @@
     "homeClubHistory": "Frühere Hauptvereine",
     "suspensionsHint": "Eine Sperre gilt für eine Mannschaft, einen Wettbewerb, eine Liga oder alle Wettbewerbe. „Alle Wettbewerbe\" setzt zusätzlich jede aktive Lizenz aus und verhindert neue Lizenzanträge – das ist die frühere Beantragungssperre. Dieselbe Maske steht im Reiter Lizenzen an jeder Lizenz der laufenden Saison.",
     "kindApplicationBlock": "Beantragungssperre",
-    "mergeDuplicateHint": "Diesen Spieler als Master-Datensatz verwenden und einen Duplikat-Datensatz damit zusammenführen."
+    "mergeDuplicateHint": "Diesen Spieler als Master-Datensatz verwenden und einen Duplikat-Datensatz damit zusammenführen.",
+    "licenseCopy": "Kopie aus {{team}}",
+    "licenseCopyTitle": "Kopie in einer Fortführung: zählt nicht als eigene Lizenz, wird nicht abgerechnet und trägt die Rolle der Quelle.",
+    "gfRoleSwapEnd": "Tausch bis {{date}}.",
+    "gfRoleAuthority": "Zuständig für Korrektur und Lösen: {{authority}} ({{reason}}).",
+    "gfRoleAuthoritySwap": "Zuständig für Tausch, Korrektur und Lösen: {{authority}} ({{reason}}).",
+    "gfSwapFormDate": "Eingangsdatum Tauschformular:",
+    "gfSwapFormRequired": "(vorbelegt mit heute; früheres Datum eintragen, wenn das Formular früher einging – die Tauschfrist gilt für dieses Datum)",
+    "gfCorrectionNextGame": "Nächstes Spiel: {{date}}, {{team}}.",
+    "gfCorrectionNoGame": "Kein Spiel angesetzt.",
+    "gfCorrectionOpen": "Zuordnung korrigieren",
+    "gfCorrectionHint": "Nur für Fehleingaben, nicht auf Wunsch des Spielers. Diese Lizenz wird {{role}}, die andere Lizenz der Kombination wechselt mit. Die Korrektur zählt nicht als Tausch.",
+    "gfCorrectionReason": "Begründung (Pflicht)",
+    "gfCorrectionSubmit": "Korrigieren",
+    "gfCorrectionCancel": "Abbrechen",
+    "gfEventsHeading": "Verlauf der Erst-/Zweitlizenz",
+    "gfEvent": {
+      "assign": "Erstzuordnung",
+      "swap": "Tausch",
+      "restore": "Wiederhergestellt",
+      "correction": "Korrektur",
+      "reclassify": "Kennzeichnung",
+      "dissolve": "Kombination aufgelöst"
+    },
+    "gfEventReclassified": "Als Korrektur gekennzeichnet am {{date}} durch {{by}}: {{reason}}",
+    "gfReclassifyOpen": "als Korrektur kennzeichnen",
+    "gfReclassifySubmit": "Kennzeichnen",
+    "gfCupLicense": "Erstlizenz (FD-Pokal)",
+    "gfCupLicenseTitle": "Lizenz einer reinen Pokal-Mannschaft: im FD-Pokal für diese Mannschaft spielberechtigt, ohne Erst-/Zweitlizenz-Rolle.",
+    "gfRequestInfo": "Zweitlizenz-Antrag: {{status}}, beantragt als {{role}}.",
+    "gfRequestRole": {
+      "erstlizenz": "Erstlizenz",
+      "zweitlizenz": "Zweitlizenz",
+      "null": "–"
+    },
+    "gfConsentStatus": {
+      "pending": "ausstehend",
+      "given": "zugestimmt",
+      "refused": "abgelehnt"
+    },
+    "gfEventReason": {
+      "dissolve": {
+        "season_end": "Saisonende",
+        "unmerge": "Profile getrennt (zählt nicht)",
+        "merge": "Profile zusammengeführt",
+        "not_league": "Liga nicht mehr im Ligenwettbewerb (zählt nicht)",
+        "not_adult": "Liga nicht mehr Erwachsene (zählt nicht)",
+        "admin_release": "durch die FD-Administration gelöst",
+        "license_removed": "Lizenz entfernt",
+        "license_denied": "Lizenz abgelehnt",
+        "license_deleted": "Lizenz gelöscht",
+        "transfer": "Transfer",
+        "license_ignored": "Lizenz ignoriert",
+        "license_withdrawn": "Lizenz zurückgezogen"
+      },
+      "restore": {
+        "season_switch_reverted": "Saisonwechsel zurückgenommen",
+        "reclassified": "Liga wieder im Ligenwettbewerb",
+        "transfer": "nach Transfer",
+        "reapproved": "nach erneuter Erteilung"
+      }
+    },
+    "gfException": "Ausnahme",
+    "historyFree": "kostenfrei",
+    "historyCharged": "kostenpflichtig",
+    "historyExpressWaived": "Express-Zuschlag entfällt",
+    "gfEventViaRequest": "Tausch per Antrag"
   },
   "search": {
     "globalSearch": "Globale Spielersuche",

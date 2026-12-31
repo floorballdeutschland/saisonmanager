@@ -361,6 +361,28 @@ describe('SpielSekretariatComponent', () => {
       expect(component.isSuspended(eintrag([10]), null)).toBe(false);
     });
 
+    // Spielberechtigung je Überschrift (api#892): Im FD-Pokal mit Zweitlizenz
+    // nicht spielberechtigt, in der Liga derselben Halle schon.
+    it('nennt den Hinweis zur Spielberechtigung nur unter der betroffenen Liga', () => {
+      const p = {
+        ...eintrag(undefined),
+        playability: [
+          {
+            code: 'cup_second_license',
+            message: 'Zweitlizenz – im FD-Pokal nicht spielberechtigt',
+            league_id: 30,
+          },
+        ],
+      } as unknown as Parameters<(typeof component)['licenseStatus']>[0];
+
+      expect(component.playabilityMessage(p, 30)).toBe(
+        'Zweitlizenz – im FD-Pokal nicht spielberechtigt'
+      );
+      expect(component.playabilityMessage(p, 10)).toBeNull();
+      expect(component.playabilityMessage(p, null)).toBeNull();
+      expect(component.licenseStatus(p, 30)).toBe('erteilt');
+    });
+
     it('faerbt die Status aus License::NAMES, gesperrt rot', () => {
       expect(component.statusClass('erteilt')).toContain('text-green-700');
       expect(component.statusClass('beantragt')).toContain('text-yellow-700');

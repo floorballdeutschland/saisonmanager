@@ -94,7 +94,9 @@ export class PlayerService {
     validUntil?: string,
     gfRole?: GfRole,
     express?: boolean,
-    freeOfCharge?: boolean
+    freeOfCharge?: boolean,
+    swapFormReceivedOn?: string | null,
+    gfExceptionReason?: string
   ) {
     const path =
       environment.apiURL +
@@ -110,6 +112,13 @@ export class PlayerService {
       ...(gfRole ? { gf_role: gfRole } : {}),
       ...(express === undefined ? {} : { express: express }),
       ...(freeOfCharge ? { free_of_charge: true } : {}),
+      ...(swapFormReceivedOn
+        ? { swap_form_received_on: swapFormReceivedOn }
+        : {}),
+      // Ausnahme für eine weitere Ligalizenz, nur der Admin (Review 23.12.2026).
+      ...(gfExceptionReason?.trim()
+        ? { gf_exception_reason: gfExceptionReason.trim() }
+        : {}),
     });
   }
 
@@ -118,7 +127,32 @@ export class PlayerService {
   public setGfLicenseRole(
     playerId: number,
     licenseId: string,
-    gfRole: GfRole | null
+    gfRole: GfRole | null,
+    swapFormReceivedOn?: string | null
+  ) {
+    const path =
+      environment.apiURL +
+      'admin/players/' +
+      playerId +
+      '/set_gf_license_role.json';
+    return this.http.post<{ success: boolean; warnings?: string[] }>(path, {
+      license_id: licenseId,
+      gf_role: gfRole ?? '',
+      // Eingangsdatum des Tauschformulars (api#1062 Teil B), Pflicht für die
+      // SBK beim Tausch.
+      ...(swapFormReceivedOn
+        ? { swap_form_received_on: swapFormReceivedOn }
+        : {}),
+    });
+  }
+
+  // Korrektur einer falschen Zuordnung (api#1061): Begründung Pflicht, zählt
+  // nicht als Tausch.
+  public correctGfLicenseRole(
+    playerId: number,
+    licenseId: string,
+    gfRole: GfRole,
+    reason: string
   ) {
     const path =
       environment.apiURL +
@@ -127,8 +161,22 @@ export class PlayerService {
       '/set_gf_license_role.json';
     return this.http.post<{ success: boolean }>(path, {
       license_id: licenseId,
-      gf_role: gfRole ?? '',
+      gf_role: gfRole,
+      correction: true,
+      reason,
     });
+  }
+
+  // Tausch nachträglich als Korrektur kennzeichnen (nur Admin, api#1061).
+  public reclassifyGfEvent(playerId: number, entryId: string, reason: string) {
+    const path =
+      environment.apiURL +
+      'admin/players/' +
+      playerId +
+      '/gf_events/' +
+      encodeURIComponent(entryId) +
+      '/reclassify.json';
+    return this.http.patch<{ success: boolean }>(path, { reason });
   }
 
   public getSuspensions(playerId: number) {

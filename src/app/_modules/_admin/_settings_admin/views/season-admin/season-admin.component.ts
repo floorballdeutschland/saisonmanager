@@ -12,6 +12,8 @@ import {
   NotificationService,
   SettingsService,
   SeasonInfo,
+  SeasonSwitchPreview,
+  SeasonSwitchResponse,
 } from '@floorball/core';
 
 @Component({
@@ -28,6 +30,12 @@ export class SeasonAdminComponent implements OnInit, OnDestroy {
   selectedSeasonId: number | null = null;
   confirmed = false;
   success = false;
+  /** Vorschau für den gewählten Wechsel, null solange sie lädt (api#1062). */
+  preview: SeasonSwitchPreview | null = null;
+  previewFailed = false;
+  closedReleases: number | null = null;
+  /** Was der letzte Wechsel sonst beendet hat (Anträge, Lizenzen). */
+  switchResult: SeasonSwitchResponse | null = null;
 
   newSeasonName = '';
   creatingSeason = false;
@@ -75,6 +83,12 @@ export class SeasonAdminComponent implements OnInit, OnDestroy {
     );
   }
 
+  // Wechseln erst mit geladener Vorschau: Sie nennt, was der Wechsel beendet
+  // (Freigaben, GF-Anträge). Ohne sie bestätigte man blind (Review 30.12.2026).
+  get canSwitch(): boolean {
+    return this.isChanging && this.confirmed && !this.saving && !!this.preview;
+  }
+
   get isChanging(): boolean {
     return (
       this.selectedSeasonId !== null &&
@@ -85,7 +99,28 @@ export class SeasonAdminComponent implements OnInit, OnDestroy {
   onSeasonChange(): void {
     this.confirmed = false;
     this.success = false;
+    this.preview = null;
+    this.previewFailed = false;
     this._cdr.markForCheck();
+    if (!this.isChanging || this.selectedSeasonId === null) return;
+
+    const seasonId = this.selectedSeasonId;
+    this._settingsService
+      .getSeasonSwitchPreview(seasonId)
+      .pipe(takeUntil(this._destroy$))
+      .subscribe({
+        next: (preview) => {
+          // Inzwischen eine andere Saison gewählt: Antwort verwerfen.
+          if (this.selectedSeasonId !== seasonId) return;
+          this.preview = preview;
+          this._cdr.markForCheck();
+        },
+        error: () => {
+          if (this.selectedSeasonId !== seasonId) return;
+          this.previewFailed = true;
+          this._cdr.markForCheck();
+        },
+      });
   }
 
   createSeason(): void {
@@ -121,13 +156,7 @@ export class SeasonAdminComponent implements OnInit, OnDestroy {
   }
 
   submit(): void {
-    if (
-      !this.isChanging ||
-      !this.confirmed ||
-      this.saving ||
-      this.selectedSeasonId === null
-    )
-      return;
+    if (!this.canSwitch || this.selectedSeasonId === null) return;
 
     this.saving = true;
     this._settingsService
@@ -136,6 +165,9 @@ export class SeasonAdminComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (res) => {
           this.currentSeasonId = res.current_season_id;
+          this.closedReleases = res.closed_releases ?? null;
+          this.switchResult = res;
+          this.preview = null;
           this.saving = false;
           this.confirmed = false;
           this.success = true;

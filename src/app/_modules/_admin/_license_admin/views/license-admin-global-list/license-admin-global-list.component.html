@@ -175,6 +175,9 @@
             <option value="secondary">
               {{ "licenseAdmin.globalList.onlySecondary" | transloco }}
             </option>
+            <option value="copy">
+              {{ "licenseAdmin.globalList.onlyCopies" | transloco }}
+            </option>
           </select>
 
           <select
@@ -479,7 +482,34 @@
                       : null
                   "
                 >
-                  {{ e.team_name }}
+                  @if (isAdmin) {
+                    <!-- Admin ohne Menüweg zur Teamseite (Staging-Fund 20). -->
+                    <a
+                      class="hover:underline"
+                      data-testid="team-link"
+                      [routerLink]="[
+                        '/',
+                        'verwaltung',
+                        'lizenzwesen',
+                        'team',
+                        e.team_id,
+                      ]"
+                      >{{ e.team_name }}</a
+                    >
+                  } @else {
+                    {{ e.team_name }}
+                  }
+                  @if (e.gf_exception_reason) {
+                    <!-- Ausnahme der FD-Administration (Staging-Fund 28). -->
+                    <span
+                      class="ml-1 inline-block rounded px-1.5 py-0.5 text-[11px] font-semibold bg-violet-100 text-violet-800"
+                      data-testid="gf-exception-badge"
+                      [title]="e.gf_exception_reason"
+                      >{{
+                        "licenseAdmin.globalList.gfException" | transloco
+                      }}</span
+                    >
+                  }
                 </td>
                 <!-- Wettbewerb -->
                 <td class="px-4 py-3 whitespace-nowrap">
@@ -661,6 +691,15 @@
                       class="inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold leading-5 bg-purple-100 text-purple-800"
                       >{{
                         "licenseAdmin.globalList.secondaryBadge" | transloco
+                      }}</span
+                    >
+                  }
+                  @if (e.license_type === "copy") {
+                    <span
+                      class="inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold leading-5 bg-slate-200 text-slate-700"
+                      [title]="'licenseAdmin.globalList.copyTitle' | transloco"
+                      >{{
+                        "licenseAdmin.globalList.copyBadge" | transloco
                       }}</span
                     >
                   }

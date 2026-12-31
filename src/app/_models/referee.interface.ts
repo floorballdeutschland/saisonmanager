@@ -649,8 +649,15 @@ export interface PublicLicenseEntry {
    * Antwort – am Spieltisch zählt, wo die Sperre gilt.
    */
   suspension_scope?: string | null;
+  /** Nicht spielberechtigt in der Liga dieses Spiels am Spieltag (api#892, § 6.8). */
+  playability?: { code: string; message: string } | null;
   approved_at?: string;
   valid_until?: string;
+  /**
+   * Gültigkeit abgelaufen (api#1062): erst nach dem Saisonwechsel, nicht
+   * schon nach `valid_until`. Fehlt bei einer älteren API.
+   */
+  valid_until_expired?: boolean;
 }
 
 export interface RefereeAssignableGame {
@@ -782,6 +789,8 @@ export interface RefereeGameDay {
   my_confirmed_at?: string | null;
   partner_confirmed_at?: string | null;
   auto_confirmed: boolean;
+  /** Frist der automatischen Bestätigung in Stunden (Fristen, api#1062 Teil B). */
+  auto_confirm_hours?: number;
   confirmable_from?: string | null;
   // Nur als SR-Coach (Beobachter) angesetzt. Rein für die Anzeige der Rolle:
   // Dass an so einem Spieltag nichts zu bestätigen ist, steuert das Backend

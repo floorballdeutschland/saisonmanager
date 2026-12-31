@@ -19,6 +19,7 @@ Disallow: /neues-passwort
 Disallow: /benutzername-vergessen
 Disallow: /email-bestaetigen
 Disallow: /transfer-bestaetigung
+Disallow: /zweitlizenz-bestaetigung
 Disallow: /schiri-feedback
 Disallow: /lizenzcheck
 Disallow: /lizenzliste

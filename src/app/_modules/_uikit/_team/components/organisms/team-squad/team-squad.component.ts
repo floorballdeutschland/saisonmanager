@@ -79,7 +79,7 @@ export class TeamSquadComponent implements OnInit {
   }
 
   public loadUserLicenses() {
-    this._clubService.userGetTeamLicenses(this.teamId).subscribe({
+    this._clubService.userGetTeamLicenses(this.teamId, this.gameId).subscribe({
       next: (result) => {
         this.licenseHash = result;
 

@@ -563,7 +563,27 @@
           {{ "playerAdmin.edit.suspended" | transloco }}
         </span>
       }
-      @if (license.gf_role === "erstlizenz") {
+      @if (isLicenseCopy(license)) {
+        <span
+          class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700"
+          [title]="'playerAdmin.edit.licenseCopyTitle' | transloco"
+        >
+          {{
+            "playerAdmin.edit.licenseCopy"
+              | transloco
+                : { team: licenseCopySource(license)?.team?.name ?? "" }
+          }}
+        </span>
+      }
+      @if (isGfCupLicense(license)) {
+        <span
+          class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800"
+          [title]="'playerAdmin.edit.gfCupLicenseTitle' | transloco"
+        >
+          {{ "playerAdmin.edit.gfCupLicense" | transloco }}
+        </span>
+      }
+      @if (displayGfRole(license) === "erstlizenz") {
         <span
           class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-600 text-white"
           [title]="'playerAdmin.edit.gfRoleErstTitle' | transloco"
@@ -571,12 +591,29 @@
           {{ "playerAdmin.edit.gfRoleErstlizenz" | transloco }}
         </span>
       }
-      @if (license.gf_role === "zweitlizenz") {
+      @if (displayGfRole(license) === "zweitlizenz") {
         <span
           class="text-xs font-bold px-2 py-0.5 rounded bg-amber-500 text-white"
           [title]="'playerAdmin.edit.gfRoleZweitTitle' | transloco"
         >
           {{ "playerAdmin.edit.gfRoleZweitlizenz" | transloco }}
+        </span>
+      }
+      @if (license.gf_exception) {
+        <!-- Ausnahme der FD-Administration (Staging-Fund 28): zählt nicht
+             als Erst-/Zweitlizenz; Grund und Datum stehen an der Lizenz. -->
+        <span
+          class="block text-xs mt-1 text-violet-900"
+          data-testid="gf-exception"
+        >
+          <span
+            class="font-bold px-2 py-0.5 rounded bg-violet-100 text-violet-800"
+            >{{ "playerAdmin.edit.gfException" | transloco }}</span
+          >
+          {{ license.gf_exception?.reason }}
+          @if (license.gf_exception?.created_at) {
+            · {{ license.gf_exception?.created_at | date: "dd.MM.yyyy" }}
+          }
         </span>
       }
       @if (isCurrentSeasonLicense(license)) {
@@ -610,44 +647,319 @@
             {{ "playerAdmin.edit.resetLicense" | transloco }}
           </a>
         }
-        @if (gfRoleEditable(license)) {
-          <div class="border border-indigo-200 rounded p-3 bg-indigo-50 my-2">
+        @if (gfRoleEditable(license) || license.gf?.gf_correction) {
+          <!-- Erst-/Zweitlizenz-Kasten: Zuordnung und Tausch, darunter die
+               Korrektur (Staging-Fund 23, vorher ein eigener Kasten). -->
+          <div
+            class="border border-indigo-200 rounded p-3 bg-indigo-50 my-2"
+            data-testid="gf-role-box"
+          >
             <p class="text-sm font-semibold text-indigo-900 mb-2">
               {{ "playerAdmin.edit.gfRoleHeading" | transloco }}
             </p>
-            <div class="flex flex-wrap gap-3 items-center">
-              @if (license.gf_role !== "erstlizenz") {
-                <button
-                  class="font-bold text-indigo-700 leading-[17px] text-xs px-3 py-1.5 border bg-white hover:bg-indigo-100 border-indigo-400 rounded-[5px] cursor-pointer"
-                  (click)="setGfRole(license, 'erstlizenz')"
+            @if (gfRoleEditable(license)) {
+              <!-- Datumsfeld nur, wenn ein Tausch überhaupt möglich ist
+                 (Staging-Fund 1). -->
+              @if (
+                license.gf?.gf_pair_id && license.gf?.gf_may_swap !== false
+              ) {
+                <label
+                  class="flex items-center gap-2 text-[11px] text-indigo-900 mb-2"
                 >
-                  {{ "playerAdmin.edit.gfRoleMakeErst" | transloco }}
-                </button>
+                  {{ "playerAdmin.edit.gfSwapFormDate" | transloco }}
+                  <input
+                    type="date"
+                    data-testid="gf-swap-form-date"
+                    class="text-xs border border-indigo-300 rounded px-1 py-0.5"
+                    [(ngModel)]="gfSwapFormDate"
+                  />
+                  @if (gfSwapFormNeeded(license)) {
+                    <span>{{
+                      "playerAdmin.edit.gfSwapFormRequired" | transloco
+                    }}</span>
+                  }
+                </label>
               }
-              @if (license.gf_role !== "zweitlizenz") {
-                <button
-                  class="font-bold text-indigo-700 leading-[17px] text-xs px-3 py-1.5 border bg-white hover:bg-indigo-100 border-indigo-400 rounded-[5px] cursor-pointer"
-                  (click)="setGfRole(license, 'zweitlizenz')"
+              <div class="flex flex-wrap gap-3 items-center">
+                @if (license.gf_role !== "erstlizenz") {
+                  <button
+                    class="font-bold text-indigo-700 leading-[17px] text-xs px-3 py-1.5 border bg-white hover:bg-indigo-100 border-indigo-400 rounded-[5px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    [disabled]="gfSwapBlocked(license)"
+                    (click)="setGfRole(license, 'erstlizenz')"
+                  >
+                    {{ "playerAdmin.edit.gfRoleMakeErst" | transloco }}
+                  </button>
+                }
+                @if (license.gf_role !== "zweitlizenz") {
+                  <button
+                    class="font-bold text-indigo-700 leading-[17px] text-xs px-3 py-1.5 border bg-white hover:bg-indigo-100 border-indigo-400 rounded-[5px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    [disabled]="gfSwapBlocked(license)"
+                    (click)="setGfRole(license, 'zweitlizenz')"
+                  >
+                    {{ "playerAdmin.edit.gfRoleMakeZweit" | transloco }}
+                  </button>
+                }
+                @if (gfRoleReleasable(license)) {
+                  <button
+                    class="font-bold text-gray-600 leading-[17px] text-xs px-3 py-1.5 border bg-white hover:bg-fb-gray-200 border-fb-gray-600 rounded-[5px] cursor-pointer"
+                    (click)="setGfRole(license, null)"
+                  >
+                    {{ "playerAdmin.edit.gfRoleClear" | transloco }}
+                  </button>
+                }
+              </div>
+              @if (
+                gfSwapBlocked(license) && license.gf?.gf_swap_blocked_reason
+              ) {
+                <!-- Warum die Knöpfe gesperrt sind (Staging-Fund 1). -->
+                <p
+                  class="text-[11px] font-semibold text-indigo-900 mt-2"
+                  data-testid="gf-swap-blocked-reason"
                 >
-                  {{ "playerAdmin.edit.gfRoleMakeZweit" | transloco }}
-                </button>
+                  {{ license.gf?.gf_swap_blocked_reason }}
+                </p>
               }
-              @if (license.gf_role) {
-                <button
-                  class="font-bold text-gray-600 leading-[17px] text-xs px-3 py-1.5 border bg-white hover:bg-fb-gray-200 border-fb-gray-600 rounded-[5px] cursor-pointer"
-                  (click)="setGfRole(license, null)"
-                >
-                  {{ "playerAdmin.edit.gfRoleClear" | transloco }}
-                </button>
-              }
-            </div>
-            <p class="text-[11px] text-indigo-900 mt-2">
-              {{
-                "playerAdmin.edit.gfRoleSwapCount"
-                  | transloco: { count: gfSwapCount(license) }
-              }}
-              {{ "playerAdmin.edit.gfRoleSwapHint" | transloco }}
+              <p class="text-[11px] text-indigo-900 mt-2">
+                {{
+                  "playerAdmin.edit.gfRoleSwapCount"
+                    | transloco: { count: gfSwapCount(license) }
+                }}
+                {{ "playerAdmin.edit.gfRoleSwapHint" | transloco }}
+                @if (license.gf?.gf_swap_end) {
+                  {{
+                    "playerAdmin.edit.gfRoleSwapEnd"
+                      | transloco
+                        : {
+                            date:
+                              (license.gf?.gf_swap_end | date: "dd.MM.yyyy"),
+                          }
+                  }}
+                }
+              </p>
+            }
+            @if (license.gf?.gf_authority) {
+              <p class="text-[11px] text-indigo-900 mt-1">
+                <!-- Ohne Tauschantrag im SM tauscht die zuständige SBK selbst:
+                     Dann gehört der Tausch in die Zeile (Nachtest-Fund 37). -->
+                {{
+                  (license.gf?.gf_requests_enabled
+                    ? "playerAdmin.edit.gfRoleAuthority"
+                    : "playerAdmin.edit.gfRoleAuthoritySwap"
+                  )
+                    | transloco
+                      : {
+                          authority: license.gf?.gf_authority,
+                          reason: license.gf?.gf_authority_reason ?? "",
+                        }
+                }}
+              </p>
+            }
+            @if (license.gf?.gf_correction; as correction) {
+              <!-- Korrektur einer falschen Zuordnung (api#1061). Die API
+                   liefert den Block nur für SBK und Admin; ob korrigiert
+                   werden darf, entscheidet sie (gleiche Prüfung wie beim
+                   Speichern). -->
+              <div
+                class="border-t border-indigo-200 mt-2 pt-2"
+                data-testid="gf-correction"
+              >
+                <p class="text-[11px] text-indigo-900">
+                  {{ correction.message }}
+                  @if (!correction.blocked_reason) {
+                    @if (correction.next_game?.date) {
+                      {{
+                        "playerAdmin.edit.gfCorrectionNextGame"
+                          | transloco
+                            : {
+                                date:
+                                  (correction.next_game?.date
+                                  | date: "dd.MM.yyyy"),
+                                team: correction.next_game?.team_name ?? "",
+                              }
+                      }}
+                    } @else {
+                      {{ "playerAdmin.edit.gfCorrectionNoGame" | transloco }}
+                    }
+                  }
+                </p>
+                @if (correction.allowed) {
+                  @if (gfCorrectionLicenseId === license.id) {
+                    <div class="mt-2">
+                      <p class="text-[11px] text-indigo-900 mb-1">
+                        {{
+                          "playerAdmin.edit.gfCorrectionHint"
+                            | transloco
+                              : {
+                                  role:
+                                    (gfCorrectionTarget(license) ===
+                                    "erstlizenz"
+                                      ? "playerAdmin.edit.gfRoleErstlizenz"
+                                      : "playerAdmin.edit.gfRoleZweitlizenz"
+                                    ) | transloco,
+                                }
+                        }}
+                      </p>
+                      <textarea
+                        class="w-full text-sm border border-amber-300 rounded p-1"
+                        rows="2"
+                        data-testid="gf-correction-reason"
+                        [placeholder]="
+                          'playerAdmin.edit.gfCorrectionReason' | transloco
+                        "
+                        [(ngModel)]="gfCorrectionReason"
+                      ></textarea>
+                      <div class="flex gap-3 mt-1">
+                        <button
+                          class="font-bold text-amber-800 leading-[17px] text-xs px-3 py-1.5 border bg-white hover:bg-amber-100 border-amber-400 rounded-[5px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                          data-testid="gf-correction-submit"
+                          [disabled]="!gfCorrectionReason.trim()"
+                          (click)="submitGfCorrection(license)"
+                        >
+                          {{
+                            "playerAdmin.edit.gfCorrectionSubmit" | transloco
+                          }}
+                        </button>
+                        <button
+                          class="text-xs text-gray-600 underline cursor-pointer"
+                          (click)="cancelGfCorrection()"
+                        >
+                          {{
+                            "playerAdmin.edit.gfCorrectionCancel" | transloco
+                          }}
+                        </button>
+                      </div>
+                    </div>
+                  } @else {
+                    <button
+                      class="mt-2 font-bold text-amber-800 leading-[17px] text-xs px-3 py-1.5 border bg-white hover:bg-amber-100 border-amber-400 rounded-[5px] cursor-pointer"
+                      data-testid="gf-correction-open"
+                      (click)="openGfCorrection(license)"
+                    >
+                      {{ "playerAdmin.edit.gfCorrectionOpen" | transloco }}
+                    </button>
+                  }
+                }
+              </div>
+            }
+          </div>
+        }
+        @if (license.gf?.gf_request; as gfRequest) {
+          <!-- Offener Zweitlizenz-Antrag (api#1063): Rolle aus dem Antrag,
+               Erteilung erst nach allen Zustimmungen. -->
+          <p
+            data-testid="gf-request"
+            class="text-xs mt-1 rounded p-2 border border-sky-200 bg-sky-50 text-sky-900"
+          >
+            {{
+              "playerAdmin.edit.gfRequestInfo"
+                | transloco
+                  : {
+                      status: gfRequest.status_label,
+                      role:
+                        ("playerAdmin.edit.gfRequestRole." +
+                          gfRequestedRole(license) | transloco),
+                    }
+            }}
+            @for (c of gfRequest.consents; track c.id) {
+              <span class="ml-2"
+                >{{ c.label }}:
+                {{
+                  "playerAdmin.edit.gfConsentStatus." + c.status | transloco
+                }}</span
+              >
+            }
+          </p>
+        }
+        @if (showGfEvents(license)) {
+          <div
+            class="border border-fb-gray-300 rounded p-3 bg-white my-2"
+            data-testid="gf-events"
+          >
+            <p class="text-xs font-semibold mb-1">
+              {{ "playerAdmin.edit.gfEventsHeading" | transloco }}
             </p>
+            <ul class="text-[11px] space-y-1">
+              @for (
+                event of license.gf?.gf_events ?? [];
+                track event.entry_id
+              ) {
+                <li>
+                  {{ event.at | date: "dd.MM.yyyy HH:mm" }} ·
+                  @if (gfEventViaRequest(event)) {
+                    <!-- Tausch per Antrag (Staging-Fund 24): zuständig
+                         waren die SBKs der Zustimmungen, nicht „FD“. -->
+                    {{ "playerAdmin.edit.gfEventViaRequest" | transloco }}
+                    @if (event.request_game_operations?.length) {
+                      ({{ event.request_game_operations?.join(", ") }})
+                    }
+                  } @else {
+                    {{ "playerAdmin.edit.gfEvent." + event.kind | transloco }}
+                  }
+                  @if (event.by) {
+                    · {{ event.by }}
+                  }
+                  @if (event.game_operation && !gfEventViaRequest(event)) {
+                    ({{ event.game_operation }})
+                  }
+                  @if (event.reason && event.reason !== "legacy") {
+                    · {{ gfEventReason(event) }}
+                  }
+                  @if (event.reclassified_as) {
+                    <span class="block text-amber-800 ml-3">
+                      {{
+                        "playerAdmin.edit.gfEventReclassified"
+                          | transloco
+                            : {
+                                date:
+                                  (event.reclassified_at | date: "dd.MM.yyyy"),
+                                by: event.reclassified_by ?? "",
+                                reason: event.reclassified_reason ?? "",
+                              }
+                      }}
+                    </span>
+                  }
+                  @if (canReclassifyGfEvent(event)) {
+                    @if (gfReclassifyEntryId === event.entry_id) {
+                      <span class="flex gap-2 items-center mt-1 ml-3">
+                        <input
+                          class="text-xs border border-fb-gray-300 rounded p-1 flex-1"
+                          data-testid="gf-reclassify-reason"
+                          [placeholder]="
+                            'playerAdmin.edit.gfCorrectionReason' | transloco
+                          "
+                          [(ngModel)]="gfReclassifyReason"
+                        />
+                        <button
+                          class="font-bold text-amber-800 text-xs px-2 py-1 border bg-white border-amber-400 rounded-[5px] cursor-pointer disabled:opacity-50"
+                          [disabled]="!gfReclassifyReason.trim()"
+                          (click)="submitGfReclassify(event)"
+                        >
+                          {{
+                            "playerAdmin.edit.gfReclassifySubmit" | transloco
+                          }}
+                        </button>
+                        <button
+                          class="text-xs text-gray-600 underline cursor-pointer"
+                          (click)="cancelGfReclassify()"
+                        >
+                          {{
+                            "playerAdmin.edit.gfCorrectionCancel" | transloco
+                          }}
+                        </button>
+                      </span>
+                    } @else {
+                      <button
+                        class="ml-2 text-xs text-amber-800 underline cursor-pointer"
+                        data-testid="gf-reclassify-open"
+                        (click)="openGfReclassify(event)"
+                      >
+                        {{ "playerAdmin.edit.gfReclassifyOpen" | transloco }}
+                      </button>
+                    }
+                  }
+                </li>
+              }
+            </ul>
           </div>
         }
         @if (suspendLicenseId === license.id) {
@@ -750,8 +1062,19 @@
         @for (hist of licenseHistory(license); track hist) {
           <div>
             {{ hist.created_at | safeDate: "dd.MM.yyyy HH:mm:ss" }},
-            <b>{{ hist.license_status }}</b
-            >, {{ "playerAdmin.edit.by" | transloco }}
+            <b>{{ hist.license_status }}</b>
+            @if (historyCostKey(hist, license); as costKey) {
+              <span data-testid="history-cost">
+                ({{ costKey | transloco }})</span
+              >
+            }
+            @if (hist.express_waived) {
+              <span data-testid="history-express-waived">
+                ·
+                {{ "playerAdmin.edit.historyExpressWaived" | transloco }}</span
+              >
+            }
+            , {{ "playerAdmin.edit.by" | transloco }}
             {{ hist.created_by_name }}
             @if (hist.reason) {
               <span>{{

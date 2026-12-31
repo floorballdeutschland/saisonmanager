@@ -20,6 +20,7 @@ import {
   CorrectionType,
   DocumentType,
   GenderKey,
+  GfPairEvent,
   GfRole,
   LicenseDocument,
   Nation,
@@ -41,6 +42,7 @@ import {
   chronologicalLicenseHistory,
   isActiveLicenseHistory,
 } from 'src/app/_helpers/_utils/license-status';
+import { todayInBerlin } from 'src/app/_helpers/_utils/weekday-time';
 
 // License::DELETED in der API. Der Endpunkt handle_license_request nimmt die
 // Statusnummer entgegen; eine nackte 4 im Aufruf sagte nicht, worum es geht.
@@ -595,7 +597,12 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
       (this.player?.clubs || []).findIndex((club) => {
         const validUntil = new Date(club.valid_until || '');
         const now = new Date(Date.now());
-        return club.club_id === clubId && validUntil >= now;
+        // Freigaben gelten bis zum Saisonwechsel, auch über ihr Datum hinaus
+        // (api#1062); die API meldet das je Eintrag.
+        return (
+          club.club_id === clubId &&
+          (!!club.until_season_switch || validUntil >= now)
+        );
       }) >= 0
     );
   }
@@ -1259,6 +1266,9 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
   // --- Erst-/Zweitlizenz-Zuordnung (GF-Erwachsenenbereich) -----------------
 
   public isGfAdultLicense(license: PlayerLicense): boolean {
+    // Die API weiß es genauer (Ligenwettbewerb GF-Erwachsene, api#891): ohne
+    // Ü-Ligen, Pokal, DM und Trophy, und mit den Werten aus der Vorrunde.
+    if (license.gf) return license.gf.gf_league_competition;
     const league = license.league;
     if (!league || league.field_size !== 'GF') return false;
     // Jugendligen (U19/U17/…) kennen keine Erst-/Zweitlizenz.
@@ -1279,6 +1289,37 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
     return chronologicalLicenseHistory(license.history);
   }
 
+  // Rolle des Antrags: zuerst die Kennzeichen der Lizenz, die die API je
+  // Lizenz richtig zuordnet (Staging-Fund 26), sonst die des Antrags.
+  public gfRequestedRole(license: PlayerLicense): GfRole | null {
+    return (
+      license.gf?.gf_requested_role ??
+      license.gf?.gf_request?.requested_role ??
+      null
+    );
+  }
+
+  // Kosten im Verlauf (Staging-Fund 22): Eine Ablehnung ist kostenpflichtig,
+  // außer sie war kostenfrei; ein Rückzug (nach der Karenzzeit) ebenso.
+  // In einer kostenfreien Liga (`licenses_free`) ist nichts kostenpflichtig.
+  public historyCostKey(
+    hist: PlayerLicenseHistory,
+    license?: PlayerLicense
+  ): string | null {
+    const status = Number(hist.license_status_id);
+    if (status === 3 && hist.free_rejection)
+      return 'playerAdmin.edit.historyFree';
+    if (license?.licenses_free) return null;
+    if (status === 3 || status === 8) return 'playerAdmin.edit.historyCharged';
+    return null;
+  }
+
+  // „Tausch per Antrag“ nur bei einem Tausch (Review zu Fund 24); andere
+  // Ereignisse zeigen weiter ihren Spielbetrieb.
+  public gfEventViaRequest(event: GfPairEvent): boolean {
+    return !!event.via_request && event.kind === 'swap';
+  }
+
   // Weitere aktive Lizenzen im selben GF-Erwachsenen-Wettbewerb
   // (gleiche Saison, gleiches female-Flag der Liga).
   public gfPartnerLicenses(license: PlayerLicense): PlayerLicense[] {
@@ -1294,6 +1335,7 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
 
   public gfRoleEditable(license: PlayerLicense): boolean {
     if (!this.can('player_set_gf_role')) return false;
+    if (this.isLicenseCopy(license)) return false;
     // Zuständig ist der Verband der Liga, an der DIESE Lizenz hängt, und das
     // Profil zeigt alle Lizenzen der Person – auch die aus fremden
     // Spielbetrieben. `player_set_gf_role` allein reicht als Prüfung nicht: Der
@@ -1315,6 +1357,8 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
   // einen 'swap'-Eintrag auf die gewechselte Lizenz (Partner erhält 'auto'),
   // die Summe über die Wettbewerbs-Lizenzen zählt also die Tausch-Vorgänge.
   public gfSwapCount(license: PlayerLicense): number {
+    // Seit api#891 zählt die API über die Kombination der Saison.
+    if (license.gf?.gf_swap_count != null) return license.gf.gf_swap_count;
     return [license, ...this.gfPartnerLicenses(license)].reduce(
       (sum, l) =>
         sum +
@@ -1323,14 +1367,179 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
     );
   }
 
+  // In einer Kombination: Darf dieses Konto tauschen (Zuständigkeit, Frist,
+  // Zahl der Tausche)? Ohne Kombination ist es eine Erstzuordnung.
+  public gfSwapBlocked(license: PlayerLicense): boolean {
+    const gf = license.gf;
+    if (!gf?.gf_pair_id) return false;
+    return gf.gf_may_swap === false || this.gfSwapFormMissing(license);
+  }
+
+  // Eingangsdatum des Tauschformulars (api#1062 Teil B): Die Tauschfrist wird
+  // daran gemessen, nicht am Tag der Buchung. Pflicht für die SBK beim Tausch.
+  // Vorbelegt mit heute (deutsche Zeit); nur ändern, wenn das Formular früher
+  // eingegangen ist.
+  public gfSwapFormDate = todayInBerlin();
+
+  public gfSwapFormNeeded(license: PlayerLicense): boolean {
+    return !!license.gf?.gf_pair_id && !!license.gf?.gf_swap_form_required;
+  }
+
+  public gfSwapFormMissing(license: PlayerLicense): boolean {
+    return this.gfSwapFormNeeded(license) && !this.gfSwapFormDate;
+  }
+
+  // Zuordnung lösen und neu vergeben nur als Admin (api#891 Abschnitt 3).
+  public gfRoleReleasable(license: PlayerLicense): boolean {
+    return !!license.gf_role && this.can('admin');
+  }
+
+  // Lizenz einer reinen Pokal-Mannschaft im GF-Erwachsenenbereich (FD-Pokal):
+  // keine gespeicherte Rolle, im Pokal aber die maßgebliche Lizenz (§ 4.2,
+  // api#891/#892). Großfeld-Pokale gibt es nur beim FD.
+  public isGfCupLicense(license: PlayerLicense): boolean {
+    const league = license.league;
+    return (
+      !!league &&
+      league.league_modus === 'cup' &&
+      league.field_size === 'GF' &&
+      ['Herren', 'Damen'].includes(league.age_group ?? '') &&
+      this.isActiveLicense(license)
+    );
+  }
+
+  // Kopie in einer Fortführung (api#891 Abschnitt 7).
+  public isLicenseCopy(license: PlayerLicense): boolean {
+    return !!license.copied_from_license_id;
+  }
+
+  public licenseCopySource(license: PlayerLicense): PlayerLicense | undefined {
+    const sourceId = license.copied_from_license_id;
+    if (!sourceId) return undefined;
+    return (this.player?.licenses ?? []).find((l) => l.id === sourceId);
+  }
+
+  // Abzeichen: Eine Kopie trägt die Rolle ihrer Quelle.
+  public displayGfRole(license: PlayerLicense): GfRole | null | undefined {
+    if (this.isLicenseCopy(license))
+      return this.licenseCopySource(license)?.gf_role;
+    return license.gf_role;
+  }
+
   public setGfRole(license: PlayerLicense, role: GfRole | null): void {
     if (!this.player?.id) return;
     this._playerService
-      .setGfLicenseRole(this.player.id, license.id, role)
+      .setGfLicenseRole(
+        this.player.id,
+        license.id,
+        role,
+        license.gf?.gf_pair_id ? this.gfSwapFormDate || null : null
+      )
       .subscribe({
-        next: () => {
+        next: (res) => {
+          // Kontingent § 6.6 als Warnung (api#891 Abschnitt 10).
+          this._notificationService.saveWarnings(res?.warnings);
           this._notificationService.success(
             'Erst-/Zweitlizenz-Zuordnung aktualisiert.',
+            { autoClose: true, keepAfterRouteChange: false }
+          );
+          this.getPlayer('' + this.player?.id);
+        },
+      });
+  }
+
+  // --- Korrektur (api#1061) ---------------------------------------------------
+
+  public gfCorrectionLicenseId: string | null = null;
+  public gfCorrectionReason = '';
+  public gfReclassifyEntryId: string | null = null;
+  public gfReclassifyReason = '';
+
+  // Die Korrektur stellt die Lizenz auf die jeweils andere Rolle.
+  public gfCorrectionTarget(license: PlayerLicense): GfRole {
+    const current = license.gf?.gf_pair_role ?? license.gf_role;
+    return current === 'erstlizenz' ? 'zweitlizenz' : 'erstlizenz';
+  }
+
+  // Verlauf nur einmal je Wettbewerb zeigen: an der Erstlizenz, nach dem
+  // Auflösen (keine Rolle mehr) an der ersten Lizenz mit demselben Verlauf
+  // (Review 23.12.2026).
+  public showGfEvents(license: PlayerLicense): boolean {
+    const first = license.gf?.gf_events?.[0]?.entry_id;
+    if (!first) return false;
+    if (license.gf?.gf_pair_role === 'erstlizenz') return true;
+    const same = (this.player?.licenses ?? []).filter(
+      (l) => l.gf?.gf_events?.[0]?.entry_id === first
+    );
+    if (same.some((l) => l.gf?.gf_pair_role === 'erstlizenz')) return false;
+    return same[0]?.id === license.id;
+  }
+
+  // Grund eines Ereignisses lesbar, wenn er ein fester Schlüssel ist
+  // (season_end, unmerge, reclassified …), sonst der Freitext.
+  public gfEventReason(event: GfPairEvent): string {
+    const reason = event.reason ?? '';
+    const key = `playerAdmin.edit.gfEventReason.${event.kind}.${reason}`;
+    const text = this._transloco.translate(key);
+    return text && text !== key ? text : reason;
+  }
+
+  public openGfCorrection(license: PlayerLicense): void {
+    this.gfCorrectionLicenseId = license.id;
+    this.gfCorrectionReason = '';
+  }
+
+  public cancelGfCorrection(): void {
+    this.gfCorrectionLicenseId = null;
+    this.gfCorrectionReason = '';
+  }
+
+  public submitGfCorrection(license: PlayerLicense): void {
+    const reason = this.gfCorrectionReason.trim();
+    if (!this.player?.id || !reason) return;
+    this._playerService
+      .correctGfLicenseRole(
+        this.player.id,
+        license.id,
+        this.gfCorrectionTarget(license),
+        reason
+      )
+      .subscribe({
+        next: () => {
+          this.cancelGfCorrection();
+          this._notificationService.success(
+            'Erst-/Zweitlizenz-Zuordnung korrigiert.',
+            { autoClose: true, keepAfterRouteChange: false }
+          );
+          this.getPlayer('' + this.player?.id);
+        },
+      });
+  }
+
+  public canReclassifyGfEvent(event: GfPairEvent): boolean {
+    return this.can('admin') && event.kind === 'swap' && !event.reclassified_as;
+  }
+
+  public openGfReclassify(event: GfPairEvent): void {
+    this.gfReclassifyEntryId = event.entry_id;
+    this.gfReclassifyReason = '';
+  }
+
+  public cancelGfReclassify(): void {
+    this.gfReclassifyEntryId = null;
+    this.gfReclassifyReason = '';
+  }
+
+  public submitGfReclassify(event: GfPairEvent): void {
+    const reason = this.gfReclassifyReason.trim();
+    if (!this.player?.id || !reason) return;
+    this._playerService
+      .reclassifyGfEvent(this.player.id, event.entry_id, reason)
+      .subscribe({
+        next: () => {
+          this.cancelGfReclassify();
+          this._notificationService.success(
+            'Tausch als Korrektur gekennzeichnet.',
             { autoClose: true, keepAfterRouteChange: false }
           );
           this.getPlayer('' + this.player?.id);

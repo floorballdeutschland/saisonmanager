@@ -197,6 +197,95 @@ describe('LeagueEditComponent', () => {
 
   // Die Overage-Regel lockert nur einen Stichtag "geboren ab"; dieselbe
   // Bedingung prueft die API (League#female_overage_needs_born_from_deadline).
+  describe('Altersklasse (api#1064)', () => {
+    const errReason = 'leagueAdmin.notifications.errAgeLimitOverrideReason';
+
+    function setupLeague(changes: Partial<League>) {
+      const component =
+        TestBed.createComponent(LeagueEditComponent).componentInstance;
+      component.newLeague();
+      let league!: League;
+      component.league$?.subscribe((l) => (league = l));
+      Object.assign(league, changes);
+      return { component, league };
+    }
+
+    it('sperrt die Grenzen, solange sie aus der Altersklasse kommen', () => {
+      const { component, league } = setupLeague({
+        age_limits_from_class: true,
+        age_limit_override: false,
+      });
+      expect(component.ageLimitsLocked(league)).toBeTrue();
+      league.age_limit_override = true;
+      expect(component.ageLimitsLocked(league)).toBeFalse();
+      league.age_limits_from_class = false;
+      league.age_limit_override = false;
+      expect(component.ageLimitsLocked(league)).toBeFalse();
+    });
+
+    it('verlangt bei einer Ausnahme eine Begründung', () => {
+      const { component, league } = setupLeague({
+        age_limit_override: true,
+        age_limit_override_reason: '  ',
+      });
+      expect(component.errorMsg(league)).toContain(errReason);
+      league.age_limit_override_reason = 'Sonderregel des LV';
+      expect(component.errorMsg(league)).not.toContain(errReason);
+    });
+  });
+
+  // Feldgröße als Pflicht, wo die API sie verlangt (api#1077 Teil 2).
+  describe('Feldgröße (api#1077)', () => {
+    const errFieldSize = 'leagueAdmin.notifications.errFieldSize';
+
+    function setupLeague(changes: Partial<League>) {
+      const component =
+        TestBed.createComponent(LeagueEditComponent).componentInstance;
+      component.newLeague();
+      let league!: League;
+      component.league$?.subscribe((l) => (league = l));
+      Object.assign(league, changes);
+      return { component, league };
+    }
+
+    it('verlangt die Feldgröße bei einer Liga mit Modus ohne Quellligen', () => {
+      const { component, league } = setupLeague({
+        league_modus: 'league',
+        field_size: '',
+        league_ids_preround: [],
+        league_id_preround: null,
+      });
+      expect(component.fieldSizeRequired(league)).toBeTrue();
+      expect(component.errorMsg(league)).toContain(errFieldSize);
+      league.field_size = 'KF';
+      expect(component.errorMsg(league)).not.toContain(errFieldSize);
+    });
+
+    it('lässt die Feldgröße bei einer Fortführung frei', () => {
+      const { component, league } = setupLeague({
+        league_modus: 'playoff',
+        field_size: '',
+        league_ids_preround: [7],
+        league_id_preround: 7,
+      });
+      expect(component.fieldSizeRequired(league)).toBeFalse();
+      expect(component.errorMsg(league)).not.toContain(errFieldSize);
+    });
+
+    it('lässt die Feldgröße bei einer Altliga und ohne Modus frei', () => {
+      const { component, league } = setupLeague({
+        league_modus: 'league',
+        field_size: '',
+        legacy_league: true,
+      });
+      expect(component.fieldSizeRequired(league)).toBeFalse();
+      league.legacy_league = false;
+      league.league_modus = '';
+      expect(component.fieldSizeRequired(league)).toBeFalse();
+      expect(component.errorMsg(league)).not.toContain(errFieldSize);
+    });
+  });
+
   describe('errorMsg: Overage-Regel', () => {
     const errFemaleOverage = 'leagueAdmin.notifications.errFemaleOverage';
 
@@ -280,6 +369,22 @@ describe('LeagueEditComponent', () => {
       expect(component.preroundLeagueLabel(99)).toBe('#99');
     });
 
+    it('meldet fehlende Quellligen nur fuer Arten, die sie brauchen (api#1065)', () => {
+      const { component, league } = setup();
+      league.continuation_type = 'playoff';
+      expect(component.continuationNeedsSources(league)).toBeTrue();
+
+      component.addPreroundLeague(league, 7);
+      expect(component.continuationNeedsSources(league)).toBeFalse();
+
+      component.removePreroundLeague(league, 7);
+      league.continuation_type = 'trophy';
+      expect(component.continuationNeedsSources(league)).toBeFalse();
+
+      league.continuation_type = null;
+      expect(component.continuationNeedsSources(league)).toBeFalse();
+    });
+
     it('setzt die Uebernahme zurueck, wenn die letzte Vorrunde entfernt wird', () => {
       const { component, league } = setup();
       component.addPreroundLeague(league, 7);
@@ -311,6 +416,7 @@ describe('LeagueEditComponent', () => {
       league_modus: 'league',
       league_class_id: 'll',
       age_group: 'Herren',
+      field_size: 'GF',
       periods: 3,
       period_length: 20,
       overtime_length: 10,

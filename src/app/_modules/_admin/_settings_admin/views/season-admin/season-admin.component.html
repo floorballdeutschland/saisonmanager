@@ -30,6 +30,42 @@
                       | transloco: { name: currentSeasonName }
                   }}
                 </p>
+                @if (closedReleases) {
+                  <p
+                    class="mt-1 text-sm text-gray-600"
+                    data-test="closed-releases"
+                  >
+                    {{
+                      "settings.closedReleases"
+                        | transloco: { count: closedReleases }
+                    }}
+                  </p>
+                }
+                @for (
+                  item of [
+                    ["closedGfRequests", switchResult?.closed_gf_requests],
+                    [
+                      "expiredReleaseRequests",
+                      switchResult?.expired_release_requests,
+                    ],
+                    [
+                      "withdrawnReleaseLicenses",
+                      switchResult?.withdrawn_release_licenses,
+                    ],
+                  ];
+                  track item[0]
+                ) {
+                  @if (item[1]) {
+                    <p
+                      class="mt-1 text-sm text-gray-600"
+                      [attr.data-test]="'switch-' + item[0]"
+                    >
+                      {{
+                        "settings." + item[0] | transloco: { count: item[1] }
+                      }}
+                    </p>
+                  }
+                }
               }
             </div>
             <div class="bg-white my-[5px] py-[15px] px-[30px]">
@@ -103,7 +139,70 @@
                       <li>
                         {{ "settings.warningSbkUsers" | transloco }}
                       </li>
+                      @if (preview?.forward) {
+                        <li data-test="warning-releases">
+                          {{
+                            "settings.warningReleases"
+                              | transloco: { count: preview?.closing_releases }
+                          }}
+                        </li>
+                        @if (preview?.closing_gf_requests) {
+                          <li data-test="warning-gf-requests">
+                            {{
+                              "settings.warningGfRequests"
+                                | transloco
+                                  : { count: preview?.closing_gf_requests }
+                            }}
+                          </li>
+                        }
+                        @if (preview?.withdrawing_release_licenses) {
+                          <li data-test="warning-release-licenses">
+                            {{
+                              "settings.warningReleaseLicenses"
+                                | transloco
+                                  : {
+                                      count:
+                                        preview?.withdrawing_release_licenses,
+                                    }
+                            }}
+                          </li>
+                        }
+                        @if (preview?.expiring_release_requests) {
+                          <li data-test="warning-release-requests">
+                            {{
+                              "settings.warningReleaseRequests"
+                                | transloco
+                                  : {
+                                      count: preview?.expiring_release_requests,
+                                    }
+                            }}
+                          </li>
+                        }
+                      }
+                      @if (preview && !preview.forward) {
+                        <li data-test="warning-backward">
+                          {{ "settings.warningBackward" | transloco }}
+                        </li>
+                      }
                     </ul>
+                    @if (!preview && !previewFailed) {
+                      <p
+                        class="mt-2 text-amber-800"
+                        data-test="preview-loading"
+                      >
+                        {{ "settings.previewLoading" | transloco }}
+                      </p>
+                    }
+                    @if (previewFailed) {
+                      <p class="mt-2 text-red-700" data-test="preview-failed">
+                        {{ "settings.previewFailed" | transloco }}
+                        <a
+                          class="underline cursor-pointer"
+                          (click)="onSeasonChange()"
+                          >{{ "settings.previewRetry" | transloco }}</a
+                        >
+                      </p>
+                    }
                   </div>
                   <label class="flex items-center gap-2 text-sm cursor-pointer">
                     <input type="checkbox" [(ngModel)]="confirmed" />
@@ -116,9 +215,10 @@
                     >
                   </label>
                   <a
-                    [class.opacity-50]="!confirmed || saving"
-                    [class.cursor-not-allowed]="!confirmed || saving"
-                    [class.cursor-pointer]="confirmed && !saving"
+                    [class.opacity-50]="!canSwitch"
+                    [class.cursor-not-allowed]="!canSwitch"
+                    [class.cursor-pointer]="canSwitch"
+                    data-test="switch-now"
                     class="inline-block font-bold text-white leading-[17px] text-sm px-5 py-2.5 border bg-red-500 hover:bg-red-600 border-red-600 rounded-[5px]"
                     (click)="submit()"
                   >

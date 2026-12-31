@@ -46,6 +46,8 @@ export interface TeamGameDay {
   // (GameDay#team_confirmation_deadline in der API). Fehlt, wenn die API
   // sie nicht bestimmen kann.
   confirmable_until?: string | null;
+  /** Frist der automatischen Bestätigung in Stunden (Fristen, api#1062 Teil B). */
+  auto_confirm_hours?: number;
   checklist_required: boolean;
   checklist_items: TeamGameDayChecklistItem[];
   my_teams: TeamGameDayTeam[];

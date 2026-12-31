@@ -56,6 +56,20 @@ describe('LicenseClubSummaryComponent', () => {
     return fixture;
   }
 
+  // #793: Der rechte Innenabstand von @tailwindcss/forms hält Platz für den
+  // Pfeil; px-2 hatte ihn überschrieben, der Pfeil lag über der Jahreszahl.
+  it('lässt rechts in der Saisonauswahl Platz für den Pfeil', () => {
+    const fixture = create();
+    http.expectOne((r) => r.url === url).flush(summary(18));
+    fixture.detectChanges();
+    const select = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="license-summary-season"]'
+    );
+    expect(select).toBeTruthy();
+    expect(select?.classList).toContain('pr-8');
+    expect(select?.classList).not.toContain('px-2');
+  });
+
   it('laedt ohne Saisonangabe und zeigt Mannschaft und Summe', () => {
     const fixture = create();
     const req = http.expectOne((r) => r.url === url);

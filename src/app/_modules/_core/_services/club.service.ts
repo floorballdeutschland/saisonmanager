@@ -11,6 +11,19 @@ import {
   Team,
 } from '@floorball/types';
 
+/**
+ * Antwort auf den Lizenzantrag. Ist dabei ein Zweitlizenz-Antrag entstanden,
+ * nennt die API ihn samt Zustimmungen (Staging-Fund 3), damit die Seite die
+ * Zustimmung der Person gleich hochladen kann.
+ */
+export interface LicenseRequestResponse {
+  success: boolean;
+  gf_license_request?: {
+    id: number;
+    consents: { id: number; party: string; status: string }[];
+  };
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -172,9 +185,13 @@ export class ClubService {
     });
   }
 
-  public userGetTeamLicenses(teamId: number) {
+  // Mit `gameId` sagt der Kader je Person, ob sie in DIESEM Spiel für die
+  // Mannschaft spielberechtigt ist (`playability`, api#892, § 6.8).
+  public userGetTeamLicenses(teamId: number, gameId?: number) {
     const path = environment.apiURL + 'user/team/' + teamId + '/licenses.json';
-    return this.http.get<LicenseHash>(path);
+    return this.http.get<LicenseHash>(path, {
+      params: gameId ? { game_id: String(gameId) } : {},
+    });
   }
 
   public userCreateLicenseRequest(
@@ -182,14 +199,25 @@ export class ClubService {
     teamId: number,
     express = false,
     guardianEmail?: string,
-    minorConsentAt?: string
+    minorConsentAt?: string,
+    gfRequestedRole?: 'erstlizenz' | 'zweitlizenz',
+    gfOverrideReason?: string,
+    gfPerson?: { email?: string; consentUpload?: boolean }
   ) {
     const path =
       environment.apiURL + 'user/players/' + playerId + '/request_license.json';
     const body: Record<string, unknown> = { team_id: teamId, express };
     if (guardianEmail) body['guardian_email'] = guardianEmail;
     if (minorConsentAt) body['minor_consent_at'] = minorConsentAt;
-    return this.http.post<{ success: boolean }>(path, body);
+    // Zweitlizenz-Antrag (api#1063): Rolle der neuen Lizenz.
+    if (gfRequestedRole) body['gf_requested_role'] = gfRequestedRole;
+    // Admin übergeht die Sperren des Zweitlizenz-Antrags mit Begründung.
+    if (gfOverrideReason) body['gf_override_reason'] = gfOverrideReason;
+    // Zustimmung der Person (Staging-Fund 3): Adresse angeben oder ankündigen,
+    // dass die unterschriebene Zustimmung gleich hochgeladen wird.
+    if (gfPerson?.email) body['gf_person_email'] = gfPerson.email;
+    if (gfPerson?.consentUpload) body['gf_person_consent_upload'] = true;
+    return this.http.post<LicenseRequestResponse>(path, body);
   }
 
   public userWithdrawLicenseRequest(playerId: number, licenseId: string) {

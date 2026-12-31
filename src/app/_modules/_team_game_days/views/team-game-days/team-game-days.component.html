@@ -1,6 +1,7 @@
 <div class="max-w-3xl">
-  <!-- Die 48 Stunden und ihr Bezugspunkt stammen aus der API:
-       GameDay::TEAM_AUTO_CONFIRM_HOURS und GameDay#team_confirmation_deadline
+  <!-- Die Stunden und ihr Bezugspunkt stammen aus der API:
+       Frist team_auto_confirm_hours (Vorgabe 48, GameDay.team_auto_confirm_duration,
+       als auto_confirm_hours am Spieltag) und GameDay#team_confirmation_deadline
        (app/models/game_day.rb). Gezaehlt wird ab dem spaeteren von zwei
        Zeitpunkten: Ende des Spieltagsdatums (24 Uhr deutscher Zeit) oder
        Benachrichtigung der Gastmannschaften, die erst mit dem Abschluss des
@@ -13,14 +14,14 @@
     durchgeführt wurde, und füllst den Spieltagsbericht dann selbst aus.
   </p>
   <p class="text-sm text-fb-gray-500 mb-6">
-    Ohne Widerspruch gilt der Spieltag automatisch als bestätigt, 48 Stunden
-    nach dem Ende des Spieltags (24 Uhr) oder, wenn der Ausrichter den
-    Spielbericht erst später abschließt, 48 Stunden nach der E-Mail an die
-    Gastmannschaften. Die genaue Frist steht bei jedem Spieltag. Du kannst den
-    Spieltag auch vorher schon als ordnungsgemäß bestätigen, frühestens ab
-    Beginn des letzten Spiels. Gab es mehrere Gastmannschaften, entscheidet jede
-    für sich. Aufgeführt sind deshalb nur Spieltage, die ein anderer Verein
-    ausrichtet.
+    Ohne Widerspruch gilt der Spieltag automatisch als bestätigt,
+    {{ autoConfirmHours }} Stunden nach dem Ende des Spieltags (24 Uhr) oder,
+    wenn der Ausrichter den Spielbericht erst später abschließt,
+    {{ autoConfirmHours }} Stunden nach der E-Mail an die Gastmannschaften. Die
+    genaue Frist steht bei jedem Spieltag. Du kannst den Spieltag auch vorher
+    schon als ordnungsgemäß bestätigen, frühestens ab Beginn des letzten Spiels.
+    Gab es mehrere Gastmannschaften, entscheidet jede für sich. Aufgeführt sind
+    deshalb nur Spieltage, die ein anderer Verein ausrichtet.
   </p>
 
   @if (loading) {

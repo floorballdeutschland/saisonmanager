@@ -67,6 +67,19 @@ export interface League {
    * leer), Punkte und Tore, oder die komplette Bilanz.
    */
   preround_transfer_scope?: PreroundTransferScope | null;
+  /** Art der Fortführung (api#1065); null = keine Fortführung. */
+  continuation_type?: ContinuationType | null;
+  /**
+   * Liga-Kennung (api#891): Staffeln derselben Liga tragen dieselbe Kennung
+   * (2. FBL Nord/West und Süd/Ost); leer = eigene Liga. Pflegen Admin und SBK FD.
+   */
+  division_key?: string | null;
+  /**
+   * Relegation / Meisterschaft nach § 6.8 LZO (api#891): die betroffenen
+   * Ligen. Wer dort mit Erstlizenz spielt, ist hier mit Zweitlizenz nicht
+   * spielberechtigt. Leer = keine Einschränkung.
+   */
+  gf_6_8_league_ids?: number[];
   preround_scorer_modus?: string;
   league_id_direct_encounters?: number;
 
@@ -85,6 +98,22 @@ export interface League {
    * und gesetztem Stichtag. null/undefined = keine Ausnahme.
    */
   female_overage_years?: number | null;
+  /**
+   * Altersklasse (api#1064): Ab der Startsaison übernimmt die Liga die Grenzen
+   * ihrer Altersklasse (`age_limits_from_class`). Abweichen nur als Ausnahme
+   * mit Begründung.
+   */
+  age_limit_override?: boolean;
+  age_limit_override_reason?: string | null;
+  age_limits_from_class?: boolean;
+  age_class_limits?: {
+    key: string;
+    text: string;
+    deadline: string | null;
+    before_deadline: boolean;
+    female_overage_years: number | null;
+  } | null;
+  age_limit_deviation?: boolean;
   parental_consent_required: boolean;
   referee_feedback_enabled?: boolean;
 
@@ -141,4 +170,73 @@ export interface LeagueGroup {
   name: string;
   /** Ligen aller Saisons in dieser Gruppe. */
   league_count: number;
+}
+
+/** Art der Fortführung einer Liga (api#1065). */
+export type ContinuationType =
+  | 'playoff'
+  | 'placement'
+  | 'relegation'
+  | 'league_championship'
+  | 'dm'
+  | 'trophy';
+
+export const CONTINUATION_TYPES: ContinuationType[] = [
+  'playoff',
+  'placement',
+  'relegation',
+  'league_championship',
+  'dm',
+  'trophy',
+];
+
+/** Arten, die Quellligen verlangen (wie League::CONTINUATION_TYPES_WITH_SOURCES). */
+export const CONTINUATION_TYPES_WITH_SOURCES: ContinuationType[] = [
+  'playoff',
+  'placement',
+  'relegation',
+  'league_championship',
+];
+
+/** Eine Mannschaft der Fortführung (GET admin/leagues/:id/continuation_teams). */
+export interface ContinuationTeamRow {
+  team_id: number;
+  name: string;
+  club_id: number;
+  form: 'same_team' | 'mapped' | 'unmapped' | 'no_preround' | 'new_team';
+  preround_team_id: number | null;
+  preround_team_name: string | null;
+  preround_league_id: number | null;
+  proposal_team_id: number | null;
+  proposal_team_name: string | null;
+  /**
+   * Die zugeordnete Vorrundenmannschaft spielt selbst in einer Fortführung
+   * ohne gespeicherte Zuordnung: Die Kette endet dort (api#1079).
+   */
+  chain_gap?: boolean;
+}
+
+/**
+ * Zuordnung je eigener Mannschaft: Vorrundenteam, `null` (keine) oder
+ * `'new'` (ausdrücklich neu, ohne Vorrunde; api#1079).
+ */
+export type ContinuationMapping = number | 'new' | null;
+
+export interface ContinuationTeams {
+  continuation_type: ContinuationType | null;
+  preround_league_ids: number[];
+  teams: ContinuationTeamRow[];
+  choices: {
+    team_id: number;
+    name: string;
+    club_id: number;
+    league_id: number;
+  }[];
+}
+
+/** Antwort des Kopier-Knopfs (api#1065): kopiert wird nur an zugeordnete Mannschaften. */
+export interface CopyPreroundResult {
+  copied: number;
+  unmapped?: { team_id: number; name: string }[];
+  same_team?: number;
 }

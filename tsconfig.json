@@ -82,6 +82,7 @@
       "@floorball/public/protest-upload": [
         "src/app/_modules/_public/_protest-upload"
       ],
+      "@floorball/public/gf-consent": ["src/app/_modules/_public/_gf-consent"],
       "@floorball/public/transfer-confirmation": [
         "src/app/_modules/_public/_transfer-confirmation"
       ],
@@ -142,6 +143,9 @@
       "@floorball/admin/users": ["src/app/_modules/_admin/_user_admin"],
       "@floorball/admin/arena": ["src/app/_modules/_admin/_arena_admin"],
       "@floorball/admin/settings": ["src/app/_modules/_admin/_settings_admin"],
+      "@floorball/admin/gf-requests": [
+        "src/app/_modules/_admin/_gf_request_admin"
+      ],
       "@floorball/admin/analytics": [
         "src/app/_modules/_admin/_analytics_admin"
       ],

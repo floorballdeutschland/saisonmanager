@@ -290,7 +290,8 @@ describe('TransferRequestDetailComponent – Chronik', () => {
     // laeuft auf OnPush, nur ihr eigenes markForCheck im Abonnement bringt die
     // Anzeige nach.
     function geladenerVorgang(
-      club_addresses?: TransferRequest['club_addresses']
+      club_addresses?: TransferRequest['club_addresses'],
+      extra: Partial<TransferRequest> = {}
     ) {
       const fixture = TestBed.createComponent(TransferRequestDetailComponent);
       fixture.detectChanges();
@@ -312,6 +313,7 @@ describe('TransferRequestDetailComponent – Chronik', () => {
           requesting_club: { id: 2, name: 'Aufnehmend' },
           former_club: { id: 3, name: 'Abgebend' },
           club_addresses,
+          ...extra,
         });
       fixture.detectChanges();
       return fixture;
@@ -319,6 +321,29 @@ describe('TransferRequestDetailComponent – Chronik', () => {
 
     // Fehlt der Block, ist der Vorgang nicht abgeschlossen -- dann gibt es auch
     // keine Rechnung, zu der eine Anschrift gehoerte.
+    // Festlegung 23.12.2026: Vor einem späten Saisonwechsel beantragt, endet
+    // die Freigabe mit dem Wechsel.
+    it('zeigt ohne Flag keinen Hinweis zum Saisonwechsel', () => {
+      const hint = (f: { nativeElement: HTMLElement }) =>
+        f.nativeElement.querySelector(
+          '[data-testid="ends-with-season-switch"]'
+        );
+      expect(hint(geladenerVorgang())).toBeNull();
+    });
+
+    it('zeigt den Hinweis zum Saisonwechsel bei offenem Freigabeantrag', () => {
+      const fixture = geladenerVorgang(undefined, {
+        request_type: 'release',
+        status: 'pending_lv',
+        ends_with_season_switch: true,
+      });
+      expect(
+        fixture.nativeElement.querySelector(
+          '[data-testid="ends-with-season-switch"]'
+        )
+      ).not.toBeNull();
+    });
+
     it('zeigt nichts, wenn der Vorgang keine Anschriften mitbringt', () => {
       expect(geladenerVorgang().nativeElement.textContent).not.toContain(
         'transferRequestAdmin.detail.clubAddresses'

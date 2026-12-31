@@ -1,5 +1,6 @@
 export { LeagueService } from './league.service';
-export { ClubService } from './club.service';
+export type { RoundEligibilityGrant } from './league.service';
+export { ClubService, LicenseRequestResponse } from './club.service';
 export { MetaService } from './meta.service';
 export { GameService } from './game.service';
 export { GameShotService } from './game-shot.service';
@@ -36,6 +37,7 @@ export * from './player-change-request.service';
 export * from './transfer-request.service';
 export * from './user-management.service';
 export * from './settings.service';
+export * from './gf-license-request.service';
 export * from './analytics.service';
 export * from './system-health.service';
 export * from './email-log.service';

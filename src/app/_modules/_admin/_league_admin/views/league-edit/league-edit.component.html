@@ -225,8 +225,27 @@
                         </select>
                       </div>
                     }
+                    @if (canEditDivisionKey || league.division_key) {
+                      <div class="font-bold">
+                        {{ "leagueAdmin.edit.divisionKey" | transloco }}
+                      </div>
+                      <div>
+                        <input
+                          type="text"
+                          class="w-full"
+                          name="division_key"
+                          data-testid="division-key"
+                          [readonly]="!canEditDivisionKey"
+                          [(ngModel)]="league.division_key"
+                        />
+                        <p class="text-xs text-gray-500 mt-1">
+                          {{ "leagueAdmin.edit.divisionKeyHint" | transloco }}
+                        </p>
+                      </div>
+                    }
                     <div class="font-bold">
                       {{ "leagueAdmin.edit.ageGroup" | transloco }}
+                      <span class="text-red-600" aria-hidden="true">*</span>
                     </div>
                     <div>
                       <select
@@ -309,13 +328,30 @@
                   <div class="grid grid-cols-2 gap-4">
                     <div class="font-bold">
                       {{ "leagueAdmin.edit.fieldSize" | transloco }}
+                      @if (fieldSizeRequired(league)) {
+                        <span
+                          class="text-red-600"
+                          aria-hidden="true"
+                          data-testid="field-size-required"
+                          >*</span
+                        >
+                      }
                     </div>
                     <div>
                       <select
                         class="w-full"
                         name="field_size"
                         [(ngModel)]="league.field_size"
+                        [required]="fieldSizeRequired(league)"
                       >
+                        <option [ngValue]="null">
+                          {{
+                            (fieldSizeRequired(league)
+                              ? "leagueAdmin.edit.fieldSizeChoose"
+                              : "leagueAdmin.edit.fieldSizeFromPreround"
+                            ) | transloco
+                          }}
+                        </option>
                         <option value="GF">
                           {{ "leagueAdmin.edit.fieldGf" | transloco }}
                         </option>
@@ -323,6 +359,16 @@
                           {{ "leagueAdmin.edit.fieldKf" | transloco }}
                         </option>
                       </select>
+                      @if (fieldSizeRequired(league) && !league.field_size) {
+                        <p
+                          class="text-xs text-red-600 mt-1"
+                          data-testid="field-size-missing"
+                        >
+                          {{
+                            "leagueAdmin.notifications.errFieldSize" | transloco
+                          }}
+                        </p>
+                      }
                     </div>
                     <div>
                       <div class="font-bold">
@@ -435,12 +481,66 @@
                   <div class="uppercase font-bold text-gray-400 text-sm mb-5">
                     {{ "leagueAdmin.edit.playerSettings" | transloco }}
                   </div>
+                  <!-- Altersklasse (api#1064): berechnete Grenze, Ausnahme
+                       nur mit Begründung. -->
+                  @if (league.age_class_limits; as acl) {
+                    <div
+                      class="mb-4 rounded border px-3 py-2 text-sm"
+                      data-testid="age-class-limits"
+                      [class.border-amber-300]="league.age_limit_deviation"
+                      [class.bg-amber-50]="league.age_limit_deviation"
+                      [class.border-fb-gray-600]="!league.age_limit_deviation"
+                    >
+                      <div>
+                        {{
+                          "leagueAdmin.edit.ageClassLimits"
+                            | transloco: { key: acl.key, text: acl.text }
+                        }}
+                        @if (!league.age_limits_from_class) {
+                          <span class="text-fb-gray-500">{{
+                            "leagueAdmin.edit.ageClassNotApplied" | transloco
+                          }}</span>
+                        }
+                      </div>
+                      @if (league.age_limit_deviation) {
+                        <div class="text-amber-900 font-semibold">
+                          {{ "leagueAdmin.edit.ageClassDeviation" | transloco }}
+                        </div>
+                      }
+                      @if (league.age_limits_from_class) {
+                        <label class="flex items-center gap-2 mt-2">
+                          <input
+                            type="checkbox"
+                            name="age_limit_override"
+                            data-testid="age-limit-override"
+                            [(ngModel)]="league.age_limit_override"
+                          />
+                          {{ "leagueAdmin.edit.ageLimitOverride" | transloco }}
+                        </label>
+                        @if (league.age_limit_override) {
+                          <input
+                            type="text"
+                            name="age_limit_override_reason"
+                            data-testid="age-limit-override-reason"
+                            required
+                            class="w-full mt-2"
+                            [placeholder]="
+                              'leagueAdmin.edit.ageLimitOverrideReason'
+                                | transloco
+                            "
+                            [(ngModel)]="league.age_limit_override_reason"
+                          />
+                        }
+                      }
+                    </div>
+                  }
                   <div class="grid grid-cols-2 gap-4">
                     <div class="font-bold">
                       {{ "leagueAdmin.edit.eligible" | transloco }}
                     </div>
                     <div class="flex items-center gap-2">
                       <select
+                        [disabled]="ageLimitsLocked(league)"
                         name="before_deadline"
                         [(ngModel)]="league.before_deadline"
                       >
@@ -453,6 +553,7 @@
                       </select>
                       <input
                         [(ngModel)]="league.deadline"
+                        [disabled]="ageLimitsLocked(league)"
                         type="date"
                         id="deadline"
                         class="flex-1"
@@ -498,6 +599,7 @@
                       <select
                         class="w-full"
                         name="female_overage_years"
+                        [disabled]="ageLimitsLocked(league)"
                         id="female_overage_years"
                         [(ngModel)]="league.female_overage_years"
                       >
@@ -734,6 +836,43 @@
                   </div>
                   <div class="grid grid-cols-2 gap-4">
                     <div class="font-bold">
+                      {{ "leagueAdmin.edit.continuationType" | transloco }}
+                    </div>
+                    <div>
+                      <select
+                        class="w-full"
+                        name="continuation_type"
+                        data-testid="continuation-type"
+                        [(ngModel)]="league.continuation_type"
+                      >
+                        <option [ngValue]="null">
+                          {{ "leagueAdmin.edit.noContinuation" | transloco }}
+                        </option>
+                        @for (type of continuationTypes; track type) {
+                          <option [ngValue]="type">
+                            {{
+                              "leagueAdmin.edit.continuationTypes." + type
+                                | transloco
+                            }}
+                          </option>
+                        }
+                      </select>
+                      <p class="text-xs text-gray-500 mt-1">
+                        {{ "leagueAdmin.edit.continuationHint" | transloco }}
+                      </p>
+                      @if (continuationNeedsSources(league)) {
+                        <p
+                          class="text-xs text-red-600 mt-1"
+                          data-testid="continuation-needs-sources"
+                        >
+                          {{
+                            "leagueAdmin.edit.continuationNeedsSources"
+                              | transloco
+                          }}
+                        </p>
+                      }
+                    </div>
+                    <div class="font-bold">
                       {{ "leagueAdmin.edit.preroundLeagues" | transloco }}
                     </div>
                     <div class="flex flex-col gap-2">
@@ -780,6 +919,60 @@
                         {{ "leagueAdmin.edit.preroundLeagueHint" | transloco }}
                       </p>
                     </div>
+                    @if (section68Applicable(league)) {
+                      <div class="font-bold">
+                        {{ "leagueAdmin.edit.section68Leagues" | transloco }}
+                      </div>
+                      <div
+                        class="flex flex-col gap-2"
+                        data-testid="section-6-8"
+                      >
+                        @for (id of section68Ids(league); track id) {
+                          <div class="flex items-center gap-2">
+                            <span class="text-sm font-medium flex-1">{{
+                              preroundLeagueLabel(id)
+                            }}</span>
+                            <button
+                              type="button"
+                              (click)="removeSection68League(league, id)"
+                              class="text-red-400 hover:text-red-600 text-xs px-2 py-1 border border-red-300 rounded"
+                            >
+                              {{ "leagueAdmin.edit.remove" | transloco }}
+                            </button>
+                          </div>
+                        }
+                        @for (
+                          count of [section68Ids(league).length];
+                          track count
+                        ) {
+                          <fb-select-search
+                            name="section68_league_add"
+                            [ngModel]="null"
+                            (ngModelChange)="addSection68League(league, $event)"
+                            [items]="section68Available(league)"
+                            hintKey="game_operation_name"
+                            [placeholder]="
+                              'leagueAdmin.edit.section68Add' | transloco
+                            "
+                          />
+                        }
+                        @if (preroundIds(league).length) {
+                          <button
+                            type="button"
+                            class="self-start text-xs px-2 py-1 border border-gray-300 rounded"
+                            (click)="section68FromPrerounds(league)"
+                          >
+                            {{
+                              "leagueAdmin.edit.section68FromPrerounds"
+                                | transloco
+                            }}
+                          </button>
+                        }
+                        <p class="text-xs text-gray-500">
+                          {{ "leagueAdmin.edit.section68Hint" | transloco }}
+                        </p>
+                      </div>
+                    }
                     @if (preroundIds(league).length) {
                       <div class="font-bold">
                         {{ "leagueAdmin.edit.tableTransfer" | transloco }}

@@ -37,7 +37,11 @@ export interface AdminLicenseEntry {
   // Haupt-/Zusatzlizenz (automatisch bestimmt, reine Anzeige). null bei einer
   // Lizenz, die keine Spielberechtigung ist (abgelehnt, zurueckgezogen): Dort
   // waere jedes der beiden Etiketten eine Aussage, die nicht zutrifft.
-  license_type: 'primary' | 'secondary' | null;
+  // 'copy': Kopie in einer Fortführung (api#891), zählt weder als Haupt- noch
+  // als Zusatzlizenz und wird nicht abgerechnet.
+  license_type: 'primary' | 'secondary' | 'copy' | null;
+  /** Kopie: ID der ursprünglichen Lizenz der Hauptrunde (api#891). */
+  copied_from_license_id?: string | null;
   // Manuelle Erst-/Zweitlizenz-Zuordnung im GF-Erwachsenenbereich
   // (Spielberechtigung, z. B. FD-Pokal). null = nicht zugeordnet.
   gf_role: 'erstlizenz' | 'zweitlizenz' | null;
@@ -55,6 +59,8 @@ export interface AdminLicenseEntry {
   // Von einem Admin kostenfrei abgelehnt: keine Lizenzgebühr, kein
   // Expresszuschlag (dann ist `express` schon false).
   free_rejection?: boolean;
+  /** Grund der Ausnahme der FD-Administration (Staging-Fund 28). */
+  gf_exception_reason?: string | null;
   requested_at: string | null;
   approved_at: string | null;
   // Letzte Statusänderung der Zeile: wann, wer, warum (api#787). Für eine

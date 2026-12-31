@@ -1,0 +1,433 @@
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnDestroy,
+  OnInit,
+  ViewEncapsulation,
+} from '@angular/core';
+import {
+  Observable,
+  Subject,
+  of,
+  catchError,
+  map,
+  switchMap,
+  take,
+  takeUntil,
+} from 'rxjs';
+import { TranslocoService } from '@jsverse/transloco';
+import {
+  AssociationService,
+  GfLicenseConsent,
+  GfLicenseRequest,
+  GfLicenseRequestEnvelope,
+  GfLicenseRequestService,
+  NotificationService,
+  SessionService,
+} from '@floorball/core';
+import { Season } from '@floorball/models';
+
+// Erste Saison mit Zweitlizenz-Anträgen im SM (api#1063, 2026/2027).
+const FIRST_GF_REQUEST_SEASON_ID = 18;
+
+// Zweitlizenz- und Tauschanträge (api#1063). Vereine sehen ihre Anträge und
+// die Zustimmungen, die bei ihnen ausstehen; SBK und Admin die Anträge ihres
+// Spielbetriebs mit den Entscheidungen der SBK. Eine SBK, die zugleich
+// Vereinskonto ist, sieht beide Listen; der Admin nur die eine Liste, deren
+// Einträge die Vereins-Knöpfe mittragen (Staging-Fund 6).
+@Component({
+  templateUrl: './gf-request-list.component.html',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false,
+})
+export class GfRequestListComponent implements OnInit, OnDestroy {
+  loading = true;
+  showAll = false;
+  clubRequests: GfLicenseRequest[] = [];
+  sbkRequests: GfLicenseRequest[] | null = null;
+  busy: number | null = null;
+  isSbk = false;
+  // Eine andere Adresse beim „Erneut senden“ gibt nur der Admin ein.
+  isAdmin = false;
+  // Grund der Ablehnung bzw. des Abbruchs je Zustimmung / Antrag.
+  reasons: Record<string, string> = {};
+  // Kostenfrei ablehnen bzw. beenden (SBK nur bei vollem Kontingent, Admin immer).
+  freeOfCharge: Record<string, boolean> = {};
+  // Abweichende Adresse für „Erneut senden“ (SBK-Liste: Schlüssel s<id>) bzw.
+  // neue Adresse der Person (Vereinsliste: Schlüssel p<id>).
+  resendEmails: Record<string, string> = {};
+  // Saisonauswahl (Staging-Fund 31): null = laufende und kommende Saison wie
+  // bisher, sonst genau diese Saison (z. B. die Vorsaison nach dem Wechsel).
+  seasons: Season[] = [];
+  seasonId: number | null = null;
+
+  private _destroy$ = new Subject<void>();
+  // Jeder Ladeanstoß (Start, Saison, „alle“, nach einer Aktion) läuft über
+  // diesen Strom; switchMap verwirft ältere Antworten, damit eine langsame
+  // Antwort nicht die der neueren Auswahl überschreibt.
+  private _load$ = new Subject<void>();
+
+  constructor(
+    private _service: GfLicenseRequestService,
+    private _notificationService: NotificationService,
+    private _transloco: TranslocoService,
+    private _sessionService: SessionService,
+    private _associationService: AssociationService,
+    private _cdr: ChangeDetectorRef
+  ) {}
+
+  ngOnInit(): void {
+    this._load$
+      .pipe(
+        switchMap(() => this._fetch()),
+        takeUntil(this._destroy$)
+      )
+      .subscribe(({ club, sbk }) => {
+        this.clubRequests = club;
+        this.sbkRequests = sbk;
+        this.loading = false;
+        this._cdr.markForCheck();
+      });
+    this._associationService.seasons$
+      .pipe(
+        take(1),
+        catchError(() => of([] as Season[])),
+        takeUntil(this._destroy$)
+      )
+      .subscribe((seasons) => {
+        // Anträge gibt es erst seit Saison 18; neueste zuerst. Nach Zahl
+        // verglichen: Saison-IDs kommen teils als String.
+        this.seasons = (seasons ?? [])
+          .filter((s) => Number(s.id) >= FIRST_GF_REQUEST_SEASON_ID)
+          .sort((x, y) => Number(y.id) - Number(x.id));
+        this._cdr.markForCheck();
+      });
+    // Welche Abschnitte erscheinen, sagt die API (Staging-Fund 12): Die
+    // Rechte im localStorage können veraltet sein, dann fehlte der
+    // SBK-Abschnitt oder es kam ein 403-Hinweis. Sie gelten nur noch als
+    // Rückfall für eine API, die `envelope` noch nicht kennt.
+    this._sessionService.currentUser$.pipe(take(1)).subscribe((user) => {
+      this.isSbk = !!user?.permissions?.['menu_item_transfer_requests_sbk'];
+      this.isAdmin = !!user?.permissions?.['admin'];
+      this.load();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this._destroy$.next();
+    this._destroy$.complete();
+  }
+
+  load(): void {
+    this.loading = true;
+    this._load$.next();
+  }
+
+  private _fetch(): Observable<{
+    club: GfLicenseRequest[];
+    sbk: GfLicenseRequest[] | null;
+  }> {
+    return this._service
+      .adminRequestsEnvelope(this.showAll, this.seasonId)
+      .pipe(
+        map((res) => this._envelope(res)),
+        // Die Hülle antwortet immer mit 200; ein Fehler (Netz, 5xx) meldet
+        // der ErrorInterceptor, die Vereinsliste soll trotzdem kommen.
+        catchError(() =>
+          of<GfLicenseRequestEnvelope>({
+            sbk: false,
+            admin: false,
+            requests: [],
+          })
+        ),
+        switchMap((env) => {
+          this.isAdmin = env.admin;
+          this.isSbk = env.sbk || env.admin;
+          const sbk = this.isSbk ? env.requests : null;
+          // Der Admin stellt keine eigenen Anträge; seine Liste trägt die
+          // Vereins-Knöpfe schon mit, eine zweite wäre doppelt (Fund 6).
+          if (env.admin) return of({ club: [] as GfLicenseRequest[], sbk });
+          return this._service.userRequests(this.showAll, this.seasonId).pipe(
+            catchError(() => of([] as GfLicenseRequest[])),
+            map((club) => ({ club, sbk }))
+          );
+        })
+      );
+  }
+
+  // Ältere API ohne `envelope`: blanke Liste, Rollen dann wie bisher aus den
+  // gespeicherten Rechten.
+  private _envelope(
+    res: GfLicenseRequestEnvelope | GfLicenseRequest[]
+  ): GfLicenseRequestEnvelope {
+    if (Array.isArray(res))
+      return { sbk: this.isSbk, admin: this.isAdmin, requests: res };
+    return {
+      sbk: !!res?.sbk,
+      admin: !!res?.admin,
+      requests: res?.requests ?? [],
+    };
+  }
+
+  toggleAll(): void {
+    this.showAll = !this.showAll;
+    this.load();
+  }
+
+  changeSeason(seasonId: number | string | null): void {
+    this.seasonId =
+      seasonId === null || seasonId === '' ? null : Number(seasonId);
+    this.load();
+  }
+
+  // Zustimmen/Ablehnen nur an offenen Anträgen (Staging-Fund 14). Die API
+  // setzt `may_decide` inzwischen selbst nur bei offenem Antrag; `open`
+  // fehlt bei einer älteren API, dann zählt allein `may_decide`.
+  mayDecide(request: GfLicenseRequest, consent: GfLicenseConsent): boolean {
+    return request.open !== false && !!consent.may_decide;
+  }
+
+  // Admin-Liste: Vereins-Zustimmungen entscheidet der Admin wie der Verein
+  // (Review zu Fund 6), über den Vereins-Endpunkt.
+  mayDecideClub(request: GfLicenseRequest, consent: GfLicenseConsent): boolean {
+    return request.open !== false && !!consent.may_decide_club;
+  }
+
+  // Anzeige-Status einer Zustimmung: „entfällt“ bei beendetem Antrag.
+  consentStatus(consent: GfLicenseConsent): string {
+    return consent.effective_status ?? consent.status;
+  }
+
+  // „bereit zur Entscheidung“: Weg in die Lizenzverwaltung der Liga, dort
+  // wird die Lizenz erteilt (Staging-Fund 15).
+  showLicenseLink(request: GfLicenseRequest): boolean {
+    return request.status === 'ready' && !!request.league_id;
+  }
+
+  // Nachtest-Fund 35: „Abgelehnt am 30.12.2026 00:21 durch SBK FD“. Den Namen
+  // der Person liefert die API nur SBK und Admin; Vereine sehen die Stelle.
+  decisionLine(request: GfLicenseRequest): string | null {
+    if (request.open || !request.decided_at) return null;
+
+    const label = request.status_label ?? '';
+    const status = label.charAt(0).toUpperCase() + label.slice(1);
+    const at = this.berlinDateTime(request.decided_at);
+    const by = [
+      request.decided_by_label,
+      request.decided_by_name ? `(${request.decided_by_name})` : null,
+    ]
+      .filter(Boolean)
+      .join(' ');
+    return by
+      ? this._transloco.translate('gfRequest.decidedAtBy', { status, at, by })
+      : this._transloco.translate('gfRequest.decidedAt', { status, at });
+  }
+
+  private berlinDateTime(iso: string): string {
+    const parts = new Intl.DateTimeFormat('de-DE', {
+      timeZone: 'Europe/Berlin',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).formatToParts(new Date(iso));
+    const get = (type: Intl.DateTimeFormatPartTypes) =>
+      parts.find((p) => p.type === type)?.value ?? '';
+    return `${get('day')}.${get('month')}.${get('year')} ${get('hour')}:${get('minute')}`;
+  }
+
+  decideClub(consent: GfLicenseConsent, given: boolean): void {
+    this._run(
+      consent.id,
+      this._service.decideClubConsent(
+        consent.id,
+        given,
+        this.reasons['c' + consent.id]
+      )
+    );
+  }
+
+  decideSbk(consent: GfLicenseConsent, given: boolean): void {
+    if (!given && !(this.reasons['c' + consent.id] ?? '').trim()) {
+      this._notificationService.error(
+        this._transloco.translate('gfRequest.reasonRequired'),
+        { autoClose: true }
+      );
+      return;
+    }
+    this._run(
+      consent.id,
+      this._service.decideSbkConsent(
+        consent.id,
+        given,
+        this.reasons['c' + consent.id],
+        !given && !!this.freeOfCharge['c' + consent.id]
+      )
+    );
+  }
+
+  upload(consent: GfLicenseConsent, event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    this._run(consent.id, this._service.uploadPersonConsent(consent.id, file));
+  }
+
+  withdraw(request: GfLicenseRequest): void {
+    if (!confirm(this._transloco.translate('gfRequest.confirmWithdraw')))
+      return;
+    this._run(request.id, this._service.withdraw(request.id));
+  }
+
+  // Hochgeladene Zustimmung der Person herunterladen (api#1063). Als Download
+  // mit Dateinamen statt in einem neuen Fenster: Ein Fenster aus dem
+  // asynchronen Callback blockieren Browser oft still.
+  openDocument(consent: GfLicenseConsent): void {
+    this._service
+      .consentDocument(consent.id)
+      .pipe(takeUntil(this._destroy$))
+      .subscribe({
+        next: (response) => {
+          if (!response.body) return;
+          const url = URL.createObjectURL(response.body);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = this._filename(
+            response.headers.get('Content-Disposition'),
+            response.body.type
+          );
+          // Wie die übrigen Downloads: Ein Anker außerhalb des DOM ignorieren
+          // manche Browser.
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        },
+        // Der ErrorInterceptor lässt diesen Download aus: Die Fehlerantwort
+        // ist ein Blob, der API-Text steht darin als JSON.
+        error: (err) => {
+          this._blobErrorMessage(err?.error).then((message) => {
+            this._notificationService.error(
+              message ?? this._transloco.translate('gfRequest.documentError'),
+              { autoClose: true }
+            );
+            this._cdr.markForCheck();
+          });
+        },
+      });
+  }
+
+  private async _blobErrorMessage(body: unknown): Promise<string | null> {
+    if (!(body instanceof Blob)) return null;
+    try {
+      const parsed = JSON.parse(await body.text()) as { message?: unknown };
+      return typeof parsed.message === 'string' ? parsed.message : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // Antragstellender Verein: Anfrage an die Person an eine neue Adresse.
+  resendPerson(consent: GfLicenseConsent): void {
+    const email = (this.resendEmails['p' + consent.id] ?? '').trim();
+    // Ohne neue Adresse an die hinterlegte oder die aus dem Profil; fehlt
+    // beides, meldet die API das (Review 23.12.2026).
+    this._run(
+      consent.id,
+      this._service.resendPersonConsent(consent.id, email || undefined),
+      () => {
+        this.resendEmails['p' + consent.id] = '';
+        this._notificationService.success(
+          this._transloco.translate('gfRequest.resent'),
+          { autoClose: true }
+        );
+      }
+    );
+  }
+
+  // Vereinsbereich: für Vereine immer, für SBK/Admin nur mit eigenen Einträgen
+  // (eine SBK stellt keine Anträge, Festlegung 23.12.2026).
+  get showClubSection(): boolean {
+    if (this.isAdmin) return false;
+    return !this.isSbk || this.clubRequests.length > 0;
+  }
+
+  close(request: GfLicenseRequest): void {
+    const reason = (this.reasons['r' + request.id] ?? '').trim();
+    if (!reason) {
+      this._notificationService.error(
+        this._transloco.translate('gfRequest.reasonRequired'),
+        { autoClose: true }
+      );
+      return;
+    }
+    this._run(
+      request.id,
+      this._service.close(
+        request.id,
+        reason,
+        !!this.freeOfCharge['r' + request.id]
+      )
+    );
+  }
+
+  // Anfrage erneut senden (Admin, erteilende SBK); ohne Adresse an die
+  // hinterlegte bzw. aktuelle aus dem Profil. Eine andere nur der Admin.
+  resend(consent: GfLicenseConsent): void {
+    const email = this.isAdmin
+      ? (this.resendEmails['s' + consent.id] ?? '').trim() || undefined
+      : undefined;
+    this._run(consent.id, this._service.resend(consent.id, email), () => {
+      this.resendEmails['s' + consent.id] = '';
+      this._notificationService.success(
+        this._transloco.translate('gfRequest.resent'),
+        { autoClose: true }
+      );
+    });
+  }
+
+  consentClass(consent: GfLicenseConsent): string {
+    const status = this.consentStatus(consent);
+    if (status === 'given') return 'text-emerald-800';
+    if (status === 'refused') return 'text-red-800';
+    if (status === 'void') return 'text-fb-gray-500';
+    return 'text-amber-900';
+  }
+
+  private _filename(disposition: string | null, type = ''): string {
+    const utf8 = disposition?.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
+    if (utf8) return decodeURIComponent(utf8);
+    const plain = disposition?.match(/filename="?([^";]+)"?/i)?.[1];
+    if (plain) return plain;
+    // Ohne lesbaren Header die Endung aus dem Dateityp.
+    const ext: Record<string, string> = {
+      'application/pdf': '.pdf',
+      'image/png': '.png',
+      'image/jpeg': '.jpg',
+    };
+    return 'zustimmung' + (ext[type] ?? '');
+  }
+
+  private _run(
+    id: number,
+    call: Observable<GfLicenseRequest>,
+    done?: () => void
+  ): void {
+    if (this.busy) return;
+    this.busy = id;
+    call.pipe(takeUntil(this._destroy$)).subscribe({
+      next: () => {
+        this.busy = null;
+        done?.();
+        this.load();
+      },
+      // Die Absage meldet der ErrorInterceptor (4xx/5xx), kein zweiter Hinweis.
+      error: () => {
+        this.busy = null;
+        this._cdr.markForCheck();
+      },
+    });
+  }
+}

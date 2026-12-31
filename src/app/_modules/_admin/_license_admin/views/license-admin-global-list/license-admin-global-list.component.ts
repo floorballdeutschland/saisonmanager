@@ -300,6 +300,7 @@ export class LicenseAdminGlobalListComponent implements OnInit, OnDestroy {
       this.canLiftSuspension = !!(
         user?.permissions['player_suspend'] || user?.permissions['admin']
       );
+      this.isAdmin = !!user?.permissions['admin'];
       this._cdr.markForCheck();
     });
 
@@ -551,7 +552,9 @@ export class LicenseAdminGlobalListComponent implements OnInit, OnDestroy {
         ? t('licenseAdmin.globalList.csvHauptlizenz')
         : e.license_type === 'secondary'
           ? t('licenseAdmin.globalList.csvZusatzlizenz')
-          : '',
+          : e.license_type === 'copy'
+            ? t('licenseAdmin.globalList.csvKopie')
+            : '',
       e.gf_role === 'erstlizenz'
         ? t('licenseAdmin.globalList.csvErstlizenz')
         : e.gf_role === 'zweitlizenz'
@@ -588,6 +591,8 @@ export class LicenseAdminGlobalListComponent implements OnInit, OnDestroy {
 
   // Sperren aufheben darf, wer sperren darf.
   public canLiftSuspension = false;
+  // Admin: Teamname als Weg zur Teamseite (Staging-Fund 20).
+  public isAdmin = false;
 
   /**
    * Sperre aufheben. Danach neu laden, statt die Zeile im Speicher zu

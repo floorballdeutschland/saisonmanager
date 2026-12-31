@@ -3,6 +3,7 @@
   "loading": "Loading season data…",
   "currentSeasonHeading": "Current season",
   "switchSuccess": "Season successfully switched to “{{ name }}”.",
+  "closedReleases": "{{ count }} releases of the old season were ended.",
   "createSeasonHeading": "Create new season",
   "seasonNameLabel": "Season name",
   "seasonNamePlaceholder": "e.g. 2026/27",
@@ -15,6 +16,12 @@
   "warningTmUsers": "All TM users will be locked out on their next login, as their teams no longer belong to the active season.",
   "warningLicenses": "Player licenses from the old season lose their validity for new game reports.",
   "warningSbkUsers": "SBK users must create new leagues; clubs must re-register their teams.",
+  "warningReleases": "Running releases of the old season end with the switch (currently {{ count }}). Releases are valid until the season switch, formally until 31 July.",
+  "warningReleaseRequests": "Open release requests of the old season are closed (currently {{ count }}). The club applies again for the new season.",
+  "warningBackward": "Switching to an earlier season: first/second license combinations that ended with the season are restored. Ended releases, closed requests and withdrawn licenses are not restored.",
+  "previewLoading": "Loading the preview. Switching is possible once it has loaded.",
+  "previewFailed": "The preview could not be loaded. Switching is not possible without it.",
+  "previewRetry": "Reload",
   "confirmIntro": "I understand the consequences and want to switch from",
   "confirmTo": "to",
   "confirmOutro": ".",
@@ -24,5 +31,86 @@
     "seasonCreated": "Season “{{ name }}” created.",
     "createError": "Error while creating the season",
     "switchError": "Error while switching the season"
-  }
+  },
+  "deadlines": {
+    "title": "Deadlines",
+    "intro": "Deadlines and periods from the competition and licence regulations. An empty field resets to the default. Dates apply every year and are evaluated in German time.",
+    "datesHeading": "Dates",
+    "weekdayTimesHeading": "Weekday and time before the game day",
+    "durationsHeading": "Periods",
+    "columns": {
+      "label": "Deadline",
+      "value": "Value",
+      "default": "Default",
+      "source": "Source"
+    },
+    "units": {
+      "hours": "hours",
+      "days": "days",
+      "weeks": "weeks"
+    },
+    "datePlaceholder": "DD.MM.",
+    "weekdayPlaceholder": "Mi 23:59",
+    "reset": "Default",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Deadlines saved.",
+    "saveError": "Error saving the deadlines",
+    "untilGameStart": "until kick-off"
+  },
+  "ageClasses": {
+    "title": "Age classes",
+    "intro": "Age limits per age class. The system computes the cut-off date for each season (season start year minus years, on the reference day) and applies it to all leagues of that age class from the start season. A league may only deviate as an exception with a reason in the league form. Rules “on the game day” (Ü30, minimum age) stay at the league.",
+    "columns": {
+      "key": "Age class",
+      "kind": "Type",
+      "years": "Years",
+      "day": "Reference day",
+      "overage": "Overage for female players (years)",
+      "result": "Result"
+    },
+    "kinds": {
+      "born_from": "Maximum age (“born on or after”)",
+      "born_until": "Minimum age (“born on or before”)",
+      "none": "no limit"
+    },
+    "fromSeasonHeading": "Leagues adopt the limits from season",
+    "notYet": "not yet",
+    "fromSeasonHint": "From this season on the limits are applied to the leagues (exceptions stay). Leagues of earlier seasons keep their values. Review the check first.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Age classes saved, {{count}} leagues updated.",
+    "saveError": "Error saving the age classes",
+    "checkHeading": "Check: deviating leagues of a season",
+    "check": "Check",
+    "noDeviations": "No deviations.",
+    "override": "Exception"
+  },
+  "gfRequests": {
+    "title": "First/second license",
+    "intro": "Second license and swap requests in the system (§ 6 LZO) and the double license quota of the national competitions. The quotas of the state associations are in the association form.",
+    "enabled": "Second license and swap requests in the system",
+    "enabledHint": "Enabled: license requests with an existing large-field league license become second license requests with consents; a swap only runs via the club request (the committee no longer swaps directly, admins still can).",
+    "quotaHeading": "Quota national competitions (§ 6.6 / § 6.7 LZO)",
+    "limit": "Maximum persons with two large-field league licenses per team (empty = no check)",
+    "topLimit": "Sub-limit: maximum persons with licenses in the classes",
+    "topClasses": "League classes of the sub-limit",
+    "classes": {
+      "1fbl": "1st FBL",
+      "2fbl": "2nd FBL",
+      "rl": "Regional league",
+      "vl": "Association league",
+      "ll": "State league"
+    },
+    "u19NotCounted": "U19-eligible players are not counted",
+    "u19SecondAllowed": "Second license allowed for U19-eligible players",
+    "quotaHint": "Each team is checked against the rules of its competition; “second license for U19 allowed” must be permitted by both.",
+    "save": "Save",
+    "saved": "Settings saved."
+  },
+  "warningGfRequests": "Open second-licence and swap requests of the old season end with the switch (currently {{ count }}); the new licence is rejected with fees.",
+  "warningReleaseLicenses": "Licenses for the new season that exist only through such a release are withdrawn with the switch (currently {{ count }}).",
+  "closedGfRequests": "{{ count }} open second-license and swap requests were closed.",
+  "expiredReleaseRequests": "{{ count }} open release requests were closed.",
+  "withdrawnReleaseLicenses": "{{ count }} licenses from releases were withdrawn."
 }

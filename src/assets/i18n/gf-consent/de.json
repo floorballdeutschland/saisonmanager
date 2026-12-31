@@ -1,0 +1,18 @@
+{
+  "title": "Zustimmung zum Antrag",
+  "loading": "Wird geladen…",
+  "invalid": "Dieser Link ist nicht mehr gültig: Der Antrag ist bereits entschieden oder zurückgezogen, oder es wurde ein neuer Link verschickt. Bei Fragen wende dich an deinen Verein.",
+  "secondLicense": "Neue Lizenz bei {{team}} ({{league}}) als {{role}}. Die bestehende Lizenz bei {{existing}} ({{existingLeague}}) bleibt.",
+  "swap": "Erst- und Zweitlizenz zwischen {{team}} und {{existing}} werden getauscht.",
+  "roles": {
+    "erstlizenz": "Erstlizenz",
+    "zweitlizenz": "Zweitlizenz",
+    "null": "–"
+  },
+  "hint": "Bei Minderjährigen entscheiden die Erziehungsberechtigten. Ohne Zustimmung wird der Antrag nicht weiterbearbeitet.",
+  "approve": "Zustimmen",
+  "reject": "Ablehnen",
+  "approved": "Danke, deine Zustimmung ist gespeichert.",
+  "rejected": "Du hast abgelehnt. Der Antrag ist damit beendet.",
+  "failed": "Die Entscheidung konnte nicht gespeichert werden. Bitte versuche es erneut."
+}

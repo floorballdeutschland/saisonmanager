@@ -54,6 +54,18 @@ export class SpielSekretariatComponent implements OnInit, OnDestroy {
   activeTab: 'games' | 'licenses' = 'games';
   readonly today = new Date().toISOString().slice(0, 10);
 
+  /**
+   * Gültigkeit abgelaufen? Lizenzen gelten bis zum Saisonwechsel (api#1062),
+   * das entscheidet die API. Eine ältere API ohne das Feld: Datum wie bisher.
+   */
+  isExpired(p: {
+    valid_until?: string | null;
+    valid_until_expired?: boolean;
+  }): boolean {
+    if (p.valid_until_expired !== undefined) return p.valid_until_expired;
+    return !!p.valid_until && p.valid_until < this.today;
+  }
+
   /** Eingabe des abgetippten Kurzcodes, solange kein Token vorliegt. */
   codeInput = '';
   codeError?: string;
@@ -539,6 +551,23 @@ export class SpielSekretariatComponent implements OnInit, OnDestroy {
     if (leagueId === null) return false;
 
     return (player.suspended_league_ids ?? []).includes(leagueId);
+  }
+
+  /**
+   * Nicht spielberechtigt unter DIESER Überschrift (api#892, § 6.8): FD-Pokal
+   * mit Zweitlizenz, Pokal-Lizenz bei einem anderen Team, Relegation. Der
+   * Status bleibt, der Hinweis steht daneben.
+   */
+  playabilityMessage(
+    player: SecretaryLicenseList['players'][number],
+    leagueId: number | null
+  ): string | null {
+    if (leagueId === null) return null;
+
+    return (
+      (player.playability ?? []).find((p) => p.league_id === leagueId)
+        ?.message ?? null
+    );
   }
 
   /**

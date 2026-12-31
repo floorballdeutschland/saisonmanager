@@ -9,6 +9,24 @@ const routes: Routes = [
     component: Views.SeasonAdminComponent,
     data: { scrollTop: true },
   },
+  {
+    path: 'verwaltung/fristen',
+    pathMatch: 'full',
+    component: Views.DeadlineAdminComponent,
+    data: { scrollTop: true },
+  },
+  {
+    path: 'verwaltung/altersklassen',
+    pathMatch: 'full',
+    component: Views.AgeClassAdminComponent,
+    data: { scrollTop: true },
+  },
+  {
+    path: 'verwaltung/erst-zweitlizenz',
+    pathMatch: 'full',
+    component: Views.GfRequestSettingsComponent,
+    data: { scrollTop: true },
+  },
 ];
 
 @NgModule({

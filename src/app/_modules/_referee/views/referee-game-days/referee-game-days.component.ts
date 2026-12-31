@@ -24,6 +24,13 @@ import {
 })
 export class RefereeGameDaysComponent implements OnInit, OnDestroy {
   gameDays: RefereeGameDay[] = [];
+
+  // Frist der automatischen Bestätigung aus den Fristen der API, Vorgabe 48.
+  get autoConfirmHours(): number {
+    return (
+      this.gameDays.find((g) => g.auto_confirm_hours)?.auto_confirm_hours ?? 48
+    );
+  }
   loading = true;
   confirmingId: number | null = null;
 

@@ -71,6 +71,14 @@
           }}</span>
           {{ request.created_at | date: "dd.MM.yyyy" }}
         </p>
+        @if (request.ends_with_season_switch) {
+          <p
+            class="text-amber-900 font-medium"
+            data-testid="ends-with-season-switch"
+          >
+            {{ "transferRequestAdmin.detail.endsWithSeasonSwitch" | transloco }}
+          </p>
+        }
         @if (request.request_type !== "release") {
           @if (request.effective_date) {
             <p>

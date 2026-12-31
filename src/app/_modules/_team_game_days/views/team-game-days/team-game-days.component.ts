@@ -23,6 +23,13 @@ import {
 })
 export class TeamGameDaysComponent implements OnInit, OnDestroy {
   gameDays: TeamGameDay[] = [];
+
+  // Frist der automatischen Bestätigung aus den Fristen der API, Vorgabe 48.
+  get autoConfirmHours(): number {
+    return (
+      this.gameDays.find((g) => g.auto_confirm_hours)?.auto_confirm_hours ?? 48
+    );
+  }
   loading = true;
 
   // Aktuell speichernde / im "Nicht ordnungsgemäß"-Flow befindliche Mannschaft,

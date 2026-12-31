@@ -3,6 +3,7 @@
   "loading": "Lade Saison-Daten…",
   "currentSeasonHeading": "Aktuelle Saison",
   "switchSuccess": "Saison erfolgreich auf „{{ name }}\" umgestellt.",
+  "closedReleases": "{{ count }} Freigaben der alten Saison wurden beendet.",
   "createSeasonHeading": "Neue Saison anlegen",
   "seasonNameLabel": "Saison-Name",
   "seasonNamePlaceholder": "z.B. 2026/27",
@@ -15,14 +16,101 @@
   "warningTmUsers": "Alle TM-Nutzer werden beim nächsten Login ausgesperrt, da ihre Teams nicht mehr zur aktiven Saison gehören.",
   "warningLicenses": "Spieler-Lizenzen der alten Saison verlieren die Gültigkeit für neue Spielberichte.",
   "warningSbkUsers": "SBK-Nutzer müssen neue Ligen anlegen; Vereine müssen ihre Teams neu anmelden.",
+  "warningReleases": "Laufende Freigaben der alten Saison enden mit dem Wechsel (derzeit {{ count }}). Freigaben gelten bis zum Saisonwechsel, formal bis 31.07.",
+  "warningReleaseRequests": "Offene Freigabeanträge der alten Saison werden geschlossen (derzeit {{ count }}). Für die neue Saison beantragt der Verein neu.",
+  "warningBackward": "Wechsel auf eine frühere Saison: Erst-/Zweitlizenz-Kombinationen, die mit dem Saisonende endeten, werden wiederhergestellt. Beendete Freigaben, geschlossene Anträge und entwertete Lizenzen werden nicht wiederhergestellt.",
+  "previewLoading": "Die Vorschau wird geladen. Wechseln ist erst danach möglich.",
+  "previewFailed": "Die Vorschau konnte nicht geladen werden. Ohne sie ist kein Wechsel möglich.",
+  "previewRetry": "Erneut laden",
   "confirmIntro": "Ich verstehe die Konsequenzen und möchte von",
   "confirmTo": "auf",
-  "confirmOutro": "wechseln.",
+  "confirmOutro": " wechseln.",
   "switching": "Wird umgestellt…",
   "switchNow": "Saison jetzt umstellen",
   "notifications": {
     "seasonCreated": "Saison „{{ name }}\" angelegt.",
     "createError": "Fehler beim Anlegen der Saison",
     "switchError": "Fehler beim Saison-Wechsel"
-  }
+  },
+  "deadlines": {
+    "title": "Fristen",
+    "intro": "Fristen und Zeitwerte aus SPO und LZO. Ein leeres Feld setzt auf die Vorgabe zurück. Termine gelten jedes Jahr und werden in deutscher Zeit ausgewertet.",
+    "datesHeading": "Termine",
+    "weekdayTimesHeading": "Wochentag und Uhrzeit vor dem Spieltag",
+    "durationsHeading": "Dauern",
+    "columns": {
+      "label": "Frist",
+      "value": "Wert",
+      "default": "Vorgabe",
+      "source": "Quelle"
+    },
+    "units": {
+      "hours": "Stunden",
+      "days": "Tage",
+      "weeks": "Wochen"
+    },
+    "datePlaceholder": "TT.MM.",
+    "weekdayPlaceholder": "Mi 23:59",
+    "reset": "Vorgabe",
+    "save": "Speichern",
+    "saving": "Wird gespeichert…",
+    "saved": "Fristen gespeichert.",
+    "saveError": "Fehler beim Speichern der Fristen",
+    "untilGameStart": "bis Spielbeginn"
+  },
+  "ageClasses": {
+    "title": "Altersklassen",
+    "intro": "Altersgrenzen je Altersklasse. Der SM rechnet daraus für jede Saison den Stichtag (Startjahr der Saison minus Jahre, am Bezugstag) und überträgt ihn ab der Startsaison in alle Ligen dieser Altersklasse. Abweichungen einer Liga nur als Ausnahme mit Begründung in der Ligamaske. Regeln „am Spieltag“ (Ü30, Mindestalter) bleiben an der Liga.",
+    "columns": {
+      "key": "Altersklasse",
+      "kind": "Art",
+      "years": "Jahre",
+      "day": "Bezugstag",
+      "overage": "Overage Spielerinnen (Jahre)",
+      "result": "Ergebnis"
+    },
+    "kinds": {
+      "born_from": "Höchstalter („geboren ab“)",
+      "born_until": "Mindestalter („geboren bis“)",
+      "none": "keine Grenze"
+    },
+    "fromSeasonHeading": "Ligen übernehmen die Grenzen ab Saison",
+    "notYet": "noch nicht",
+    "fromSeasonHint": "Ab dieser Saison werden die Grenzen in die Ligen übertragen (Ausnahmen bleiben). Ligen früherer Saisons behalten ihre Werte. Vorher den Prüflauf ansehen.",
+    "save": "Speichern",
+    "saving": "Wird gespeichert…",
+    "saved": "Altersklassen gespeichert, {{count}} Ligen angepasst.",
+    "saveError": "Fehler beim Speichern der Altersklassen",
+    "checkHeading": "Prüflauf: abweichende Ligen einer Saison",
+    "check": "Prüfen",
+    "noDeviations": "Keine Abweichungen.",
+    "override": "Ausnahme"
+  },
+  "gfRequests": {
+    "title": "Erst-/Zweitlizenz",
+    "intro": "Zweitlizenz- und Tauschantrag im Saisonmanager (§ 6 LZO) und Doppellizenz-Kontingent des FD-Spielbetriebs. Die Kontingente der Landesverbände stehen in der Verbandsmaske.",
+    "enabled": "Zweitlizenz- und Tauschantrag im SM",
+    "enabledHint": "Eingeschaltet: Lizenzanträge mit bestehender GF-Ligalizenz werden Zweitlizenz-Anträge mit Zustimmungen; ein Tausch läuft nur noch über den Antrag des Vereins (die SBK tauscht nicht mehr direkt, der Admin weiter).",
+    "quotaHeading": "Kontingent FD-Spielbetrieb (§ 6.6 / § 6.7 LZO)",
+    "limit": "Höchstens Personen mit zwei GF-Ligalizenzen je Team (leer = keine Prüfung)",
+    "topLimit": "Teilgrenze: höchstens Personen mit Lizenzen in den Klassen",
+    "topClasses": "Ligaklassen der Teilgrenze",
+    "classes": {
+      "1fbl": "1. FBL",
+      "2fbl": "2. FBL",
+      "rl": "Regionalliga",
+      "vl": "Verbandsliga",
+      "ll": "Landesliga"
+    },
+    "u19NotCounted": "U19-Spielberechtigte zählen nicht mit",
+    "u19SecondAllowed": "Zweitlizenz für U19-Spielberechtigte erlaubt",
+    "quotaHint": "Jedes Team wird nach den Regeln seines Spielbetriebs geprüft; „Zweitlizenz für U19 erlaubt“ müssen beide Spielbetriebe erlauben.",
+    "save": "Speichern",
+    "saved": "Einstellungen gespeichert."
+  },
+  "warningGfRequests": "Offene Zweitlizenz- und Tauschanträge der alten Saison enden mit dem Wechsel (derzeit {{ count }}); die neue Lizenz wird kostenpflichtig abgelehnt.",
+  "warningReleaseLicenses": "Lizenzen der neuen Saison, die nur über eine solche Freigabe bestehen, werden mit dem Wechsel entwertet (derzeit {{ count }}).",
+  "closedGfRequests": "{{ count }} offene Zweitlizenz- und Tauschanträge wurden beendet.",
+  "expiredReleaseRequests": "{{ count }} offene Freigabeanträge wurden geschlossen.",
+  "withdrawnReleaseLicenses": "{{ count }} Lizenzen aus Freigaben wurden entwertet."
 }

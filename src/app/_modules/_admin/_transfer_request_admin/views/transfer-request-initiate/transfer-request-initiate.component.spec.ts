@@ -61,7 +61,38 @@ describe('TransferRequestInitiateComponent', () => {
   });
 
   afterEach(() => {
+    // Die Fristen (api#1062) laedt die Maske nebenbei; sie sind hier nicht Thema.
+    httpMock.match((r) => r.url.includes('admin/settings/deadlines.json'));
     httpMock.verify();
+  });
+
+  // Der Mindestabstand des Wunschdatums kommt aus den Fristen (api#1062).
+  it('nimmt den Mindestabstand des Wunschdatums aus den Fristen', () => {
+    expect(component.minDesiredDays).toBe(7);
+    httpMock
+      .expectOne((r) => r.url.includes('admin/settings/deadlines.json'))
+      .flush({
+        deadlines: [
+          {
+            key: 'transfer_min_desired_days',
+            kind: 'duration',
+            unit: 'days',
+            label: 'Wunschdatum',
+            source: 'Festlegung',
+            default: 7,
+            value: 10,
+            customized: true,
+          },
+        ],
+      });
+    expect(component.minDesiredDays).toBe(10);
+    const d = new Date();
+    d.setDate(d.getDate() + 10);
+    expect(component.minEffectiveDate).toBe(
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+        d.getDate()
+      ).padStart(2, '0')}`
+    );
   });
 
   it('legt die Auswahl auf die Freigabe um, wenn der Transfer gesperrt ist', () => {

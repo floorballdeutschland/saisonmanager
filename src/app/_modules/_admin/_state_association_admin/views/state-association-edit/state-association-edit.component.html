@@ -378,6 +378,210 @@
                 }}</span>
               </span>
             </label>
+            <!-- Fristen dieses Verbands (api#1062 Teil B, LZO § 4.8). -->
+            <div class="flex items-start gap-3" [class.opacity-40]="hasParent">
+              <input
+                type="text"
+                data-test="license-request-cutoff"
+                name="license_request_cutoff"
+                [(ngModel)]="requestCutoffDisplay"
+                [ngModelOptions]="{ updateOn: 'blur' }"
+                [disabled]="hasParent"
+                [placeholder]="
+                  'stateAssociationAdmin.edit.weekdayTimePlaceholder'
+                    | transloco
+                "
+                class="w-24 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+              />
+              <span class="flex flex-col gap-0.5">
+                <span class="text-sm font-bold">{{
+                  "stateAssociationAdmin.edit.licenseRequestCutoffLabel"
+                    | transloco
+                }}</span>
+                <span class="text-xs text-fb-gray-400">{{
+                  "stateAssociationAdmin.edit.licenseRequestCutoffHint"
+                    | transloco
+                }}</span>
+              </span>
+            </div>
+            @if (setting("express_license_enabled")) {
+              <div
+                class="flex flex-col gap-1"
+                [class.opacity-40]="hasParent"
+                data-test="express-request-cutoff"
+              >
+                <span class="text-sm font-bold">{{
+                  "stateAssociationAdmin.edit.expressCutoffLabel" | transloco
+                }}</span>
+                <div class="flex flex-wrap items-center gap-2 text-sm">
+                  <select
+                    name="express_cutoff_mode"
+                    [(ngModel)]="expressCutoffMode"
+                    [disabled]="hasParent"
+                    class="border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+                  >
+                    <option value="game_start">
+                      {{
+                        "stateAssociationAdmin.edit.expressCutoffGameStart"
+                          | transloco
+                      }}
+                    </option>
+                    <option value="weekday">
+                      {{
+                        "stateAssociationAdmin.edit.expressCutoffWeekday"
+                          | transloco
+                      }}
+                    </option>
+                    <option value="hours">
+                      {{
+                        "stateAssociationAdmin.edit.expressCutoffHours"
+                          | transloco
+                      }}
+                    </option>
+                  </select>
+                  @if (expressCutoffMode === "weekday") {
+                    <input
+                      type="text"
+                      name="express_cutoff_weekday"
+                      [(ngModel)]="expressCutoffWeekday"
+                      [ngModelOptions]="{ updateOn: 'blur' }"
+                      [disabled]="hasParent"
+                      [placeholder]="
+                        'stateAssociationAdmin.edit.weekdayTimePlaceholder'
+                          | transloco
+                      "
+                      class="w-24 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+                    />
+                  }
+                  @if (expressCutoffMode === "hours") {
+                    <input
+                      type="number"
+                      min="0"
+                      name="express_cutoff_hours"
+                      [(ngModel)]="expressCutoffHours"
+                      [disabled]="hasParent"
+                      class="w-20 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+                    />
+                    <span>{{
+                      "stateAssociationAdmin.edit.expressCutoffHoursUnit"
+                        | transloco
+                    }}</span>
+                  }
+                </div>
+                <span class="text-xs text-fb-gray-400">{{
+                  "stateAssociationAdmin.edit.expressCutoffHint" | transloco
+                }}</span>
+              </div>
+            }
+            <div class="flex items-start gap-3" [class.opacity-40]="hasParent">
+              <input
+                type="text"
+                data-test="license-deadline"
+                name="license_deadline"
+                [(ngModel)]="licenseDeadlineDisplay"
+                [ngModelOptions]="{ updateOn: 'blur' }"
+                [disabled]="hasParent"
+                [placeholder]="
+                  'stateAssociationAdmin.edit.licenseDeadlinePlaceholder'
+                    | transloco
+                "
+                class="w-24 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+              />
+              <span class="flex flex-col gap-0.5">
+                <span class="text-sm font-bold">{{
+                  "stateAssociationAdmin.edit.licenseDeadlineLabel" | transloco
+                }}</span>
+                <span class="text-xs text-fb-gray-400">{{
+                  "stateAssociationAdmin.edit.licenseDeadlineHint" | transloco
+                }}</span>
+              </span>
+            </div>
+            <!-- Doppellizenz-Kontingent (api#1063), im Verbund geerbt -->
+            <div
+              class="flex flex-col gap-2"
+              data-test="gf-quota"
+              [class.opacity-40]="hasParent"
+            >
+              <span class="text-sm font-bold">{{
+                "stateAssociationAdmin.edit.gfQuotaLabel" | transloco
+              }}</span>
+              <div class="flex flex-wrap items-center gap-3 text-sm">
+                <label class="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min="0"
+                    name="gf_quota_limit"
+                    [ngModel]="gfQuota('gf_quota_limit')"
+                    (ngModelChange)="stateAssociation.gf_quota_limit = $event"
+                    [disabled]="hasParent"
+                    class="w-20 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+                  />
+                  {{ "stateAssociationAdmin.edit.gfQuotaLimit" | transloco }}
+                </label>
+                <label class="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min="0"
+                    name="gf_quota_top_limit"
+                    [ngModel]="gfQuota('gf_quota_top_limit')"
+                    (ngModelChange)="
+                      stateAssociation.gf_quota_top_limit = $event
+                    "
+                    [disabled]="hasParent"
+                    class="w-20 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+                  />
+                  {{ "stateAssociationAdmin.edit.gfQuotaTopLimit" | transloco }}
+                </label>
+              </div>
+              <div class="flex flex-wrap gap-3 text-sm">
+                @for (key of gfQuotaClassOptions; track key) {
+                  <label class="flex items-center gap-1">
+                    <input
+                      type="checkbox"
+                      [checked]="gfQuotaTopClasses.includes(key)"
+                      [disabled]="hasParent"
+                      (change)="toggleGfQuotaClass(key)"
+                    />
+                    {{
+                      "stateAssociationAdmin.edit.gfQuotaClasses." + key
+                        | transloco
+                    }}
+                  </label>
+                }
+              </div>
+              <label class="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  name="gf_quota_u19_not_counted"
+                  [ngModel]="gfQuota('gf_quota_u19_not_counted')"
+                  (ngModelChange)="
+                    stateAssociation.gf_quota_u19_not_counted = $event
+                  "
+                  [disabled]="hasParent"
+                />
+                {{
+                  "stateAssociationAdmin.edit.gfQuotaU19NotCounted" | transloco
+                }}
+              </label>
+              <label class="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  name="gf_quota_u19_second_allowed"
+                  [ngModel]="gfQuota('gf_quota_u19_second_allowed')"
+                  (ngModelChange)="
+                    stateAssociation.gf_quota_u19_second_allowed = $event
+                  "
+                  [disabled]="hasParent"
+                />
+                {{
+                  "stateAssociationAdmin.edit.gfQuotaU19SecondAllowed"
+                    | transloco
+                }}
+              </label>
+              <span class="text-xs text-fb-gray-400">{{
+                "stateAssociationAdmin.edit.gfQuotaHint" | transloco
+              }}</span>
+            </div>
             <!-- Nur wenn Kurse im System fuer diesen Verband freigeschaltet sind;
                  ohne Kurse bewirkt die Einstellung nichts. -->
             @if (stateAssociation.referee_courses_enabled) {

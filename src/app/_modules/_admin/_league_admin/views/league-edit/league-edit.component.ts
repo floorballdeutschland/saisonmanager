@@ -16,6 +16,8 @@ import {
   SessionService,
 } from '@floorball/core';
 import {
+  CONTINUATION_TYPES,
+  CONTINUATION_TYPES_WITH_SOURCES,
   DocumentType,
   GameOperation,
   GameOperationWithLeagues,
@@ -333,6 +335,7 @@ export class LeagueEditComponent implements OnInit, OnDestroy {
       .subscribe((user) => {
         this.isFederalAdmin =
           !!user?.permissions?.['menu_item_game_operation_admin'];
+        this.canEditDivisionKey = !!user?.permissions?.['league_division_key'];
         this._cdr.markForCheck();
       });
 
@@ -408,6 +411,72 @@ export class LeagueEditComponent implements OnInit, OnDestroy {
   // Vorrunden-Ligen. Eine Liga kann mehrere haben (Bayern: Staffel A und B vor
   // der Zwischenrunde). Ältere API-Stände liefern nur `league_id_preround`,
   // daher der Rückfall darauf.
+  public readonly continuationTypes = CONTINUATION_TYPES;
+
+  // Playoff, Platzierungsrunde, Relegation und RL-Meisterschaft brauchen
+  // Quellligen (api#1065); die API lehnt das Speichern sonst ab.
+  public continuationNeedsSources(league: League): boolean {
+    return (
+      !!league.continuation_type &&
+      CONTINUATION_TYPES_WITH_SOURCES.includes(league.continuation_type) &&
+      this.preroundIds(league).length === 0
+    );
+  }
+
+  // Feldgröße ist Pflicht, wo die API sie verlangt (api#1077 Teil 2): Liga mit
+  // Modus, keine Altliga, keine Quellligen. Fortführungen übernehmen sie aus
+  // der Vorrunde (League#competition_fields_present und
+  // #inherit_competition_fields_from_preround), dort darf das Feld leer bleiben.
+  public fieldSizeRequired(league: League): boolean {
+    return (
+      !!league.league_modus &&
+      !league.legacy_league &&
+      this.preroundIds(league).length === 0
+    );
+  }
+
+  // Liga-Kennung: Admin und SBK FD (api#891 Abschnitt 6).
+  public canEditDivisionKey = false;
+
+  // § 6.8 gilt bei Relegation und Meisterschaft (api#891 Abschnitt 9).
+  public section68Applicable(league: League): boolean {
+    return (
+      league.continuation_type === 'relegation' ||
+      league.continuation_type === 'league_championship' ||
+      (league.gf_6_8_league_ids ?? []).length > 0
+    );
+  }
+
+  public section68Ids(league: League): number[] {
+    return league.gf_6_8_league_ids ?? [];
+  }
+
+  public section68Available(league: League): League[] {
+    const ids = this.section68Ids(league);
+    return this.otherLeagues.filter((l) => !ids.includes(l.id));
+  }
+
+  public addSection68League(league: League, id: number | string | null): void {
+    if (id === null || id === undefined || id === '') return;
+    const numeric = Number(id);
+    if (this.section68Ids(league).includes(numeric)) return;
+    league.gf_6_8_league_ids = [...this.section68Ids(league), numeric];
+  }
+
+  public removeSection68League(league: League, id: number): void {
+    league.gf_6_8_league_ids = this.section68Ids(league).filter(
+      (i) => i !== id
+    );
+  }
+
+  // Vorschlag: die Vorrunden-Ligen. Die SBK wählt ausdrücklich (die
+  // Relegation 1./2. FBL betrifft die ganze 1. FBL, nicht nur die Playdowns).
+  public section68FromPrerounds(league: League): void {
+    league.gf_6_8_league_ids = [
+      ...new Set([...this.section68Ids(league), ...this.preroundIds(league)]),
+    ];
+  }
+
   public preroundIds(league: League): number[] {
     if (league.league_ids_preround) return league.league_ids_preround;
     return league.league_id_preround ? [league.league_id_preround] : [];
@@ -494,6 +563,12 @@ export class LeagueEditComponent implements OnInit, OnDestroy {
   // Overage-Regel fuer Spielerinnen: ein oder zwei Jahre decken die bekannten
   // Regelungen ab; die API liesse bis 9 zu.
   readonly femaleOverageOptions = [1, 2];
+
+  // Grenzen kommen aus der Altersklasse (api#1064) und sind ohne Ausnahme
+  // nicht editierbar.
+  ageLimitsLocked(league: League): boolean {
+    return !!league.age_limits_from_class && !league.age_limit_override;
+  }
 
   @ViewChild('minimumAgeInput')
   private _minimumAgeInput?: ElementRef<HTMLInputElement>;
@@ -630,6 +705,9 @@ export class LeagueEditComponent implements OnInit, OnDestroy {
     }
 
     if (!league.age_group) add('errAgeGroup', 'liga');
+    if (this.fieldSizeRequired(league) && !league.field_size) {
+      add('errFieldSize', 'liga');
+    }
 
     if (league.league_modus === 'league' && !league.league_class_id) {
       add('errLeagueClass', 'liga');
@@ -653,6 +731,14 @@ export class LeagueEditComponent implements OnInit, OnDestroy {
       (!Number.isInteger(minimumAge) || minimumAge < 1 || minimumAge > 99)
     ) {
       add('errMinimumAge', 'regeln');
+    }
+
+    // Ausnahme von der Altersklasse nur mit Begründung (api#1064).
+    if (
+      league.age_limit_override &&
+      !(league.age_limit_override_reason ?? '').trim()
+    ) {
+      add('errAgeLimitOverrideReason', 'regeln');
     }
 
     // Die Overage-Regel lockert nur einen Stichtag "geboren ab"; bei "geboren

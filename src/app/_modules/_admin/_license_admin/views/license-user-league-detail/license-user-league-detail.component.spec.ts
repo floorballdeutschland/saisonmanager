@@ -36,6 +36,8 @@ describe('LicenseUserLeagueDetailComponent', () => {
                 suspendedLabel: 'Gesperrt:',
                 gamesRemaining: 'noch {{ remaining }} von {{ total }} Spielen',
                 suspendedUntil: 'bis',
+                createdAt:
+                  'Diese Lizenzliste wurde am {{ date }} Uhr erstellt.',
               },
             },
           },
@@ -61,6 +63,13 @@ describe('LicenseUserLeagueDetailComponent', () => {
 
   it('should create', () => {
     expect(create().componentInstance).toBeTruthy();
+  });
+
+  // #792: Der Text enthält „Uhr“ schon; die Vorlage hängt es nicht noch einmal an.
+  it('nennt das Erstellungsdatum mit genau einem „Uhr“', () => {
+    const text: string = create().nativeElement.textContent ?? '';
+    expect(text).toMatch(/am \d{2}\.\d{2}\.\d{4} \d{2}:\d{2} Uhr erstellt\./);
+    expect(text).not.toContain('Uhr Uhr');
   });
 
   describe('Schalter für die Datumsangaben', () => {
@@ -180,6 +189,28 @@ describe('LicenseUserLeagueDetailComponent', () => {
       expect(text).not.toContain('Beantragt');
       expect(text).not.toContain('Erteilt');
       expect(text).not.toContain('Freigabe');
+    });
+
+    // Nachtest-Fund 39: Der Name steht in beiden Ansichten links. Das Raster
+    // läuft am Bildschirm rtl; der Namensblock setzt immer ltr zurück.
+    it('setzt den Namensblock mit und ohne Datumsangaben auf ltr', () => {
+      for (const showDates of [true, false]) {
+        localStorage.removeItem(STORAGE_KEY);
+        if (!showDates) localStorage.setItem(STORAGE_KEY, 'false');
+        const fixture = TestBed.createComponent(
+          LicenseUserLeagueDetailComponent
+        );
+        fixture.componentInstance.setGamedayDate(0);
+        fixture.componentInstance.teams = teams(null);
+        fixture.detectChanges();
+        const el: HTMLElement = fixture.nativeElement;
+        const name = Array.from(el.querySelectorAll('p')).find((p) =>
+          p.textContent?.includes('Meier')
+        );
+        expect(name?.closest('[dir]')?.getAttribute('dir'))
+          .withContext(`showDates=${showDates}`)
+          .toBe('ltr');
+      }
     });
   });
 
@@ -314,6 +345,79 @@ describe('LicenseUserLeagueDetailComponent', () => {
 
   // api#906: Die Liga-Lizenzliste bekommt kein Geburtsdatum mehr, sondern
   // `adult_on` (18. Geburtstag, höchstens ein Jahr zurück, sonst null).
+  // Staging-Test GF-Paket (28.12.2026), Funde 4 und 28.
+  describe('Hinweise der Erst-/Zweitlizenz', () => {
+    const render = (teamLicense: Record<string, unknown>): HTMLElement => {
+      const fixture = TestBed.createComponent(LicenseUserLeagueDetailComponent);
+      fixture.componentInstance.setGamedayDate(0);
+      fixture.componentInstance.teams = [
+        {
+          id: 1,
+          name: 'Musterstadt',
+          players: [
+            {
+              id: 7,
+              last_name: 'Meier',
+              first_name: 'Anna',
+              birthdate: '1990-01-01',
+              team_license: {
+                last_status: { license_status_id: 1 },
+                last_status_id: 1,
+                last_status_code: 'erteilt',
+                license: {},
+                requested_at: '2026-01-05T10:00:00Z',
+                ...teamLicense,
+              },
+            },
+          ],
+        },
+      ] as unknown as TeamWithPlayers[];
+      fixture.detectChanges();
+      return fixture.nativeElement as HTMLElement;
+    };
+
+    it('zeigt „noch nicht spielberechtigt“, sobald die API es liefert', () => {
+      const el = render({
+        playability: {
+          code: 'second_license_pending',
+          message: 'Noch nicht spielberechtigt.',
+          team_id: 1,
+        },
+      });
+      expect(
+        el.querySelector('[data-testid="playability"]')?.textContent
+      ).toContain('Noch nicht spielberechtigt.');
+    });
+
+    it('trägt das Abzeichen „Ausnahme“ mit dem Grund als Titel', () => {
+      const el = render({
+        license: {
+          gf_exception: {
+            reason: 'Beschluss des Präsidiums',
+            created_at: '2026-12-01',
+          },
+        },
+      });
+      const badge = el.querySelector('[data-testid="gf-exception-badge"]');
+      expect(badge).toBeTruthy();
+      expect(badge?.getAttribute('title')).toBe('Beschluss des Präsidiums');
+    });
+
+    it('trägt das Abzeichen auch ohne Grund (fremder Verein), ohne Titel', () => {
+      const el = render({
+        license: { gf_exception: { created_at: '2026-12-01' } },
+      });
+      const badge = el.querySelector('[data-testid="gf-exception-badge"]');
+      expect(badge).toBeTruthy();
+      expect(badge?.hasAttribute('title')).toBeFalse();
+    });
+
+    it('zeigt ohne Ausnahme kein Abzeichen', () => {
+      const el = render({});
+      expect(el.querySelector('[data-testid="gf-exception-badge"]')).toBeNull();
+    });
+  });
+
   describe('Brillensymbol für Minderjährige', () => {
     const player = (fields: object) =>
       ({ id: 7, ...fields }) as unknown as PlayerWithLicense;

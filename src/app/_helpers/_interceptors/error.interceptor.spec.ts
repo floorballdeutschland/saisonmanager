@@ -841,6 +841,41 @@ describe('ErrorInterceptor', () => {
     expect(navigateSpy).not.toHaveBeenCalled();
   });
 
+  // Spielberechtigung für FD-Runden (api#1062 Teil B): Erteilen ist ein Knopf
+  // in der Liga-Lizenzliste, ein 403 darf nicht auf die Startseite werfen.
+  it('keeps the user in the league license list on a 403 for a round grant', () => {
+    const router = TestBed.inject(Router);
+    const navigateSpy = spyOn(router, 'navigate');
+
+    failWith(
+      { message: 'Keine Berechtigung.' },
+      403,
+      `${environment.apiURL}/admin/leagues/9/eligibility_grants`
+    );
+
+    expect(navigateSpy).not.toHaveBeenCalled();
+  });
+
+  // Fortführungsteams (api#1065) sind ein Abschnitt der Lizenzseite einer
+  // Liga. Ein Admin ohne Recht an der Liga darf die Seite lesen, die Zuordnung
+  // aber nicht: Der 403 darf die Seite nicht verlassen (Review 30.12.2026).
+  it('keeps the user on the league license page on a 403 for continuation teams', () => {
+    const router = TestBed.inject(Router);
+    const navigateSpy = spyOn(router, 'navigate');
+
+    failWith(
+      { message: 'Keine Berechtigung!' },
+      403,
+      `${environment.apiURL}admin/leagues/9/continuation_teams.json`
+    );
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      'Berechtigungsfehler: Keine Berechtigung!',
+      { autoClose: true, keepAfterRouteChange: false }
+    );
+    expect(navigateSpy).not.toHaveBeenCalled();
+  });
+
   // Nachname weglassen und zurueckholen sind Knoepfe im geoeffneten Profil.
   // Der 403 ist ohne Fehlbedienung erreichbar: Der Knopf haengt an
   // `can_hide_public_last_name` aus der Profilantwort, und eine Registerkarte, die

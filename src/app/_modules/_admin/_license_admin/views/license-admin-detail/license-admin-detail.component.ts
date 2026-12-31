@@ -16,11 +16,16 @@ import {
   PlayerWithLicense,
   TeamWithPlayers,
 } from '@floorball/types';
-import { NotificationService, PlayerService } from '@floorball/core';
+import {
+  NotificationService,
+  PlayerService,
+  SettingsService,
+} from '@floorball/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { finalize } from 'rxjs/operators';
 import { readUploadedAt } from '../../_utils/document-upload-date';
 import { latestLicenseHistory } from 'src/app/_helpers/_utils/license-status';
+import { todayInBerlin } from 'src/app/_helpers/_utils/weekday-time';
 
 @Component({
   selector: 'fb-license-admin-detail',
@@ -59,6 +64,10 @@ export class LicenseAdminDetailComponent implements OnInit {
 
   reasons: { [key: string]: string } = {};
   validUntilDates: { [key: string]: string } = {};
+  // Dritte Ligalizenz (§ 6.3.c): Die API verlangt vom Admin eine Begründung
+  // der Ausnahme. Das Feld erscheint, sobald sie danach fragt.
+  gfExceptionReasons: { [key: string]: string } = {};
+  gfExceptionNeeded: { [key: string]: boolean } = {};
   gfRoles: { [key: string]: GfRole } = {};
 
   hidePlayer: { [key: number]: boolean } = {};
@@ -76,8 +85,13 @@ export class LicenseAdminDetailComponent implements OnInit {
   constructor(
     private _playerService: PlayerService,
     private _notificationService: NotificationService,
-    private _transloco: TranslocoService
+    private _transloco: TranslocoService,
+    private _settingsService: SettingsService
   ) {}
+
+  // Ende der Gültigkeit als "MM-DD", aus den Fristen (api#1062). Bis die Werte
+  // da sind, gilt die Vorgabe.
+  private _validUntilMonthDay = '07-31';
 
   ngOnInit(): void {
     this.open = this.initiallyOpen;
@@ -87,6 +101,22 @@ export class LicenseAdminDetailComponent implements OnInit {
       if (this.gfRoleSelectable()) {
         this.gfRoles[licenseId] = this.defaultGfRole();
       }
+      this._settingsService.getDeadlines().subscribe({
+        next: ({ deadlines }) => {
+          const value = deadlines.find(
+            (d) => d.key === 'license_valid_until'
+          )?.value;
+          if (typeof value !== 'string' || value === this._validUntilMonthDay)
+            return;
+          const before = this.defaultValidUntil();
+          this._validUntilMonthDay = value;
+          // Nur ersetzen, solange niemand das Feld geändert hat.
+          if (this.validUntilDates[licenseId] === before) {
+            this.validUntilDates[licenseId] = this.defaultValidUntil();
+          }
+        },
+        error: () => undefined,
+      });
     }
   }
 
@@ -94,6 +124,10 @@ export class LicenseAdminDetailComponent implements OnInit {
   // Spieler bereits eine weitere aktive GF-Lizenz im selben Wettbewerb
   // (männlich/weiblich)? Nur dann gibt es eine Erst-/Zweitlizenz-Wahl.
   public gfRoleSelectable(): boolean {
+    // Entscheidet die API (api#891), gilt allein ihre Antwort: Rolle nur bei der
+    // zweiten Ligalizenz ohne Kombination oder in einer bestehenden Kombination.
+    const gf = this.player?.team_license?.gf;
+    if (gf) return gf.gf_role_allowed;
     if (!this.league || this.league.field_size !== 'GF') return false;
     if (/^U\d/.test(this.league.age_group ?? '')) return false;
     return this.gfPartnerLicenses().length > 0;
@@ -130,6 +164,10 @@ export class LicenseAdminDetailComponent implements OnInit {
   // 'zweitlizenz' und schlug dort 'zweitlizenz' vor; die Genehmigung hob dann
   // per Gegenbuchung die noch nicht erteilte Partner-Lizenz zur Erstlizenz.
   private defaultGfRole(): GfRole {
+    // In einer Kombination die Rolle der Kombination: Wiederherstellen ist kein
+    // Tausch, eine andere Wahl schon.
+    const pairRole = this.player?.team_license?.gf?.gf_pair_role;
+    if (pairRole) return pairRole;
     const partners = this.gfPartnerLicenses();
     if (partners.some((p) => p.gf_role === 'erstlizenz')) return 'zweitlizenz';
     if (partners.some((p) => p.gf_role === 'zweitlizenz')) return 'erstlizenz';
@@ -142,10 +180,26 @@ export class LicenseAdminDetailComponent implements OnInit {
   // Bucht die Genehmigung als Erstlizenz Partner-Lizenzen zur Zweitlizenz um?
   // Maßgeblich sind alle Partner, nicht nur der angezeigte.
   public gfRoleDemotesPartners(licenseId: string): boolean {
+    if (this.player?.team_license?.gf?.gf_pair_role) return false;
     return (
       this.gfRoles[licenseId] === 'erstlizenz' &&
       this.gfPartnerLicenses().some((p) => p.gf_role !== 'zweitlizenz')
     );
+  }
+
+  // Eingangsdatum des Tauschformulars je Lizenz (api#1062 Teil B).
+  // Vorbelegt mit heute (deutsche Zeit); nur ändern, wenn das Formular früher
+  // eingegangen ist.
+  public gfSwapFormDates: Record<string, string> = {};
+
+  public gfSwapFormDate(licenseId: string): string {
+    return this.gfSwapFormDates[licenseId] ?? todayInBerlin();
+  }
+
+  // Andere Rolle als in der Kombination: Das zählt als Tausch (api#891).
+  public gfRoleIsSwap(licenseId: string): boolean {
+    const pairRole = this.player?.team_license?.gf?.gf_pair_role;
+    return !!pairRole && this.gfRoles[licenseId] !== pairRole;
   }
 
   // Übersetzungsschlüssel für den Status der anderen GF-Lizenz. Ohne diesen
@@ -245,7 +299,7 @@ export class LicenseAdminDetailComponent implements OnInit {
     const now = new Date();
     const year =
       now.getMonth() >= 7 ? now.getFullYear() + 1 : now.getFullYear();
-    return `${year}-07-31`;
+    return `${year}-${this._validUntilMonthDay}`;
   }
 
   // Ein Expressantrag traegt den Zuschlag aus dem Antrag, nicht aus der
@@ -280,8 +334,12 @@ export class LicenseAdminDetailComponent implements OnInit {
     const licenseId = player.team_license.license.id;
     if (this.approvingLicenseId === licenseId) return;
     this.approvingLicenseId = licenseId;
+    // Nur ein geändertes Datum mitschicken (Review 23.12.2026): Die Vorgabe
+    // rechnet die API nach der Saison der Lizenz, das Formular nur nach dem
+    // Kalender.
+    const chosen = this.validUntilDates[licenseId];
     const validUntil =
-      this.validUntilDates[licenseId] || this.defaultValidUntil();
+      chosen && chosen !== this.defaultValidUntil() ? chosen : undefined;
     const gfRole = this.gfRoleSelectable()
       ? this.gfRoles[licenseId]
       : undefined;
@@ -294,16 +352,27 @@ export class LicenseAdminDetailComponent implements OnInit {
         this.reasons[licenseId],
         validUntil,
         gfRole,
-        express
+        express,
+        undefined,
+        this.gfRoleIsSwap(licenseId)
+          ? this.gfSwapFormDate(licenseId) || null
+          : null,
+        this.gfExceptionNeeded[licenseId]
+          ? this.gfExceptionReasons[licenseId]
+          : undefined
       )
       // Der Riegel gehoert in finalize und nicht in die Rueckrufaktionen: Sonst
       // bliebe er nach einem Fehlschlag gesetzt, und der zweite Versuch waere
       // bis zum Neuladen ein stiller Fehlschlag.
       .pipe(finalize(() => (this.approvingLicenseId = null)))
       .subscribe({
-        next: () => {
+        next: (res) => {
           this.handledPlayer.emit(player.id);
           this.hidePlayer[player.id] = true;
+          // Kontingent § 6.6 als Warnung (api#891): Die Erteilung ist erfolgt.
+          this._notificationService.saveWarnings(
+            (res as { warnings?: string[] } | null)?.warnings
+          );
           this._notificationService.success(
             this._transloco.translate(
               // Die Streichung des Zuschlags ist eine Geldentscheidung und
@@ -324,12 +393,31 @@ export class LicenseAdminDetailComponent implements OnInit {
             }
           );
         },
-        error: (err) => this.showActionError(err),
+        error: (err) => {
+          const message = String(err?.error?.message ?? '');
+          if (message.includes('Begründung der Ausnahme')) {
+            this.gfExceptionNeeded[licenseId] = true;
+          }
+          this.showActionError(err);
+        },
       });
+  }
+
+  // Einen Zweitlizenz-Antrag lehnt niemand ohne Grund ab: Er steht später am
+  // Antrag und in der Mail an den Verein (Staging-Fund 10, API antwortet 422).
+  public rejectNeedsReason(player: PlayerWithLicense): boolean {
+    return !!player.team_license.gf?.gf_request && !this.hasReason(player);
   }
 
   public cancelLicense(player: PlayerWithLicense) {
     const licenseId = player.team_license.license.id;
+    if (this.rejectNeedsReason(player)) {
+      this._notificationService.error(
+        this._transloco.translate('licenseAdmin.detail.rejectReasonRequired'),
+        { autoClose: true }
+      );
+      return;
+    }
 
     this._playerService
       .updateLicenseStatus(player.id, licenseId, 3, this.reasons[licenseId])
@@ -361,8 +449,16 @@ export class LicenseAdminDetailComponent implements OnInit {
   // abgerechnet. Ein gesperrter Antrag zählt nicht als offen. Number(), weil
   // die Status-IDs aus JSONB nicht typgarantiert sind. Die Saisongrenze prüft
   // allein die API, die Liga dieser Ansicht kann eine frühere Saison sein.
+  //
+  // Beim Zweitlizenz-Antrag (api#1063) darf auch die SBK, aber nur bei vollem
+  // Kontingent; das entscheidet die API (`gf_free_rejection_allowed`).
   public freeRejectable(player: PlayerWithLicense): boolean {
-    if (!this.canFreeReject) return false;
+    if (
+      !this.canFreeReject &&
+      !player.team_license.gf?.gf_free_rejection_allowed
+    ) {
+      return false;
+    }
     if (Number(player.team_license.last_status?.license_status_id) !== 2) {
       return false;
     }

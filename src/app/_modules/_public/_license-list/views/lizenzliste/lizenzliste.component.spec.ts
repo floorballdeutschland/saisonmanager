@@ -144,4 +144,30 @@ describe('LizenzlisteComponent', () => {
       expect(zeilen[1]).toContain('Herren Großfeld, Ligaspielbetrieb');
     });
   });
+
+  // Lizenzen gelten bis zum Saisonwechsel (api#1062): Ob die Gueltigkeit
+  // abgelaufen ist, entscheidet die API. Ohne das Feld (aeltere API) bleibt es
+  // beim Datumsvergleich.
+  describe('Gültigkeit', () => {
+    it('folgt der API, auch wenn das Datum schon vorbei ist', () => {
+      expect(
+        component.isExpired({
+          valid_until: '2000-07-31',
+          valid_until_expired: false,
+        })
+      ).toBeFalse();
+      expect(
+        component.isExpired({
+          valid_until: '2999-07-31',
+          valid_until_expired: true,
+        })
+      ).toBeTrue();
+    });
+
+    it('ohne Angabe der API: Datum', () => {
+      expect(component.isExpired({ valid_until: '2000-07-31' })).toBeTrue();
+      expect(component.isExpired({ valid_until: '2999-07-31' })).toBeFalse();
+      expect(component.isExpired({})).toBeFalse();
+    });
+  });
 });

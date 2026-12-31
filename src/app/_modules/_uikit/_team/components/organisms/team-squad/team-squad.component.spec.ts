@@ -59,6 +59,38 @@ describe('TeamSquadComponent', () => {
       .length;
   }
 
+  // Spielberechtigung im Spiel (api#892): Mit gameId fragt der Dialog den
+  // Kader für DIESES Spiel ab und zeigt den Hinweis an der Zeile; die Person
+  // bleibt aufstellbar.
+  it('zeigt den Hinweis zur Spielberechtigung im Spiel an', () => {
+    const fixture = TestBed.createComponent(TeamSquadComponent);
+    fixture.componentRef.setInput('teamId', 7);
+    fixture.componentRef.setInput('gameId', 42);
+    fixture.componentRef.setInput('players', []);
+    fixture.detectChanges();
+    http
+      .expectOne(`${environment.apiURL}user/team/7/licenses.json?game_id=42`)
+      .flush({
+        team: { id: 7 },
+        current_requests: [
+          {
+            id: 1,
+            last_name: 'Zweit',
+            first_name: 'Anna',
+            current_status: { license_status_id: 1 },
+            playability: {
+              code: 'cup_second_license',
+              message: 'Zweitlizenz – im FD-Pokal nicht spielberechtigt',
+            },
+          },
+        ],
+      });
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Zweitlizenz – im FD-Pokal nicht spielberechtigt');
+  });
+
   it('should create', () => {
     // Ohne detectChanges laeuft ngOnInit nicht, also wird auch nichts geladen.
     const fixture = TestBed.createComponent(TeamSquadComponent);
@@ -87,7 +119,7 @@ describe('TeamSquadComponent', () => {
       fixture.componentRef.setInput('players', players);
       fixture.detectChanges();
       http
-        .expectOne(`${environment.apiURL}user/team/7/licenses.json`)
+        .expectOne(`${environment.apiURL}user/team/7/licenses.json?game_id=42`)
         .flush({ team: { id: 7 }, current_requests: [] });
       fixture.detectChanges();
       return fixture;

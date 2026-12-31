@@ -79,6 +79,8 @@
     "pleaseSelect": "— bitte wählen —",
     "moreData": "weitere Daten",
     "fieldSize": "Feldgröße",
+    "fieldSizeChoose": "bitte wählen",
+    "fieldSizeFromPreround": "— aus der Vorrunde —",
     "fieldGf": "Großfeld",
     "fieldKf": "Kleinfeld",
     "pointSystem": "Punktsystem",
@@ -216,7 +218,30 @@
     "leagueGroupNone": "keine Gruppe",
     "leagueGroupHint": "Nur für die Darstellung in der Seitenleiste; Gruppen werden in der Ligenliste unter „Ligagruppen“ gepflegt.",
     "groupLabel": "Bezeichnung in der Gruppe",
-    "groupLabelHint": "Optional, nur für die Seitenleiste, z. B. „Staffel Nord/West“. Leer: der Liganame ohne den Gruppennamen davor, bei gleichem Namen „Hauptrunde“. Der Liganame selbst bleibt überall sonst vollständig."
+    "groupLabelHint": "Optional, nur für die Seitenleiste, z. B. „Staffel Nord/West“. Leer: der Liganame ohne den Gruppennamen davor, bei gleichem Namen „Hauptrunde“. Der Liganame selbst bleibt überall sonst vollständig.",
+    "continuationType": "Art der Fortführung",
+    "noContinuation": "— keine Fortführung —",
+    "continuationHint": "Fortführungen setzen eine Hauptrunde fort. In der Regel spielt dieselbe Mannschaft weiter (bestehende Mannschaften aufnehmen); ihre Lizenzen gelten.",
+    "continuationNeedsSources": "Diese Art braucht mindestens eine Vorrunden-Liga (Quellliga).",
+    "continuationTypes": {
+      "playoff": "Playoff/Playdown",
+      "placement": "Platzierungs-, Meister- oder Zwischenrunde",
+      "relegation": "Relegation",
+      "league_championship": "Meisterschaft im Ligenwettbewerb (z. B. RL-Meisterschaft)",
+      "dm": "Deutsche Meisterschaft",
+      "trophy": "Trophy"
+    },
+    "divisionKey": "Liga-Kennung (Staffeln)",
+    "divisionKeyHint": "Staffeln derselben Liga tragen dieselbe Kennung (z. B. „2fbl-herren“ für 2. FBL Nord/West und Süd/Ost). Gilt innerhalb des Spielbetriebs der Liga; leer = eigene Liga. Pflegen Admin und die SBK des Spielbetriebs.",
+    "section68Leagues": "Betroffene Ligen (§ 6.8 LZO)",
+    "section68Add": "Betroffene Liga hinzufügen",
+    "section68FromPrerounds": "Vorrunden-Ligen übernehmen",
+    "section68Hint": "Relegation oder Meisterschaft: Wer eine Zweitlizenz hat und dessen Erstlizenz-Team in einer dieser Ligen spielt, ist hier nicht spielberechtigt. Staffeln derselben Liga kommen über die Liga-Kennung mit. Leer = keine Einschränkung.",
+    "ageClassLimits": "Altersklasse {{key}}: {{text}}",
+    "ageClassNotApplied": "(gilt erst ab der Startsaison der Altersklassen)",
+    "ageClassDeviation": "Die Werte dieser Liga weichen von der Altersklasse ab.",
+    "ageLimitOverride": "Ausnahme: eigene Altersgrenze für diese Liga",
+    "ageLimitOverrideReason": "Begründung der Ausnahme (Pflicht)"
   },
   "notifications": {
     "orderSaved": "Reihenfolge gespeichert.",
@@ -244,6 +269,7 @@
     "errPeriodLength": "Die Abschnittsdauer muss eine Zahl >= 0 sein",
     "errOvertimeLength": "Die Verlängerungsdauer muss eine Zahl >= 0 sein",
     "errAgeGroup": "Es muss eine Altersklasse gesetzt werden",
+    "errFieldSize": "Es muss eine Feldgröße gesetzt werden",
     "errLeagueClass": "Es muss eine Ligaklasse gesetzt werden",
     "errMinimumAge": "Das Mindestalter muss eine ganze Zahl zwischen 1 und 99 sein oder leer bleiben",
     "errGameDuration": "Die angenommene Spieldauer muss eine ganze Zahl zwischen 15 und 600 Minuten sein oder leer bleiben",
@@ -252,6 +278,7 @@
     "errLegacy": "Eine alte Liga kann hier nicht geändert werden.",
     "logoTooLarge": "Datei zu groß (max. 3 MB).",
     "logoUploaded": "Logo erfolgreich hochgeladen.",
-    "confirmDeleteLogo": "Logo wirklich entfernen? Danach wird das Logo des Landesverbands angezeigt, sofern dieser eines hinterlegt hat. Sonst bleibt die Liga ohne Logo."
+    "confirmDeleteLogo": "Logo wirklich entfernen? Danach wird das Logo des Landesverbands angezeigt, sofern dieser eines hinterlegt hat. Sonst bleibt die Liga ohne Logo.",
+    "errAgeLimitOverrideReason": "Bitte die Ausnahme von der Altersklasse begründen."
   }
 }

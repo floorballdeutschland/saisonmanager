@@ -139,6 +139,8 @@ export interface PlayerWithLicense extends Player {
     // (user_team_licenses) liegt sie direkt auf team_license; in der Liga-
     // Lizenzliste zusätzlich verschachtelt unter license.gf_role.
     gf_role?: GfRole | null;
+    /** Offener Zweitlizenz-Antrag zu dieser Lizenz (api#1063). */
+    gf_request_id?: number | null;
 
     last_status: {
       created_at: string;
@@ -188,7 +190,13 @@ export interface PlayerWithLicense extends Player {
     // Für diesen Spieler tatsächlich erforderliche Dokumentarten-Keys
     // (Altersregeln serverseitig zum Antragsdatum aufgelöst).
     required_documents?: string[];
+    /** Erst-/Zweitlizenz beim Erteilen (Ligaliste, offener Antrag, api#891). */
+    gf?: GfLicenseFlags;
+    /** Spielberechtigung in DIESER Liste (api#892, § 6.8). */
+    playability?: LicensePlayability | null;
   };
+  /** Spielberechtigung im Spiel des Aufstellungsdialogs (Kader mit game_id). */
+  playability?: LicensePlayability | null;
   current_status?: {
     created_at: Date;
     created_by: number;
@@ -227,7 +235,7 @@ export type GfRole = 'erstlizenz' | 'zweitlizenz';
 
 export interface GfRoleHistoryEntry {
   gf_role: GfRole | null;
-  source: 'assign' | 'swap' | 'auto';
+  source: string;
   created_by: number | null;
   created_at: string;
 }
@@ -241,6 +249,10 @@ export interface PlayerLicenseHistory {
   license_status?: string;
   // Antrag, der eine Lizenz „ungültig wg. Transfer" reaktiviert (api#760).
   reactivation?: boolean;
+  /** Kostenfreie Ablehnung (License::FREE_REJECTION_KEY, Staging-Fund 22). */
+  free_rejection?: boolean;
+  /** Mit diesem Eintrag hat der Verband den Expresszuschlag gestrichen. */
+  express_waived?: boolean;
 }
 
 export interface PlayerSearchResult {
@@ -316,6 +328,138 @@ export interface PlayerLicense {
    * jüngste History-Eintrag wie zuvor.
    */
   effective_status_id?: number;
+  /**
+   * Kopie in einer Fortführung (api#891 Abschnitt 7): ID der ursprünglichen
+   * Lizenz der Hauptrunde. Kopien werden nicht abgerechnet und tragen die Rolle
+   * der Quelle.
+   */
+  copied_from_license_id?: string | null;
+  /** Erst-/Zweitlizenz-Kennzeichen der API (api#891), nur `admin/players/:id`. */
+  gf?: GfLicenseFlags;
+  /**
+   * Ausnahme der FD-Administration (zählt nicht als Erst-/Zweitlizenz),
+   * roh aus der Lizenz (Staging-Fund 28).
+   */
+  gf_exception?: GfLicenseException | null;
+  /** Liga kostenfrei (z. B. Trophy): nichts im Verlauf ist kostenpflichtig. */
+  licenses_free?: boolean;
+}
+
+export interface GfLicenseException {
+  /** Fehlt in der VM-Lizenzliste für fremde Vereine. */
+  reason?: string | null;
+  created_at?: string | null;
+  created_by?: number | null;
+  until_season_id?: number | string | null;
+}
+
+/**
+ * Was die API zur Erst-/Zweitlizenz einer Lizenz entscheidet (api#891). Die
+ * Oberfläche rät nicht selbst, sondern folgt diesen Werten.
+ */
+export interface GfLicenseFlags {
+  gf_league_competition: boolean;
+  /** Beim Erteilen ist eine Rolle Pflicht (zweite Ligalizenz ohne Kombination). */
+  gf_role_required: boolean;
+  /** Eine Rolle darf gewählt werden (Pflicht oder Lizenz in einer Kombination). */
+  gf_role_allowed: boolean;
+  /** Rolle in der bestehenden Kombination; eine andere Wahl ist ein Tausch. */
+  gf_pair_role?: GfRole | null;
+  gf_pair_id?: number | null;
+  gf_swap_count?: number;
+  gf_swap_limit?: number;
+  gf_swap_end?: string | null;
+  /** Zuständiger Spielbetrieb der Kombination (§ 6.4). */
+  gf_authority?: string | null;
+  gf_authority_reason?: string | null;
+  gf_authority_permitted?: boolean | null;
+  gf_may_swap?: boolean;
+  /** Warum nicht getauscht werden darf; null, wenn gf_may_swap (Staging-Fund 1). */
+  gf_swap_blocked_reason?: string | null;
+  /** Tausch durch die SBK nur mit Eingangsdatum des Formulars (api#1062 Teil B). */
+  gf_swap_form_required?: boolean;
+  /** Zweitlizenz- und Tauschantrag im SM eingeschaltet (api#1063). */
+  gf_requests_enabled?: boolean;
+  /** Kostenfrei ablehnen: Admin immer, SBK nur bei vollem Kontingent (api#1063). */
+  gf_free_rejection_allowed?: boolean;
+  /** Rolle aus dem offenen Zweitlizenz-Antrag (api#1063). */
+  gf_requested_role?: GfRole | null;
+  /** Offener Zweitlizenz-Antrag zu dieser Lizenz (api#1063). */
+  gf_request?: {
+    id: number;
+    kind: 'second_license' | 'swap';
+    status: string;
+    status_label: string;
+    requested_role: GfRole | null;
+    consents: { id: number; label: string; status: string }[];
+  } | null;
+  /** Korrektur (api#1061), nur für SBK und Admin. */
+  gf_correction?: GfCorrectionStatus | null;
+  /** Verlauf der Kombinationen im Wettbewerb, jüngster zuerst (api#1061). */
+  gf_events?: GfPairEvent[];
+}
+
+/** Ob und bis wann die Zuordnung korrigiert werden kann (api#1061). */
+export interface GfCorrectionStatus {
+  allowed: boolean;
+  deadline?: string | null;
+  next_game?: { date: string | null; team_name: string | null } | null;
+  blocked_reason?: 'authority' | 'game' | 'deadline' | 'used' | null;
+  blocked_at?: string | null;
+  game?: {
+    id: number;
+    game_number?: string | null;
+    date?: string | null;
+    home?: string | null;
+    guest?: string | null;
+  } | null;
+  authority?: string | null;
+  /** Fertiger Hinweistext der API. */
+  message: string;
+}
+
+export interface GfPairEvent {
+  entry_id: string;
+  kind:
+    | 'assign'
+    | 'swap'
+    | 'restore'
+    | 'correction'
+    | 'reclassify'
+    | 'dissolve';
+  at?: string;
+  reason?: string;
+  by?: string;
+  game_operation?: string;
+  erst_license_id?: string;
+  zweit_license_id?: string;
+  reclassified_as?: string;
+  reclassified_reason?: string;
+  reclassified_at?: string;
+  reclassified_by?: string;
+  reclassified_entry_id?: string;
+  /** Tausch per Antrag; game_operation ist dann null (Staging-Fund 24). */
+  via_request?: boolean;
+  /** Kurznamen der SBKs, die dem Tausch zugestimmt haben. */
+  request_game_operations?: string[];
+}
+
+/**
+ * Spielberechtigung je Liga bzw. Spiel (api#892, § 6.8). Der Lizenzstatus
+ * bleibt; dieser Hinweis sagt, dass die Person hier nicht eingesetzt werden
+ * darf.
+ */
+export interface LicensePlayability {
+  code:
+    | 'cup_second_license'
+    | 'cup_license_elsewhere'
+    | 'same_league'
+    | 'section_6_8'
+    | string;
+  message: string;
+  team_id?: number | null;
+  /** Nur im Spielsekretariat: Liga der Überschrift. */
+  league_id?: number;
 }
 
 /**
