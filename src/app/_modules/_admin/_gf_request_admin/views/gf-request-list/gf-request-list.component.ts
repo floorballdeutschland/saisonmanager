@@ -239,7 +239,12 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     return `${get('day')}.${get('month')}.${get('year')} ${get('hour')}:${get('minute')}`;
   }
 
-  decideClub(consent: GfLicenseConsent, given: boolean): void {
+  decideClub(
+    request: GfLicenseRequest,
+    consent: GfLicenseConsent,
+    given: boolean
+  ): void {
+    if (!given && !this._confirmRefusal(request, consent)) return;
     this._run(
       consent.id,
       this._service.decideClubConsent(
@@ -250,27 +255,52 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     );
   }
 
-  decideSbk(consent: GfLicenseConsent, given: boolean): void {
-    if (!given && !(this.reasons['c' + consent.id] ?? '').trim()) {
+  // Ablehnen beendet den Antrag, bei der Zweitlizenz kostenpflichtig: nur mit
+  // Grund und nach Rückfrage.
+  private _confirmRefusal(
+    request: GfLicenseRequest,
+    consent: GfLicenseConsent,
+    free = false
+  ): boolean {
+    if (!(this.reasons['c' + consent.id] ?? '').trim()) {
       this._notificationService.error(
         this._transloco.translate('gfRequest.reasonRequired'),
         { autoClose: true }
       );
-      return;
+      return false;
     }
+    const key =
+      request.kind === 'swap'
+        ? 'confirmRefuseSwap'
+        : free
+          ? 'confirmRefuseFree'
+          : 'confirmRefuse';
+    return confirm(this._transloco.translate('gfRequest.' + key));
+  }
+
+  decideSbk(
+    request: GfLicenseRequest,
+    consent: GfLicenseConsent,
+    given: boolean
+  ): void {
+    const free = !given && !!this.freeOfCharge['c' + consent.id];
+    if (!given && !this._confirmRefusal(request, consent, free)) return;
     this._run(
       consent.id,
       this._service.decideSbkConsent(
         consent.id,
         given,
         this.reasons['c' + consent.id],
-        !given && !!this.freeOfCharge['c' + consent.id]
+        free
       )
     );
   }
 
   upload(consent: GfLicenseConsent, event: Event): void {
-    const file = (event.target as HTMLInputElement).files?.[0];
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    // Leeren, damit dieselbe Datei nach einer Absage erneut wählbar ist.
+    input.value = '';
     if (!file) return;
     this._run(consent.id, this._service.uploadPersonConsent(consent.id, file));
   }

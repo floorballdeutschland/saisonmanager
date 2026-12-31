@@ -245,7 +245,8 @@ export class PlayerService {
   public reenableLicenseRequest(
     playerId: number,
     licenseId: string,
-    express = false
+    express = false,
+    gfRole?: string
   ) {
     const path =
       environment.apiURL +
@@ -255,6 +256,7 @@ export class PlayerService {
     return this.http.post<Player>(path, {
       license_id: licenseId,
       ...(express ? { express: true } : {}),
+      ...(gfRole ? { gf_requested_role: gfRole } : {}),
     });
   }
 

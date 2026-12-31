@@ -168,7 +168,7 @@
                       data-testid="gf-sbk-approve"
                       class="text-xs font-bold px-2 py-0.5 rounded border border-emerald-600 text-emerald-800 disabled:opacity-50"
                       [disabled]="busy === c.id"
-                      (click)="decideSbk(c, true)"
+                      (click)="decideSbk(r, c, true)"
                     >
                       {{ "gfRequest.approve" | transloco }}
                     </button>
@@ -176,7 +176,7 @@
                       type="button"
                       class="text-xs font-bold px-2 py-0.5 rounded border border-red-600 text-red-800 disabled:opacity-50"
                       [disabled]="busy === c.id"
-                      (click)="decideSbk(c, false)"
+                      (click)="decideSbk(r, c, false)"
                     >
                       {{ "gfRequest.refuse" | transloco }}
                     </button>
@@ -206,7 +206,7 @@
                       data-testid="gf-admin-club-approve"
                       class="text-xs font-bold px-2 py-0.5 rounded border border-emerald-600 text-emerald-800 disabled:opacity-50"
                       [disabled]="busy === c.id"
-                      (click)="decideClub(c, true)"
+                      (click)="decideClub(r, c, true)"
                     >
                       {{ "gfRequest.approve" | transloco }}
                     </button>
@@ -215,7 +215,7 @@
                       data-testid="gf-admin-club-refuse"
                       class="text-xs font-bold px-2 py-0.5 rounded border border-red-600 text-red-800 disabled:opacity-50"
                       [disabled]="busy === c.id"
-                      (click)="decideClub(c, false)"
+                      (click)="decideClub(r, c, false)"
                     >
                       {{ "gfRequest.refuse" | transloco }}
                     </button>
@@ -454,7 +454,7 @@
                       data-testid="gf-club-approve"
                       class="text-xs font-bold px-2 py-0.5 rounded border border-emerald-600 text-emerald-800 disabled:opacity-50"
                       [disabled]="busy === c.id"
-                      (click)="decideClub(c, true)"
+                      (click)="decideClub(r, c, true)"
                     >
                       {{ "gfRequest.approve" | transloco }}
                     </button>
@@ -462,7 +462,7 @@
                       type="button"
                       class="text-xs font-bold px-2 py-0.5 rounded border border-red-600 text-red-800 disabled:opacity-50"
                       [disabled]="busy === c.id"
-                      (click)="decideClub(c, false)"
+                      (click)="decideClub(r, c, false)"
                     >
                       {{ "gfRequest.refuse" | transloco }}
                     </button>

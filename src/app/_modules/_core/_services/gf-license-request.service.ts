@@ -113,6 +113,8 @@ export interface GfSecondLicenseCheck {
   override_allowed?: boolean;
   /** Erneut beantragen: An der Lizenz hängt schon ein Antrag, es entsteht kein neuer. */
   request_exists?: boolean;
+  /** Erneut beantragen ohne früheren Antrag: Rolle der Lizenz nötig (api#1077). */
+  role_required?: boolean;
   /** Für die Person ist eine Adresse hinterlegt (Staging-Fund 3). */
   person_email_on_file?: boolean;
   /** Dritte GF-Lizenz: gesperrt, keine Übersteuerung (Staging-Fund 27). */
@@ -387,11 +389,12 @@ export class GfLicenseRequestService {
 
   consentDecide(
     token: string,
-    decision: 'approve' | 'reject'
+    decision: 'approve' | 'reject',
+    reason?: string
   ): Observable<{ success: boolean }> {
     return this.http.post<{ success: boolean }>(
       `${this.api}public/gf_consent.json`,
-      { token, decision }
+      { token, decision, ...(reason ? { reason } : {}) }
     );
   }
 }

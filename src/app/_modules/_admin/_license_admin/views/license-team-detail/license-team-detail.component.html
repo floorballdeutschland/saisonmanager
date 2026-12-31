@@ -412,6 +412,72 @@
                               </p>
                             </div>
                           </div>
+                          @if (
+                            gfReapply?.licenseId === p.team_license.id &&
+                              gfReapply;
+                            as ra
+                          ) {
+                            <!-- Erneut beantragen: Rolle wählen (api#1077) -->
+                            <div
+                              data-testid="gf-reapply"
+                              class="mt-3 text-xs rounded p-3 border border-sky-200 bg-sky-50 text-sky-900"
+                            >
+                              <div>
+                                {{ "licenseAdmin.gf.reapplyIntro" | transloco }}
+                              </div>
+                              <label
+                                class="flex flex-wrap items-center gap-2 mt-2"
+                              >
+                                <span class="font-bold">{{
+                                  "licenseAdmin.gf.roleLabelReapply" | transloco
+                                }}</span>
+                                <select
+                                  name="gf_reapply_role"
+                                  data-testid="gf-reapply-role"
+                                  [(ngModel)]="ra.role"
+                                >
+                                  <option value="">
+                                    {{
+                                      "licenseAdmin.gf.rolePlaceholder"
+                                        | transloco
+                                    }}
+                                  </option>
+                                  <option value="erstlizenz">
+                                    {{ "licenseAdmin.gf.roleErst" | transloco }}
+                                  </option>
+                                  <option value="zweitlizenz">
+                                    {{
+                                      "licenseAdmin.gf.roleZweit" | transloco
+                                    }}
+                                  </option>
+                                </select>
+                              </label>
+                              <div class="mt-3 flex flex-wrap gap-3">
+                                <button
+                                  type="button"
+                                  data-testid="gf-reapply-submit"
+                                  class="font-bold text-white px-3 py-1.5 bg-sky-700 rounded-[5px] disabled:opacity-50"
+                                  [disabled]="
+                                    !ra.role || reapplying.has(ra.licenseId)
+                                  "
+                                  (click)="submitGfReapply()"
+                                >
+                                  {{
+                                    "licenseAdmin.gf.reapplySubmit" | transloco
+                                  }}
+                                </button>
+                                <button
+                                  type="button"
+                                  class="underline"
+                                  (click)="gfReapply = null"
+                                >
+                                  {{
+                                    "licenseAdmin.gf.reapplyCancel" | transloco
+                                  }}
+                                </button>
+                              </div>
+                            </div>
+                          }
                           <!-- Dokumente -->
                           <div class="mt-3 pt-3 border-t border-gray-100">
                             <p

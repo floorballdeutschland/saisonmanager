@@ -5,6 +5,7 @@ import {
   HttpTestingController,
 } from '@angular/common/http/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { GfConsentComponent } from './gf-consent.component';
 
 describe('GfConsentComponent', () => {
@@ -21,7 +22,11 @@ describe('GfConsentComponent', () => {
       fragment: 'token=abc',
     };
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, getTranslocoTestingModule({ de: {} })],
+      imports: [
+        HttpClientTestingModule,
+        FormsModule,
+        getTranslocoTestingModule({ de: {} }),
+      ],
       declarations: [GfConsentComponent],
       providers: [
         {
@@ -87,6 +92,73 @@ describe('GfConsentComponent', () => {
     expect(preview.request.body).toEqual({ token: 'alt' });
     preview.flush({}, { status: 404, statusText: 'Not Found' });
     expect(fixture.componentInstance.invalid).toBeTrue();
+  });
+
+  function opened() {
+    const fixture = TestBed.createComponent(GfConsentComponent);
+    fixture.detectChanges();
+    httpMock
+      .expectOne((r) => r.url.includes('public/gf_consent/view.json'))
+      .flush({ kind: 'second_license', player_name: 'A B', open: true });
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  const decision = () =>
+    httpMock.expectOne((r) => r.url.includes('public/gf_consent.json'));
+
+  it('fragt vor dem Ablehnen nach und schickt den freiwilligen Grund', () => {
+    const fixture = opened();
+    const el: HTMLElement = fixture.nativeElement;
+    el.querySelector<HTMLElement>('[data-testid="gf-consent-reject"]')!.click();
+    fixture.detectChanges();
+    httpMock.expectNone((r) => r.url.includes('public/gf_consent.json'));
+    fixture.componentInstance.reason = ' zu viel ';
+    el.querySelector<HTMLElement>(
+      '[data-testid="gf-consent-reject-final"]'
+    )!.click();
+    const req = decision();
+    expect(req.request.body).toEqual({
+      token: 'abc',
+      decision: 'reject',
+      reason: 'zu viel',
+    });
+    req.flush({ success: true });
+    expect(fixture.componentInstance.result).toBe('reject');
+  });
+
+  it('nennt bei einer Absage den Grund der API, „erneut versuchen“ nur bei Störungen', () => {
+    const c = opened().componentInstance;
+    c.decide('approve');
+    decision().flush(
+      { message: 'Der Antrag ist beendet.' },
+      { status: 422, statusText: 'x' }
+    );
+    expect(c.refusal).toBe('Der Antrag ist beendet.');
+    expect(c.failed).toBeFalse();
+
+    c.decide('approve');
+    decision().flush(null, { status: 503, statusText: 'x' });
+    expect(c.failed).toBeTrue();
+    expect(c.refusal).toBe('');
+
+    c.decide('approve');
+    decision().flush(null, { status: 404, statusText: 'x' });
+    expect(c.invalid).toBeTrue();
+  });
+
+  it('Störung beim Laden: kein „ungültiger Link“, erneut ladbar', () => {
+    const fixture = TestBed.createComponent(GfConsentComponent);
+    fixture.detectChanges();
+    const view = () =>
+      httpMock.expectOne((r) => r.url.includes('public/gf_consent/view.json'));
+    view().error(new ProgressEvent('error'));
+    const c = fixture.componentInstance;
+    expect(c.invalid).toBeFalse();
+    expect(c.loadFailed).toBeTrue();
+    c.load();
+    view().flush({ open: true });
+    expect(c.loadFailed).toBeFalse();
   });
 
   it('ohne Token: ungültig, keine Anfrage', () => {

@@ -17,6 +17,16 @@
           | transloco
       }}
     </p>
+  } @else if (loadFailed) {
+    <div
+      data-testid="gf-consent-load-failed"
+      class="rounded border border-red-200 bg-red-50 p-4 text-red-800"
+    >
+      <p class="mb-3">{{ "gfConsent.loadFailed" | transloco }}</p>
+      <button type="button" class="underline font-bold" (click)="load()">
+        {{ "gfConsent.retry" | transloco }}
+      </button>
+    </div>
   } @else if (invalid || !preview || !preview.open) {
     <p
       data-testid="gf-consent-invalid"
@@ -65,25 +75,79 @@
     @if (failed) {
       <p class="text-red-800 mb-4">{{ "gfConsent.failed" | transloco }}</p>
     }
-    <div class="flex gap-3">
-      <button
-        type="button"
-        data-testid="gf-consent-approve"
-        class="font-bold text-white px-5 py-2.5 bg-sky-600 rounded-[5px] disabled:opacity-50"
-        [disabled]="sending"
-        (click)="decide('approve')"
+    @if (refusal) {
+      <p class="text-red-800 mb-4" data-testid="gf-consent-refusal">
+        {{ refusal }}
+      </p>
+    }
+    @if (confirmReject) {
+      <div
+        class="rounded border border-red-200 bg-red-50 p-4"
+        data-testid="gf-consent-confirm-reject"
       >
-        {{ "gfConsent.approve" | transloco }}
-      </button>
-      <button
-        type="button"
-        data-testid="gf-consent-reject"
-        class="font-bold px-5 py-2.5 border border-red-600 text-red-800 rounded-[5px] disabled:opacity-50"
-        [disabled]="sending"
-        (click)="decide('reject')"
-      >
-        {{ "gfConsent.reject" | transloco }}
-      </button>
-    </div>
+        <p class="font-bold mb-2">
+          {{ "gfConsent.confirmRejectTitle" | transloco }}
+        </p>
+        <p class="mb-3">
+          {{
+            (preview.kind === "second_license"
+              ? "gfConsent.confirmRejectSecond"
+              : "gfConsent.confirmRejectSwap"
+            ) | transloco
+          }}
+        </p>
+        <label class="block mb-3">
+          {{ "gfConsent.reasonLabel" | transloco }}
+          <input
+            type="text"
+            name="reason"
+            maxlength="500"
+            data-testid="gf-consent-reason"
+            class="block w-full border border-fb-gray-600 rounded px-2 py-1 bg-white"
+            [(ngModel)]="reason"
+          />
+        </label>
+        <div class="flex flex-wrap gap-3">
+          <button
+            type="button"
+            data-testid="gf-consent-reject-final"
+            class="font-bold text-white px-5 py-2.5 bg-red-700 rounded-[5px] disabled:opacity-50"
+            [disabled]="sending"
+            (click)="decide('reject')"
+          >
+            {{ "gfConsent.confirmReject" | transloco }}
+          </button>
+          <button
+            type="button"
+            class="font-bold px-5 py-2.5 border border-fb-gray-600 bg-white rounded-[5px] disabled:opacity-50"
+            [disabled]="sending"
+            (click)="confirmReject = false"
+          >
+            {{ "gfConsent.back" | transloco }}
+          </button>
+        </div>
+      </div>
+    } @else {
+      <div class="flex gap-3">
+        <button
+          type="button"
+          data-testid="gf-consent-approve"
+          class="font-bold text-white px-5 py-2.5 bg-sky-600 rounded-[5px] disabled:opacity-50"
+          [disabled]="sending"
+          (click)="decide('approve')"
+        >
+          {{ "gfConsent.approve" | transloco }}
+        </button>
+        <button
+          type="button"
+          data-testid="gf-consent-reject"
+          class="font-bold px-5 py-2.5 border border-red-600 text-red-800 rounded-[5px] disabled:opacity-50"
+          [disabled]="sending"
+          (click)="confirmReject = true"
+        >
+          {{ "gfConsent.reject" | transloco }}
+        </button>
+      </div>
+    }
   }
 </div>

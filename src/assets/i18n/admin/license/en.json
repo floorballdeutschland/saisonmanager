@@ -446,6 +446,10 @@
     "personUploaded": "Consent of the person uploaded.",
     "personUploadLater": "The request has been filed, but the consent was not uploaded. Please upload it again under “Second license requests”.",
     "personFileChosen": "The consent will be uploaded with the request; no email is sent to the person.",
-    "personFileClear": "Remove file"
+    "personFileClear": "Remove file",
+    "reapplyIntro": "The person already holds another league licence in this competition. Applying again creates a second licence request that needs the consent of the person and the clubs.",
+    "roleLabelReapply": "This licence is the",
+    "reapplySubmit": "Apply again",
+    "reapplyCancel": "Cancel"
   }
 }

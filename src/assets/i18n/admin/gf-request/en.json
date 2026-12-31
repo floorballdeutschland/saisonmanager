@@ -29,7 +29,7 @@
   "viaUpload": "by upload",
   "approve": "Consent",
   "refuse": "Refuse",
-  "reasonPlaceholder": "Reason (when refusing)",
+  "reasonPlaceholder": "Reason (required to decline)",
   "uploadConsent": "Upload signed consent",
   "withdraw": "Withdraw request",
   "close": "Close request (admin)",
@@ -54,5 +54,8 @@
   "openLicenseAdmin": "Open license administration",
   "decidedAt": "{{status}} on {{at}}",
   "decidedAtBy": "{{status}} on {{at}} by {{by}}",
-  "decisionReason": "Reason: {{reason}}"
+  "decisionReason": "Reason: {{reason}}",
+  "confirmRefuse": "Really decline? This ends the request and the new licence is declined with a charge. It cannot be undone.",
+  "confirmRefuseFree": "Really decline? This ends the request and the new licence is declined free of charge. It cannot be undone.",
+  "confirmRefuseSwap": "Really decline? This ends the swap request and the current assignment stays in place."
 }
