@@ -16,11 +16,11 @@ import {
   AssociationService,
   ClubService,
   GfLicenseRequestService,
+  GfPersonParams,
   GfQuotaPerson,
   GfQuotaSummary,
   GfRole,
   GfSecondLicenseCheck,
-  LicenseRequestResponse,
   NotificationService,
   PlayerService,
   SessionService,
@@ -30,6 +30,20 @@ import { Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { licenseStatusBadgeClass } from 'src/app/_helpers/_utils/license-status';
+
+/** Angaben zu einem Antrag aus der Zeile einer Person (api#1077, api#1087). */
+export interface GfRequestPanel {
+  mode: 'reapply' | 'swap';
+  playerId: number;
+  licenseId: string;
+  express: boolean;
+  roleRequired: boolean;
+  role: GfRole | '';
+  /** Adresse der Person hinterlegt; null = nicht bekannt. */
+  onFile: boolean | null;
+  email: string;
+  form: boolean;
+}
 
 @Component({
   templateUrl: './license-team-detail.component.html',
@@ -64,22 +78,16 @@ export class LicenseTeamDetailComponent implements OnInit {
   gfSwapBusy: string | null = null;
   // Begründung, mit der der Admin die Sperren übergeht (api#1063).
   gfOverrideReason = '';
-  // Zustimmung der Person (Staging-Fund 3): Adresse oder Datei.
+  // Zustimmung der Person (api#1087): Adresse oder ausdrücklich das Formular.
   gfPersonEmail = '';
-  gfPersonFile: File | null = null;
+  gfPersonForm = false;
   // Admin: Bei einer dritten GF-Lizenz bleibt ein normaler Antrag möglich,
   // die Ausnahme entscheidet er beim Erteilen (Staging-Fund 27).
   isAdmin = false;
   /** Lizenzen, deren „erneut beantragen“ gerade läuft (kein Doppelklick). */
   reapplying = new Set<string>();
-  // Erneut beantragen als Zweitlizenz-Antrag ohne früheren Antrag: Der Verein
-  // wählt die Rolle (api#1077).
-  gfReapply: {
-    playerId: number;
-    licenseId: string;
-    express: boolean;
-    role: GfRole | '';
-  } | null = null;
+  // Angaben vor dem erneuten Beantragen bzw. dem Tauschantrag.
+  gfPanel: GfRequestPanel | null = null;
 
   // Dokumente gelten pro Spieler (saisonübergreifend), nicht mehr pro Lizenz;
   // per_season-Dokumentarten zählen nur mit Upload aus der laufenden Saison.
@@ -396,32 +404,28 @@ export class LicenseTeamDetailComponent implements OnInit {
   }
 
   // Ohne hinterlegte Adresse braucht der Antrag eine Adresse der Person
-  // (bei Minderjährigen der Erziehungsberechtigten) oder die Datei
-  // (Staging-Fund 3). Nur bei ausdrücklichem `false`: Eine ältere API kennt
+  // (bei Minderjährigen der Sorgeberechtigten) oder ausdrücklich das Formular
+  // (api#1087). Nur bei ausdrücklichem `false`: Eine ältere API kennt
   // das Feld nicht.
   get gfPersonConsentMissing(): boolean {
     if (!this.gfSecondLicense) return false;
     if (this.gfCheck?.person_email_on_file !== false) return false;
-    if (this.gfPersonEmail.trim() || this.gfPersonFile) return false;
+    if (this.gfPersonEmail.trim() || this.gfPersonForm) return false;
     return !(this.needsMinorConsent && this.guardianEmail.trim());
   }
 
-  // Adresse und Datei schließen sich aus (Review zu Fund 3): Mit der Datei
-  // legt die API die Zustimmung ohne Adresse an und schickt keine Mail.
-  public onGfPersonFile(event: Event): void {
-    this.gfPersonFile = (event.target as HTMLInputElement).files?.[0] ?? null;
-    if (this.gfPersonFile) this.gfPersonEmail = '';
+  private _gfPerson(email: string, form: boolean): GfPersonParams {
+    return form
+      ? { consentForm: true }
+      : { email: email.trim() || undefined, consentForm: false };
   }
 
-  public onGfPersonEmailChange(value: string, fileInput?: HTMLInputElement) {
-    this.gfPersonEmail = value ?? '';
-    if (this.gfPersonEmail.trim() && this.gfPersonFile)
-      this.clearGfPersonFile(fileInput);
-  }
-
-  public clearGfPersonFile(fileInput?: HTMLInputElement) {
-    this.gfPersonFile = null;
-    if (fileInput) fileInput.value = '';
+  // Das Formular braucht die Antragsnummer: drucken erst nach dem Antrag.
+  private _notifyForm(): void {
+    this._notificationService.success(
+      this._transloco.translate('licenseAdmin.gf.personFormNext'),
+      { autoClose: false }
+    );
   }
 
   // Gesperrt, außer der Admin übergeht die Sperre mit Begründung.
@@ -444,7 +448,7 @@ export class LicenseTeamDetailComponent implements OnInit {
     this.gfRole = '';
     this.gfOverrideReason = '';
     this.gfPersonEmail = '';
-    this.gfPersonFile = null;
+    this.gfPersonForm = false;
     if (!this.licenseHash?.gf_requests_enabled || !this.playerId) return;
 
     const playerId = +this.playerId;
@@ -539,26 +543,44 @@ export class LicenseTeamDetailComponent implements OnInit {
 
   // Tauschantrag (api#1063): Der Verein einer der beiden Mannschaften stellt
   // ihn, Zustimmungen und SBK-Entscheidung folgen unter „Zweitlizenz-Anträge“.
+  // Vorher die Adresse der Person oder das Formular (api#1087); ob eine
+  // hinterlegt ist, sagt erst die API.
   public requestSwap(playerId: number, licenseId: string) {
     if (this.gfSwapBusy) return;
-    if (!confirm(this._transloco.translate('licenseAdmin.gf.confirmSwap')))
-      return;
-    this.gfSwapBusy = licenseId;
-    this._gfRequests.createSwap(playerId, licenseId, +this.teamId).subscribe({
-      next: () => {
-        this.gfSwapBusy = null;
-        this._notificationService.success(
-          this._transloco.translate('licenseAdmin.gf.swapRequested'),
-          { autoClose: true }
-        );
-        this.loadUserLicenses();
-      },
-      // Die Absage meldet der ErrorInterceptor (4xx), kein zweiter Hinweis.
-      error: () => {
-        this.gfSwapBusy = null;
-        this._cdr.markForCheck();
-      },
-    });
+    this.gfPanel = {
+      mode: 'swap',
+      playerId,
+      licenseId,
+      express: false,
+      roleRequired: false,
+      role: '',
+      onFile: null,
+      email: '',
+      form: false,
+    };
+  }
+
+  private _createSwap(p: GfRequestPanel, person: GfPersonParams) {
+    this.gfSwapBusy = p.licenseId;
+    this._gfRequests
+      .createSwap(p.playerId, p.licenseId, +this.teamId, person)
+      .subscribe({
+        next: () => {
+          this.gfSwapBusy = null;
+          this.gfPanel = null;
+          this._notificationService.success(
+            this._transloco.translate('licenseAdmin.gf.swapRequested'),
+            { autoClose: true }
+          );
+          if (person.consentForm) this._notifyForm();
+          this.loadUserLicenses();
+        },
+        // Die Absage meldet der ErrorInterceptor (4xx), kein zweiter Hinweis.
+        error: () => {
+          this.gfSwapBusy = null;
+          this._cdr.markForCheck();
+        },
+      });
   }
 
   // Express-Schluss vor dem nächsten Spiel vorbei (api#1062 Teil B): Der
@@ -584,17 +606,12 @@ export class LicenseTeamDetailComponent implements OnInit {
           ? this.gfOverrideReason.trim() || undefined
           : undefined,
         this.gfSecondLicense
-          ? {
-              email: this.gfPersonFile
-                ? undefined
-                : this.gfPersonEmail.trim() || undefined,
-              consentUpload: !!this.gfPersonFile,
-            }
+          ? this._gfPerson(this.gfPersonEmail, this.gfPersonForm)
           : undefined
       )
       .subscribe({
-        next: (res) => {
-          const file = this.gfSecondLicense ? this.gfPersonFile : null;
+        next: () => {
+          if (this.gfSecondLicense && this.gfPersonForm) this._notifyForm();
           this.expressLicense = false;
           this.minorConsent = false;
           this.guardianEmail = '';
@@ -602,42 +619,12 @@ export class LicenseTeamDetailComponent implements OnInit {
           this.gfRole = '';
           this.gfOverrideReason = '';
           this.gfPersonEmail = '';
-          this.gfPersonFile = null;
-          if (file) this._uploadPersonConsent(res, file);
+          this.gfPersonForm = false;
           this.loadUserLicenses();
         },
         // Die Absage (4xx mit Text der API, 5xx) meldet der ErrorInterceptor.
         error: () => this._cdr.markForCheck(),
       });
-  }
-
-  // Nach der Anlage die Zustimmung der Person über den bestehenden
-  // Upload-Endpunkt nachreichen (Staging-Fund 3, Entscheidung 1).
-  private _uploadPersonConsent(res: LicenseRequestResponse, file: File) {
-    const consent = res?.gf_license_request?.consents?.find(
-      (c) => c.party === 'person'
-    );
-    if (!consent) {
-      this._notificationService.error(
-        this._transloco.translate('licenseAdmin.gf.personUploadLater'),
-        { autoClose: true }
-      );
-      return;
-    }
-    this._gfRequests.uploadPersonConsent(consent.id, file).subscribe({
-      next: () =>
-        this._notificationService.success(
-          this._transloco.translate('licenseAdmin.gf.personUploaded'),
-          { autoClose: true }
-        ),
-      // Die Absage meldet der ErrorInterceptor; der Antrag steht, die Datei
-      // lässt sich unter „Zweitlizenz-Anträge“ erneut hochladen.
-      error: () =>
-        this._notificationService.error(
-          this._transloco.translate('licenseAdmin.gf.personUploadLater'),
-          { autoClose: true }
-        ),
-    });
   }
 
   public recreateLicenseRequest(
@@ -681,19 +668,20 @@ export class LicenseTeamDetailComponent implements OnInit {
             !check.third_license &&
             !check.override_allowed &&
             !check.request_exists;
-          if (
-            createsRequest &&
-            !check.role_required &&
-            !confirm(
-              this._transloco.translate('licenseAdmin.gf.confirmReapply')
-            )
-          ) {
-            this.reapplying.delete(licenseId);
-            this._cdr.markForCheck();
-            return;
-          }
-          if (createsRequest && check.role_required) {
-            this.gfReapply = { playerId, licenseId, express, role: '' };
+          // Der Zweitlizenz-Antrag braucht die Zustimmung der Person: vorher
+          // Rolle (ohne früheren Antrag) und Adresse abfragen (api#1077/#1087).
+          if (createsRequest) {
+            this.gfPanel = {
+              mode: 'reapply',
+              playerId,
+              licenseId,
+              express,
+              roleRequired: !!check.role_required,
+              role: '',
+              onFile: check.person_email_on_file ?? null,
+              email: '',
+              form: false,
+            };
             this.reapplying.delete(licenseId);
             this._cdr.markForCheck();
             return;
@@ -707,26 +695,50 @@ export class LicenseTeamDetailComponent implements OnInit {
       });
   }
 
-  // Erneut beantragen mit der gewählten Rolle.
-  public submitGfReapply(): void {
-    const r = this.gfReapply;
-    if (!r?.role || this.reapplying.has(r.licenseId)) return;
-    this._reenable(r.playerId, r.licenseId, r.express, r.role);
+  get gfPanelIncomplete(): boolean {
+    const p = this.gfPanel;
+    if (!p) return true;
+    if (p.roleRequired && !p.role) return true;
+    return p.onFile === false && !p.form && !p.email.trim();
+  }
+
+  public gfPanelBusy(panel: GfRequestPanel): boolean {
+    return (
+      this.reapplying.has(panel.licenseId) ||
+      this.gfSwapBusy === panel.licenseId
+    );
+  }
+
+  public submitGfPanel(): void {
+    const p = this.gfPanel;
+    if (!p || this.gfPanelIncomplete || this.gfPanelBusy(p)) return;
+    const person = this._gfPerson(p.email, p.form);
+    if (p.mode === 'swap') this._createSwap(p, person);
+    else
+      this._reenable(
+        p.playerId,
+        p.licenseId,
+        p.express,
+        p.role || undefined,
+        person
+      );
   }
 
   private _reenable(
     playerId: number,
     licenseId: string,
     express: boolean,
-    role?: GfRole
+    role?: GfRole,
+    person?: GfPersonParams
   ) {
     this.reapplying.add(licenseId);
     this._playerService
-      .reenableLicenseRequest(playerId, licenseId, express, role)
+      .reenableLicenseRequest(playerId, licenseId, express, role, person)
       .subscribe({
         next: () => {
           this.reapplying.delete(licenseId);
-          this.gfReapply = null;
+          if (person?.consentForm) this._notifyForm();
+          this.gfPanel = null;
           // reload user licenses
           this.loadUserLicenses();
         },

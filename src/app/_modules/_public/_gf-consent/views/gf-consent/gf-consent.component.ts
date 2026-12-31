@@ -10,7 +10,12 @@ import { TranslocoService } from '@jsverse/transloco';
 import { Meta } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
-import { GfConsentPreview, GfLicenseRequestService } from '@floorball/core';
+import {
+  GfConsentPreview,
+  GfConsentSigner,
+  GfCustody,
+  GfLicenseRequestService,
+} from '@floorball/core';
 
 /**
  * Zustimmung der Person (bzw. der Erziehungsberechtigten) zu einem
@@ -35,6 +40,13 @@ export class GfConsentComponent implements OnInit, OnDestroy {
   // „Ablehnen“ fragt erst nach: Es beendet den Antrag.
   confirmReject = false;
   reason = '';
+  // Minderjährige: Wer zustimmt, nennt Namen und Sorgerecht (api#1087).
+  signerName = '';
+  custody: GfCustody | '' = '';
+  secondName = '';
+  secondEmail = '';
+  readonly custodies: GfCustody[] = ['sole', 'joint_together', 'joint_apart'];
+  secondAsked = false;
   preview: GfConsentPreview | null = null;
   result: 'approve' | 'reject' | null = null;
 
@@ -81,6 +93,7 @@ export class GfConsentComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (preview) => {
           this.preview = preview;
+          this.signerName = preview.signer_name ?? '';
           this.loading = false;
           this._cdr.markForCheck();
         },
@@ -101,6 +114,7 @@ export class GfConsentComponent implements OnInit, OnDestroy {
 
   decide(decision: 'approve' | 'reject'): void {
     if (this.sending || !this._token) return;
+    if (decision === 'approve' && this.incomplete) return;
     this.sending = true;
     this.failed = false;
     this.refusal = '';
@@ -108,12 +122,13 @@ export class GfConsentComponent implements OnInit, OnDestroy {
       .consentDecide(
         this._token,
         decision,
-        decision === 'reject' ? this.reason.trim() || undefined : undefined
+        decision === 'reject' ? this._rejection() : this._signer()
       )
       .pipe(takeUntil(this._destroy$))
       .subscribe({
         next: () => {
           this.sending = false;
+          this.secondAsked = decision === 'approve' && this.apart;
           this.result = decision;
           this._cdr.markForCheck();
         },
@@ -129,6 +144,41 @@ export class GfConsentComponent implements OnInit, OnDestroy {
           this._cdr.markForCheck();
         },
       });
+  }
+
+  /** Sorgerechts-Auswahl: nur die erste Person macht die Angabe. */
+  get asksCustody(): boolean {
+    return !!this.preview?.minor && !this.preview.second_guardian;
+  }
+
+  get apart(): boolean {
+    return this.asksCustody && this.custody === 'joint_apart';
+  }
+
+  get incomplete(): boolean {
+    if (!this.preview?.minor) return false;
+    if (!this.signerName.trim()) return true;
+    if (this.asksCustody && !this.custody) return true;
+    return this.apart && (!this.secondName.trim() || !this.secondEmail.trim());
+  }
+
+  private _rejection(): { reason?: string } {
+    const reason = this.reason.trim();
+    return reason ? { reason } : {};
+  }
+
+  private _signer(): GfConsentSigner {
+    if (!this.preview?.minor) return {};
+    return {
+      signer_name: this.signerName.trim(),
+      ...(this.asksCustody && this.custody ? { custody: this.custody } : {}),
+      ...(this.apart
+        ? {
+            second_name: this.secondName.trim(),
+            second_email: this.secondEmail.trim(),
+          }
+        : {}),
+    };
   }
 
   // Keine Verbindung, zu viele Anfragen oder Serverfehler.

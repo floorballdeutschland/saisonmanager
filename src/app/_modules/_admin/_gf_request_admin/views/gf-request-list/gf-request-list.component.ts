@@ -19,6 +19,7 @@ import {
 import { TranslocoService } from '@jsverse/transloco';
 import {
   AssociationService,
+  GfConsentFormUpload,
   GfLicenseConsent,
   GfLicenseRequest,
   GfLicenseRequestEnvelope,
@@ -296,13 +297,66 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     );
   }
 
-  upload(consent: GfLicenseConsent, event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    // Leeren, damit dieselbe Datei nach einer Absage erneut wählbar ist.
-    input.value = '';
-    if (!file) return;
-    this._run(consent.id, this._service.uploadPersonConsent(consent.id, file));
+  // Formular als Notweg (api#1087): Der Upload gilt noch nicht als
+  // Zustimmung, erst die Bestätigung durch die SBK.
+  upload(consent: GfLicenseConsent, form: GfConsentFormUpload): void {
+    this._run(
+      consent.id,
+      this._service.uploadPersonConsent(consent.id, form),
+      () =>
+        this._notificationService.success(
+          this._transloco.translate('gfRequest.form.uploaded'),
+          { autoClose: true }
+        )
+    );
+  }
+
+  reviewForm(
+    consent: GfLicenseConsent,
+    accept: boolean,
+    reason?: string
+  ): void {
+    this._run(consent.id, this._service.reviewForm(consent.id, accept, reason));
+  }
+
+  hasForm(consent: GfLicenseConsent): boolean {
+    return !!(
+      consent.may_upload ||
+      consent.may_print_form ||
+      consent.may_review_form ||
+      (consent.status === 'pending' &&
+        (consent.document_status === 'pending' ||
+          consent.document_status === 'rejected'))
+    );
+  }
+
+  // „am 03.01.2027 14:05 durch Kim Muster (Sorgeberechtigte/r), per Mail“.
+  // Nach der Löschfrist fehlen die Namen, Datum und Weg bleiben.
+  signerLine(consent: GfLicenseConsent): string | null {
+    if (consent.party !== 'person' && consent.party !== 'second_guardian')
+      return null;
+    if (consent.status !== 'given' || !consent.decided_at) return null;
+    const names = [consent.signer_name, consent.second_signer_name]
+      .filter(Boolean)
+      .join(', ');
+    const guardian = !!consent.custody || consent.party === 'second_guardian';
+    const by = names
+      ? this._transloco.translate(
+          guardian ? 'gfRequest.signedByGuardian' : 'gfRequest.signedBy',
+          { names }
+        )
+      : '';
+    const via =
+      consent.via === 'link' || consent.via === 'upload'
+        ? ', ' + this._transloco.translate('gfRequest.via.' + consent.via)
+        : '';
+    return (
+      this._transloco.translate('gfRequest.signedAt', {
+        at: this.berlinDateTime(consent.decided_at),
+      }) +
+      by +
+      via
+    );
   }
 
   withdraw(request: GfLicenseRequest): void {

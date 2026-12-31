@@ -26,8 +26,8 @@
       "hint": "Approval by your club"
     },
     "gf_person_consent": {
-      "title": "Upload the person's approval",
-      "hint": "Second licence or swap, no email address on file"
+      "title": "Upload consent form",
+      "hint": "Second licence or swap without an email address of the person"
     },
     "course_club_confirmation": {
       "title": "Referee course registrations",
@@ -39,7 +39,7 @@
     },
     "gf_association_consent": {
       "title": "Second licence and swap",
-      "hint": "Approval by the SBK, person and clubs have approved"
+      "hint": "SBK consent or form to confirm"
     },
     "license_requests": {
       "title": "Licence requests",

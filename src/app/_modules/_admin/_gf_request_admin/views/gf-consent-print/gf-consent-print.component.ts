@@ -1,0 +1,79 @@
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnDestroy,
+  OnInit,
+} from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
+import { GfConsentFormData, GfLicenseRequestService } from '@floorball/core';
+
+/**
+ * Druckansicht des Formulars zur Zustimmung (api#1087), ohne PDF-Bibliothek:
+ * drucken oder im Browser als PDF speichern. Der Text ist mit FD abgestimmt
+ * und bleibt deshalb auch in der englischen Oberfläche deutsch.
+ */
+@Component({
+  templateUrl: './gf-consent-print.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false,
+})
+export class GfConsentPrintComponent implements OnInit, OnDestroy {
+  data: GfConsentFormData | null = null;
+  failed = false;
+
+  private _destroy$ = new Subject<void>();
+
+  constructor(
+    private _route: ActivatedRoute,
+    private _service: GfLicenseRequestService,
+    private _cdr: ChangeDetectorRef
+  ) {}
+
+  ngOnInit(): void {
+    this._service
+      .consentForm(Number(this._route.snapshot.paramMap.get('id')))
+      .pipe(takeUntil(this._destroy$))
+      .subscribe({
+        next: (data) => {
+          this.data = data;
+          this._cdr.markForCheck();
+        },
+        // Den Text der Absage zeigt der ErrorInterceptor.
+        error: () => {
+          this.failed = true;
+          this._cdr.markForCheck();
+        },
+      });
+  }
+
+  ngOnDestroy(): void {
+    this._destroy$.next();
+    this._destroy$.complete();
+  }
+
+  get swap(): boolean {
+    return this.data?.kind === 'swap';
+  }
+
+  get roleLabel(): string {
+    return this.data?.requested_role === 'erstlizenz'
+      ? 'Erstlizenz'
+      : 'Zweitlizenz';
+  }
+
+  /** Unterschriftszeilen: bei Minderjährigen zwei. */
+  get lines(): string[] {
+    return this.data?.minor
+      ? [
+          'Sorgeberechtigte Person 1',
+          'Sorgeberechtigte Person 2 (nur wenn gemeinsam sorgeberechtigt und getrennt lebend)',
+        ]
+      : ['Spieler*in'];
+  }
+
+  print(): void {
+    window.print();
+  }
+}

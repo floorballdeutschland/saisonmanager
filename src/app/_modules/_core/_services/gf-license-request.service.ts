@@ -7,9 +7,59 @@ import { environment } from 'src/environments/environment';
 
 export type GfRole = 'erstlizenz' | 'zweitlizenz';
 
+/** Sorgerechts-Angabe bei Minderjährigen (api#1087). */
+export type GfCustody = 'sole' | 'joint_together' | 'joint_apart';
+
+/** Angaben der Sorgeberechtigten auf der Link-Seite (api#1087). */
+export interface GfConsentSigner {
+  signer_name?: string;
+  custody?: GfCustody;
+  second_name?: string;
+  second_email?: string;
+}
+
+/** Unterschriebenes Formular (Notweg ohne Mail-Adresse, api#1087). */
+export interface GfConsentFormUpload {
+  file: File;
+  signerName: string;
+  custody?: GfCustody;
+  secondName?: string;
+}
+
+/** Angaben für die Druckansicht des Formulars (api#1087). */
+export interface GfConsentFormData {
+  id: number;
+  kind: 'second_license' | 'swap';
+  female: boolean;
+  season_name: string | null;
+  player: { id: number; name: string; birthdate: string | null };
+  minor: boolean;
+  requested_role: GfRole | null;
+  team: { name: string | null; league_name: string | null };
+  existing_team: { name: string | null; league_name: string | null };
+  open: boolean;
+}
+
+/** Zustimmung der Person: Adresse oder ausdrücklich das Formular (api#1087). */
+export interface GfPersonParams {
+  email?: string;
+  consentForm?: boolean;
+}
+
+export function gfPersonBody(person?: GfPersonParams): Record<string, unknown> {
+  if (person?.consentForm) return { gf_person_consent_form: true };
+  return person?.email ? { gf_person_email: person.email } : {};
+}
+
 export interface GfLicenseConsent {
   id: number;
-  party: 'person' | 'home_club' | 'other_club' | 'game_operation';
+  // second_guardian: zweite sorgeberechtigte Person bei getrennt Lebenden.
+  party:
+    | 'person'
+    | 'second_guardian'
+    | 'home_club'
+    | 'other_club'
+    | 'game_operation';
   label: string;
   club_id: number | null;
   game_operation_id: number | null;
@@ -40,6 +90,17 @@ export interface GfLicenseConsent {
   // SBK-Liste: erneut senden (Admin, erteilende SBK).
   may_resend?: boolean;
   may_download?: boolean;
+  /** Wer unterschrieben hat; nur in den Antragslisten (api#1087). */
+  signer_name?: string | null;
+  second_signer_name?: string | null;
+  custody?: GfCustody | null;
+  /** Hochgeladenes Formular: liegt der SBK vor, zurückgewiesen, bestätigt. */
+  document_status?: 'pending' | 'rejected' | 'accepted' | null;
+  document_reject_reason?: string | null;
+  may_print_form?: boolean;
+  may_review_form?: boolean;
+  /** Nur mit may_upload: Sorgerechts-Angabe nötig. */
+  person_minor?: boolean;
 }
 
 export interface GfLicenseRequest {
@@ -197,6 +258,10 @@ export interface GfConsentPreview {
   existing_league_name: string | null;
   requested_role: GfRole | null;
   open: boolean;
+  /** Minderjährig: Name und Sorgerecht sind Pflicht (api#1087). */
+  minor?: boolean;
+  second_guardian?: boolean;
+  signer_name?: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -266,11 +331,17 @@ export class GfLicenseRequestService {
   createSwap(
     playerId: number,
     licenseId: string,
-    teamId: number
+    teamId: number,
+    person?: GfPersonParams
   ): Observable<GfLicenseRequest> {
     return this.http.post<GfLicenseRequest>(
       `${this.api}user/gf_license_requests/swap.json`,
-      { player_id: playerId, license_id: licenseId, team_id: teamId }
+      {
+        player_id: playerId,
+        license_id: licenseId,
+        team_id: teamId,
+        ...gfPersonBody(person),
+      }
     );
   }
 
@@ -314,13 +385,35 @@ export class GfLicenseRequestService {
 
   uploadPersonConsent(
     consentId: number,
-    file: File
+    upload: GfConsentFormUpload
   ): Observable<GfLicenseRequest> {
     const form = new FormData();
-    form.append('file', file);
+    form.append('file', upload.file);
+    form.append('signer_name', upload.signerName);
+    if (upload.custody) form.append('custody', upload.custody);
+    if (upload.secondName) form.append('second_name', upload.secondName);
     return this.http.post<GfLicenseRequest>(
       `${this.api}user/gf_license_consents/${consentId}/upload.json`,
       form
+    );
+  }
+
+  /** Angaben für die Druckansicht des Formulars (api#1087). */
+  consentForm(requestId: number): Observable<GfConsentFormData> {
+    return this.http.get<GfConsentFormData>(
+      `${this.api}user/gf_license_requests/${requestId}/form.json`
+    );
+  }
+
+  /** Hochgeladenes Formular bestätigen oder mit Grund zurückweisen (api#1087). */
+  reviewForm(
+    consentId: number,
+    accept: boolean,
+    reason?: string
+  ): Observable<GfLicenseRequest> {
+    return this.http.post<GfLicenseRequest>(
+      `${this.api}admin/gf_license_consents/${consentId}/review_form.json`,
+      { accept, ...(reason ? { reason } : {}) }
     );
   }
 
@@ -390,11 +483,11 @@ export class GfLicenseRequestService {
   consentDecide(
     token: string,
     decision: 'approve' | 'reject',
-    reason?: string
+    details: GfConsentSigner & { reason?: string } = {}
   ): Observable<{ success: boolean }> {
     return this.http.post<{ success: boolean }>(
       `${this.api}public/gf_consent.json`,
-      { token, decision, ...(reason ? { reason } : {}) }
+      { token, decision, ...details }
     );
   }
 }

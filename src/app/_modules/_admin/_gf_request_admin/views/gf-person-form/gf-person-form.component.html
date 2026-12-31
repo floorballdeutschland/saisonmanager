@@ -1,0 +1,170 @@
+@if (consent.document_status === "pending" && consent.status === "pending") {
+  <div
+    class="text-xs font-semibold text-amber-900"
+    data-testid="gf-form-pending"
+  >
+    {{ "gfRequest.form.pending" | transloco }}
+  </div>
+}
+@if (consent.document_status === "rejected" && consent.status === "pending") {
+  <div class="text-xs text-red-800" data-testid="gf-form-rejected">
+    {{ "gfRequest.form.rejected" | transloco }}
+    @if (consent.document_reject_reason) {
+      {{
+        "gfRequest.decisionReason"
+          | transloco: { reason: consent.document_reject_reason }
+      }}
+    }
+  </div>
+}
+@if (consent.may_review_form) {
+  <div
+    class="mt-1 rounded border border-amber-300 bg-amber-50 p-3 text-xs"
+    data-testid="gf-form-review"
+  >
+    <p class="mb-2">{{ "gfRequest.form.reviewHint" | transloco }}</p>
+    <p class="mb-2" data-testid="gf-form-signers">
+      {{ "gfRequest.form.signers" | transloco }}
+      {{ consent.signer_name }}
+      @if (consent.second_signer_name) {
+        , {{ consent.second_signer_name }}
+      }
+      @if (consent.custody) {
+        – {{ "gfRequest.form.custody." + consent.custody | transloco }}
+      }
+    </p>
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        data-testid="gf-form-accept"
+        class="font-bold px-2 py-0.5 rounded border border-emerald-600 bg-white text-emerald-800 disabled:opacity-50"
+        [disabled]="busy"
+        (click)="accept.emit()"
+      >
+        {{ "gfRequest.form.accept" | transloco }}
+      </button>
+      <input
+        type="text"
+        class="border border-fb-gray-600 rounded bg-white px-2 py-0.5"
+        data-testid="gf-form-reject-reason"
+        [placeholder]="'gfRequest.form.rejectReason' | transloco"
+        [(ngModel)]="rejectReason"
+        [name]="'form-reject-' + consent.id"
+      />
+      <button
+        type="button"
+        data-testid="gf-form-reject"
+        class="font-bold px-2 py-0.5 rounded border border-red-600 bg-white text-red-800 disabled:opacity-50"
+        [disabled]="busy || !rejectReason.trim()"
+        (click)="reject.emit(rejectReason.trim())"
+      >
+        {{ "gfRequest.form.reject" | transloco }}
+      </button>
+    </div>
+  </div>
+}
+@if (consent.may_print_form || consent.may_upload) {
+  <div class="flex flex-wrap gap-3 text-xs">
+    @if (consent.may_print_form) {
+      <a
+        class="underline"
+        target="_blank"
+        data-testid="gf-form-print"
+        [routerLink]="[
+          '/',
+          'verwaltung',
+          'zweitlizenz-antraege',
+          request.id,
+          'formular',
+        ]"
+      >
+        {{ "gfRequest.form.print" | transloco }}
+      </a>
+    }
+    @if (consent.may_upload) {
+      <button
+        type="button"
+        class="underline"
+        data-testid="gf-form-open"
+        (click)="open = !open"
+      >
+        {{ "gfRequest.uploadConsent" | transloco }}
+      </button>
+    }
+  </div>
+}
+@if (consent.may_upload && open) {
+  <div
+    class="mt-1 max-w-xl rounded border border-sky-200 bg-sky-50 p-3 text-xs text-sky-900"
+    data-testid="gf-form-upload"
+  >
+    <label class="block">
+      {{ "gfRequest.form.file" | transloco }}
+      <input
+        type="file"
+        class="block"
+        data-testid="gf-form-file"
+        accept="application/pdf,image/png,image/jpeg"
+        (change)="onFile($event)"
+      />
+    </label>
+    @if (consent.person_minor) {
+      <fieldset class="mt-2">
+        <legend class="font-bold">
+          {{ "gfRequest.form.custodyLegend" | transloco }}
+        </legend>
+        @for (option of custodies; track option) {
+          <label class="flex items-start gap-2 mt-1">
+            <input
+              type="radio"
+              class="mt-0.5"
+              [name]="'form-custody-' + consent.id"
+              [value]="option"
+              [(ngModel)]="custody"
+            />
+            <span>{{ "gfRequest.form.custody." + option | transloco }}</span>
+          </label>
+        }
+      </fieldset>
+    }
+    <label class="block mt-2">
+      {{
+        (consent.person_minor
+          ? "gfRequest.form.guardianName"
+          : "gfRequest.form.signerName"
+        ) | transloco
+      }}
+      <input
+        type="text"
+        maxlength="120"
+        class="block w-full border border-fb-gray-600 rounded bg-white px-2 py-1"
+        data-testid="gf-form-signer"
+        [(ngModel)]="signerName"
+        [name]="'form-signer-' + consent.id"
+      />
+    </label>
+    @if (apart) {
+      <label class="block mt-2">
+        {{ "gfRequest.form.secondName" | transloco }}
+        <input
+          type="text"
+          maxlength="120"
+          class="block w-full border border-fb-gray-600 rounded bg-white px-2 py-1"
+          data-testid="gf-form-second"
+          [(ngModel)]="secondName"
+          [name]="'form-second-' + consent.id"
+        />
+      </label>
+    }
+    <p class="mt-2">{{ "gfRequest.form.uploadHint" | transloco }}</p>
+    <button
+      type="button"
+      data-testid="gf-form-submit"
+      class="mt-2 font-bold text-white px-3 py-1.5 bg-sky-700 rounded-[5px] disabled:opacity-50"
+      [disabled]="!complete || busy"
+      (click)="submit()"
+    >
+      {{ "gfRequest.form.submit" | transloco }}
+    </button>
+  </div>
+}

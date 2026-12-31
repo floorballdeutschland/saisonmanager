@@ -94,12 +94,17 @@ describe('GfConsentComponent', () => {
     expect(fixture.componentInstance.invalid).toBeTrue();
   });
 
-  function opened() {
+  function opened(extra: Record<string, unknown> = {}) {
     const fixture = TestBed.createComponent(GfConsentComponent);
     fixture.detectChanges();
     httpMock
       .expectOne((r) => r.url.includes('public/gf_consent/view.json'))
-      .flush({ kind: 'second_license', player_name: 'A B', open: true });
+      .flush({
+        kind: 'second_license',
+        player_name: 'A B',
+        open: true,
+        ...extra,
+      });
     fixture.detectChanges();
     return fixture;
   }
@@ -145,6 +150,79 @@ describe('GfConsentComponent', () => {
     c.decide('approve');
     decision().flush(null, { status: 404, statusText: 'x' });
     expect(c.invalid).toBeTrue();
+  });
+
+  it('Volljährige sehen keine Angaben zum Sorgerecht', () => {
+    const el: HTMLElement = opened({ minor: false }).nativeElement;
+    expect(el.querySelector('[data-testid="gf-consent-signer"]')).toBeNull();
+  });
+
+  it('Minderjährige: Zustimmen erst mit Name und Sorgerecht, Ablehnen ohne', () => {
+    const fixture = opened({ minor: true });
+    const c = fixture.componentInstance;
+    const el: HTMLElement = fixture.nativeElement;
+    const approve = () =>
+      el.querySelector<HTMLButtonElement>(
+        '[data-testid="gf-consent-approve"]'
+      )!;
+    expect(el.querySelector('[data-testid="gf-consent-signer"]')).toBeTruthy();
+    expect(approve().disabled).toBeTrue();
+    c.decide('approve');
+    httpMock.expectNone((r) => r.url.includes('public/gf_consent.json'));
+
+    c.signerName = ' Kim Muster ';
+    expect(c.incomplete).toBeTrue();
+    c.custody = 'joint_together';
+    expect(c.incomplete).toBeFalse();
+    c.decide('approve');
+    const req = decision();
+    expect(req.request.body).toEqual({
+      token: 'abc',
+      decision: 'approve',
+      signer_name: 'Kim Muster',
+      custody: 'joint_together',
+    });
+    req.flush({ success: true });
+    expect(c.secondAsked).toBeFalse();
+  });
+
+  it('getrennt lebend: Name und Adresse der zweiten Person sind Pflicht', () => {
+    const c = opened({ minor: true }).componentInstance;
+    c.signerName = 'Kim Muster';
+    c.custody = 'joint_apart';
+    c.secondName = 'Alex Beispiel';
+    expect(c.incomplete).toBeTrue();
+    c.secondEmail = 'alex@example.org ';
+    c.decide('approve');
+    const req = decision();
+    expect(req.request.body).toEqual({
+      token: 'abc',
+      decision: 'approve',
+      signer_name: 'Kim Muster',
+      custody: 'joint_apart',
+      second_name: 'Alex Beispiel',
+      second_email: 'alex@example.org',
+    });
+    req.flush({ success: true });
+    expect(c.secondAsked).toBeTrue();
+  });
+
+  it('zweite sorgeberechtigte Person: Name vorbelegt, keine Sorgerechts-Auswahl', () => {
+    const fixture = opened({
+      minor: true,
+      second_guardian: true,
+      signer_name: 'Alex Beispiel',
+    });
+    const c = fixture.componentInstance;
+    expect(fixture.nativeElement.querySelector('fieldset')).toBeNull();
+    c.decide('approve');
+    const req = decision();
+    expect(req.request.body).toEqual({
+      token: 'abc',
+      decision: 'approve',
+      signer_name: 'Alex Beispiel',
+    });
+    req.flush({ success: true });
   });
 
   it('Störung beim Laden: kein „ungültiger Link“, erneut ladbar', () => {

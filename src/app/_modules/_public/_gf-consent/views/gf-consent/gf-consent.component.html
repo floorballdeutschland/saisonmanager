@@ -16,6 +16,9 @@
         (result === "approve" ? "gfConsent.approved" : "gfConsent.rejected")
           | transloco
       }}
+      @if (secondAsked) {
+        {{ "gfConsent.secondAsked" | transloco: { name: secondName.trim() } }}
+      }
     </p>
   } @else if (loadFailed) {
     <div
@@ -69,7 +72,14 @@
         </p>
       }
       <p class="text-sm text-fb-gray-500 mt-2">
-        {{ "gfConsent.hint" | transloco }}
+        {{
+          (preview.second_guardian
+            ? "gfConsent.hintSecond"
+            : preview.minor
+              ? "gfConsent.hintMinor"
+              : "gfConsent.hintAdult"
+          ) | transloco
+        }}
       </p>
     </div>
     @if (failed) {
@@ -128,12 +138,80 @@
         </div>
       </div>
     } @else {
+      @if (preview.minor) {
+        <div
+          class="rounded border border-fb-gray-600 p-4 mb-6"
+          data-testid="gf-consent-signer"
+        >
+          <label class="block">
+            {{ "gfConsent.signerName" | transloco }}
+            <input
+              type="text"
+              name="signerName"
+              maxlength="120"
+              autocomplete="name"
+              data-testid="gf-consent-signer-name"
+              class="block w-full border border-fb-gray-600 rounded px-2 py-1 bg-white"
+              [(ngModel)]="signerName"
+            />
+          </label>
+          @if (asksCustody) {
+            <fieldset class="mt-4">
+              <legend class="font-bold">
+                {{ "gfConsent.custodyLegend" | transloco }}
+              </legend>
+              @for (option of custodies; track option) {
+                <label class="flex items-start gap-2 mt-2">
+                  <input
+                    type="radio"
+                    name="custody"
+                    class="mt-1"
+                    [value]="option"
+                    [attr.data-testid]="'gf-consent-custody-' + option"
+                    [(ngModel)]="custody"
+                  />
+                  <span>{{ "gfConsent.custody." + option | transloco }}</span>
+                </label>
+              }
+            </fieldset>
+          }
+          @if (apart) {
+            <div class="mt-4" data-testid="gf-consent-second">
+              <p class="mb-2">{{ "gfConsent.secondHint" | transloco }}</p>
+              <label class="block mb-2">
+                {{ "gfConsent.secondName" | transloco }}
+                <input
+                  type="text"
+                  name="secondName"
+                  maxlength="120"
+                  autocomplete="off"
+                  class="block w-full border border-fb-gray-600 rounded px-2 py-1 bg-white"
+                  [(ngModel)]="secondName"
+                />
+              </label>
+              <label class="block">
+                {{ "gfConsent.secondEmail" | transloco }}
+                <input
+                  type="email"
+                  name="secondEmail"
+                  autocomplete="off"
+                  class="block w-full border border-fb-gray-600 rounded px-2 py-1 bg-white"
+                  [(ngModel)]="secondEmail"
+                />
+              </label>
+            </div>
+          }
+          <p class="text-sm text-fb-gray-500 mt-4">
+            {{ "gfConsent.privacy" | transloco }}
+          </p>
+        </div>
+      }
       <div class="flex gap-3">
         <button
           type="button"
           data-testid="gf-consent-approve"
           class="font-bold text-white px-5 py-2.5 bg-sky-600 rounded-[5px] disabled:opacity-50"
-          [disabled]="sending"
+          [disabled]="sending || incomplete"
           (click)="decide('approve')"
         >
           {{ "gfConsent.approve" | transloco }}
