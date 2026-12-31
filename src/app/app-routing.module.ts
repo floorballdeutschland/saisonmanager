@@ -235,6 +235,13 @@ export const routes: Routes = [
       {
         path: '',
         loadChildren: () =>
+          import('@floorball/tasks').then((m) => m.TasksModule),
+        canActivate: [permissionGuard],
+        data: { permission: 'menu_item_tasks' },
+      },
+      {
+        path: '',
+        loadChildren: () =>
           import('@floorball/admin/proceeding-proposal').then(
             (m) => m.AdminProceedingProposalModule
           ),

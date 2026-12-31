@@ -196,4 +196,16 @@ describe('MetanavigationComponent', () => {
     expect(de.nav.gameDayTasks).toBe('Spieltagsaufgaben');
     expect(en.nav.gameDayTasks).toBe('Game day tasks');
   });
+
+  it('stellt „Meine Aufgaben“ über alle Abschnitte', () => {
+    currentUser$.next(
+      userWith({ menu_item_tasks: true, menu_item_league_admin: true })
+    );
+    fixture.detectChanges();
+
+    const first = fixture.nativeElement.querySelector('a') as Element;
+    expect(first.getAttribute('href')).toBe('/aufgaben');
+    expect(de.nav.tasks).toBe('Meine Aufgaben');
+    expect(en.nav.tasks).toBe('My tasks');
+  });
 });

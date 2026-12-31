@@ -1,0 +1,89 @@
+{
+  "title": "My tasks",
+  "intro": "What is waiting for you: approvals, decisions and follow-up around the game day. Each tile leads to the matching list.",
+  "loading": "Loading tasks …",
+  "error": "The tasks could not be loaded.",
+  "retry": "Try again",
+  "nothingOpen": "Nothing is open at the moment.",
+  "done": "Nothing open here",
+  "countUnknown": "The number could not be determined. Please check the list.",
+  "express": "of these express: {{count}}",
+  "waiting": "of these waiting for approvals: {{count}}",
+  "oldest": "oldest item open for {{days}} days",
+  "oldestOne": "oldest item open for 1 day",
+  "groups": {
+    "consent": "Approvals",
+    "decision": "Decisions",
+    "followUp": "Game day and follow-up"
+  },
+  "items": {
+    "transfer_club": {
+      "title": "Transfers and releases",
+      "hint": "Approval as the releasing club"
+    },
+    "gf_club_consent": {
+      "title": "Second licence and swap",
+      "hint": "Approval by your club"
+    },
+    "gf_person_consent": {
+      "title": "Upload the person's approval",
+      "hint": "Second licence or swap, no email address on file"
+    },
+    "course_club_confirmation": {
+      "title": "Referee course registrations",
+      "hint": "Confirm that your club covers the costs"
+    },
+    "transfer_association": {
+      "title": "Transfers and releases",
+      "hint": "Approval by the association"
+    },
+    "gf_association_consent": {
+      "title": "Second licence and swap",
+      "hint": "Approval by the SBK, person and clubs have approved"
+    },
+    "license_requests": {
+      "title": "Licence requests",
+      "hint": "Grant or reject requested licences"
+    },
+    "player_change_requests": {
+      "title": "Player data corrections",
+      "hint": "Correction requests from clubs"
+    },
+    "proceeding_proposals": {
+      "title": "Proposed proceedings",
+      "hint": "Open or reject proceedings"
+    },
+    "api_key_applications": {
+      "title": "API applications",
+      "hint": "Applications for API access"
+    },
+    "referee_change_requests": {
+      "title": "Referee master data",
+      "hint": "Correction requests from referees"
+    },
+    "referee_exclusion_requests": {
+      "title": "Club exclusions",
+      "hint": "Requests from referees"
+    },
+    "course_results_review": {
+      "title": "Course results",
+      "hint": "Approve or reject results"
+    },
+    "course_licensing": {
+      "title": "Course licensing",
+      "hint": "Grant licences after a passed course"
+    },
+    "match_reports_open": {
+      "title": "Open match reports",
+      "hint": "Games up to yesterday without a closed report"
+    },
+    "game_day_reports": {
+      "title": "Host's game day report",
+      "hint": "Confirm or object, otherwise it counts as confirmed after the deadline"
+    },
+    "referee_feedback": {
+      "title": "Referee feedback",
+      "hint": "Give feedback on the referee pair"
+    }
+  }
+}
