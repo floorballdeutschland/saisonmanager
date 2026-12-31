@@ -285,7 +285,7 @@
           @if (canSaveEmailOnly) {
             <div class="mt-2">
               <a
-                class="font-bold text-black leading-[17px] text-sm px-4 py-2 border bg-white border-fb-gray-600 rounded-[5px]"
+                class="inline-block whitespace-nowrap my-0.5 font-bold text-black leading-[17px] text-sm px-4 py-2 border bg-white border-fb-gray-600 rounded-[5px]"
                 [class.opacity-40]="!player?.email"
                 [class.cursor-not-allowed]="!player?.email"
                 [class.hover:bg-fb-gray-200]="!!player?.email"
@@ -558,14 +558,14 @@
       {{ license?.league?.name }} ({{ license?.league?.game_operation_name }})
       @if (isLicenseSuspended(license)) {
         <span
-          class="text-xs font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800"
+          class="inline-block text-xs font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800"
         >
           {{ "playerAdmin.edit.suspended" | transloco }}
         </span>
       }
       @if (isLicenseCopy(license)) {
         <span
-          class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700"
+          class="inline-block text-xs font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700"
           [title]="'playerAdmin.edit.licenseCopyTitle' | transloco"
         >
           {{
@@ -577,7 +577,7 @@
       }
       @if (isGfCupLicense(license)) {
         <span
-          class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800"
+          class="inline-block text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800"
           [title]="'playerAdmin.edit.gfCupLicenseTitle' | transloco"
         >
           {{ "playerAdmin.edit.gfCupLicense" | transloco }}
@@ -585,7 +585,7 @@
       }
       @if (displayGfRole(license) === "erstlizenz") {
         <span
-          class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-600 text-white"
+          class="inline-block text-xs font-bold px-2 py-0.5 rounded bg-emerald-600 text-white"
           [title]="'playerAdmin.edit.gfRoleErstTitle' | transloco"
         >
           {{ "playerAdmin.edit.gfRoleErstlizenz" | transloco }}
@@ -593,7 +593,7 @@
       }
       @if (displayGfRole(license) === "zweitlizenz") {
         <span
-          class="text-xs font-bold px-2 py-0.5 rounded bg-amber-500 text-white"
+          class="inline-block text-xs font-bold px-2 py-0.5 rounded bg-amber-500 text-white"
           [title]="'playerAdmin.edit.gfRoleZweitTitle' | transloco"
         >
           {{ "playerAdmin.edit.gfRoleZweitlizenz" | transloco }}
@@ -607,7 +607,7 @@
           data-testid="gf-exception"
         >
           <span
-            class="font-bold px-2 py-0.5 rounded bg-violet-100 text-violet-800"
+            class="inline-block font-bold px-2 py-0.5 rounded bg-violet-100 text-violet-800"
             >{{ "playerAdmin.edit.gfException" | transloco }}</span
           >
           {{ license.gf_exception?.reason }}
@@ -623,7 +623,7 @@
           suspendLicenseId !== license.id
         ) {
           <a
-            class="font-bold text-amber-700 leading-[17px] text-xs px-3 py-1.5 mr-4 border bg-white hover:bg-amber-50 border-amber-400 rounded-[5px] cursor-pointer"
+            class="inline-block whitespace-nowrap my-0.5 font-bold text-amber-700 leading-[17px] text-xs px-3 py-1.5 mr-4 border bg-white hover:bg-amber-50 border-amber-400 rounded-[5px] cursor-pointer"
             data-testid="open-license-suspend"
             (click)="openLicenseSuspend(license)"
           >
@@ -632,7 +632,7 @@
         }
         @if (canDeleteLicense(license) && deleteLicenseId !== license.id) {
           <a
-            class="font-bold text-red-700 leading-[17px] text-xs px-3 py-1.5 mr-4 border bg-white hover:bg-red-50 border-red-400 rounded-[5px] cursor-pointer"
+            class="inline-block whitespace-nowrap my-0.5 font-bold text-red-700 leading-[17px] text-xs px-3 py-1.5 mr-4 border bg-white hover:bg-red-50 border-red-400 rounded-[5px] cursor-pointer"
             (click)="openLicenseDelete(license)"
           >
             {{ "playerAdmin.edit.deleteLicense" | transloco }}
@@ -640,7 +640,7 @@
         }
         @if (canResetLicense(license) && resetLicenseId !== license.id) {
           <a
-            class="font-bold text-sky-700 leading-[17px] text-xs px-3 py-1.5 mr-4 border bg-white hover:bg-sky-50 border-sky-400 rounded-[5px] cursor-pointer"
+            class="inline-block whitespace-nowrap my-0.5 font-bold text-sky-700 leading-[17px] text-xs px-3 py-1.5 mr-4 border bg-white hover:bg-sky-50 border-sky-400 rounded-[5px] cursor-pointer"
             data-testid="open-license-reset"
             (click)="openLicenseReset(license)"
           >
@@ -1204,7 +1204,7 @@
               />
               <div>
                 <a
-                  class="font-bold text-black leading-[17px] text-sm px-5 py-2.5 mr-4 border bg-white hover:bg-fb-gray-200 border-fb-gray-600 rounded-[5px] cursor-pointer"
+                  class="inline-block whitespace-nowrap my-0.5 font-bold text-black leading-[17px] text-sm px-5 py-2.5 mr-4 border bg-white hover:bg-fb-gray-200 border-fb-gray-600 rounded-[5px] cursor-pointer"
                   (click)="addAdditionalClub(player, additionalClubId)"
                 >
                   {{ "playerAdmin.edit.releasePlayer" | transloco }}
@@ -1261,7 +1261,7 @@
               <div>
                 <a
                   [routerLink]="['/', 'verwaltung', 'transfer-anfragen']"
-                  class="font-bold text-black leading-[17px] text-sm px-5 py-2.5 mr-4 border bg-white hover:bg-fb-gray-200 border-fb-gray-600 rounded-[5px] cursor-pointer"
+                  class="inline-block whitespace-nowrap my-0.5 font-bold text-black leading-[17px] text-sm px-5 py-2.5 mr-4 border bg-white hover:bg-fb-gray-200 border-fb-gray-600 rounded-[5px] cursor-pointer"
                 >
                   {{ "playerAdmin.edit.toTransferRequests" | transloco }}
                 </a>
@@ -1776,7 +1776,7 @@
         </p>
         <a
           [routerLink]="['/', 'verwaltung', 'spieler', player.id, 'duplikat']"
-          class="font-bold text-orange-600 leading-[17px] text-sm px-5 py-2.5 border bg-white hover:bg-orange-50 border-orange-400 rounded-[5px]"
+          class="inline-block whitespace-nowrap my-0.5 font-bold text-orange-600 leading-[17px] text-sm px-5 py-2.5 border bg-white hover:bg-orange-50 border-orange-400 rounded-[5px]"
         >
           {{ "playerAdmin.edit.mergeDuplicate" | transloco }}
         </a>

@@ -30,6 +30,14 @@ fb-select-search {
   @apply block;
 }
 
+/* Platz für den Pfeil einfacher Auswahlfelder. @tailwindcss/forms reserviert ihn
+   rechts, Klassen wie `px-2` am Feld heben das aber auf, und der Text läuft in
+   den Pfeil. Bewusst außerhalb der Layer, damit die Regel vor den
+   Utility-Klassen gilt. Mehrfach- und Listenfelder haben keinen Pfeil. */
+select:not([multiple]):not([size]) {
+  padding-right: 2rem;
+}
+
 .ranking-table {
   @apply relative;
 

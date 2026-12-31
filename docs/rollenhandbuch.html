@@ -427,6 +427,8 @@
         .navlink[href="#panel-fn-spielerdaten"],
       body:has(#panel-fn-schiri:target) .navlink[href="#panel-fn-schiri"],
       body:has(#panel-fn-lizenzen:target) .navlink[href="#panel-fn-lizenzen"],
+      body:has(#panel-fn-erst-zweitlizenz:target)
+        .navlink[href="#panel-fn-erst-zweitlizenz"],
       body:has(#panel-fn-transfers:target) .navlink[href="#panel-fn-transfers"],
       body:has(#panel-fn-spieltag:target) .navlink[href="#panel-fn-spieltag"],
       body:has(#panel-fn-spielbetrieb:target)
@@ -468,6 +470,9 @@
       body:has(#panel-fn-schiri:target) .navlink[href="#panel-fn-schiri"] .dot,
       body:has(#panel-fn-lizenzen:target)
         .navlink[href="#panel-fn-lizenzen"]
+        .dot,
+      body:has(#panel-fn-erst-zweitlizenz:target)
+        .navlink[href="#panel-fn-erst-zweitlizenz"]
         .dot,
       body:has(#panel-fn-transfers:target)
         .navlink[href="#panel-fn-transfers"]
@@ -1574,7 +1579,7 @@
         <div class="brand">
           <div class="wordmark">Saison<em>manager</em></div>
           <div class="doc-title">Rollenhandbuch</div>
-          <span class="edition">Stand · August 2026</span>
+          <span class="edition">Stand · Dezember 2026</span>
         </div>
         <div class="search-wrap">
           <form class="search" role="search" autocomplete="off">
@@ -1625,6 +1630,12 @@
           <a class="navlink" href="#panel-fn-lizenzen" style="--dot: #4f46e5">
             <span class="dot"></span> Spielerlizenzen
           </a>
+          <a
+            class="navlink"
+            href="#panel-fn-erst-zweitlizenz"
+            style="--dot: #4f46e5"
+            ><span class="dot"></span> Erst- &amp; Zweitlizenz</a
+          >
           <a class="navlink" href="#panel-fn-transfers" style="--dot: #4f46e5">
             <span class="dot"></span> Transfers &amp; Freigaben
           </a>
@@ -2169,6 +2180,92 @@
                   <td><span class="sym none">—</span></td>
                 </tr>
                 <tr>
+                  <th>Erst-/Zweitlizenz</th>
+                  <td>
+                    <span
+                      class="sym full"
+                      title="Festlegen, tauschen, korrigieren, entfernen, Ausnahmen"
+                      >●</span
+                    >
+                  </td>
+                  <td>
+                    <span
+                      class="sym part"
+                      title="Festlegen und tauschen in allen Spielbetrieben; korrigieren, wo die SBK FD zuständig ist"
+                      >◐</span
+                    >
+                  </td>
+                  <td>
+                    <span
+                      class="sym part"
+                      title="Im eigenen Spielbetrieb und als zuständige SBK: festlegen, tauschen, korrigieren"
+                      >◐</span
+                    >
+                  </td>
+                  <td><span class="sym none">—</span></td>
+                  <td><span class="sym none">—</span></td>
+                  <td><span class="sym none">—</span></td>
+                  <td><span class="sym none">—</span></td>
+                  <td>
+                    <span
+                      class="sym read"
+                      title="Einsehen; Tausch per Formular beantragen"
+                      >○</span
+                    >
+                  </td>
+                  <td>
+                    <span
+                      class="sym read"
+                      title="Einsehen; Tausch per Formular beantragen"
+                      >○</span
+                    >
+                  </td>
+                  <td><span class="sym none">—</span></td>
+                </tr>
+                <tr>
+                  <th>Doppellizenz-Kontingent</th>
+                  <td>
+                    <span
+                      class="sym full"
+                      title="Werte FD und Landesverbände pflegen"
+                      >●</span
+                    >
+                  </td>
+                  <td>
+                    <span
+                      class="sym part"
+                      title="Werte der Landesverbände pflegen; die FD-Werte ändert nur der Admin"
+                      >◐</span
+                    >
+                  </td>
+                  <td>
+                    <span
+                      class="sym part"
+                      title="Werte des eigenen Landesverbands pflegen"
+                      >◐</span
+                    >
+                  </td>
+                  <td><span class="sym none">—</span></td>
+                  <td><span class="sym none">—</span></td>
+                  <td><span class="sym none">—</span></td>
+                  <td><span class="sym none">—</span></td>
+                  <td>
+                    <span
+                      class="sym read"
+                      title="Stand der eigenen Mannschaften einsehen"
+                      >○</span
+                    >
+                  </td>
+                  <td>
+                    <span
+                      class="sym read"
+                      title="Stand der eigenen Mannschaften einsehen"
+                      >○</span
+                    >
+                  </td>
+                  <td><span class="sym none">—</span></td>
+                </tr>
+                <tr>
                   <th>Transfers &amp; Freigaben</th>
                   <td>
                     <span
@@ -2571,7 +2668,7 @@
           </div>
           <div class="sec">
             <span class="num">01</span>
-            <h2>Die acht Funktionskapitel</h2>
+            <h2>Die neun Funktionskapitel</h2>
           </div>
           <div class="role-cards">
             <a
@@ -2623,6 +2720,18 @@
               </p>
               <span class="rc-link">Kapitel öffnen →</span>
             </a>
+            <a
+              class="role-card"
+              href="#panel-fn-erst-zweitlizenz"
+              style="--rcc: #4f46e5"
+              ><span class="rc-abbr">Zweitlizenz</span>
+              <h3>Erst- &amp; Zweitlizenz</h3>
+              <p>
+                Zwei Lizenzen im Großfeld der Erwachsenen: Zuordnung,
+                Spielberechtigung, Tausch, Korrektur, Kontingent und Fristen.
+              </p>
+              <span class="rc-link">Kapitel öffnen →</span></a
+            >
             <a
               class="role-card"
               href="#panel-fn-transfers"
@@ -3995,10 +4104,12 @@
               </div>
               <div class="note">
                 <strong>Gültig bis:</strong> Bei der Erteilung kannst du ein
-                Gültig-bis-Datum setzen (Standard: 31. Juli des Saisonendes). ·
-                <strong>Historie:</strong> Jeden Statuswechsel protokolliert das
-                System mit Zeitpunkt und auslösendem Nutzer, einsehbar im
-                Spielerprofil, dort auch saisonübergreifend.
+                Gültig-bis-Datum setzen (Standard: 31. Juli des Saisonendes).
+                Lizenzen der laufenden Saison gelten bis zum Saisonwechsel, auch
+                wenn er später liegt. · <strong>Historie:</strong> Jeden
+                Statuswechsel protokolliert das System mit Zeitpunkt und
+                auslösendem Nutzer, einsehbar im Spielerprofil, dort auch
+                saisonübergreifend.
               </div>
             </div>
           </details>
@@ -4076,36 +4187,17 @@
                 <div class="proc-title">
                   Erst- und Zweitlizenz (Großfeld, Erwachsene)
                 </div>
-                <div class="proc-sub">
-                  Manuelle Zuordnung mit Wirkung auf die Spielberechtigung
-                </div>
+                <div class="proc-sub">Eigenes Kapitel</div>
               </div>
               <span class="proc-chev">▾</span>
             </summary>
             <div class="proc-body">
               <p class="proc-text">
-                Ob eine Großfeld-Lizenz Erst- oder Zweitlizenz ist, hängt weder
-                von der Ligahöhe noch vom Zeitpunkt des Antrags ab. Es ist eine
-                bewusste Zuordnung und betrifft die Spielberechtigung, denn mit
-                einer Zweitlizenz ist zum Beispiel der FD-Pokal ausgeschlossen.
-                Deshalb dokumentierst du sie <strong>manuell</strong>, statt sie
-                automatisch ableiten zu lassen.
+                Zuordnung, Spielberechtigung, Tausch, Korrektur, Kontingent und
+                Fristen stehen im Kapitel
+                <a href="#panel-fn-erst-zweitlizenz">Erst- &amp; Zweitlizenz</a
+                >.
               </p>
-              <p class="proc-text">
-                Die SBK setzt die Zuordnung
-                <strong>bei der Lizenzgenehmigung</strong>. Wird die neue Lizenz
-                Erstlizenz, macht das System eine bestehende im selben
-                Wettbewerb automatisch zur Zweitlizenz. Später änderst du sie im
-                Spielerprofil. Sie gilt
-                <strong>pro Wettbewerb</strong> (Großfeld Erwachsene, getrennt
-                nach männlich und weiblich). Ein Tausch ist einmal pro Saison
-                erlaubt, weitere Täusche macht nur ein Admin. Alle Wechsel sind
-                mit Nutzer und Zeitpunkt nachvollziehbar.
-              </p>
-              <div class="roles-inline">
-                <span class="rb sbk">SBK</span>
-                <span class="rb admin">Admin (weitere Täusche)</span>
-              </div>
             </div>
           </details>
 
@@ -4160,6 +4252,693 @@
           </details>
         </section>
 
+        <section
+          class="panel"
+          id="panel-fn-erst-zweitlizenz"
+          style="--rc: #4f46e5"
+        >
+          <div class="hero">
+            <span class="hero-mark">Zweitlizenz</span>
+            <div class="hero-badge">Funktion</div>
+            <h1>Erst- &amp; Zweitlizenz</h1>
+            <p>
+              Zwei Lizenzen im Großfeld der Erwachsenen: wer sie festlegt, wo
+              man damit spielen darf, wie getauscht und korrigiert wird und
+              welche Fristen gelten.
+            </p>
+            <div class="hero-scope" style="--scope-label: &quot;Gilt für&quot;">
+              🧭 Großfeld Herren und Damen, Stand Dezember 2026
+            </div>
+          </div>
+
+          <details class="proc" open>
+            <summary>
+              <span class="proc-icon">🧭</span>
+              <div>
+                <div class="proc-title">Das Wichtigste in Kürze</div>
+                <div class="proc-sub">Was gilt und wer was macht</div>
+              </div>
+              <span class="proc-chev">▾</span>
+            </summary>
+            <div class="proc-body">
+              <p class="proc-text">
+                Wer im Großfeld der Erwachsenen für zwei Mannschaften im
+                Ligabetrieb spielt, hat eine <strong>Erstlizenz</strong> und
+                eine <strong>Zweitlizenz</strong>. Beide bilden ein festes Paar
+                für die Saison, getrennt nach Herren und Damen. Grundlage ist
+                §&nbsp;6 der Lizenzordnung (LZO).
+              </p>
+              <ul>
+                <li>
+                  Wer nur eine Ligalizenz hat, braucht keine Zuordnung und ist
+                  damit voll spielberechtigt.
+                </li>
+                <li>
+                  Pokal, Deutsche Meisterschaft, Trophy, U- und Ü-Ligen und das
+                  Kleinfeld kennen keine Erst- und Zweitlizenz.
+                </li>
+                <li>
+                  Welche Lizenz die Erstlizenz ist, legt die SBK fest. Es hängt
+                  nicht an der Ligahöhe oder an der Reihenfolge der Anträge.
+                </li>
+              </ul>
+              <div class="proc-h">Wer macht was?</div>
+              <div class="flags-wrap">
+                <table class="flags">
+                  <thead>
+                    <tr>
+                      <th>Vorgang</th>
+                      <th>Verein</th>
+                      <th>SBK und Admin</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Zweite Lizenz</strong></td>
+                      <td>
+                        Lizenz im Saisonmanager beantragen und das Formular
+                        „Antrag auf Zweitlizenz“ einreichen
+                      </td>
+                      <td>
+                        Die SBK der Liga erteilt die Lizenz und legt dabei Erst-
+                        oder Zweitlizenz fest
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>Tausch</strong></td>
+                      <td>Tauschformular einreichen</td>
+                      <td>Die zuständige SBK tauscht im Spielerprofil</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Falsche Zuordnung</strong></td>
+                      <td>Der SBK melden</td>
+                      <td>Die SBK korrigiert mit Begründung</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <strong
+                          >Neue Kombination nach dem Ende der ersten</strong
+                        >
+                      </td>
+                      <td>An die SBK wenden</td>
+                      <td>Nur der Admin</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="note">
+                <strong>Formulare:</strong> Beide Formulare gehen an
+                <code>lizenzdokumente@floorball.de</code> und an die beteiligten
+                SBKs der Landesverbände. Der Antrag direkt im Saisonmanager ist
+                vorbereitet, aber noch nicht eingeschaltet (siehe unten).
+              </div>
+            </div>
+          </details>
+
+          <details class="proc">
+            <summary>
+              <span class="proc-icon">🥇</span>
+              <div>
+                <div class="proc-title">Erst- und Zweitlizenz festlegen</div>
+                <div class="proc-sub">
+                  Pflichtangabe beim Erteilen der zweiten Ligalizenz
+                </div>
+              </div>
+              <span class="proc-chev">▾</span>
+            </summary>
+            <div class="proc-body">
+              <p class="proc-text">
+                Sobald eine Person die zweite Ligalizenz bekommt, muss die SBK
+                beim Erteilen auswählen, ob die neue Lizenz
+                <em>Erstlizenz</em> oder <em>Zweitlizenz</em> ist. Die andere
+                Lizenz bekommt automatisch die andere Rolle.
+              </p>
+              <div class="proc-h">Was der Saisonmanager prüft</div>
+              <ul>
+                <li>
+                  Höchstens <strong>zwei</strong> erteilte Großfeld-Lizenzen bei
+                  den Erwachsenen, Herren und Damen zusammen. Eine reine
+                  Pokal-Mannschaft zählt mit.
+                </li>
+                <li>
+                  Erst- und Zweitlizenz liegen nicht in
+                  <strong>derselben Liga</strong>. Staffeln einer Liga gelten
+                  als eine Liga, wenn sie dieselbe
+                  <em>Liga-Kennung (Staffeln)</em> tragen.
+                </li>
+                <li>
+                  Eine Spielerin kann im <strong>Herren-Großfeld</strong> keine
+                  Zweitlizenz haben.
+                </li>
+                <li>Je Pokal ist nur eine reine Pokal-Mannschaft möglich.</li>
+              </ul>
+              <p class="proc-text">
+                Eine weitere Ligalizenz neben dem Paar kann nur der Admin als
+                Ausnahme mit Begründung erteilen. Sie trägt das Kennzeichen
+                <em>Ausnahme</em>.
+              </p>
+              <div class="proc-h">Wenn eine der beiden Lizenzen endet</div>
+              <ul>
+                <li>
+                  Wird eine Lizenz zurückgezogen, gelöscht oder durch einen
+                  Transfer ungültig, endet das Paar. Bleibt die Zweitlizenz
+                  übrig, wird sie <strong>automatisch Erstlizenz</strong>. Das
+                  ist kein Tausch.
+                </li>
+                <li>
+                  Eine neue Kombination in derselben Saison kann danach nur der
+                  Admin anlegen. Nach einem Transfer ist dieselbe Kombination
+                  mit denselben Rollen wieder möglich.
+                </li>
+                <li>
+                  Eine Sperre oder das Zurücksetzen auf „beantragt“ löst das
+                  Paar nicht auf.
+                </li>
+                <li>Mit dem Saisonwechsel enden alle Paare.</li>
+              </ul>
+              <div class="proc-h">Welche SBK ist zuständig?</div>
+              <p class="proc-text">
+                Beim Erteilen entscheidet die SBK der Liga, für die die Lizenz
+                beantragt ist. Für Tausch und Korrektur gilt:
+              </p>
+              <div class="flags-wrap">
+                <table class="flags">
+                  <thead>
+                    <tr>
+                      <th>Die beiden Mannschaften spielen …</th>
+                      <th>Zuständig ist</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>im selben Spielbetrieb</td>
+                      <td>die SBK dieses Spielbetriebs</td>
+                    </tr>
+                    <tr>
+                      <td>in verschiedenen Spielbetrieben</td>
+                      <td>die SBK der höheren Ligaklasse</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        in verschiedenen Spielbetrieben, gleiche Ligaklasse
+                      </td>
+                      <td>die SBK FD</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="proc-text">
+                Das Spielerprofil nennt die zuständige SBK.
+                <em>Zuordnung entfernen</em> kann nur der Admin; das Paar zählt
+                auch danach als Kombination der Saison.
+              </p>
+              <div class="roles-inline">
+                <span class="rb sbk">SBK</span
+                ><span class="rb admin">Admin</span>
+              </div>
+            </div>
+          </details>
+
+          <details class="proc">
+            <summary>
+              <span class="proc-icon">✅</span>
+              <div>
+                <div class="proc-title">Wo bin ich spielberechtigt?</div>
+                <div class="proc-sub">
+                  Hinweise in Lizenzliste, Kader und Spielsekretariat
+                </div>
+              </div>
+              <span class="proc-chev">▾</span>
+            </summary>
+            <div class="proc-body">
+              <p class="proc-text">
+                Eine erteilte Lizenz bleibt erteilt, auch wenn die Person in
+                einer bestimmten Liga nicht spielen darf. Der Saisonmanager
+                zeigt das als <strong>Hinweis</strong> an der Person, in den
+                Lizenzlisten, im Kader, in der Aufstellung und im
+                Spielsekretariat. Er blendet niemanden deshalb aus.
+              </p>
+              <div class="flags-wrap">
+                <table class="flags">
+                  <thead>
+                    <tr>
+                      <th>Wettbewerb</th>
+                      <th>Regel</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Ligabetrieb</strong></td>
+                      <td>
+                        Mit Erst- und Zweitlizenz spielberechtigt für die
+                        jeweilige Mannschaft
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>FD-Pokal</strong></td>
+                      <td>
+                        Nur für eine Mannschaft: die reine Pokal-Mannschaft, für
+                        die eine Lizenz besteht, sonst die Mannschaft der
+                        Erstlizenz oder der einzigen Ligalizenz. Mit der
+                        Zweitlizenz nie
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <strong>Beide Mannschaften in derselben Liga</strong>
+                      </td>
+                      <td>
+                        Nur für die Mannschaft der Erstlizenz (§&nbsp;4.2 LZO)
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>Relegation und Meisterschaft</strong></td>
+                      <td>
+                        Mit der Zweitlizenz nicht, wenn die Mannschaft der
+                        Erstlizenz in einer der betroffenen Ligen spielt
+                        (§&nbsp;6.8 LZO). Die betroffenen Ligen stehen in den
+                        Einstellungen der Liga
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="proc-text">
+                In einer Liste zu einem Spiel zählt die Zuordnung
+                <strong>am Spieltag</strong>. Ein späterer Tausch ändert daran
+                nichts.
+              </p>
+              <div class="note">
+                <strong>Kennzeichen:</strong> <em>Erstlizenz</em> und
+                <em>Zweitlizenz</em> stehen an der Lizenz.
+                <em>Erstlizenz (FD-Pokal)</em> steht im Spielerprofil an der
+                Lizenz einer reinen Pokal-Mannschaft.
+              </div>
+            </div>
+          </details>
+
+          <details class="proc">
+            <summary>
+              <span class="proc-icon">🔁</span>
+              <div>
+                <div class="proc-title">Tausch von Erst- und Zweitlizenz</div>
+                <div class="proc-sub">Einmal je Saison, bis zum 28.02.</div>
+              </div>
+              <span class="proc-chev">▾</span>
+            </summary>
+            <div class="proc-body">
+              <p class="proc-text">
+                Beim Tausch wechseln beide Lizenzen ihre Rolle. Er ist
+                <strong>einmal je Saison</strong> und bis zum
+                <strong>28.02.</strong> möglich. Entscheidend ist, wann das
+                Tauschformular eingegangen ist, nicht wann die SBK den Tausch
+                einträgt.
+              </p>
+              <div class="proc-h">So läuft es ab</div>
+              <div class="flow">
+                <div class="st start">Tauschformular</div>
+                <div class="cn act">
+                  <span class="cl">einreichen</span
+                  ><span class="rb vm">Verein</span><span class="ar">→</span>
+                </div>
+                <div class="st pending">Prüfung</div>
+                <div class="cn act">
+                  <span class="cl">tauschen</span
+                  ><span class="rb sbk">zuständige SBK</span
+                  ><span class="ar">→</span>
+                </div>
+                <div class="st success">Rollen getauscht</div>
+              </div>
+              <p class="proc-text">
+                Die zuständige SBK öffnet das Spielerprofil, prüft das
+                <em>Eingangsdatum Tauschformular</em> und wählt
+                <em>Zur Erstlizenz machen</em> oder
+                <em>Zur Zweitlizenz machen</em>. Das Datum ist mit heute
+                vorbelegt. Ging das Formular früher ein, trägst du das frühere
+                Datum ein.
+              </p>
+              <p class="proc-text">
+                Einen weiteren Tausch oder einen Tausch nach der Frist kann nur
+                der Admin eintragen.
+              </p>
+              <div class="note">
+                Wähle den Tausch nur, wenn der Verein ihn beantragt hat. War die
+                Zuordnung falsch eingetragen, nimm die
+                <strong>Korrektur</strong>. Sonst ist der Tausch der Saison
+                verbraucht.
+              </div>
+              <div class="roles-inline">
+                <span class="rb sbk">SBK</span
+                ><span class="rb admin">Admin</span>
+              </div>
+            </div>
+          </details>
+
+          <details class="proc">
+            <summary>
+              <span class="proc-icon">✏️</span>
+              <div>
+                <div class="proc-title">Falsche Zuordnung korrigieren</div>
+                <div class="proc-sub">
+                  Für Eingabefehler, zählt nicht als Tausch
+                </div>
+              </div>
+              <span class="proc-chev">▾</span>
+            </summary>
+            <div class="proc-body">
+              <p class="proc-text">
+                Hat sich die SBK beim Festlegen vertan, wählt sie im
+                Spielerprofil <em>Zuordnung korrigieren</em> und gibt eine
+                Begründung an. Die andere Lizenz wechselt mit.
+              </p>
+              <ul>
+                <li>
+                  Möglich bis zum <strong>ersten Spiel</strong>, in dem die
+                  Person nach der Zuordnung für eine der beiden Mannschaften
+                  aufgestellt war, höchstens <strong>14 Tage</strong> lang.
+                </li>
+                <li>Je Saison ist eine Korrektur durch die SBK möglich.</li>
+                <li>
+                  Eine falsche Erstzuordnung korrigiert die zuständige SBK oder
+                  die SBK, die sie eingetragen hat. Einen Tausch korrigiert nur
+                  die SBK, die ihn eingetragen hat. Der Tausch der Saison ist
+                  danach wieder frei.
+                </li>
+                <li>
+                  Was der Admin eingetragen hat, korrigiert nur der Admin. Für
+                  ihn gelten Frist und Anzahl nicht.
+                </li>
+              </ul>
+              <p class="proc-text">
+                Hat jemand versehentlich einen Tausch gebucht, kann der Admin
+                ihn im <em>Verlauf der Erst-/Zweitlizenz</em> nachträglich
+                <em>als Korrektur kennzeichnen</em>. Der Eintrag bleibt
+                sichtbar, zählt aber nicht mehr als Tausch. Den Verlauf sehen
+                SBK und Admin.
+              </p>
+              <div class="roles-inline">
+                <span class="rb sbk">SBK</span
+                ><span class="rb admin">Admin (auch nach der Frist)</span>
+              </div>
+            </div>
+          </details>
+
+          <details class="proc">
+            <summary>
+              <span class="proc-icon">🔢</span>
+              <div>
+                <div class="proc-title">Doppellizenz-Kontingent</div>
+                <div class="proc-sub">
+                  Wie viele Personen mit zwei Lizenzen eine Mannschaft haben
+                  darf
+                </div>
+              </div>
+              <span class="proc-chev">▾</span>
+            </summary>
+            <div class="proc-body">
+              <p class="proc-text">
+                Je Mannschaft ist die Zahl der Personen mit Erst- und
+                Zweitlizenz begrenzt. Es zählt jede Person mit einem Paar, bei
+                <strong>beiden</strong> Mannschaften und unabhängig davon, wo
+                die Erstlizenz liegt. Jede Mannschaft wird nach den Regeln ihres
+                eigenen Spielbetriebs geprüft.
+              </p>
+              <div class="flags-wrap">
+                <table class="flags">
+                  <thead>
+                    <tr>
+                      <th>Spielbetrieb</th>
+                      <th>Grenze je Mannschaft</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Floorball Deutschland</strong></td>
+                      <td>
+                        6 Personen, davon höchstens 2 mit Lizenzen in 1. und 2.
+                        FBL (§&nbsp;6.6 LZO). U19-Spielberechtigte zählen nicht
+                        mit
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>Landesverband</strong></td>
+                      <td>
+                        Nach den Werten in der Verbandsmaske. Leer heißt: keine
+                        Prüfung. Im Verbund gelten die Werte des Dachverbands
+                        für alle Mitglieder
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="proc-text">
+                Vereins- und Teammanager sehen den Stand in
+                <em>Meine Lizenzen</em> auf der Seite der Mannschaft im Kasten
+                <em>Doppellizenz-Kontingent</em>, mit allen gezählten Personen.
+              </p>
+              <div class="note">
+                Derzeit <strong>warnt</strong> der Saisonmanager die SBK beim
+                Erteilen, wenn das Kontingent überschritten ist, und sperrt
+                nicht. Mit dem Antrag im Saisonmanager wird daraus eine Sperre.
+              </div>
+            </div>
+          </details>
+
+          <details class="proc">
+            <summary>
+              <span class="proc-icon">🗓️</span>
+              <div>
+                <div class="proc-title">Fristen rund um die Lizenz</div>
+                <div class="proc-sub">
+                  Lizenzende, Antragsschluss, Express, Transfer und Freigabe
+                </div>
+              </div>
+              <span class="proc-chev">▾</span>
+            </summary>
+            <div class="proc-body">
+              <p class="proc-text">
+                Die Tabelle zeigt die Standardwerte für Floorball Deutschland.
+                Sie gelten in deutscher Zeit; der Admin kann sie unter
+                <em>Fristen</em> ändern.
+              </p>
+              <div class="flags-wrap">
+                <table class="flags">
+                  <thead>
+                    <tr>
+                      <th>Frist</th>
+                      <th>Standard</th>
+                      <th>Was danach passiert</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Lizenzantrag im FD-Spielbetrieb</strong></td>
+                      <td>28.02.</td>
+                      <td>Neue Anträge stellt nur noch der Admin</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <strong>Lizenz für FD-Runden</strong> (Relegation,
+                        Meisterschaft, FD-Pokal) mit Lizenz aus dem
+                        Landesverband
+                      </td>
+                      <td>28.02.</td>
+                      <td>
+                        Hinweis an der Person; die SBK FD kann die
+                        Spielberechtigung je Runde mit Begründung erteilen
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <strong>Zweitlizenz-Antrag</strong> (§&nbsp;6.5 LZO)
+                      </td>
+                      <td>28.02.</td>
+                      <td>
+                        Prüft derzeit die SBK, mit dem Antrag im Saisonmanager
+                        das System
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>Tausch</strong></td>
+                      <td>28.02.</td>
+                      <td>Nur noch durch den Admin</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Antragsschluss vor dem Spieltag</strong></td>
+                      <td>Mittwoch, 23:59 Uhr</td>
+                      <td>
+                        Hinweis „für diesen Spieltag nicht rechtzeitig“, keine
+                        Sperre
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>Express-Schluss vor dem Spieltag</strong></td>
+                      <td>Freitag, 12:00 Uhr</td>
+                      <td>
+                        Express wird abgewiesen; ein normaler Antrag geht weiter
+                        und gilt ab dem folgenden Spieltag
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>Transferantrag</strong></td>
+                      <td>01.05. bis 15.01.</td>
+                      <td>
+                        Vom 16.01. bis 30.04. abgewiesen. Anträge vom 01.05. bis
+                        31.07. werden frühestens zum 01.08. vollzogen
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>Freigabe für den FD-Spielbetrieb</strong></td>
+                      <td>15.01.</td>
+                      <td>
+                        Später beantragte Freigaben gelten, berechtigen aber
+                        nicht für FD-Ligen und FD-Pokal
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="proc-text">
+                <strong>Landesverbände</strong> tragen
+                <em>Ende der Lizenzierung</em>,
+                <em>Antragsschluss vor dem Spieltag</em> und Express-Schluss in
+                der Verbandsmaske ein. Ohne Eintrag gibt es kein Ende der
+                Lizenzierung und keinen Antragsschluss, und Express ist bis
+                Spielbeginn möglich.
+              </p>
+              <p class="proc-text">
+                Maßgeblich ist der <strong>erste Antrag</strong>. Wer eine
+                Lizenz erneut beantragt, behält den alten Zeitpunkt. Nur die
+                Reaktivierung nach einem Transfer gilt als neuer Antrag.
+                Lizenzen und Freigaben gelten bis zum Saisonwechsel, formal bis
+                zum 31.07.
+              </p>
+              <div class="note">
+                Ordnungen der Landesverbände können strengere Regeln für
+                Zweitlizenz und Tausch enthalten, etwa eine frühere Frist. Der
+                Saisonmanager prüft die Fristen für Zweitlizenz und Tausch nur
+                bundesweit einheitlich. Im Zweifel hilft die SBK des
+                Landesverbands.
+              </div>
+            </div>
+          </details>
+
+          <details class="proc">
+            <summary>
+              <span class="proc-icon">🏁</span>
+              <div>
+                <div class="proc-title">
+                  Playoffs, Relegation und andere Fortführungen
+                </div>
+                <div class="proc-sub">
+                  Welche Lizenz in der nächsten Runde gilt
+                </div>
+              </div>
+              <span class="proc-chev">▾</span>
+            </summary>
+            <div class="proc-body">
+              <p class="proc-text">
+                Spielt dieselbe Mannschaft in der Fortführung weiter, gelten
+                ihre Lizenzen und die Erst-/Zweitlizenz einfach weiter. Es ist
+                nichts zu tun.
+              </p>
+              <p class="proc-text">
+                Hat die Fortführung <strong>eigene</strong> Mannschaften, ordnet
+                die SBK ihnen in der Lizenzverwaltung der Liga zuerst das
+                Vorrundenteam zu und übernimmt dann die Lizenzen. Diese Kopien
+                tragen die Rolle der ursprünglichen Lizenz, werden nicht
+                abgerechnet und zählen nicht als weitere Lizenz.
+              </p>
+              <p class="proc-text">
+                Eine Mannschaft, die erst in der Fortführung einsteigt,
+                kennzeichnet die SBK als <em>Neu, ohne Vorrunde</em>. Sie
+                braucht neue Lizenzen.
+              </p>
+              <div class="roles-inline">
+                <span class="rb sbk">SBK</span
+                ><span class="rb admin">Admin</span>
+              </div>
+            </div>
+          </details>
+
+          <details class="proc">
+            <summary>
+              <span class="proc-icon">📨</span>
+              <div>
+                <div class="proc-title">
+                  Zweitlizenz- und Tauschantrag im Saisonmanager
+                </div>
+                <div class="proc-sub">
+                  Vorbereitet, noch nicht eingeschaltet
+                </div>
+              </div>
+              <span class="proc-chev">▾</span>
+            </summary>
+            <div class="proc-body">
+              <div class="note">
+                <strong>Stand Dezember 2026:</strong> Dieser Ablauf ist noch
+                <strong>nicht aktiv</strong>. Bis zur Ankündigung gelten die
+                Formulare. Einzelheiten können sich bis dahin noch ändern.
+              </div>
+              <p class="proc-text">
+                Künftig ersetzt der Antrag im Saisonmanager die Formulare.
+                Beantragt ein Verein eine Lizenz für jemanden, der schon eine
+                Ligalizenz hat, wird daraus ein
+                <strong>Zweitlizenz-Antrag</strong>. Der Verein wählt, ob die
+                neue Lizenz Erst- oder Zweitlizenz sein soll.
+              </p>
+              <div class="flow">
+                <div class="st start">Antrag</div>
+                <div class="cn act">
+                  <span class="cl">beantragen</span
+                  ><span class="rb vm">Verein</span><span class="ar">→</span>
+                </div>
+                <div class="st pending">Zustimmungen</div>
+                <div class="cn act">
+                  <span class="cl">erteilen</span
+                  ><span class="rb sbk">SBK der neuen Lizenz</span
+                  ><span class="ar">→</span>
+                </div>
+                <div class="st success">Erteilt</div>
+              </div>
+              <ul>
+                <li>
+                  <strong>Zustimmen</strong> müssen die Person (bei
+                  Minderjährigen die Erziehungsberechtigten), der Stammverein,
+                  der Verein der anderen Lizenz und zuletzt die SBK des anderen
+                  Spielbetriebs. Wer mehrere Rollen hat, stimmt nur einmal zu;
+                  der beantragende Verein stimmt mit dem Antrag zu.
+                </li>
+                <li>
+                  Bis zur Erteilung ist die Person mit der neuen Lizenz
+                  <strong>nicht spielberechtigt</strong>. Express beschleunigt
+                  nur die Bearbeitung, nachdem alle zugestimmt haben.
+                </li>
+                <li>
+                  Lehnt jemand ab, endet der Antrag, und die neue Lizenz gilt
+                  als abgelehnt.
+                </li>
+                <li>
+                  Einen <strong>Tausch</strong> beantragt dann der Verein auf
+                  der Seite der Mannschaft mit <em>Tausch beantragen</em>.
+                  Ausgeführt wird er, sobald alle zugestimmt haben, auch die
+                  SBKs der beteiligten Spielbetriebe.
+                </li>
+                <li>
+                  Alle Anträge stehen im Menü unter
+                  <em>Zweitlizenz-Anträge</em>.
+                </li>
+              </ul>
+              <div class="roles-inline">
+                <span class="rb vm">Vereinsmanager</span
+                ><span class="rb tm">Teammanager</span
+                ><span class="rb sbk">SBK</span
+                ><span class="rb admin">Admin</span>
+              </div>
+            </div>
+          </details>
+        </section>
+
         <section class="panel" id="panel-fn-transfers" style="--rc: #4f46e5">
           <div class="hero">
             <span class="hero-mark">Transfers</span>
@@ -4209,12 +4988,12 @@
                 automatisch auf Ungültig (Transfer). Die vorübergehende Freigabe
                 funktioniert analog und lässt sich später widerrufen, was die
                 Lizenzen der Zweitmitgliedschaft zurückzieht. Sie gilt bis zum
-                nächsten 15.07., also bis zum Ende der Saison. Admin und SBK
-                können eine Freigabe auch direkt im Spielerprofil erteilen (<em
-                  >Neue Freigabe erteilen</em
-                >); dann geht ebenfalls die Mail „Spielerfreigabe erteilt“ an
-                beide Vereine, den Spieler und den Landesverband des abgebenden
-                Vereins.
+                Saisonwechsel, formal bis zum 31.07. Eine nach dem 15.01.
+                beantragte Freigabe berechtigt nicht für den FD-Spielbetrieb.
+                Admin und SBK können eine Freigabe auch direkt im Spielerprofil
+                erteilen (<em>Neue Freigabe erteilen</em>); dann geht ebenfalls
+                die Mail „Spielerfreigabe erteilt“ an beide Vereine, den Spieler
+                und den Landesverband des abgebenden Vereins.
               </p>
               <p class="proc-text">
                 <strong>Mails und Datenschutz:</strong> Die Mails eines Vorgangs
@@ -8721,8 +9500,11 @@
                   Spieler
                 </li>
                 <li>
-                  Großfeld: Kennzeichnung als Erst- oder Zweitlizenz – ein
-                  Wechsel ist maximal einmal pro Saison möglich
+                  Großfeld: Kennzeichen Erst- und Zweitlizenz und das
+                  Doppellizenz-Kontingent der Mannschaft einsehen; die Zuordnung
+                  legt die SBK fest (<a href="#panel-fn-erst-zweitlizenz"
+                    >Erst- &amp; Zweitlizenz</a
+                  >)
                 </li>
               </ul>
             </div>
@@ -8813,10 +9595,12 @@
             </summary>
             <div class="proc-body">
               <div class="note">
-                Fristen: Für Transfers gilt ein saisonaler Stichtag (15.07.);
-                nach einem Vereinswechsel greift zusätzlich eine vierwöchige
-                Transfersperre für den Spieler. Bist du der aufnehmende Verein,
-                übernimmt die LV-Prüfung die SBK des
+                Fristen: Transferanträge sind vom 01.05. bis 15.01. möglich, vom
+                16.01. bis 30.04. werden sie abgewiesen; Freigaben sind davon
+                ausgenommen. Anträge vom 01.05. bis 31.07. werden frühestens zum
+                01.08. vollzogen; nach einem Vereinswechsel greift zusätzlich
+                eine vierwöchige Transfersperre für den Spieler. Bist du der
+                aufnehmende Verein, übernimmt die LV-Prüfung die SBK des
                 <strong>abgebenden</strong> Vereins, nicht die deines eigenen
                 Landesverbands.
               </div>
