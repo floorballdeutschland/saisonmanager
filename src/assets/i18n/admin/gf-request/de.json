@@ -26,11 +26,10 @@
     "refused": "abgelehnt",
     "void": "entfällt"
   },
-  "viaUpload": "per Upload",
   "approve": "Zustimmen",
   "refuse": "Ablehnen",
   "reasonPlaceholder": "Grund (Pflicht bei Ablehnung)",
-  "uploadConsent": "Unterschriebene Zustimmung hochladen",
+  "uploadConsent": "Unterschriebenes Formular hochladen",
   "withdraw": "Antrag zurückziehen",
   "close": "Antrag beenden (Admin)",
   "closeReason": "Grund",
@@ -42,7 +41,7 @@
   "resend": "Erneut senden",
   "resent": "Anfrage erneut gesendet.",
   "confirmWithdraw": "Den Antrag wirklich zurückziehen? Nach der Karenzzeit bleibt er kostenpflichtig.",
-  "document": "Zustimmung ansehen",
+  "document": "Formular ansehen",
   "newAddressPlaceholder": "neue Adresse (leer = bisherige)",
   "emailChanged": "Adresse geändert am {{date}} durch {{by}}",
   "clubAccountAddress": "Achtung: Die Adresse gehört zu einem Vereins- oder Teammanager-Konto eines beteiligten Vereins.",
@@ -57,5 +56,45 @@
   "decisionReason": "Begründung: {{reason}}",
   "confirmRefuse": "Wirklich ablehnen? Der Antrag ist damit beendet und die neue Lizenz wird kostenpflichtig abgelehnt. Das lässt sich nicht zurücknehmen.",
   "confirmRefuseFree": "Wirklich ablehnen? Der Antrag ist damit beendet und die neue Lizenz wird kostenfrei abgelehnt. Das lässt sich nicht zurücknehmen.",
-  "confirmRefuseSwap": "Wirklich ablehnen? Der Tauschantrag ist damit beendet, die Zuordnung bleibt wie sie ist."
+  "confirmRefuseSwap": "Wirklich ablehnen? Der Tauschantrag ist damit beendet, die Zuordnung bleibt wie sie ist.",
+  "signedAt": "am {{at}}",
+  "signedBy": " durch {{names}}",
+  "signedByGuardian": " durch {{names}} (Sorgeberechtigte/r)",
+  "via": {
+    "link": "per Mail",
+    "upload": "per Formular"
+  },
+  "form": {
+    "pending": "Formular hochgeladen, Bestätigung ausstehend",
+    "rejected": "Formular zurückgewiesen, bitte neu hochladen.",
+    "reviewHint": "Bitte das Formular ansehen: richtige Antragsnummer, richtige Person, alle nötigen Unterschriften? Erst die Bestätigung zählt als Zustimmung. Beim Zurückweisen wird die Datei gelöscht, der Antrag bleibt offen.",
+    "signers": "Laut Verein unterschrieben von:",
+    "accept": "Formular bestätigen",
+    "reject": "Zurückweisen",
+    "rejectReason": "Grund (Pflicht beim Zurückweisen)",
+    "print": "Formular drucken",
+    "file": "Unterschriebenes Formular (PDF, PNG oder JPEG, höchstens 10 MB)",
+    "custodyLegend": "Angabe zum Sorgerecht laut Formular",
+    "custody": {
+      "sole": "Ich bin allein sorgeberechtigt.",
+      "joint_together": "Wir sind gemeinsam sorgeberechtigt und leben zusammen.",
+      "joint_apart": "Wir sind gemeinsam sorgeberechtigt und leben getrennt."
+    },
+    "guardianName": "Vor- und Nachname der sorgeberechtigten Person",
+    "signerName": "Vor- und Nachname der Person, die unterschrieben hat",
+    "secondName": "Vor- und Nachname der zweiten sorgeberechtigten Person",
+    "uploadHint": "Die SBK prüft das Formular. Erst mit ihrer Bestätigung gilt die Zustimmung.",
+    "submit": "Formular hochladen",
+    "uploaded": "Formular hochgeladen. Die SBK prüft es.",
+    "loadFailed": "Das Formular konnte nicht geladen werden.",
+    "printButton": "Drucken",
+    "printHint": "Drucken oder im Druckdialog als PDF speichern, unterschreiben lassen und unter „Zweitlizenz-Anträge“ hochladen.",
+    "closed": "Dieser Antrag ist bereits beendet.",
+    "rejectedWaiting": "Formular zurückgewiesen, neues Formular ausstehend.",
+    "switch": "Auf Formular umstellen",
+    "confirmSwitch": "Auf das Formular umstellen? Bereits verschickte Links gelten dann nicht mehr, und eine schon gegebene Zustimmung der ersten sorgeberechtigten Person muss auf dem Formular wiederholt werden.",
+    "switched": "Umgestellt. Bitte das Formular drucken, unterschreiben lassen und hochladen."
+  },
+  "addAddressPlaceholder": "Adresse eintragen, um per Mail zu fragen",
+  "playerAddress": "Achtung: Die Person ist minderjährig, die Anfrage ging aber an ihre eigene Adresse aus dem Profil. Entscheiden müssen die Sorgeberechtigten."
 }

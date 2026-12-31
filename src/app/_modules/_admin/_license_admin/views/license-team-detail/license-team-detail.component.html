@@ -413,63 +413,84 @@
                             </div>
                           </div>
                           @if (
-                            gfReapply?.licenseId === p.team_license.id &&
-                              gfReapply;
+                            gfPanel?.licenseId === p.team_license.id &&
+                              gfPanel?.playerId === p.id &&
+                              gfPanel;
                             as ra
                           ) {
-                            <!-- Erneut beantragen: Rolle wählen (api#1077) -->
+                            <!-- Angaben vor dem erneuten Beantragen
+                                 (api#1077) bzw. dem Tausch (api#1087). -->
                             <div
-                              data-testid="gf-reapply"
+                              data-testid="gf-panel"
                               class="mt-3 text-xs rounded p-3 border border-sky-200 bg-sky-50 text-sky-900"
                             >
                               <div>
-                                {{ "licenseAdmin.gf.reapplyIntro" | transloco }}
+                                {{
+                                  (ra.mode === "swap"
+                                    ? "licenseAdmin.gf.swapIntro"
+                                    : "licenseAdmin.gf.reapplyIntro"
+                                  ) | transloco
+                                }}
                               </div>
-                              <label
-                                class="flex flex-wrap items-center gap-2 mt-2"
-                              >
-                                <span class="font-bold">{{
-                                  "licenseAdmin.gf.roleLabelReapply" | transloco
-                                }}</span>
-                                <select
-                                  name="gf_reapply_role"
-                                  data-testid="gf-reapply-role"
-                                  [(ngModel)]="ra.role"
+                              @if (ra.roleRequired) {
+                                <label
+                                  class="flex flex-wrap items-center gap-2 mt-2"
                                 >
-                                  <option value="">
-                                    {{
-                                      "licenseAdmin.gf.rolePlaceholder"
-                                        | transloco
-                                    }}
-                                  </option>
-                                  <option value="erstlizenz">
-                                    {{ "licenseAdmin.gf.roleErst" | transloco }}
-                                  </option>
-                                  <option value="zweitlizenz">
-                                    {{
-                                      "licenseAdmin.gf.roleZweit" | transloco
-                                    }}
-                                  </option>
-                                </select>
-                              </label>
+                                  <span class="font-bold">{{
+                                    "licenseAdmin.gf.roleLabelReapply"
+                                      | transloco
+                                  }}</span>
+                                  <select
+                                    name="gf_panel_role"
+                                    data-testid="gf-panel-role"
+                                    [(ngModel)]="ra.role"
+                                  >
+                                    <option value="">
+                                      {{
+                                        "licenseAdmin.gf.rolePlaceholder"
+                                          | transloco
+                                      }}
+                                    </option>
+                                    <option value="erstlizenz">
+                                      {{
+                                        "licenseAdmin.gf.roleErst" | transloco
+                                      }}
+                                    </option>
+                                    <option value="zweitlizenz">
+                                      {{
+                                        "licenseAdmin.gf.roleZweit" | transloco
+                                      }}
+                                    </option>
+                                  </select>
+                                </label>
+                              }
+                              <fb-gf-person-address
+                                fieldId="panel"
+                                [onFile]="ra.onFile"
+                                [(email)]="ra.email"
+                                [(form)]="ra.form"
+                              />
                               <div class="mt-3 flex flex-wrap gap-3">
                                 <button
                                   type="button"
-                                  data-testid="gf-reapply-submit"
+                                  data-testid="gf-panel-submit"
                                   class="font-bold text-white px-3 py-1.5 bg-sky-700 rounded-[5px] disabled:opacity-50"
                                   [disabled]="
-                                    !ra.role || reapplying.has(ra.licenseId)
+                                    gfPanelIncomplete || gfPanelBusy(ra)
                                   "
-                                  (click)="submitGfReapply()"
+                                  (click)="submitGfPanel()"
                                 >
                                   {{
-                                    "licenseAdmin.gf.reapplySubmit" | transloco
+                                    (ra.mode === "swap"
+                                      ? "licenseAdmin.gf.requestSwap"
+                                      : "licenseAdmin.gf.reapplySubmit"
+                                    ) | transloco
                                   }}
                                 </button>
                                 <button
                                   type="button"
                                   class="underline"
-                                  (click)="gfReapply = null"
+                                  (click)="gfPanel = null"
                                 >
                                   {{
                                     "licenseAdmin.gf.reapplyCancel" | transloco
@@ -922,74 +943,13 @@
                           }}
                         </div>
                       }
-                      <!-- Zustimmung der Person (Staging-Fund 3): Adresse
-                           immer angebbar, alternativ die unterschriebene
-                           Zustimmung als Datei. Die Vereinsadresse nimmt die
-                           API nie als Adresse der Person. -->
-                      <div
-                        class="mt-2 rounded border border-sky-200 bg-white p-2"
-                        data-testid="gf-person-consent"
-                      >
-                        <div class="font-bold">
-                          {{ "licenseAdmin.gf.personConsentTitle" | transloco }}
-                        </div>
-                        @if (gc.person_email_on_file) {
-                          <div data-testid="gf-person-email-on-file">
-                            {{
-                              "licenseAdmin.gf.personEmailOnFile" | transloco
-                            }}
-                          </div>
-                        } @else if (gc.person_email_on_file === false) {
-                          <div
-                            class="text-amber-900"
-                            data-testid="gf-person-email-missing"
-                          >
-                            {{
-                              "licenseAdmin.gf.personEmailMissing" | transloco
-                            }}
-                          </div>
-                        }
-                        <label class="block mt-1">
-                          {{ "licenseAdmin.gf.personEmailLabel" | transloco }}
-                          <input
-                            type="email"
-                            data-testid="gf-person-email"
-                            class="block w-full border border-fb-gray-600 rounded px-2 py-1 disabled:opacity-50"
-                            name="gfPersonEmail"
-                            [disabled]="!!gfPersonFile"
-                            [ngModel]="gfPersonEmail"
-                            (ngModelChange)="
-                              onGfPersonEmailChange($event, gfPersonFileInput)
-                            "
-                          />
-                        </label>
-                        <label class="block mt-1">
-                          {{ "licenseAdmin.gf.personFileLabel" | transloco }}
-                          <input
-                            #gfPersonFileInput
-                            type="file"
-                            data-testid="gf-person-file"
-                            class="block text-xs"
-                            accept="application/pdf,image/png,image/jpeg"
-                            (change)="onGfPersonFile($event)"
-                          />
-                        </label>
-                        @if (gfPersonFile) {
-                          <div class="mt-1" data-testid="gf-person-file-hint">
-                            {{ "licenseAdmin.gf.personFileChosen" | transloco }}
-                            <button
-                              type="button"
-                              class="underline ml-1"
-                              data-testid="gf-person-file-clear"
-                              (click)="clearGfPersonFile(gfPersonFileInput)"
-                            >
-                              {{
-                                "licenseAdmin.gf.personFileClear" | transloco
-                              }}
-                            </button>
-                          </div>
-                        }
-                      </div>
+                      <!-- Zustimmung der Person (api#1087): Adresse Pflicht,
+                           sonst ausdrücklich das Formular. -->
+                      <fb-gf-person-address
+                        [onFile]="gc.person_email_on_file"
+                        [(email)]="gfPersonEmail"
+                        [(form)]="gfPersonForm"
+                      />
                       <div class="mt-1 text-sky-800">
                         {{ "licenseAdmin.gf.notPlayable" | transloco }}
                       </div>

@@ -26,8 +26,8 @@
       "hint": "Zustimmung deines Vereins"
     },
     "gf_person_consent": {
-      "title": "Zustimmung der Person hochladen",
-      "hint": "Zweitlizenz oder Tausch, keine E-Mail-Adresse hinterlegt"
+      "title": "Formular zur Zustimmung hochladen",
+      "hint": "Zweitlizenz oder Tausch ohne E-Mail-Adresse der Person"
     },
     "course_club_confirmation": {
       "title": "Schiri-Kursanmeldungen",
@@ -39,7 +39,7 @@
     },
     "gf_association_consent": {
       "title": "Zweitlizenz und Tausch",
-      "hint": "Zustimmung der SBK, Person und Vereine haben zugestimmt"
+      "hint": "Zustimmung der SBK oder Formular zur Bestätigung"
     },
     "license_requests": {
       "title": "Lizenzanträge",

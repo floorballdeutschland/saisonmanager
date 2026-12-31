@@ -1,0 +1,82 @@
+import { TestBed } from '@angular/core/testing';
+import {
+  HttpClientTestingModule,
+  HttpTestingController,
+} from '@angular/common/http/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { getTranslocoTestingModule } from '@floorball/core';
+import { GfConsentPrintComponent } from './gf-consent-print.component';
+
+describe('GfConsentPrintComponent', () => {
+  const data = {
+    id: 42,
+    kind: 'second_license',
+    female: false,
+    season_name: '2026/2027',
+    player: { id: 9, name: 'Kim Muster', birthdate: '2010-05-17' },
+    minor: true,
+    requested_role: 'zweitlizenz',
+    team: { name: 'Team B', league_name: 'Verbandsliga' },
+    existing_team: { name: 'Team A', league_name: 'Regionalliga' },
+    open: true,
+  };
+
+  function text(extra: Record<string, unknown> = {}) {
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule, getTranslocoTestingModule({ de: {} })],
+      declarations: [GfConsentPrintComponent],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ id: '42' }) } },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(GfConsentPrintComponent);
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne((r) => r.url.includes('user/gf_license_requests/42/form.json'))
+      .flush({ ...data, ...extra });
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    return {
+      el,
+      content: (el.textContent ?? '').replace(/\s+/g, ' '),
+      lines: el.querySelectorAll('[data-testid="gf-print-line"]').length,
+    };
+  }
+
+  it('Minderjährige: Angaben, Sorgerecht zum Ankreuzen, zwei Unterschriften', () => {
+    const { content, lines, el } = text();
+    expect(content).toContain('Zustimmung zum Zweitlizenz-Antrag (§ 6 LZO)');
+    expect(content).toContain('Antragsnummer42');
+    expect(content).toContain('geboren am 17.05.2010, Spieler-ID 9');
+    expect(content).toContain('Team B (Verbandsliga) als Zweitlizenz');
+    expect(content).toContain('Team A (Regionalliga)');
+    expect(content).toContain('als gesetzliche*r Vertreter*in');
+    expect(content).toContain('ist die Unterschrift beider erforderlich');
+    expect(
+      el.querySelectorAll('[data-testid="gf-print-custody"] li').length
+    ).toBe(3);
+    expect(lines).toBe(2);
+  });
+
+  it('Volljährige: eine Unterschrift, kein Sorgerecht', () => {
+    const { content, lines, el } = text({ minor: false });
+    expect(content).toContain('Mir ist bekannt, dass ich damit');
+    expect(content).not.toContain('gesetzliche*r');
+    expect(el.querySelector('[data-testid="gf-print-custody"]')).toBeNull();
+    expect(lines).toBe(1);
+  });
+
+  it('Tausch: eigener Titel, Satz und beide Richtungen', () => {
+    const { content } = text({ kind: 'swap', requested_role: null });
+    expect(content).toContain(
+      'Zustimmung zum Tausch von Erst- und Zweitlizenz'
+    );
+    expect(content).toContain('Lizenzen getauscht wird');
+    expect(content).toContain('Team B (Verbandsliga), künftig Zweitlizenz');
+    expect(content).toContain('Team A (Regionalliga), künftig Erstlizenz');
+    expect(content).not.toContain('zusätzliche Lizenz');
+  });
+});

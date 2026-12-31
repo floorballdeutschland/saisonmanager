@@ -9,7 +9,6 @@
     "zweitlizenz": "Zweitlizenz",
     "null": "–"
   },
-  "hint": "Bei Minderjährigen entscheiden die Erziehungsberechtigten. Ohne Zustimmung wird der Antrag nicht weiterbearbeitet.",
   "approve": "Zustimmen",
   "reject": "Ablehnen",
   "approved": "Danke, deine Zustimmung ist gespeichert.",
@@ -23,5 +22,21 @@
   "confirmRejectSwap": "Der Tauschantrag ist damit beendet, die Zuordnung bleibt wie sie ist. Das lässt sich nicht zurücknehmen.",
   "reasonLabel": "Grund (freiwillig, sehen die beteiligten Vereine und die SBK)",
   "confirmReject": "Ja, ablehnen",
-  "back": "Zurück"
+  "back": "Zurück",
+  "hintAdult": "Ohne deine Zustimmung wird der Antrag nicht weiterbearbeitet.",
+  "hintMinor": "Der*die Spieler*in ist minderjährig: Hier entscheiden die Sorgeberechtigten. Ohne Zustimmung wird der Antrag nicht weiterbearbeitet.",
+  "hintSecond": "Der*die Spieler*in ist minderjährig. Die andere sorgeberechtigte Person hat bereits zugestimmt und dich als weitere sorgeberechtigte Person angegeben. Der Antrag geht erst weiter, wenn auch du zustimmst.",
+  "signerName": "Dein Vor- und Nachname (Sorgeberechtigte*r)",
+  "custodyLegend": "Sorgerecht",
+  "custody": {
+    "sole": "Ich bin allein sorgeberechtigt.",
+    "joint_together": "Wir sind gemeinsam sorgeberechtigt und leben zusammen.",
+    "joint_apart": "Wir sind gemeinsam sorgeberechtigt und leben getrennt."
+  },
+  "secondHint": "Die andere sorgeberechtigte Person bekommt einen eigenen Link per Mail und muss ebenfalls zustimmen.",
+  "secondName": "Vor- und Nachname der anderen sorgeberechtigten Person",
+  "secondEmail": "E-Mail-Adresse der anderen sorgeberechtigten Person (keine Vereinsadresse)",
+  "secondAsked": "{{name}} bekommt jetzt einen eigenen Link per Mail; erst mit dieser Zustimmung geht der Antrag weiter.",
+  "privacy": "Name und Angabe zum Sorgerecht sowie, wenn angegeben, Name und E-Mail-Adresse der anderen sorgeberechtigten Person werden im Saisonmanager gespeichert. Die Namen sehen die am Antrag beteiligten Vereine, die zuständigen Spielbetriebskommissionen und die Administration von Floorball Deutschland. Die Angabe zum Sorgerecht sehen davon nur der antragstellende Verein, die Spielbetriebskommissionen und die Administration. Gelöscht wird alles zum 31.07. der Saison, in der der*die Spieler*in volljährig wird.",
+  "secondNoEmail": "Hat die andere Person keine E-Mail-Adresse, wende dich bitte an den Verein, der den Antrag gestellt hat. Er kann auf ein Formular umstellen, das ihr beide unterschreibt."
 }

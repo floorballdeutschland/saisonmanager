@@ -19,6 +19,7 @@ import {
 import { TranslocoService } from '@jsverse/transloco';
 import {
   AssociationService,
+  GfConsentFormUpload,
   GfLicenseConsent,
   GfLicenseRequest,
   GfLicenseRequestEnvelope,
@@ -122,6 +123,7 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
 
   load(): void {
     this.loading = true;
+    this._cdr.markForCheck();
     this._load$.next();
   }
 
@@ -296,13 +298,109 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     );
   }
 
-  upload(consent: GfLicenseConsent, event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    // Leeren, damit dieselbe Datei nach einer Absage erneut wählbar ist.
-    input.value = '';
-    if (!file) return;
-    this._run(consent.id, this._service.uploadPersonConsent(consent.id, file));
+  // Formular als Notweg (api#1087): Der Upload gilt noch nicht als
+  // Zustimmung, erst die Bestätigung durch die SBK.
+  upload(consent: GfLicenseConsent, form: GfConsentFormUpload): void {
+    this._run(
+      consent.id,
+      this._service.uploadPersonConsent(consent.id, form),
+      () =>
+        this._notificationService.success(
+          this._transloco.translate('gfRequest.form.uploaded'),
+          { autoClose: true }
+        )
+    );
+  }
+
+  // Tote Adresse oder zweite Person ohne Mail (api#1087): Der bisherige Link
+  // und eine schon gegebene erste Zustimmung verfallen, deshalb die Rückfrage.
+  useForm(consent: GfLicenseConsent): void {
+    if (!confirm(this._transloco.translate('gfRequest.form.confirmSwitch')))
+      return;
+    this._run(consent.id, this._service.useConsentForm(consent.id), () =>
+      this._notificationService.success(
+        this._transloco.translate('gfRequest.form.switched'),
+        { autoClose: true }
+      )
+    );
+  }
+
+  reviewForm(
+    consent: GfLicenseConsent,
+    accept: boolean,
+    reason?: string
+  ): void {
+    this._run(
+      consent.id,
+      this._service.reviewForm(
+        consent.id,
+        accept,
+        consent.document_uploaded_at,
+        reason
+      )
+    );
+  }
+
+  hasForm(consent: GfLicenseConsent): boolean {
+    return !!(
+      consent.may_upload ||
+      consent.may_print_form ||
+      consent.may_review_form ||
+      (this.consentStatus(consent) === 'pending' &&
+        (consent.document_status === 'pending' ||
+          consent.document_status === 'rejected'))
+    );
+  }
+
+  // Zustimmung der Person ohne Adresse: Der Verein hat das Formular gewählt.
+  // Erneut senden dann nur mit einer ausdrücklich eingetragenen Adresse.
+  resendNeedsAddress(consent: GfLicenseConsent, key: string): boolean {
+    return (
+      this.isPerson(consent) &&
+      !consent.email_present &&
+      !(this.resendEmails[key] ?? '').trim()
+    );
+  }
+
+  isPerson(consent: GfLicenseConsent): boolean {
+    return consent.party === 'person' || consent.party === 'second_guardian';
+  }
+
+  // Grund einer Ablehnung durch die Person; am Antrag steht nur, dass die
+  // Zustimmung fehlt (api#1087).
+  personReason(consent: GfLicenseConsent): string | null {
+    return this.isPerson(consent) && consent.status === 'refused'
+      ? consent.reason || null
+      : null;
+  }
+
+  // „am 03.01.2027 14:05 durch Kim Muster (Sorgeberechtigte/r), per Mail“.
+  // Nach der Löschfrist fehlen die Namen, Datum und Weg bleiben.
+  signerLine(consent: GfLicenseConsent): string | null {
+    if (!this.isPerson(consent)) return null;
+    if (consent.status !== 'given' || !consent.decided_at) return null;
+    const names = [consent.signer_name, consent.second_signer_name]
+      .filter(Boolean)
+      .join(', ');
+    const by = names
+      ? this._transloco.translate(
+          consent.signed_by_guardian
+            ? 'gfRequest.signedByGuardian'
+            : 'gfRequest.signedBy',
+          { names }
+        )
+      : '';
+    const via =
+      consent.via === 'link' || consent.via === 'upload'
+        ? ', ' + this._transloco.translate('gfRequest.via.' + consent.via)
+        : '';
+    return (
+      this._transloco.translate('gfRequest.signedAt', {
+        at: this.berlinDateTime(consent.decided_at),
+      }) +
+      by +
+      via
+    );
   }
 
   withdraw(request: GfLicenseRequest): void {

@@ -16,7 +16,11 @@ import * as Views from './views';
     AdminGfRequestRoutingModule,
     UikitCommonModule,
   ],
-  declarations: [Views.GfRequestListComponent],
+  declarations: [
+    Views.GfRequestListComponent,
+    Views.GfPersonFormComponent,
+    Views.GfConsentPrintComponent,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
