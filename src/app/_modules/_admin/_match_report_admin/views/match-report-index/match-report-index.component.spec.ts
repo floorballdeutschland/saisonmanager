@@ -95,11 +95,16 @@ describe('MatchReportIndexComponent', () => {
 
   it('übernimmt Status und Zeitraum aus „Meine Aufgaben“', () => {
     TestBed.inject(ActivatedRoute).snapshot = {
-      queryParamMap: convertToParamMap({ status: 'open', bis: '2026-12-30' }),
+      queryParamMap: convertToParamMap({
+        status: 'open',
+        vermerk: 'offen',
+        bis: '2026-12-30',
+      }),
     } as ActivatedRoute['snapshot'];
     component.ngOnInit();
 
     expect(component.filterStatus).toBe('open');
+    expect(component.filterReview).toBe('open');
     const request = httpMock.expectOne((r) =>
       r.url.includes('game_days/report_overview')
     );

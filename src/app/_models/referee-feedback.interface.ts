@@ -42,7 +42,18 @@ export interface RefereeFeedbackGame {
    */
   invited_email?: string | null;
   invited_at?: string | null;
+  /**
+   * Bewusst ausgeblendet: zählt nicht mehr als offene Aufgabe, die Abgabe
+   * bleibt möglich. Gilt für alle, die die Mannschaft betreuen.
+   */
+  dismissed_at?: string | null;
+  dismissed_by_name?: string | null;
 }
+
+export type RefereeFeedbackDismissal = Pick<
+  RefereeFeedbackGame,
+  'dismissed_at' | 'dismissed_by_name'
+>;
 
 /** Die eigentlichen Antworten, unabhängig vom Abgabeweg. */
 export interface RefereeFeedbackAnswers {

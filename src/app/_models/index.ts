@@ -41,6 +41,7 @@ export {
 export {
   RefereeFeedbackGame,
   RefereeFeedbackAnswers,
+  RefereeFeedbackDismissal,
   RefereeFeedbackSubmit,
   RefereeFeedbackStatus,
   RefereeFeedbackSummary,

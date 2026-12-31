@@ -102,96 +102,153 @@
     </div>
   }
 
-  @if (!loading && games.length > 0) {
-    <ul class="flex flex-col gap-4">
-      @for (game of games; track key(game)) {
-        <li class="border border-fb-gray-600 rounded-[5px] p-4">
-          <!-- Header: date, league, game number -->
-          <div class="flex items-start justify-between gap-4 mb-2">
-            <div>
-              <div class="font-bold text-sm">
-                {{ game.team_name }}
-                <span class="text-fb-gray-500 font-normal">
-                  {{
-                    (game.home
-                      ? "refereeFeedback.team.versusHome"
-                      : "refereeFeedback.team.versusGuest"
-                    ) | transloco
-                  }}
-                  {{ game.opponent_name }}
-                </span>
-              </div>
-              <div class="text-xs text-fb-gray-500 mt-0.5">
-                {{ formatDate(game.date) }}
-                @if (game.start_time) {
-                  <span> · {{ game.start_time }}</span>
-                }
-                @if (game.game_number) {
-                  <span>
-                    · {{ "refereeFeedback.team.gamePrefix" | transloco }}
-                    {{ game.game_number }}
-                  </span>
-                }
-                @if (game.league) {
-                  <span> · {{ game.league }}</span>
-                }
-              </div>
-              @if (game.referees.length) {
-                <div class="text-xs text-fb-gray-500 mt-0.5">
-                  {{ "refereeFeedback.team.refereesLabel" | transloco }}:
-                  {{ game.referees.join(" / ") }}
-                </div>
-              }
-              @if (game.invited_email) {
-                <div class="text-xs text-fb-gray-500 mt-0.5">
-                  {{
-                    "refereeFeedback.team.invitationSentTo"
-                      | transloco: { email: game.invited_email }
-                  }}
-                </div>
-              }
-            </div>
-            <!-- Status / open button -->
-            <div class="shrink-0">
-              @if (game.done) {
-                <span
-                  class="text-xs text-green-600 font-medium text-right block"
-                >
-                  ✓ {{ "refereeFeedback.team.submitted" | transloco }}<br />{{
-                    formatDateTime(game.submitted_at!)
-                  }}
-                </span>
-              } @else if (notYetFillable(game)) {
-                <span class="text-xs text-fb-gray-500 text-right block">
-                  {{ "refereeFeedback.team.fillableFrom" | transloco }}<br />{{
-                    formatDateTime(game.fillable_from)
-                  }}
-                </span>
-              } @else if (openKey !== key(game)) {
-                <fb-button
-                  variant="default"
-                  icon="edit"
-                  size="small"
-                  (click)="open(game)"
-                >
-                  {{ "refereeFeedback.team.openForm" | transloco }}
-                </fb-button>
-              }
-            </div>
-          </div>
-
-          <!-- Feedback form -->
-          @if (openKey === key(game)) {
-            <div class="border-t border-fb-gray-600 pt-3 mt-3">
-              <fb-referee-feedback-form
-                [submitting]="submittingKey === key(game)"
-                (submitted)="submit(game, $event)"
-                (cancelled)="cancel()"
-              ></fb-referee-feedback-form>
-            </div>
-          }
-        </li>
+  @if (!loading && visibleGames.length > 0) {
+    <ul class="flex flex-col gap-4" data-testid="feedback-games">
+      @for (game of visibleGames; track key(game)) {
+        <ng-container
+          *ngTemplateOutlet="gameItem; context: { $implicit: game }"
+        ></ng-container>
       }
     </ul>
   }
+
+  @if (!loading && dismissedGames.length > 0) {
+    <details class="mt-6" data-testid="feedback-dismissed">
+      <summary class="cursor-pointer text-sm font-bold">
+        {{
+          "refereeFeedback.team.dismissedTitle"
+            | transloco: { count: dismissedGames.length }
+        }}
+      </summary>
+      <p class="text-xs text-fb-gray-500 my-2">
+        {{ "refereeFeedback.team.dismissedHint" | transloco }}
+      </p>
+      <ul class="flex flex-col gap-4">
+        @for (game of dismissedGames; track key(game)) {
+          <ng-container
+            *ngTemplateOutlet="gameItem; context: { $implicit: game }"
+          ></ng-container>
+        }
+      </ul>
+    </details>
+  }
+
+  <ng-template #gameItem let-game>
+    <li class="border border-fb-gray-600 rounded-[5px] p-4">
+      <!-- Header: date, league, game number -->
+      <div class="flex items-start justify-between gap-4 mb-2">
+        <div>
+          <div class="font-bold text-sm">
+            {{ game.team_name }}
+            <span class="text-fb-gray-500 font-normal">
+              {{
+                (game.home
+                  ? "refereeFeedback.team.versusHome"
+                  : "refereeFeedback.team.versusGuest"
+                ) | transloco
+              }}
+              {{ game.opponent_name }}
+            </span>
+          </div>
+          <div class="text-xs text-fb-gray-500 mt-0.5">
+            {{ formatDate(game.date) }}
+            @if (game.start_time) {
+              <span> · {{ game.start_time }}</span>
+            }
+            @if (game.game_number) {
+              <span>
+                · {{ "refereeFeedback.team.gamePrefix" | transloco }}
+                {{ game.game_number }}
+              </span>
+            }
+            @if (game.league) {
+              <span> · {{ game.league }}</span>
+            }
+          </div>
+          @if (game.referees.length) {
+            <div class="text-xs text-fb-gray-500 mt-0.5">
+              {{ "refereeFeedback.team.refereesLabel" | transloco }}:
+              {{ game.referees.join(" / ") }}
+            </div>
+          }
+          @if (isDismissed(game)) {
+            <div class="text-xs text-fb-gray-500 mt-0.5">
+              {{
+                "refereeFeedback.team.dismissedInfo"
+                  | transloco: { date: formatDateTime(game.dismissed_at!) }
+              }}
+              @if (game.dismissed_by_name) {
+                <span>
+                  {{
+                    "refereeFeedback.team.lastChangedBy"
+                      | transloco: { name: game.dismissed_by_name }
+                  }}
+                </span>
+              }
+            </div>
+          }
+          @if (game.invited_email) {
+            <div class="text-xs text-fb-gray-500 mt-0.5">
+              {{
+                "refereeFeedback.team.invitationSentTo"
+                  | transloco: { email: game.invited_email }
+              }}
+            </div>
+          }
+        </div>
+        <!-- Status / open button -->
+        <div class="shrink-0">
+          @if (game.done) {
+            <span class="text-xs text-green-600 font-medium text-right block">
+              ✓ {{ "refereeFeedback.team.submitted" | transloco }}<br />{{
+                formatDateTime(game.submitted_at!)
+              }}
+            </span>
+          } @else if (notYetFillable(game)) {
+            <span class="text-xs text-fb-gray-500 text-right block">
+              {{ "refereeFeedback.team.fillableFrom" | transloco }}<br />{{
+                formatDateTime(game.fillable_from)
+              }}
+            </span>
+          } @else if (openKey !== key(game)) {
+            <fb-button
+              variant="default"
+              icon="edit"
+              size="small"
+              (click)="open(game)"
+            >
+              {{ "refereeFeedback.team.openForm" | transloco }}
+            </fb-button>
+            <button
+              type="button"
+              class="block ml-auto mt-2 text-xs text-fb-gray-500 underline hover:text-black disabled:opacity-50"
+              [disabled]="dismissingKey === key(game)"
+              [attr.data-testid]="
+                (isDismissed(game) ? 'restore-' : 'dismiss-') + key(game)
+              "
+              (click)="isDismissed(game) ? restore(game) : dismiss(game)"
+            >
+              {{
+                (isDismissed(game)
+                  ? "refereeFeedback.team.restore"
+                  : "refereeFeedback.team.dismiss"
+                ) | transloco
+              }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Feedback form -->
+      @if (openKey === key(game)) {
+        <div class="border-t border-fb-gray-600 pt-3 mt-3">
+          <fb-referee-feedback-form
+            [submitting]="submittingKey === key(game)"
+            (submitted)="submit(game, $event)"
+            (cancelled)="cancel()"
+          ></fb-referee-feedback-form>
+        </div>
+      }
+    </li>
+  </ng-template>
 </div>
