@@ -176,6 +176,7 @@ export class MatchReportIndexComponent implements OnInit, OnDestroy {
     if (params.get('status') === 'open') {
       this.filterStatus = 'open';
       this.filterDateTo = params.get('bis') ?? '';
+      if (params.get('vermerk') === 'offen') this.filterReview = 'open';
     }
 
     // Die Saison ist serverseitig fest auf die laufende gebunden, es gibt hier

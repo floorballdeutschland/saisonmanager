@@ -34,7 +34,13 @@
     "invitationSentTo": "Invitation sent to {{ email }}",
     "submitted": "Submitted",
     "fillableFrom": "Available from",
-    "openForm": "Submit feedback"
+    "openForm": "Submit feedback",
+    "dismiss": "Hide",
+    "restore": "Show again",
+    "dismissConfirm": "Hide this game? It will no longer count as an open task for anyone managing this team. Feedback remains mandatory and can still be submitted.",
+    "dismissedInfo": "Hidden on {{ date }}",
+    "dismissedTitle": "Hidden ({{ count }})",
+    "dismissedHint": "These games do not count as open tasks. You can still submit the feedback."
   },
   "notifications": {
     "submitSuccess": "Feedback submitted. Thank you!",

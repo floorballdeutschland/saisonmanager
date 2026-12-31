@@ -96,7 +96,7 @@ describe('TaskListComponent', () => {
     });
 
     expect(find('task-match_reports_open')?.getAttribute('href')).toBe(
-      '/verwaltung/spielberichte?status=open&bis=2026-12-30'
+      '/verwaltung/spielberichte?status=open&vermerk=offen&bis=2026-12-30'
     );
   });
 

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import {
   RefereeFeedbackAnswers,
+  RefereeFeedbackDismissal,
   RefereeFeedbackGame,
   RefereeFeedbackInvitation,
   RefereeFeedbackOwnSummary,
@@ -32,6 +33,21 @@ export class RefereeFeedbackService {
     return this.http.post<RefereeFeedbackStatus>(
       environment.apiURL + 'user/referee_feedbacks',
       body
+    );
+  }
+
+  /** Offenes Spiel für die Mannschaft ausblenden. */
+  public dismiss(gameId: number, teamId: number) {
+    return this.http.post<RefereeFeedbackDismissal>(
+      environment.apiURL + 'user/referee_feedbacks/dismissal',
+      { game_id: gameId, team_id: teamId }
+    );
+  }
+
+  public restore(gameId: number, teamId: number) {
+    return this.http.delete<RefereeFeedbackDismissal>(
+      environment.apiURL + 'user/referee_feedbacks/dismissal',
+      { params: { game_id: gameId, team_id: teamId } }
     );
   }
 
