@@ -312,6 +312,19 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     );
   }
 
+  // Tote Adresse oder zweite Person ohne Mail (api#1087): Der bisherige Link
+  // und eine schon gegebene erste Zustimmung verfallen, deshalb die Rückfrage.
+  useForm(consent: GfLicenseConsent): void {
+    if (!confirm(this._transloco.translate('gfRequest.form.confirmSwitch')))
+      return;
+    this._run(consent.id, this._service.useConsentForm(consent.id), () =>
+      this._notificationService.success(
+        this._transloco.translate('gfRequest.form.switched'),
+        { autoClose: true }
+      )
+    );
+  }
+
   reviewForm(
     consent: GfLicenseConsent,
     accept: boolean,

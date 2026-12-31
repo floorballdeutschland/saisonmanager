@@ -82,6 +82,10 @@ export interface GfLicenseConsent {
   email_changed_by_name?: string | null;
   /** Nur Admin/SBK: Die Adresse der Person gehört zu einem VM-/TM-Konto eines beteiligten Vereins. */
   club_account_address?: boolean;
+  /** Nur Admin/SBK: minderjährig, aber es ist die Adresse der Person selbst. */
+  player_address?: boolean;
+  /** Antragstellender Verein: von der Mail auf das Formular umstellen. */
+  may_use_form?: boolean;
   may_decide?: boolean;
   /** Admin-Liste: Zustimmung eines Vereins, die der Admin für ihn entscheidet. */
   may_decide_club?: boolean;
@@ -385,6 +389,14 @@ export class GfLicenseRequestService {
     return this.http.post<GfLicenseRequest>(
       `${this.api}user/gf_license_consents/${consentId}/resend.json`,
       email ? { email } : {}
+    );
+  }
+
+  /** Von der Mail auf das Formular umstellen; der alte Link gilt nicht mehr. */
+  useConsentForm(consentId: number): Observable<GfLicenseRequest> {
+    return this.http.post<GfLicenseRequest>(
+      `${this.api}user/gf_license_consents/${consentId}/use_form.json`,
+      {}
     );
   }
 

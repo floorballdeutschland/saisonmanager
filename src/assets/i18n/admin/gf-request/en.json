@@ -90,7 +90,11 @@
     "printButton": "Print",
     "printHint": "Print or save as PDF, have it signed and upload it under “Second license requests”. The form itself is in German.",
     "closed": "This request is already closed.",
-    "rejectedWaiting": "Form sent back, a new form is pending."
+    "rejectedWaiting": "Form sent back, a new form is pending.",
+    "switch": "Switch to form",
+    "confirmSwitch": "Switch to the form? Links already sent will no longer work, and a consent already given by the first legal guardian has to be repeated on the form.",
+    "switched": "Switched. Please print the form, have it signed and upload it."
   },
-  "addAddressPlaceholder": "enter an address to ask by email"
+  "addAddressPlaceholder": "enter an address to ask by email",
+  "playerAddress": "Note: the person is a minor, but the request went to their own address from the profile. The legal guardians have to decide."
 }

@@ -766,6 +766,40 @@ describe('GfRequestListComponent', () => {
     expect(button.disabled).toBeFalse();
   });
 
+  it('stellt nach Rückfrage auf das Formular um', () => {
+    const fixture = setup({});
+    flushEnvelope([]);
+    flushClub([personRequestWith({ may_use_form: true })]);
+    fixture.detectChanges();
+    const button = fixture.nativeElement.querySelector(
+      '[data-testid="gf-use-form"]'
+    ) as HTMLButtonElement;
+    const confirmSpy = spyOn(window, 'confirm').and.returnValue(false);
+    button.click();
+    httpMock.expectNone((r) => r.url.includes('use_form'));
+    confirmSpy.and.returnValue(true);
+    button.click();
+    httpMock
+      .expectOne((r) =>
+        r.url.includes('user/gf_license_consents/12/use_form.json')
+      )
+      .flush(personRequestWith({}));
+    flushEnvelope([]);
+    flushClub([]);
+  });
+
+  it('warnt die SBK, wenn die Anfrage an das Kind selbst ging', () => {
+    const fixture = setup({});
+    flushEnvelope([personRequestWith({ player_address: true })], {
+      sbk: true,
+    });
+    flushClub([]);
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="gf-player-address"]')
+    ).toBeTruthy();
+  });
+
   it('zeigt den Grund der Person an der Zustimmung', () => {
     const fixture = setup({});
     flushEnvelope([]);

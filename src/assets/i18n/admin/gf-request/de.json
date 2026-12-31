@@ -90,7 +90,11 @@
     "printButton": "Drucken",
     "printHint": "Drucken oder im Druckdialog als PDF speichern, unterschreiben lassen und unter „Zweitlizenz-Anträge“ hochladen.",
     "closed": "Dieser Antrag ist bereits beendet.",
-    "rejectedWaiting": "Formular zurückgewiesen, neues Formular ausstehend."
+    "rejectedWaiting": "Formular zurückgewiesen, neues Formular ausstehend.",
+    "switch": "Auf Formular umstellen",
+    "confirmSwitch": "Auf das Formular umstellen? Bereits verschickte Links gelten dann nicht mehr, und eine schon gegebene Zustimmung der ersten sorgeberechtigten Person muss auf dem Formular wiederholt werden.",
+    "switched": "Umgestellt. Bitte das Formular drucken, unterschreiben lassen und hochladen."
   },
-  "addAddressPlaceholder": "Adresse eintragen, um per Mail zu fragen"
+  "addAddressPlaceholder": "Adresse eintragen, um per Mail zu fragen",
+  "playerAddress": "Achtung: Die Person ist minderjährig, die Anfrage ging aber an ihre eigene Adresse aus dem Profil. Entscheiden müssen die Sorgeberechtigten."
 }
