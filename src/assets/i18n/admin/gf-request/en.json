@@ -69,6 +69,7 @@
     "rejected": "Form sent back, please upload a new one.",
     "reviewHint": "Please check the form: correct request number, correct person, all required signatures? Only your confirmation counts as consent. Sending it back deletes the file; the request stays open.",
     "signers": "Signed, according to the club, by:",
+    "signedBy": "Consent given by:",
     "accept": "Confirm form",
     "reject": "Send back",
     "rejectReason": "Reason (required to send back)",

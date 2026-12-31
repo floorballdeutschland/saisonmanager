@@ -16,6 +16,7 @@ import { GfConsentFormData, GfLicenseRequestService } from '@floorball/core';
  */
 @Component({
   templateUrl: './gf-consent-print.component.html',
+  styleUrls: ['./gf-consent-print.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })

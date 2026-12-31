@@ -346,6 +346,7 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
       consent.may_upload ||
       consent.may_print_form ||
       consent.may_review_form ||
+      (this.consentStatus(consent) === 'given' && consent.signer_name) ||
       (this.consentStatus(consent) === 'pending' &&
         (consent.document_status === 'pending' ||
           consent.document_status === 'rejected'))

@@ -69,6 +69,7 @@
     "rejected": "Formular zurückgewiesen, bitte neu hochladen.",
     "reviewHint": "Bitte das Formular ansehen: richtige Antragsnummer, richtige Person, alle nötigen Unterschriften? Erst die Bestätigung zählt als Zustimmung. Beim Zurückweisen wird die Datei gelöscht, der Antrag bleibt offen.",
     "signers": "Laut Verein unterschrieben von:",
+    "signedBy": "Zustimmung erteilt von:",
     "accept": "Formular bestätigen",
     "reject": "Zurückweisen",
     "rejectReason": "Grund (Pflicht beim Zurückweisen)",

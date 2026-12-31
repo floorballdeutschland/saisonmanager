@@ -732,6 +732,36 @@ describe('GfRequestListComponent', () => {
     expect(el.querySelector('[data-testid="gf-form-rejected"]')).toBeTruthy();
   });
 
+  it('beteiligter Verein sieht die Namen ab dem Hochladen, nicht vorher', () => {
+    setup({});
+    flushEnvelope([]);
+    flushClub([]);
+    const names = { signer_name: 'Kim Muster', second_signer_name: 'Alex M.' };
+    const signedBy = (extra: Record<string, unknown>) => {
+      const fixture = TestBed.createComponent(GfPersonFormComponent);
+      fixture.componentRef.setInput('request', request);
+      fixture.componentRef.setInput(
+        'consent',
+        personRequestWith({ ...names, ...extra }).consents[0]
+      );
+      fixture.detectChanges();
+      return fixture.nativeElement
+        .querySelector('[data-testid="gf-signed-by"]')
+        ?.textContent.replace(/\s+/g, ' ');
+    };
+    expect(signedBy({ document_status: 'pending' })).toContain(
+      'Kim Muster, Alex M.'
+    );
+    expect(signedBy({ status: 'given', effective_status: 'given' })).toContain(
+      'Kim Muster, Alex M.'
+    );
+    // Vorbelegter Name der zweiten Person, noch keine Zustimmung.
+    expect(signedBy({ document_status: null })).toBeUndefined();
+    expect(
+      signedBy({ document_status: 'pending', effective_status: 'void' })
+    ).toBeUndefined();
+  });
+
   it('beendeter Antrag: kein Hinweis auf ausstehende Bestätigung', () => {
     const fixture = setup({});
     flushEnvelope([]);

@@ -30,10 +30,7 @@
     <p class="mb-2">{{ "gfRequest.form.reviewHint" | transloco }}</p>
     <p class="mb-2" data-testid="gf-form-signers">
       {{ "gfRequest.form.signers" | transloco }}
-      {{ consent.signer_name }}
-      @if (consent.second_signer_name) {
-        , {{ consent.second_signer_name }}
-      }
+      {{ signers }}
       @if (consent.custody) {
         – {{ "gfRequest.form.custody." + consent.custody | transloco }}
       }
@@ -67,6 +64,20 @@
         {{ "gfRequest.form.reject" | transloco }}
       </button>
     </div>
+  </div>
+}
+@if (signers && !consent.may_review_form) {
+  <div class="text-xs text-fb-gray-500" data-testid="gf-signed-by">
+    {{
+      (consent.document_status
+        ? "gfRequest.form.signers"
+        : "gfRequest.form.signedBy"
+      ) | transloco
+    }}
+    {{ signers }}
+    @if (consent.custody) {
+      – {{ "gfRequest.form.custody." + consent.custody | transloco }}
+    }
   </div>
 }
 @if (consent.may_print_form || consent.may_upload) {

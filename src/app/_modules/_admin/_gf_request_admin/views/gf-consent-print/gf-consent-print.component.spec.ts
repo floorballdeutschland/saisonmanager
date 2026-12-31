@@ -48,8 +48,8 @@ describe('GfConsentPrintComponent', () => {
 
   it('Minderjährige: Angaben, Sorgerecht zum Ankreuzen, zwei Unterschriften', () => {
     const { content, lines, el } = text();
-    expect(content).toContain('Zustimmung zum Zweitlizenz-Antrag (§ 6 LZO)');
-    expect(content).toContain('Antragsnummer42');
+    expect(content).toContain('Zustimmung zum Zweitlizenz-Antrag');
+    expect(content).toContain('§ 6 LZO · Antragsnummer 42');
     expect(content).toContain('geboren am 17.05.2010, Spieler-ID 9');
     expect(content).toContain('Team B (Verbandsliga) als Zweitlizenz');
     expect(content).toContain('Team A (Regionalliga)');
