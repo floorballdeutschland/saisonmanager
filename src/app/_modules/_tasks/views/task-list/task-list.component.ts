@@ -102,7 +102,11 @@ const TARGETS: Record<string, TaskTarget> = {
   match_reports_open: {
     group: 'followUp',
     link: ['/verwaltung/spielberichte'],
-    params: (task) => ({ status: 'open', bis: task.until }),
+    params: (task) => ({
+      status: 'open',
+      vermerk: 'offen',
+      bis: task.until,
+    }),
   },
   game_day_reports: {
     group: 'followUp',
@@ -274,7 +278,10 @@ function openGameDayReports(days: TeamGameDay[]): string[] {
 /** Gleiche Regel wie `RefereeFeedbackComponent.notYetFillable`. */
 function openFeedbacks(games: RefereeFeedbackGame[]): string[] {
   return games
-    .filter((game) => !game.done && !isFuture(game.fillable_from))
+    .filter(
+      (game) =>
+        !game.done && !game.dismissed_at && !isFuture(game.fillable_from)
+    )
     .map((game) => game.date);
 }
 

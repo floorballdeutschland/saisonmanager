@@ -1,5 +1,6 @@
 import { ChangeDetectorRef } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
+import { of } from 'rxjs';
 import { NotificationService, RefereeFeedbackService } from '@floorball/core';
 import { RefereeFeedbackGame } from '@floorball/types';
 import { RefereeFeedbackComponent } from './referee-feedback.component';
@@ -62,5 +63,37 @@ describe('RefereeFeedbackComponent', () => {
 
   it('formatiert einen fehlenden Zeitpunkt als leeren Text', () => {
     expect(component.formatDateTime(null)).toBe('');
+  });
+
+  it('blendet ein Spiel aus und wieder ein, abgegebene bleiben sichtbar', () => {
+    const service = {
+      dismiss: () => of({ dismissed_at: '2026-12-31T10:00:00Z' }),
+      restore: () => of({ dismissed_at: null }),
+    } as unknown as RefereeFeedbackService;
+    component = new RefereeFeedbackComponent(
+      service,
+      {} as unknown as NotificationService,
+      { translate: (key: string) => key } as unknown as TranslocoService,
+      { markForCheck: () => undefined } as unknown as ChangeDetectorRef,
+      'de-DE'
+    );
+    component.games = [gameWith(null)];
+    const confirmSpy = spyOn(window, 'confirm').and.returnValue(false);
+
+    component.dismiss(component.games[0]);
+    expect(component.visibleGames.length).toBe(1);
+
+    confirmSpy.and.returnValue(true);
+    component.dismiss(component.games[0]);
+    expect(component.visibleGames.length).toBe(0);
+    expect(component.dismissedGames.length).toBe(1);
+
+    component.restore(component.games[0]);
+    expect(component.visibleGames.length).toBe(1);
+
+    component.games = [
+      { ...gameWith(null), done: true, dismissed_at: '2026-12-31T10:00:00Z' },
+    ];
+    expect(component.visibleGames.length).toBe(1);
   });
 });

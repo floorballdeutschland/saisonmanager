@@ -36,6 +36,7 @@ export class RefereeFeedbackComponent implements OnInit, OnDestroy {
   // Aktuell geöffnetes Formular (Spiel + Team).
   openKey: string | null = null;
   submittingKey: string | null = null;
+  dismissingKey: string | null = null;
 
   private _destroy$ = new Subject<void>();
 
@@ -72,6 +73,32 @@ export class RefereeFeedbackComponent implements OnInit, OnDestroy {
 
     const from = new Date(game.fillable_from).getTime();
     return !isNaN(from) && from > Date.now();
+  }
+
+  get visibleGames(): RefereeFeedbackGame[] {
+    return this.games.filter((game) => !this.isDismissed(game));
+  }
+
+  get dismissedGames(): RefereeFeedbackGame[] {
+    return this.games.filter((game) => this.isDismissed(game));
+  }
+
+  // Nach der Abgabe (auch über den Einmal-Link) zählt der Vermerk nicht mehr.
+  isDismissed(game: RefereeFeedbackGame): boolean {
+    return !!game.dismissed_at && !game.done;
+  }
+
+  dismiss(game: RefereeFeedbackGame): void {
+    if (
+      !confirm(this._transloco.translate('refereeFeedback.team.dismissConfirm'))
+    ) {
+      return;
+    }
+    this._setDismissal(game, true);
+  }
+
+  restore(game: RefereeFeedbackGame): void {
+    this._setDismissal(game, false);
   }
 
   open(game: RefereeFeedbackGame): void {
@@ -180,6 +207,29 @@ export class RefereeFeedbackComponent implements OnInit, OnDestroy {
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
+    });
+  }
+
+  private _setDismissal(game: RefereeFeedbackGame, dismissed: boolean): void {
+    const key = this.key(game);
+    this.dismissingKey = key;
+    const request = dismissed
+      ? this._feedbackService.dismiss(game.game_id, game.team_id)
+      : this._feedbackService.restore(game.game_id, game.team_id);
+    request.pipe(takeUntil(this._destroy$)).subscribe({
+      next: (res) => {
+        this.games = this.games.map((g) =>
+          this.key(g) === key ? { ...g, ...res } : g
+        );
+        this.dismissingKey = null;
+        if (this.openKey === key) this.openKey = null;
+        this._cdr.markForCheck();
+      },
+      // Die Meldung zeigt der ErrorInterceptor.
+      error: () => {
+        this.dismissingKey = null;
+        this._cdr.markForCheck();
+      },
     });
   }
 
