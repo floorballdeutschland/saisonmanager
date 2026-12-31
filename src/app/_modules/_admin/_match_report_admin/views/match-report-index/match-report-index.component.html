@@ -126,7 +126,7 @@
       type="button"
       (click)="exportCsv()"
       [disabled]="rows.length === 0"
-      class="px-4 py-2 border border-black text-sm font-bold rounded-[5px] hover:bg-fb-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+      class="px-4 py-2 border border-black text-sm font-bold rounded-[5px] hover:bg-fb-gray-200 disabled:opacity-40 disabled:cursor-not-allowed"
     >
       {{ "matchReportAdmin.index.export" | transloco }}
     </button>
@@ -189,7 +189,7 @@
           <button
             type="button"
             (click)="toggleGameDay(group.gameDayId)"
-            class="w-full flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-left hover:bg-fb-gray-100"
+            class="w-full flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-left hover:bg-fb-gray-200"
           >
             <span class="font-bold text-sm">{{
               group.date | date: "dd.MM.yyyy"
@@ -311,7 +311,7 @@
     <button
       type="button"
       (click)="toggleGame(row.id)"
-      class="w-full flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-left hover:bg-fb-gray-100"
+      class="w-full flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-left hover:bg-fb-gray-200"
     >
       @if (viewMode === "games") {
         <span class="text-sm text-fb-gray-500 w-24 shrink-0">{{
@@ -408,7 +408,7 @@
     </button>
 
     @if (expandedGameIds.has(row.id)) {
-      <div class="px-4 pb-4 pt-1 bg-fb-gray-100 text-sm flex flex-col gap-4">
+      <div class="px-4 pb-4 pt-1 bg-fb-gray-200 text-sm flex flex-col gap-4">
         <!-- Zeitstempel -->
         <div class="grid gap-1 md:grid-cols-3">
           <div>

@@ -64,7 +64,7 @@
           type="button"
           (click)="exportCsv()"
           [disabled]="rows.length === 0"
-          class="px-4 py-2 border border-black text-sm font-bold rounded-[5px] hover:bg-fb-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+          class="px-4 py-2 border border-black text-sm font-bold rounded-[5px] hover:bg-fb-gray-200 disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {{ "assignmentAdmin.index.export" | transloco }}
         </button>
@@ -73,7 +73,7 @@
           type="button"
           (click)="exportHistoryCsv()"
           [disabled]="historyRows.length === 0"
-          class="px-4 py-2 border border-black text-sm font-bold rounded-[5px] hover:bg-fb-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+          class="px-4 py-2 border border-black text-sm font-bold rounded-[5px] hover:bg-fb-gray-200 disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {{ "assignmentAdmin.index.export" | transloco }}
         </button>
@@ -211,7 +211,7 @@
               </thead>
               <tbody>
                 @for (row of rows; track row) {
-                  <tr class="border-b border-fb-gray-600 hover:bg-fb-gray-100">
+                  <tr class="border-b border-fb-gray-600 hover:bg-fb-gray-200">
                     @if (getState(row.game.id); as state) {
                       <td class="py-2 pr-3 whitespace-nowrap align-top text-sm">
                         {{ row.game.date }}
@@ -936,7 +936,7 @@
                             type="button"
                             (click)="toggleNotes(row)"
                             [disabled]="notesSavingGameId !== null"
-                            class="px-2 py-1 text-xs border rounded-[5px] hover:bg-fb-gray-100 disabled:opacity-40 whitespace-nowrap"
+                            class="px-2 py-1 text-xs border rounded-[5px] hover:bg-fb-gray-200 disabled:opacity-40 whitespace-nowrap"
                             [class.border-amber-500]="hasNotes(row)"
                             [class.text-amber-800]="hasNotes(row)"
                             [class.bg-amber-50]="hasNotes(row)"
@@ -997,7 +997,7 @@
                   }
                   <!-- Aufgeklappter Editor für die Spielinformationen des Gespanns -->
                   @if (notesOpenGameId === row.game.id) {
-                    <tr class="bg-fb-gray-100 border-b border-fb-gray-600">
+                    <tr class="bg-fb-gray-200 border-b border-fb-gray-600">
                       <td colspan="10" class="py-3 px-2">
                         <label
                           [attr.for]="'notes-' + row.game.id"

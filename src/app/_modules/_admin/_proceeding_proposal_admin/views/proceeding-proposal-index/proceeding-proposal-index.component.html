@@ -46,7 +46,7 @@
         </thead>
         <tbody>
           @for (proposal of proposals; track proposal) {
-            <tr class="border-b border-fb-gray-800 hover:bg-fb-gray-900">
+            <tr class="border-b border-fb-gray-800 hover:bg-fb-gray-200">
               <td class="py-2 pr-4 font-medium">
                 {{ proposal.game_number || "–" }}
               </td>
@@ -81,7 +81,7 @@
               </td>
             </tr>
             @if (expandedId === proposal.id) {
-              <tr class="border-b border-fb-gray-800 bg-fb-gray-900">
+              <tr class="border-b border-fb-gray-800 bg-fb-gray-200">
                 <td colspan="6" class="py-4 px-4">
                   @if (loadingDetail) {
                     <div class="text-sm text-fb-gray-500">
