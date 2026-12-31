@@ -87,6 +87,19 @@ describe('LicenseAdminGlobalListComponent', () => {
     return component;
   }
 
+  it('zählt eine Lizenz einmal, auch wenn sie bei Liga und Pokal steht', () => {
+    const component = setup(1);
+    component.allEntries = [
+      { ...entry('Liga'), license_id: 'a' },
+      { ...entry('Liga'), license_id: 'a', league_id: 2 },
+      { ...entry('Andere'), license_id: 'b' },
+    ];
+    component.applyFilters();
+
+    expect(component.filteredEntries.length).toBe(3);
+    expect(component.licenseCount).toBe(2);
+  });
+
   // Der Weg zur Detailseite hing an einem Pfeil in der letzten Spalte am
   // rechten Tabellenrand, die auf schmalen Displays hinter dem waagerechten
   // Scrollen lag. Jetzt trägt ihn der Name in der fixierten ersten Spalte.

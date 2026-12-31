@@ -74,6 +74,7 @@
     "onlySecondary": "Additional licenses only",
     "onlyExpress": "Express licenses only",
     "licensesFound": "{{ count }} licenses found",
+    "licensesFoundInEntries": "{{ count }} licenses found in {{ entries }} entries. If the team also plays in the cup or in another round, the license is listed there again.",
     "perPage": "Entries per page",
     "perPageAll": "All",
     "loadingShort": "Loading data...",
