@@ -6,6 +6,7 @@ import {
   OnInit,
   ViewEncapsulation,
 } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { Observable, Subject, finalize, takeUntil } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import {
@@ -146,7 +147,8 @@ export class MatchReportIndexComponent implements OnInit, OnDestroy {
     private _gameOperationService: GameOperationService,
     private _notificationService: NotificationService,
     private _transloco: TranslocoService,
-    private _cdr: ChangeDetectorRef
+    private _cdr: ChangeDetectorRef,
+    private _route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
@@ -165,6 +167,14 @@ export class MatchReportIndexComponent implements OnInit, OnDestroy {
           // serverseitige Scope weiterhin.
         },
       });
+
+    // Vorauswahl aus „Meine Aufgaben“ (`?status=open&bis=JJJJ-MM-TT`), damit die
+    // Liste dieselben Spiele zeigt, die dort gezaehlt sind.
+    const params = this._route.snapshot.queryParamMap;
+    if (params.get('status') === 'open') {
+      this.filterStatus = 'open';
+      this.filterDateTo = params.get('bis') ?? '';
+    }
 
     // Die Saison ist serverseitig fest auf die laufende gebunden, es gibt hier
     // also nichts vorzubelegen und nichts abzuwarten.

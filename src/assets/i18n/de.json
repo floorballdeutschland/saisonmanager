@@ -21,6 +21,7 @@
     "en": "Englisch"
   },
   "nav": {
+    "tasks": "Meine Aufgaben",
     "account": "Mein Konto",
     "logout": "Logout",
     "login": "Login",

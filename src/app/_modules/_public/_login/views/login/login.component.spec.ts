@@ -63,6 +63,14 @@ describe('LoginComponent', () => {
     expect(navigateSpy).toHaveBeenCalledWith(['/', 'schiedsrichter', 'profil']);
   });
 
+  it('should redirect users with tasks to their task page after login', () => {
+    const { navigateSpy } = loginWithPermissions({
+      menu_item_tasks: true,
+      show_league_index_admin: true,
+    });
+    expect(navigateSpy).toHaveBeenCalledWith(['/', 'aufgaben']);
+  });
+
   it('should redirect admins to the league index after login', () => {
     const { navigateSpy } = loginWithPermissions({
       show_league_index_admin: true,
