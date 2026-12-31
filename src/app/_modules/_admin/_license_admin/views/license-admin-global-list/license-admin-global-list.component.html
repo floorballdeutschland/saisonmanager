@@ -216,9 +216,13 @@
       <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
         <span class="text-sm text-gray-500">
           @if (!loading) {
-            <span>{{
-              "licenseAdmin.globalList.licensesFound"
-                | transloco: { count: filteredEntries.length }
+            <span data-testid="license-count">{{
+              (licenseCount === filteredEntries.length
+                ? "licenseAdmin.globalList.licensesFound"
+                : "licenseAdmin.globalList.licensesFoundInEntries"
+              )
+                | transloco
+                  : { count: licenseCount, entries: filteredEntries.length }
             }}</span>
           }
           @if (loading) {
