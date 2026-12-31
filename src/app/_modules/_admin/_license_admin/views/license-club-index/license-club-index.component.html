@@ -36,7 +36,7 @@
         </ng-template>
 
         @for (club of clubAndTeams; track club) {
-          <div>
+          <div class="xl:only:col-span-2">
             <div class="bg-white flex items-center justify-center">
               <div
                 class="h-[65px] my-2.5 lg:my-5 flex-1 px-[20px] flex justify-center"
@@ -84,7 +84,7 @@
                       {{ team.league_short_name }})
                     </a>
                     <a
-                      class="font-bold text-black leading-[17px] text-sm px-2 py-1.5 mr-4 border bg-white hover:bg-fb-gray-200 border-fb-gray-600 rounded-[5px] cursor-pointer"
+                      class="inline-block whitespace-nowrap my-0.5 font-bold text-black leading-[17px] text-sm px-2 py-1.5 mr-4 border bg-white hover:bg-fb-gray-200 border-fb-gray-600 rounded-[5px] cursor-pointer"
                       [routerLink]="[
                         '/',
                         'verwaltung',

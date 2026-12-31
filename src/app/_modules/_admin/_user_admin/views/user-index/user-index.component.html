@@ -135,7 +135,7 @@
                 {{ user.name || "–" }}
                 @if (user.inactive && !user.archived_at) {
                   <span
-                    class="ml-2 text-xs font-bold text-amber-600 bg-amber-100 px-1.5 py-0.5 rounded"
+                    class="inline-block ml-2 text-xs font-bold text-amber-600 bg-amber-100 px-1.5 py-0.5 rounded"
                     >{{ "userAdmin.index.inactiveBadge" | transloco }}</span
                   >
                 }

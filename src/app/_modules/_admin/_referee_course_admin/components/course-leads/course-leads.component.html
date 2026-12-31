@@ -13,9 +13,10 @@
         <span class="font-bold">{{ lead.name }}</span>
         <span class="text-fb-gray-500"> · {{ lead.user_name }}</span>
         @if (lead.lead) {
-          <span class="ml-1 px-2 py-0.5 text-xs bg-black text-white rounded">{{
-            "refereeCourseAdmin.leads.main" | transloco
-          }}</span>
+          <span
+            class="inline-block ml-1 px-2 py-0.5 text-xs bg-black text-white rounded"
+            >{{ "refereeCourseAdmin.leads.main" | transloco }}</span
+          >
         }
       </span>
       @if (editable) {
