@@ -15,6 +15,7 @@ import {
   StorageService,
 } from '@floorball/core';
 import { Title } from '@angular/platform-browser';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, finalize, take, takeUntil } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import { downloadCsv } from 'src/app/_helpers/_utils/csv-export';
@@ -173,10 +174,12 @@ export class LicenseAdminGlobalListComponent implements OnInit, OnDestroy {
     private _metaTitle: Title,
     private _transloco: TranslocoService,
     private _storageService: StorageService,
-    private _filterState: LicenseGlobalListFilterState
+    private _filterState: LicenseGlobalListFilterState,
+    private _route: ActivatedRoute,
+    private _router: Router
   ) {
     this.restorePageSize();
-    this.restoreFilters();
+    if (!this.presetFromUrl()) this.restoreFilters();
     this.moreFiltersOpen = this.moreFiltersCount > 0;
   }
 
@@ -196,6 +199,27 @@ export class LicenseAdminGlobalListComponent implements OnInit, OnDestroy {
       !!this.filterGfRole,
       this.filterExpressOnly,
     ].filter(Boolean).length;
+  }
+
+  /**
+   * Vorauswahl „beantragt“ aus „Meine Aufgaben“ (`?status=beantragt`). Sie
+   * ersetzt die gemerkte Auswahl; ein stehen gebliebener Vereinsfilter zeigte
+   * sonst weniger Antraege als die Kachel. Der Parameter verschwindet danach aus
+   * der Adresse, damit der Browser beim Zurueckgehen die inzwischen verfeinerte
+   * Auswahl wiederherstellt statt diese Vorgabe.
+   */
+  private presetFromUrl(): boolean {
+    if (this._route.snapshot.queryParamMap.get('status') !== 'beantragt') {
+      return false;
+    }
+    this.filterStatusId = 2;
+    this._router.navigate([], {
+      relativeTo: this._route,
+      queryParams: { status: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+    return true;
   }
 
   private restoreFilters(): void {

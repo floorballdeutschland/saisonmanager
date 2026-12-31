@@ -4,6 +4,8 @@ import {
 } from '@floorball/core';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import {
@@ -64,7 +66,11 @@ describe('MatchReportIndexComponent', () => {
   // Filter und Aktionen, nicht das Laden von Saisons und Spielbetrieben.
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [getTranslocoTestingModule(), HttpClientTestingModule],
+      imports: [
+        getTranslocoTestingModule(),
+        HttpClientTestingModule,
+        RouterTestingModule,
+      ],
       declarations: [MatchReportIndexComponent],
     })
       .overrideTemplate(MatchReportIndexComponent, '')
@@ -86,6 +92,21 @@ describe('MatchReportIndexComponent', () => {
     );
     req.flush({ truncated, games: rows });
   }
+
+  it('übernimmt Status und Zeitraum aus „Meine Aufgaben“', () => {
+    TestBed.inject(ActivatedRoute).snapshot = {
+      queryParamMap: convertToParamMap({ status: 'open', bis: '2026-12-30' }),
+    } as ActivatedRoute['snapshot'];
+    component.ngOnInit();
+
+    expect(component.filterStatus).toBe('open');
+    const request = httpMock.expectOne((r) =>
+      r.url.includes('game_days/report_overview')
+    );
+    expect(request.request.params.get('date_to')).toBe('2026-12-30');
+    request.flush({ truncated: false, leagues: [], games: [] });
+    httpMock.match(() => true);
+  });
 
   it('gibt den Fragetext eines verneinten Punktes aus', () => {
     expect(
@@ -1149,6 +1170,7 @@ describe('MatchReportIndexComponent (Uploader-Kontakt)', () => {
           },
         }),
         HttpClientTestingModule,
+        RouterTestingModule,
       ],
       declarations: [MatchReportIndexComponent],
       schemas: [NO_ERRORS_SCHEMA],

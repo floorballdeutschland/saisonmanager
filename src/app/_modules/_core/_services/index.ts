@@ -13,6 +13,8 @@ export type {
 export { PlayerService } from './player.service';
 export { DocumentTypeService } from './document-type.service';
 export { TeamService } from './team.service';
+export { TasksService } from './tasks.service';
+export type { UserTask } from './tasks.service';
 export { OverlayService } from './overlay.service';
 export { RefereeService } from './referee.service';
 export { RefereeFeedbackService } from './referee-feedback.service';

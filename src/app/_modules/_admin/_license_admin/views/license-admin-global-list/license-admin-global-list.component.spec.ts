@@ -4,6 +4,7 @@ import {
   HttpClientTestingModule,
   HttpTestingController,
 } from '@angular/common/http/testing';
+import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { getTranslocoTestingModule } from '@floorball/core';
 import { config as rxjsConfig, of } from 'rxjs';
@@ -110,6 +111,32 @@ describe('LicenseAdminGlobalListComponent', () => {
         '/verwaltung/lizenzwesen/verband/liga/7?spieler=42'
       );
       expect(link?.textContent).toContain('Muster, Test');
+    });
+  });
+
+  describe('Vorauswahl aus „Meine Aufgaben“', () => {
+    it('zeigt beantragte Lizenzen, ersetzt die gemerkte Auswahl und räumt die Adresse auf', () => {
+      const saved = setup(1);
+      saved.clubSearch = 'Anderer Verein';
+      saved.applyFilters();
+
+      const route = TestBed.inject(ActivatedRoute);
+      route.snapshot = {
+        queryParamMap: convertToParamMap({ status: 'beantragt' }),
+      } as ActivatedRoute['snapshot'];
+      const navigate = spyOn(TestBed.inject(Router), 'navigate');
+      const component = TestBed.createComponent(
+        LicenseAdminGlobalListComponent
+      ).componentInstance;
+
+      expect(component.filterStatusId).toBe(2);
+      expect(component.clubSearch).toBe('');
+      expect(navigate.calls.mostRecent().args[1]).toEqual(
+        jasmine.objectContaining({
+          queryParams: { status: null },
+          replaceUrl: true,
+        })
+      );
     });
   });
 
