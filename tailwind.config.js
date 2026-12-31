@@ -11,6 +11,10 @@ module.exports = {
         helvetica: ["Helvetica", "Arial", "sans-serif"],
       },
       colors: {
+        // Achtung: Die Nummern folgen NICHT der Helligkeit. Hell genug als
+        // Fläche oder Zeilenmarkierung unter grauer Schrift sind nur 200, 300,
+        // 700 und 800. 100, 400, 500, 600 und 900 sind dunkel; eine 50 gibt es
+        // nicht.
         "fb-gray-100": "#A9A9A9",
         "fb-gray-200": "#E7E7E7",
         "fb-gray-300": "#FBFBFB",

@@ -5,14 +5,14 @@
     </h1>
     <div class="flex gap-3">
       <button
-        class="px-4 py-2 border border-fb-gray-800 text-sm font-bold rounded-[5px] hover:bg-fb-gray-900 disabled:opacity-50"
+        class="px-4 py-2 border border-fb-gray-800 text-sm font-bold rounded-[5px] hover:bg-fb-gray-200 disabled:opacity-50"
         [disabled]="exporting || loading || !data"
         (click)="exportCsv()"
       >
         {{ "refereeFeedbackReport.index.exportCsv" | transloco }}
       </button>
       <button
-        class="px-4 py-2 border border-fb-gray-800 text-sm font-bold rounded-[5px] hover:bg-fb-gray-900 disabled:opacity-50"
+        class="px-4 py-2 border border-fb-gray-800 text-sm font-bold rounded-[5px] hover:bg-fb-gray-200 disabled:opacity-50"
         [disabled]="exporting || loading || !data"
         (click)="exportXlsx()"
       >
@@ -401,7 +401,7 @@
           <tbody>
             @for (ref of referees; track ref.referee_id) {
               <tr
-                class="border-b border-fb-gray-800 hover:bg-fb-gray-900"
+                class="border-b border-fb-gray-800 hover:bg-fb-gray-200"
                 [class.text-fb-gray-500]="!ref.ranked"
               >
                 <td class="py-2 pr-4 font-medium">

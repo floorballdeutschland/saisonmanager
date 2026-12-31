@@ -38,7 +38,7 @@
                 <button
                   type="button"
                   (click)="toggleSeason(season.season_id)"
-                  class="w-full flex items-center justify-between px-4 py-3 bg-fb-gray-50 hover:bg-fb-gray-100 text-left"
+                  class="w-full flex items-center justify-between px-4 py-3 bg-fb-gray-800 hover:bg-fb-gray-200 text-left"
                 >
                   <span class="font-bold text-sm">{{
                     "refereeSelf.history.seasonHeading"
@@ -75,7 +75,7 @@
                   <div class="overflow-x-auto">
                     <table class="w-full text-sm">
                       <thead
-                        class="border-t border-b border-fb-gray-200 bg-fb-gray-50"
+                        class="border-t border-b border-fb-gray-200 bg-fb-gray-800"
                       >
                         <tr>
                           <th
@@ -108,7 +108,7 @@
                       <tbody>
                         @for (game of season.games; track game) {
                           <tr
-                            class="border-t border-fb-gray-100 hover:bg-fb-gray-50"
+                            class="border-t border-fb-gray-100 hover:bg-fb-gray-200"
                           >
                             <td
                               class="px-4 py-2 text-xs text-fb-gray-500 whitespace-nowrap"
