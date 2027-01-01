@@ -26,6 +26,7 @@
   "secondLicenseLine": "New license {{team}} ({{league}}) as {{role}}, existing license {{existing}}",
   "swapLine": "Swap of first and second license between {{team}} and {{existing}}",
   "consentStatus": {
+    "waiting": "waiting for person and clubs",
     "pending": "pending",
     "given": "consented",
     "refused": "refused",
@@ -75,7 +76,7 @@
     "reviewHint": "Please check the form: correct request number, correct person, all required signatures? Only your confirmation counts as consent. Sending it back deletes the file; the request stays open.",
     "expectedNumber": "The form must show: Antragsnummer",
     "signers": "Signed, according to the club, by:",
-    "signedBy": "Consent given by:",
+    "custodyGiven": "Custody statement:",
     "accept": "Confirm form",
     "reject": "Send back",
     "rejectReason": "Reason (required to send back)",

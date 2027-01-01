@@ -222,6 +222,22 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     return consent.effective_status ?? consent.status;
   }
 
+  // Die SBKs sind erst nach Person und Vereinen dran; vorher kein
+  // „ausstehend“, das nach einer offenen Aufgabe aussieht (Staging-Test).
+  consentStatusKey(
+    request: GfLicenseRequest,
+    consent: GfLicenseConsent
+  ): string {
+    const status = this.consentStatus(consent);
+    const waits =
+      status === 'pending' &&
+      consent.party === 'game_operation' &&
+      request.consents.some(
+        (c) => c.party !== 'game_operation' && c.status !== 'given'
+      );
+    return waits ? 'waiting' : status;
+  }
+
   // „bereit zur Entscheidung“: Weg in die Lizenzverwaltung der Liga, dort
   // wird die Lizenz erteilt (Staging-Fund 15).
   showLicenseLink(request: GfLicenseRequest): boolean {
@@ -366,7 +382,7 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
       consent.may_upload ||
       consent.may_print_form ||
       consent.may_review_form ||
-      (this.consentStatus(consent) === 'given' && consent.signer_name) ||
+      (this.consentStatus(consent) === 'given' && consent.custody) ||
       (this.consentStatus(consent) === 'pending' &&
         (consent.document_status === 'pending' ||
           consent.document_status === 'rejected'))

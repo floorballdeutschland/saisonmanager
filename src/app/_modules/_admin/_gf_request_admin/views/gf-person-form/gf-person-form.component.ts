@@ -71,16 +71,20 @@ export class GfPersonFormComponent implements OnChanges {
   }
 
   /**
-   * Wer unterschrieben hat: ab dem Hochladen bzw. der Zustimmung, für alle
-   * Beteiligten. Vorher ist der Name der zweiten Person nur vorbelegt.
+   * Wer laut Verein unterschrieben hat, solange das Formular auf die
+   * Bestätigung wartet. Danach nennt die Liste die Namen bei der Zustimmung.
    */
   get signers(): string {
     const c = this.consent;
-    const signed =
-      (c.effective_status ?? c.status) === 'given' ||
-      (this.pending && c.document_status === 'pending');
-    if (!signed) return '';
+    if (!this.pending || c.document_status !== 'pending') return '';
     return [c.signer_name, c.second_signer_name].filter(Boolean).join(', ');
+  }
+
+  /** Sorgerechts-Angabe nach der Zustimmung (nur SBK, Admin, Antragsteller). */
+  get givenCustody(): GfCustody | null {
+    const given =
+      (this.consent.effective_status ?? this.consent.status) === 'given';
+    return (given && this.consent.custody) || null;
   }
 
   onFile(event: Event): void {

@@ -74,16 +74,17 @@
 }
 @if (signers && !consent.may_review_form) {
   <div class="text-xs text-fb-gray-500" data-testid="gf-signed-by">
-    {{
-      (consent.document_status
-        ? "gfRequest.form.signers"
-        : "gfRequest.form.signedBy"
-      ) | transloco
-    }}
+    {{ "gfRequest.form.signers" | transloco }}
     {{ signers }}
     @if (consent.custody) {
       – {{ "gfRequest.form.custody." + consent.custody | transloco }}
     }
+  </div>
+}
+@if (givenCustody; as custodyKey) {
+  <div class="text-xs text-fb-gray-500" data-testid="gf-given-custody">
+    {{ "gfRequest.form.custodyGiven" | transloco }}
+    {{ "gfRequest.form.custody." + custodyKey | transloco }}
   </div>
 }
 @if (consent.may_print_form || consent.may_upload) {

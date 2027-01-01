@@ -26,6 +26,7 @@
   "secondLicenseLine": "Neue Lizenz {{team}} ({{league}}) als {{role}}, bestehende Lizenz {{existing}}",
   "swapLine": "Tausch von Erst- und Zweitlizenz zwischen {{team}} und {{existing}}",
   "consentStatus": {
+    "waiting": "wartet auf Person und Vereine",
     "pending": "ausstehend",
     "given": "zugestimmt",
     "refused": "abgelehnt",
@@ -75,7 +76,7 @@
     "reviewHint": "Bitte das Formular ansehen: richtige Antragsnummer, richtige Person, alle nötigen Unterschriften? Erst die Bestätigung zählt als Zustimmung. Beim Zurückweisen wird die Datei gelöscht, der Antrag bleibt offen.",
     "expectedNumber": "Auf dem Formular muss stehen: Antragsnummer",
     "signers": "Laut Verein unterschrieben von:",
-    "signedBy": "Zustimmung erteilt von:",
+    "custodyGiven": "Angabe zum Sorgerecht:",
     "accept": "Formular bestätigen",
     "reject": "Zurückweisen",
     "rejectReason": "Grund (Pflicht beim Zurückweisen)",

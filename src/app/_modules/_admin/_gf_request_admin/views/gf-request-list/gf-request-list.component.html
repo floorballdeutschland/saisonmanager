@@ -158,7 +158,8 @@
                   <span [class]="consentClass(c)">
                     {{ c.label }}:
                     {{
-                      "gfRequest.consentStatus." + consentStatus(c) | transloco
+                      "gfRequest.consentStatus." + consentStatusKey(r, c)
+                        | transloco
                     }}
                   </span>
                   @if (personReason(c); as reason) {
@@ -487,7 +488,8 @@
                   <span [class]="consentClass(c)">
                     {{ c.label }}:
                     {{
-                      "gfRequest.consentStatus." + consentStatus(c) | transloco
+                      "gfRequest.consentStatus." + consentStatusKey(r, c)
+                        | transloco
                     }}
                   </span>
                   @if (personReason(c); as reason) {

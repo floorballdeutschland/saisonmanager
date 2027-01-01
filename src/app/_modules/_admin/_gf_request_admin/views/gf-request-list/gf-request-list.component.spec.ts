@@ -760,9 +760,10 @@ describe('GfRequestListComponent', () => {
     expect(signedBy({ document_status: 'pending' })).toContain(
       'Kim Muster, Alex M.'
     );
-    expect(signedBy({ status: 'given', effective_status: 'given' })).toContain(
-      'Kim Muster, Alex M.'
-    );
+    // Nach der Bestätigung nennt die Liste die Namen, nicht doppelt.
+    expect(
+      signedBy({ status: 'given', document_status: 'accepted' })
+    ).toBeUndefined();
     // Vorbelegter Name der zweiten Person, noch keine Zustimmung.
     expect(signedBy({ document_status: null })).toBeUndefined();
     expect(
@@ -788,6 +789,22 @@ describe('GfRequestListComponent', () => {
     flushEnvelope([]);
     flushClub([request]);
     expect(component.search).toBe('');
+  });
+
+  it('SBK wartet, solange Person oder Verein fehlt', () => {
+    const component = setup({}).componentInstance;
+    flushEnvelope([]);
+    flushClub([]);
+    const go = { ...request.consents[0], party: 'game_operation' as const };
+    const key = (status: string) => {
+      const person = { ...go, party: 'person' as const, status };
+      return component.consentStatusKey(
+        { ...request, consents: [person, go] } as never,
+        { ...go, status: 'pending' } as never
+      );
+    };
+    expect(key('pending')).toBe('waiting');
+    expect(key('given')).toBe('pending');
   });
 
   it('sucht nach Nummer, laufender Nummer und Name', () => {
