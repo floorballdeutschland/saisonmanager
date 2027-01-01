@@ -72,6 +72,7 @@
   },
   "form": {
     "pending": "Formular hochgeladen, Bestätigung ausstehend",
+    "pendingBy": "Formular hochgeladen, Bestätigung durch die SBK ausstehend: {{name}}",
     "rejected": "Formular zurückgewiesen, bitte neu hochladen.",
     "reviewHint": "Bitte das Formular ansehen: richtige Antragsnummer, richtige Person, alle nötigen Unterschriften? Erst die Bestätigung zählt als Zustimmung. Beim Zurückweisen wird die Datei gelöscht, der Antrag bleibt offen.",
     "expectedNumber": "Auf dem Formular muss stehen: Antragsnummer",

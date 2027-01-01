@@ -415,6 +415,7 @@
     "notPlayable": "Until approval the person is not eligible to play with this request.",
     "requestPending": "Second license request open",
     "swapPending": "Swap request open",
+    "swapUsed": "already swapped this season",
     "requestSwap": "Request swap",
     "swapRequested": "Swap requested. Consents and decision under “Second license requests”.",
     "swapError": "The swap request could not be submitted.",

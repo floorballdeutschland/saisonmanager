@@ -116,6 +116,8 @@ export interface GfLicenseConsent {
   /** Hochgeladenes Formular: liegt der SBK vor, zurückgewiesen, bestätigt. */
   document_status?: 'pending' | 'rejected' | 'accepted' | null;
   document_reject_reason?: string | null;
+  /** Spielbetrieb, dessen SBK das hochgeladene Formular bestätigt. */
+  form_reviewer?: string | null;
   may_print_form?: boolean;
   may_review_form?: boolean;
   /** Tausch: Formular bestätigen und zugleich als SBK zustimmen. */

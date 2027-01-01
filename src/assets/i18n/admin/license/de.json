@@ -415,6 +415,7 @@
     "notPlayable": "Bis zur Erteilung ist die Person mit diesem Antrag nicht spielberechtigt.",
     "requestPending": "Zweitlizenz-Antrag offen",
     "swapPending": "Tauschantrag offen",
+    "swapUsed": "in dieser Saison bereits getauscht",
     "requestSwap": "Tausch beantragen",
     "swapRequested": "Tauschantrag gestellt. Zustimmungen und Entscheidung unter „Zweitlizenz-Anträge“.",
     "swapError": "Der Tauschantrag konnte nicht gestellt werden.",
