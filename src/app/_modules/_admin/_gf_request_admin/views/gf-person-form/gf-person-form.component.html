@@ -3,7 +3,12 @@
     class="text-xs font-semibold text-amber-900"
     data-testid="gf-form-pending"
   >
-    {{ "gfRequest.form.pending" | transloco }}
+    {{
+      (consent.form_reviewer
+        ? "gfRequest.form.pendingBy"
+        : "gfRequest.form.pending"
+      ) | transloco: { name: consent.form_reviewer }
+    }}
   </div>
 }
 @if (consent.document_status === "rejected" && pending) {

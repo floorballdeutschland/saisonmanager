@@ -364,7 +364,20 @@
                                 @if (
                                   licenseHash.gf_may_request_swap &&
                                   p.team_license.gf_role &&
-                                  !p.gf_swap_requested
+                                  p.gf_swap_used
+                                ) {
+                                  <span
+                                    data-testid="gf-swap-used"
+                                    class="text-[11px] text-fb-gray-500"
+                                  >
+                                    {{ "licenseAdmin.gf.swapUsed" | transloco }}
+                                  </span>
+                                }
+                                @if (
+                                  licenseHash.gf_may_request_swap &&
+                                  p.team_license.gf_role &&
+                                  !p.gf_swap_requested &&
+                                  !p.gf_swap_used
                                 ) {
                                   <button
                                     type="button"

@@ -72,6 +72,7 @@
   },
   "form": {
     "pending": "Form uploaded, confirmation pending",
+    "pendingBy": "Form uploaded, confirmation pending from SBK: {{name}}",
     "rejected": "Form sent back, please upload a new one.",
     "reviewHint": "Please check the form: correct request number, correct person, all required signatures? Only your confirmation counts as consent. Sending it back deletes the file; the request stays open.",
     "expectedNumber": "The form must show: Antragsnummer",

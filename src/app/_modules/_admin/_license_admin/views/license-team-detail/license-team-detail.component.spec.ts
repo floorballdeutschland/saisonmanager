@@ -1199,6 +1199,21 @@ describe('LicenseTeamDetailComponent', () => {
       ).toBe('/verwaltung/zweitlizenz-antraege?spieler=7');
     });
 
+    it('schon getauscht: Hinweis statt „Tausch beantragen“', () => {
+      const root: HTMLElement = render(
+        {
+          gf_swap_used: true,
+          team_license: { id: 'abc', license: {}, gf_role: 'zweitlizenz' },
+          current_status: { license_status_id: 1, license_status: 'erteilt' },
+        } as unknown as Partial<PlayerWithLicense>,
+        true,
+        false,
+        { gf_requests_enabled: true, gf_may_request_swap: true }
+      ).nativeElement;
+      expect(root.querySelector('[data-testid="gf-request-swap"]')).toBeNull();
+      expect(root.querySelector('[data-testid="gf-swap-used"]')).not.toBeNull();
+    });
+
     it('schickt express nur mit, wenn er gewählt ist', () => {
       const fixture = render({});
       const http = TestBed.inject(HttpTestingController);
