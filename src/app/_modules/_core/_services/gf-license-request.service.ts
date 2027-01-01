@@ -353,6 +353,18 @@ export class GfLicenseRequestService {
     return params;
   }
 
+  /** Ist für den Tauschantrag eine Adresse der Person hinterlegt? */
+  swapCheck(
+    playerId: number,
+    licenseId: string,
+    teamId: number
+  ): Observable<{ person_email_on_file?: boolean }> {
+    return this.http.get<{ person_email_on_file?: boolean }>(
+      `${this.api}user/players/${playerId}/gf_swap_check.json`,
+      { params: { license_id: licenseId, team_id: String(teamId) } }
+    );
+  }
+
   createSwap(
     playerId: number,
     licenseId: string,

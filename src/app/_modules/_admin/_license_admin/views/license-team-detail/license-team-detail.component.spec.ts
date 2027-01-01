@@ -554,6 +554,34 @@ describe('LicenseTeamDetailComponent', () => {
       expect(component.gfPanel?.email).toBe('b@example.org');
     });
 
+    it('Tausch: zeigt beim Öffnen, ob eine Adresse hinterlegt ist, und verlangt sie sonst', () => {
+      const { component, http } = build();
+      const check = (licenseId: string) =>
+        http.expectOne(
+          (r) =>
+            r.url.includes('user/players/7/gf_swap_check') &&
+            r.params.get('license_id') === licenseId &&
+            r.params.get('team_id') === '1'
+        );
+      component.requestSwap(7, 'abc');
+      expect(component.gfPanel!.onFile).toBeNull();
+      check('abc').flush({ person_email_on_file: true });
+      expect(component.gfPanel!.onFile).toBeTrue();
+      expect(component.gfPanelIncomplete).toBeFalse();
+
+      component.requestSwap(7, 'def');
+      check('def').flush({ person_email_on_file: false });
+      expect(component.gfPanel!.onFile).toBeFalse();
+      expect(component.gfPanelIncomplete).toBeTrue();
+      component.gfPanel!.email = 'person@example.org';
+      expect(component.gfPanelIncomplete).toBeFalse();
+
+      // Ohne Angabe der API bleibt der allgemeine Hinweis.
+      component.requestSwap(7, 'ghi');
+      check('ghi').flush({});
+      expect(component.gfPanel!.onFile).toBeNull();
+    });
+
     it('Tausch: eine Absage lässt den Kasten mit den Angaben stehen', () => {
       const { component, http } = build();
       component.requestSwap(7, 'abc');
