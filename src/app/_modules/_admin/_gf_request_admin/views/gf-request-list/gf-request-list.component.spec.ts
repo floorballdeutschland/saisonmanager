@@ -12,7 +12,11 @@ import {
   SessionService,
   getTranslocoTestingModule,
 } from '@floorball/core';
-import { RouterModule, provideRouter } from '@angular/router';
+import {
+  RouterModule,
+  convertToParamMap,
+  provideRouter,
+} from '@angular/router';
 import { GfPersonFormComponent } from '../gf-person-form/gf-person-form.component';
 import { GfRequestListComponent } from './gf-request-list.component';
 
@@ -764,6 +768,26 @@ describe('GfRequestListComponent', () => {
     expect(
       signedBy({ document_status: 'pending', effective_status: 'void' })
     ).toBeUndefined();
+  });
+
+  it('wählt den Antrag der Person aus der Adresse einmal vor', () => {
+    spyOn(convertToParamMap({}).constructor.prototype, 'get').and.returnValue(
+      '1'
+    );
+    const fixture = setup({});
+    flushEnvelope([]);
+    flushClub([
+      request,
+      { ...request, id: 8, number: 'ZLA-0008', player_id: 2 },
+    ]);
+    const component = fixture.componentInstance;
+    expect(component.search).toBe('ZLA-0007');
+    expect(component.found(component.clubRequests).length).toBe(1);
+    component.search = '';
+    component.load();
+    flushEnvelope([]);
+    flushClub([request]);
+    expect(component.search).toBe('');
   });
 
   it('sucht nach Nummer, laufender Nummer und Name', () => {

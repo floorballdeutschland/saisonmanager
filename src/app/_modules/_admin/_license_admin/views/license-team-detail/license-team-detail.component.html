@@ -339,20 +339,32 @@
                                   </span>
                                 }
                                 <!-- Zweitlizenz-/Tauschantrag (api#1063) -->
-                                @if (p.team_license.gf_request_id) {
-                                  <span
+                                @if (
+                                  p.team_license.gf_request_id ||
+                                  p.gf_swap_requested
+                                ) {
+                                  <a
                                     data-testid="gf-request-pending"
-                                    class="inline-flex rounded-full px-2 text-[11px] font-semibold leading-5 bg-sky-100 text-sky-800"
+                                    class="inline-flex rounded-full px-2 text-[11px] font-semibold leading-5 bg-sky-100 text-sky-800 underline"
+                                    [routerLink]="[
+                                      '/',
+                                      'verwaltung',
+                                      'zweitlizenz-antraege',
+                                    ]"
+                                    [queryParams]="{ spieler: p.id }"
                                   >
                                     {{
-                                      "licenseAdmin.gf.requestPending"
-                                        | transloco
+                                      (p.gf_swap_requested
+                                        ? "licenseAdmin.gf.swapPending"
+                                        : "licenseAdmin.gf.requestPending"
+                                      ) | transloco
                                     }}
-                                  </span>
+                                  </a>
                                 }
                                 @if (
                                   licenseHash.gf_may_request_swap &&
-                                  p.team_license.gf_role
+                                  p.team_license.gf_role &&
+                                  !p.gf_swap_requested
                                 ) {
                                   <button
                                     type="button"

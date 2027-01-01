@@ -6,6 +6,7 @@ import {
   OnInit,
   ViewEncapsulation,
 } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import {
   Observable,
   Subject,
@@ -65,6 +66,7 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   seasonId: number | null = null;
   search = '';
 
+  private _preselectPlayerId = 0;
   private _destroy$ = new Subject<void>();
   // Jeder Ladeanstoß (Start, Saison, „alle“, nach einer Aktion) läuft über
   // diesen Strom; switchMap verwirft ältere Antworten, damit eine langsame
@@ -77,10 +79,14 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     private _transloco: TranslocoService,
     private _sessionService: SessionService,
     private _associationService: AssociationService,
-    private _cdr: ChangeDetectorRef
+    private _cdr: ChangeDetectorRef,
+    private _route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
+    this._preselectPlayerId = Number(
+      this._route.snapshot.queryParamMap.get('spieler')
+    );
     this._load$
       .pipe(
         switchMap(() => this._fetch()),
@@ -89,6 +95,7 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
       .subscribe(({ club, sbk }) => {
         this.clubRequests = club;
         this.sbkRequests = sbk;
+        this._preselect();
         this.loading = false;
         this._cdr.markForCheck();
       });
@@ -120,6 +127,18 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this._destroy$.next();
     this._destroy$.complete();
+  }
+
+  // Von der Teamseite (`?spieler=`): den Antrag dieser Person vorauswählen,
+  // einmal nach dem ersten Laden. Die Suche lässt sich danach leeren.
+  private _preselect(): void {
+    const playerId = this._preselectPlayerId;
+    this._preselectPlayerId = 0;
+    if (!playerId) return;
+    const request = [...this.clubRequests, ...(this.sbkRequests ?? [])].find(
+      (r) => r.player_id === playerId && r.open !== false
+    );
+    if (request) this.search = request.number ?? request.player_name;
   }
 
   load(): void {

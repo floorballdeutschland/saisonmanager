@@ -414,6 +414,7 @@
     "consentsNeeded": "Zustimmungen nötig: {{parties}}. Erst danach entscheidet die SBK.",
     "notPlayable": "Bis zur Erteilung ist die Person mit diesem Antrag nicht spielberechtigt.",
     "requestPending": "Zweitlizenz-Antrag offen",
+    "swapPending": "Tauschantrag offen",
     "requestSwap": "Tausch beantragen",
     "swapRequested": "Tauschantrag gestellt. Zustimmungen und Entscheidung unter „Zweitlizenz-Anträge“.",
     "swapError": "Der Tauschantrag konnte nicht gestellt werden.",
@@ -448,6 +449,6 @@
     "personEmailUnknown": "Die Anfrage geht an die hinterlegte Adresse der Person. Ist keine hinterlegt oder soll sie an eine andere gehen, bitte hier angeben.",
     "personFormLabel": "Keine E-Mail-Adresse vorhanden? Formular verwenden",
     "personFormHint": "Nach dem Antrag druckst du das Formular unter „Zweitlizenz-Anträge“, lässt es unterschreiben und lädst es dort hoch. Erst wenn die SBK es bestätigt, gilt die Zustimmung.",
-    "personFormNext": "Antrag gestellt. Bitte jetzt unter „Zweitlizenz-Anträge“ das Formular drucken, unterschreiben lassen und hochladen."
+    "personFormNext": "Antrag gestellt. Hier jetzt das Formular drucken, unterschreiben lassen und hochladen."
   }
 }
