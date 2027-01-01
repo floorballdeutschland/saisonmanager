@@ -347,6 +347,7 @@
                       [busy]="busy === c.id"
                       (upload)="upload(c, $event)"
                       (accept)="reviewForm(c, true)"
+                      (acceptWithSwap)="reviewForm(c, true, undefined, true)"
                       (reject)="reviewForm(c, false, $event)"
                     />
                   }
@@ -588,6 +589,7 @@
                       [busy]="busy === c.id"
                       (upload)="upload(c, $event)"
                       (accept)="reviewForm(c, true)"
+                      (acceptWithSwap)="reviewForm(c, true, undefined, true)"
                       (reject)="reviewForm(c, false, $event)"
                     />
                   }

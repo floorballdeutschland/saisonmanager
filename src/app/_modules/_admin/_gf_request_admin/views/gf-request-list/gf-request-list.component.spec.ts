@@ -698,6 +698,37 @@ describe('GfRequestListComponent', () => {
     flushClub([]);
   });
 
+  it('Tausch: Formular bestätigen und zugleich zustimmen nur mit Recht dazu', () => {
+    const pending = (may: boolean) =>
+      personRequestWith({
+        document_status: 'pending',
+        may_review_form: true,
+        may_accept_with_swap: may,
+        document_uploaded_at: 'v1',
+      });
+    const fixture = setup({});
+    const el: HTMLElement = fixture.nativeElement;
+    const button = () =>
+      el.querySelector<HTMLButtonElement>(
+        '[data-testid="gf-form-accept-swap"]'
+      );
+    flushEnvelope([pending(true)], { sbk: true });
+    flushClub([]);
+    fixture.detectChanges();
+    button()!.click();
+    const req = httpMock.expectOne((r) => r.url.includes('review_form'));
+    expect(req.request.body).toEqual({
+      accept: true,
+      document_uploaded_at: 'v1',
+      with_swap: true,
+    });
+    req.flush(pending(false));
+    flushEnvelope([pending(false)], { sbk: true });
+    flushClub([]);
+    fixture.detectChanges();
+    expect(button()).toBeNull();
+  });
+
   it('verwirft nach Upload und Zurückweisung die alte Datei und alle Eingaben', () => {
     const open = personRequestWith({ may_upload: true, person_minor: false });
     const fixture = setup({});

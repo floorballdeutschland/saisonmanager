@@ -42,6 +42,17 @@
       }
     </p>
     <div class="flex flex-wrap items-center gap-2">
+      @if (consent.may_accept_with_swap) {
+        <button
+          type="button"
+          data-testid="gf-form-accept-swap"
+          class="font-bold px-2 py-0.5 rounded border border-emerald-700 bg-emerald-700 text-white disabled:opacity-50"
+          [disabled]="busy"
+          (click)="acceptWithSwap.emit()"
+        >
+          {{ "gfRequest.form.acceptWithSwap" | transloco }}
+        </button>
+      }
       <button
         type="button"
         data-testid="gf-form-accept"
@@ -49,7 +60,12 @@
         [disabled]="busy"
         (click)="accept.emit()"
       >
-        {{ "gfRequest.form.accept" | transloco }}
+        {{
+          (consent.may_accept_with_swap
+            ? "gfRequest.form.acceptOnly"
+            : "gfRequest.form.accept"
+          ) | transloco
+        }}
       </button>
       <input
         type="text"

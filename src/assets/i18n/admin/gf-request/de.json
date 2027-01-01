@@ -77,6 +77,8 @@
     "expectedNumber": "Auf dem Formular muss stehen: Antragsnummer",
     "signers": "Laut Verein unterschrieben von:",
     "custodyGiven": "Angabe zum Sorgerecht:",
+    "acceptWithSwap": "Formular bestätigen und Tausch zustimmen",
+    "acceptOnly": "Nur Formular bestätigen",
     "accept": "Formular bestätigen",
     "reject": "Zurückweisen",
     "rejectReason": "Grund (Pflicht beim Zurückweisen)",

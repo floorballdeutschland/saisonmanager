@@ -364,7 +364,8 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   reviewForm(
     consent: GfLicenseConsent,
     accept: boolean,
-    reason?: string
+    reason?: string,
+    withSwap = false
   ): void {
     this._run(
       consent.id,
@@ -372,7 +373,8 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
         consent.id,
         accept,
         consent.document_uploaded_at,
-        reason
+        reason,
+        withSwap
       )
     );
   }

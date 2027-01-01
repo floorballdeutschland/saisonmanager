@@ -77,6 +77,8 @@
     "expectedNumber": "The form must show: Antragsnummer",
     "signers": "Signed, according to the club, by:",
     "custodyGiven": "Custody statement:",
+    "acceptWithSwap": "Confirm form and approve swap",
+    "acceptOnly": "Confirm form only",
     "accept": "Confirm form",
     "reject": "Send back",
     "rejectReason": "Reason (required to send back)",

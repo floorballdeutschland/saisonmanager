@@ -31,6 +31,7 @@ export class GfPersonFormComponent implements OnChanges {
   @Input() busy = false;
   @Output() upload = new EventEmitter<GfConsentFormUpload>();
   @Output() accept = new EventEmitter<void>();
+  @Output() acceptWithSwap = new EventEmitter<void>();
   @Output() reject = new EventEmitter<string>();
 
   open = false;
