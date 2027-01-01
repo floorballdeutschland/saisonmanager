@@ -158,7 +158,8 @@
                   <span [class]="consentClass(c)">
                     {{ c.label }}:
                     {{
-                      "gfRequest.consentStatus." + consentStatus(c) | transloco
+                      "gfRequest.consentStatus." + consentStatusKey(r, c)
+                        | transloco
                     }}
                   </span>
                   @if (personReason(c); as reason) {
@@ -346,6 +347,7 @@
                       [busy]="busy === c.id"
                       (upload)="upload(c, $event)"
                       (accept)="reviewForm(c, true)"
+                      (acceptWithSwap)="reviewForm(c, true, undefined, true)"
                       (reject)="reviewForm(c, false, $event)"
                     />
                   }
@@ -407,6 +409,9 @@
         >
           {{ "gfRequest.clubHeading" | transloco }}
         </h2>
+        <p class="mb-2 text-sm text-fb-gray-500" data-testid="gf-swap-hint">
+          {{ "gfRequest.swapHint" | transloco }}
+        </p>
         @for (r of found(clubRequests); track r.id) {
           <div
             class="bg-white my-[5px] py-[15px] px-[30px] text-sm"
@@ -484,7 +489,8 @@
                   <span [class]="consentClass(c)">
                     {{ c.label }}:
                     {{
-                      "gfRequest.consentStatus." + consentStatus(c) | transloco
+                      "gfRequest.consentStatus." + consentStatusKey(r, c)
+                        | transloco
                     }}
                   </span>
                   @if (personReason(c); as reason) {
@@ -583,6 +589,7 @@
                       [busy]="busy === c.id"
                       (upload)="upload(c, $event)"
                       (accept)="reviewForm(c, true)"
+                      (acceptWithSwap)="reviewForm(c, true, undefined, true)"
                       (reject)="reviewForm(c, false, $event)"
                     />
                   }

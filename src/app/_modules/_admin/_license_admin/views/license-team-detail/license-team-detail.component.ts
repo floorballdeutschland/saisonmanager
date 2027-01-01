@@ -27,7 +27,7 @@ import {
 } from '@floorball/core';
 import { Observable, take } from 'rxjs';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { licenseStatusBadgeClass } from 'src/app/_helpers/_utils/license-status';
 
@@ -111,7 +111,8 @@ export class LicenseTeamDetailComponent implements OnInit {
     private _notificationService: NotificationService,
     private _transloco: TranslocoService,
     private _gfRequests: GfLicenseRequestService,
-    private _sessionService: SessionService
+    private _sessionService: SessionService,
+    private _router: Router
   ) {
     this.associations$ = this._associationService.associations$;
   }
@@ -420,12 +421,17 @@ export class LicenseTeamDetailComponent implements OnInit {
       : { email: email.trim() || undefined, consentForm: false };
   }
 
-  // Das Formular braucht die Antragsnummer: drucken erst nach dem Antrag.
-  private _notifyForm(): void {
+  // Das Formular braucht die Antragsnummer: drucken erst nach dem Antrag. Es
+  // liegt unter „Zweitlizenz-Anträge“, deshalb gleich dorthin, zum Antrag der
+  // Person (Staging-Test 01.01.2027). Der Hinweis übersteht den Wechsel.
+  private _openForm(playerId: number): void {
     this._notificationService.success(
       this._transloco.translate('licenseAdmin.gf.personFormNext'),
-      { autoClose: false }
+      { autoClose: false, keepAfterRouteChange: true }
     );
+    this._router.navigate(['/', 'verwaltung', 'zweitlizenz-antraege'], {
+      queryParams: { spieler: playerId },
+    });
   }
 
   // Gesperrt, außer der Admin übergeht die Sperre mit Begründung.
@@ -568,11 +574,14 @@ export class LicenseTeamDetailComponent implements OnInit {
         next: () => {
           this.gfSwapBusy = null;
           if (this.gfPanel === p) this.gfPanel = null;
+          if (person.consentForm) {
+            this._openForm(p.playerId);
+            return;
+          }
           this._notificationService.success(
             this._transloco.translate('licenseAdmin.gf.swapRequested'),
             { autoClose: true }
           );
-          if (person.consentForm) this._notifyForm();
           this.loadUserLicenses();
         },
         // Die Absage meldet der ErrorInterceptor (4xx), kein zweiter Hinweis.
@@ -611,7 +620,8 @@ export class LicenseTeamDetailComponent implements OnInit {
       )
       .subscribe({
         next: () => {
-          if (this.gfSecondLicense && this.gfPersonForm) this._notifyForm();
+          const openForm = this.gfSecondLicense && this.gfPersonForm;
+          const playerId = +this.playerId;
           this.expressLicense = false;
           this.minorConsent = false;
           this.guardianEmail = '';
@@ -620,7 +630,8 @@ export class LicenseTeamDetailComponent implements OnInit {
           this.gfOverrideReason = '';
           this.gfPersonEmail = '';
           this.gfPersonForm = false;
-          this.loadUserLicenses();
+          if (openForm) this._openForm(playerId);
+          else this.loadUserLicenses();
         },
         // Die Absage (4xx mit Text der API, 5xx) meldet der ErrorInterceptor.
         error: () => this._cdr.markForCheck(),
@@ -737,11 +748,10 @@ export class LicenseTeamDetailComponent implements OnInit {
       .subscribe({
         next: () => {
           this.reapplying.delete(licenseId);
-          if (person?.consentForm) this._notifyForm();
           // Einen inzwischen für eine andere Person geöffneten Kasten lassen.
           if (this.gfPanel?.licenseId === licenseId) this.gfPanel = null;
-          // reload user licenses
-          this.loadUserLicenses();
+          if (person?.consentForm) this._openForm(playerId);
+          else this.loadUserLicenses();
         },
         // Die Absage (4xx mit Text der API, 5xx) meldet der ErrorInterceptor.
         error: () => {

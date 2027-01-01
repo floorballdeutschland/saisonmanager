@@ -414,6 +414,7 @@
     "consentsNeeded": "Consents required: {{parties}}. Only then does the committee decide.",
     "notPlayable": "Until approval the person is not eligible to play with this request.",
     "requestPending": "Second license request open",
+    "swapPending": "Swap request open",
     "requestSwap": "Request swap",
     "swapRequested": "Swap requested. Consents and decision under “Second license requests”.",
     "swapError": "The swap request could not be submitted.",
@@ -448,6 +449,6 @@
     "personEmailUnknown": "The request goes to the address on file. If there is none, or a different one should be used, please enter it here.",
     "personFormLabel": "No email address available? Use the form",
     "personFormHint": "After submitting, print the form under “Second license requests”, have it signed and upload it there. The consent only counts once the SBK confirms it.",
-    "personFormNext": "Request submitted. Please print the form under “Second license requests”, have it signed and upload it."
+    "personFormNext": "Request submitted. Now print the form here, have it signed and upload it."
   }
 }

@@ -118,6 +118,8 @@ export interface GfLicenseConsent {
   document_reject_reason?: string | null;
   may_print_form?: boolean;
   may_review_form?: boolean;
+  /** Tausch: Formular bestätigen und zugleich als SBK zustimmen. */
+  may_accept_with_swap?: boolean;
   /** Nur mit may_upload: Sorgerechts-Angabe nötig. */
   person_minor?: boolean;
 }
@@ -439,7 +441,8 @@ export class GfLicenseRequestService {
     consentId: number,
     accept: boolean,
     documentUploadedAt: string | null | undefined,
-    reason?: string
+    reason?: string,
+    withSwap = false
   ): Observable<GfLicenseRequest> {
     return this.http.post<GfLicenseRequest>(
       `${this.api}admin/gf_license_consents/${consentId}/review_form.json`,
@@ -447,6 +450,7 @@ export class GfLicenseRequestService {
         accept,
         document_uploaded_at: documentUploadedAt ?? null,
         ...(reason ? { reason } : {}),
+        ...(withSwap ? { with_swap: true } : {}),
       }
     );
   }

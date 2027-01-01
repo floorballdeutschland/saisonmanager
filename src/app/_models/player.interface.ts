@@ -132,6 +132,8 @@ export interface PlayerWithLicense extends Player {
    * die Liste nicht mehr bekommt.
    */
   adult_on?: string | null;
+  /** Tauschantrag zu dieser Lizenz ist offen (api#1063). */
+  gf_swap_requested?: boolean;
   team_license: {
     id: string;
     license: PlayerLicense;

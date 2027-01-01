@@ -509,6 +509,7 @@ describe('LicenseTeamDetailComponent', () => {
       const { component, http } = build();
       spyOn(component, 'loadUserLicenses');
       const success = spyOn(component['_notificationService'], 'success');
+      const navigate = spyOn(component['_router'], 'navigate');
       component.requestSwap(7, 'abc');
       http.expectNone((r) => r.url.includes('gf_license_requests/swap'));
       component.gfPanel!.form = true;
@@ -526,8 +527,13 @@ describe('LicenseTeamDetailComponent', () => {
       });
       req.flush({});
       expect(component.gfPanel).toBeNull();
-      // Zweite Meldung: das Formular drucken und hochladen.
-      expect(success).toHaveBeenCalledTimes(2);
+      // Gleich weiter zum Antrag, dort liegt das Formular.
+      expect(success).toHaveBeenCalledTimes(1);
+      expect(navigate).toHaveBeenCalledOnceWith(
+        ['/', 'verwaltung', 'zweitlizenz-antraege'],
+        { queryParams: { spieler: 7 } }
+      );
+      expect(component.loadUserLicenses).not.toHaveBeenCalled();
     });
 
     it('eine späte Antwort schließt nicht den Kasten einer anderen Person', () => {
@@ -1171,6 +1177,26 @@ describe('LicenseTeamDetailComponent', () => {
           })
         )
       ).toBeNull();
+    });
+
+    it('offener Tauschantrag: Link zum Antrag statt „Tausch beantragen“', () => {
+      const root: HTMLElement = render(
+        {
+          id: 7,
+          gf_swap_requested: true,
+          team_license: { id: 'abc', license: {}, gf_role: 'zweitlizenz' },
+          current_status: { license_status_id: 1, license_status: 'erteilt' },
+        } as unknown as Partial<PlayerWithLicense>,
+        true,
+        false,
+        { gf_requests_enabled: true, gf_may_request_swap: true }
+      ).nativeElement;
+      expect(root.querySelector('[data-testid="gf-request-swap"]')).toBeNull();
+      expect(
+        root
+          .querySelector('[data-testid="gf-request-pending"]')!
+          .getAttribute('href')
+      ).toBe('/verwaltung/zweitlizenz-antraege?spieler=7');
     });
 
     it('schickt express nur mit, wenn er gewählt ist', () => {

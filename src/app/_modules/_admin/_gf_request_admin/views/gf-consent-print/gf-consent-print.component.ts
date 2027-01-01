@@ -5,6 +5,7 @@ import {
   OnDestroy,
   OnInit,
 } from '@angular/core';
+import { Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import {
@@ -29,11 +30,13 @@ export class GfConsentPrintComponent implements OnInit, OnDestroy {
   failed = false;
 
   private _destroy$ = new Subject<void>();
+  private _previousTitle: string | null = null;
 
   constructor(
     private _route: ActivatedRoute,
     private _service: GfLicenseRequestService,
-    private _cdr: ChangeDetectorRef
+    private _cdr: ChangeDetectorRef,
+    private _title: Title
   ) {}
 
   ngOnInit(): void {
@@ -43,6 +46,9 @@ export class GfConsentPrintComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (data) => {
           this.data = data;
+          // Der Browser schlägt den Seitentitel als Dateinamen der PDF vor.
+          this._previousTitle = this._title.getTitle();
+          this._title.setTitle(this.fileName);
           this._cdr.markForCheck();
         },
         // Den Text der Absage zeigt der ErrorInterceptor.
@@ -54,12 +60,32 @@ export class GfConsentPrintComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this._previousTitle !== null) this._title.setTitle(this._previousTitle);
     this._destroy$.next();
     this._destroy$.complete();
   }
 
   get swap(): boolean {
     return this.data?.kind === 'swap';
+  }
+
+  /** Z. B. „ZLA-0042_Zustimmung_Zweitlizenz_Kim-Muster“, ohne Leerzeichen. */
+  get fileName(): string {
+    const d = this.data;
+    if (!d) return '';
+    return [
+      d.number,
+      'Zustimmung',
+      this.swap ? 'Tausch' : 'Zweitlizenz',
+      d.player.name,
+    ]
+      .map((part) =>
+        part
+          .replace(/[\\/:*?"<>|.]/g, '')
+          .trim()
+          .replace(/\s+/g, '-')
+      )
+      .join('_');
   }
 
   get roleLabel(): string {

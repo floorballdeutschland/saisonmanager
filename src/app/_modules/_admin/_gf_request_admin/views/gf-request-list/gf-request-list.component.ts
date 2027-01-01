@@ -6,6 +6,7 @@ import {
   OnInit,
   ViewEncapsulation,
 } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import {
   Observable,
   Subject,
@@ -65,6 +66,7 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   seasonId: number | null = null;
   search = '';
 
+  private _preselectPlayerId = 0;
   private _destroy$ = new Subject<void>();
   // Jeder Ladeanstoß (Start, Saison, „alle“, nach einer Aktion) läuft über
   // diesen Strom; switchMap verwirft ältere Antworten, damit eine langsame
@@ -77,10 +79,14 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     private _transloco: TranslocoService,
     private _sessionService: SessionService,
     private _associationService: AssociationService,
-    private _cdr: ChangeDetectorRef
+    private _cdr: ChangeDetectorRef,
+    private _route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
+    this._preselectPlayerId = Number(
+      this._route.snapshot.queryParamMap.get('spieler')
+    );
     this._load$
       .pipe(
         switchMap(() => this._fetch()),
@@ -89,6 +95,7 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
       .subscribe(({ club, sbk }) => {
         this.clubRequests = club;
         this.sbkRequests = sbk;
+        this._preselect();
         this.loading = false;
         this._cdr.markForCheck();
       });
@@ -120,6 +127,18 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this._destroy$.next();
     this._destroy$.complete();
+  }
+
+  // Von der Teamseite (`?spieler=`): den Antrag dieser Person vorauswählen,
+  // einmal nach dem ersten Laden. Die Suche lässt sich danach leeren.
+  private _preselect(): void {
+    const playerId = this._preselectPlayerId;
+    this._preselectPlayerId = 0;
+    if (!playerId) return;
+    const request = [...this.clubRequests, ...(this.sbkRequests ?? [])].find(
+      (r) => r.player_id === playerId && r.open !== false
+    );
+    if (request) this.search = request.number ?? request.player_name;
   }
 
   load(): void {
@@ -201,6 +220,22 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   // Anzeige-Status einer Zustimmung: „entfällt“ bei beendetem Antrag.
   consentStatus(consent: GfLicenseConsent): string {
     return consent.effective_status ?? consent.status;
+  }
+
+  // Die SBKs sind erst nach Person und Vereinen dran; vorher kein
+  // „ausstehend“, das nach einer offenen Aufgabe aussieht (Staging-Test).
+  consentStatusKey(
+    request: GfLicenseRequest,
+    consent: GfLicenseConsent
+  ): string {
+    const status = this.consentStatus(consent);
+    const waits =
+      status === 'pending' &&
+      consent.party === 'game_operation' &&
+      request.consents.some(
+        (c) => c.party !== 'game_operation' && c.status !== 'given'
+      );
+    return waits ? 'waiting' : status;
   }
 
   // „bereit zur Entscheidung“: Weg in die Lizenzverwaltung der Liga, dort
@@ -329,7 +364,8 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   reviewForm(
     consent: GfLicenseConsent,
     accept: boolean,
-    reason?: string
+    reason?: string,
+    withSwap = false
   ): void {
     this._run(
       consent.id,
@@ -337,7 +373,8 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
         consent.id,
         accept,
         consent.document_uploaded_at,
-        reason
+        reason,
+        withSwap
       )
     );
   }
@@ -347,7 +384,7 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
       consent.may_upload ||
       consent.may_print_form ||
       consent.may_review_form ||
-      (this.consentStatus(consent) === 'given' && consent.signer_name) ||
+      (this.consentStatus(consent) === 'given' && consent.custody) ||
       (this.consentStatus(consent) === 'pending' &&
         (consent.document_status === 'pending' ||
           consent.document_status === 'rejected'))

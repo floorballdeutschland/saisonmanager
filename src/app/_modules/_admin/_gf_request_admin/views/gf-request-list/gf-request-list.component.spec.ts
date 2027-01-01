@@ -12,7 +12,11 @@ import {
   SessionService,
   getTranslocoTestingModule,
 } from '@floorball/core';
-import { RouterModule, provideRouter } from '@angular/router';
+import {
+  RouterModule,
+  convertToParamMap,
+  provideRouter,
+} from '@angular/router';
 import { GfPersonFormComponent } from '../gf-person-form/gf-person-form.component';
 import { GfRequestListComponent } from './gf-request-list.component';
 
@@ -694,6 +698,37 @@ describe('GfRequestListComponent', () => {
     flushClub([]);
   });
 
+  it('Tausch: Formular bestätigen und zugleich zustimmen nur mit Recht dazu', () => {
+    const pending = (may: boolean) =>
+      personRequestWith({
+        document_status: 'pending',
+        may_review_form: true,
+        may_accept_with_swap: may,
+        document_uploaded_at: 'v1',
+      });
+    const fixture = setup({});
+    const el: HTMLElement = fixture.nativeElement;
+    const button = () =>
+      el.querySelector<HTMLButtonElement>(
+        '[data-testid="gf-form-accept-swap"]'
+      );
+    flushEnvelope([pending(true)], { sbk: true });
+    flushClub([]);
+    fixture.detectChanges();
+    button()!.click();
+    const req = httpMock.expectOne((r) => r.url.includes('review_form'));
+    expect(req.request.body).toEqual({
+      accept: true,
+      document_uploaded_at: 'v1',
+      with_swap: true,
+    });
+    req.flush(pending(false));
+    flushEnvelope([pending(false)], { sbk: true });
+    flushClub([]);
+    fixture.detectChanges();
+    expect(button()).toBeNull();
+  });
+
   it('verwirft nach Upload und Zurückweisung die alte Datei und alle Eingaben', () => {
     const open = personRequestWith({ may_upload: true, person_minor: false });
     const fixture = setup({});
@@ -756,14 +791,51 @@ describe('GfRequestListComponent', () => {
     expect(signedBy({ document_status: 'pending' })).toContain(
       'Kim Muster, Alex M.'
     );
-    expect(signedBy({ status: 'given', effective_status: 'given' })).toContain(
-      'Kim Muster, Alex M.'
-    );
+    // Nach der Bestätigung nennt die Liste die Namen, nicht doppelt.
+    expect(
+      signedBy({ status: 'given', document_status: 'accepted' })
+    ).toBeUndefined();
     // Vorbelegter Name der zweiten Person, noch keine Zustimmung.
     expect(signedBy({ document_status: null })).toBeUndefined();
     expect(
       signedBy({ document_status: 'pending', effective_status: 'void' })
     ).toBeUndefined();
+  });
+
+  it('wählt den Antrag der Person aus der Adresse einmal vor', () => {
+    spyOn(convertToParamMap({}).constructor.prototype, 'get').and.returnValue(
+      '1'
+    );
+    const fixture = setup({});
+    flushEnvelope([]);
+    flushClub([
+      request,
+      { ...request, id: 8, number: 'ZLA-0008', player_id: 2 },
+    ]);
+    const component = fixture.componentInstance;
+    expect(component.search).toBe('ZLA-0007');
+    expect(component.found(component.clubRequests).length).toBe(1);
+    component.search = '';
+    component.load();
+    flushEnvelope([]);
+    flushClub([request]);
+    expect(component.search).toBe('');
+  });
+
+  it('SBK wartet, solange Person oder Verein fehlt', () => {
+    const component = setup({}).componentInstance;
+    flushEnvelope([]);
+    flushClub([]);
+    const go = { ...request.consents[0], party: 'game_operation' as const };
+    const key = (status: string) => {
+      const person = { ...go, party: 'person' as const, status };
+      return component.consentStatusKey(
+        { ...request, consents: [person, go] } as never,
+        { ...go, status: 'pending' } as never
+      );
+    };
+    expect(key('pending')).toBe('waiting');
+    expect(key('given')).toBe('pending');
   });
 
   it('sucht nach Nummer, laufender Nummer und Name', () => {
