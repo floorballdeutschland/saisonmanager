@@ -3,6 +3,7 @@ import {
   HttpClientTestingModule,
   HttpTestingController,
 } from '@angular/common/http/testing';
+import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { getTranslocoTestingModule } from '@floorball/core';
 import { GfConsentPrintComponent } from './gf-consent-print.component';
@@ -41,6 +42,7 @@ describe('GfConsentPrintComponent', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     return {
+      fixture,
       el,
       // Spalten der Übersicht: [Erstlizenz, Zweitlizenz].
       roles: [1, 2].map((column) =>
@@ -89,6 +91,20 @@ describe('GfConsentPrintComponent', () => {
       ['Künftige Erstlizenz', 'bisher Zweitlizenz', 'Team A'],
       ['Künftige Zweitlizenz', 'bisher Erstlizenz', 'Team B'],
     ]);
+  });
+
+  it('Seitentitel ist der Dateiname der PDF und wird zurückgesetzt', () => {
+    const before = document.title;
+    const { fixture } = text({
+      kind: 'swap',
+      player: { id: 9, name: 'Zoë  von Müller/Test', birthdate: null },
+    });
+    const title = TestBed.inject(Title);
+    expect(title.getTitle()).toBe(
+      'ZLA-0042_Zustimmung_Tausch_Zoë-von-MüllerTest'
+    );
+    fixture.destroy();
+    expect(title.getTitle()).toBe(before);
   });
 
   it('Volljährige: eine Unterschrift, kein Sorgerecht', () => {
