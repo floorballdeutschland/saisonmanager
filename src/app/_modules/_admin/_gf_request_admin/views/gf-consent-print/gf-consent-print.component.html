@@ -1,4 +1,4 @@
-<div class="container mx-auto px-4 lg:px-8 py-6 max-w-3xl print:max-w-none">
+<div class="px-4 lg:px-8 py-6 print:p-0">
   @if (failed) {
     <p class="text-red-800">{{ "gfRequest.form.loadFailed" | transloco }}</p>
   }
@@ -21,146 +21,188 @@
         {{ "gfRequest.form.closed" | transloco }}
       </p>
     }
-    <article class="bg-white p-6 print:p-0 text-[14px] leading-snug" lang="de">
-      <h1 class="text-[20px] font-bold mb-3">
-        @if (swap) {
-          Zustimmung zum Tausch von Erst- und Zweitlizenz (§ 6 LZO)
-        } @else {
-          Zustimmung zum Zweitlizenz-Antrag (§ 6 LZO)
-        }
-      </h1>
-      <table class="w-full mb-4">
-        <tbody>
-          <tr>
-            <th class="text-left align-top pr-4 py-0.5">Antragsnummer</th>
-            <td>{{ d.id }}</td>
-          </tr>
-          <tr>
-            <th class="text-left align-top pr-4 py-0.5">Saison</th>
-            <td>
-              {{ d.season_name }}, Großfeld {{ d.female ? "Damen" : "Herren" }}
-            </td>
-          </tr>
-          <tr>
-            <th class="text-left align-top pr-4 py-0.5">Spieler*in</th>
-            <td>
-              {{ d.player.name }}, geboren am
-              {{
-                d.player.birthdate
-                  ? (d.player.birthdate | date: "dd.MM.yyyy")
-                  : "–"
-              }}, Spieler-ID {{ d.player.id }}
-            </td>
-          </tr>
-          @if (swap) {
-            <tr>
-              <th class="text-left align-top pr-4 py-0.5">
-                Bisherige Erstlizenz
-              </th>
-              <td>
-                {{ d.team.name }} ({{ d.team.league_name }}), künftig
-                Zweitlizenz
-              </td>
-            </tr>
-            <tr>
-              <th class="text-left align-top pr-4 py-0.5">
-                Bisherige Zweitlizenz
-              </th>
-              <td>
-                {{ d.existing_team.name }} ({{ d.existing_team.league_name }}),
-                künftig Erstlizenz
-              </td>
-            </tr>
-          } @else {
-            <tr>
-              <th class="text-left align-top pr-4 py-0.5">Neue Lizenz</th>
-              <td>
-                {{ d.team.name }} ({{ d.team.league_name }}) als
-                {{ roleLabel }}
-              </td>
-            </tr>
-            <tr>
-              <th class="text-left align-top pr-4 py-0.5">Bestehende Lizenz</th>
-              <td>
-                {{ d.existing_team.name }} ({{ d.existing_team.league_name }})
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-      <div class="space-y-2 mb-4" data-testid="gf-print-text">
-        @if (d.minor) {
-          <p>
-            Mit meiner Unterschrift stimme ich als gesetzliche*r Vertreter*in
-            des*der oben genannten minderjährigen Spieler*in dem oben genannten
-            Antrag zu.
-          </p>
-        } @else {
-          <p>
-            Mit meiner Unterschrift stimme ich dem oben genannten Antrag zu.
-          </p>
-        }
-        @if (swap) {
-          <p>
-            Mir ist bekannt, dass die Zuordnung von Erst- und Zweitlizenz der
-            beiden oben genannten Lizenzen getauscht wird.
-          </p>
-        } @else if (d.minor) {
-          <p>
-            Mir ist bekannt, dass der*die Spieler*in damit eine zusätzliche
-            Lizenz im Spielbetrieb der Erwachsenen (Herren bzw. Damen) erhält
-            und in beiden Mannschaften eingesetzt werden kann.
-          </p>
-        } @else {
-          <p>
-            Mir ist bekannt, dass ich damit eine zusätzliche Lizenz im
-            Spielbetrieb der Erwachsenen erhalte und in beiden Mannschaften
-            eingesetzt werden kann.
-          </p>
-        }
-        <p>
-          Die Zustimmung gilt für diesen Antrag in der Saison
-          {{ d.season_name }}. Ein Widerruf ist über den Verein möglich; eine
-          bereits erteilte Lizenz wird dann gelöscht, die Lizenzgebühr bleibt
-          bestehen.
-        </p>
-        @if (d.minor) {
-          <p>
-            Sind die gesetzlichen Vertreter*innen gemeinsam sorgeberechtigt und
-            leben getrennt, ist die Unterschrift beider erforderlich.
-          </p>
-        }
-      </div>
-      @if (d.minor) {
-        <ul class="mb-4 space-y-1" data-testid="gf-print-custody">
-          <li>☐ Ich bin allein sorgeberechtigt.</li>
-          <li>☐ Wir sind gemeinsam sorgeberechtigt und leben zusammen.</li>
-          <li>☐ Wir sind gemeinsam sorgeberechtigt und leben getrennt.</li>
-        </ul>
-      }
-      @for (line of lines; track line) {
-        <div class="mt-6 break-inside-avoid" data-testid="gf-print-line">
-          <div class="font-bold text-[13px]">{{ line }}</div>
-          <div class="grid grid-cols-3 gap-4 mt-8 text-[12px]">
-            <div class="border-t border-black pt-1">
-              Vor- und Nachname (Druckschrift)
-            </div>
-            <div class="border-t border-black pt-1">Datum</div>
-            <div class="border-t border-black pt-1">Unterschrift</div>
+    <div class="overflow-x-auto print:overflow-visible">
+      <article class="sheet" lang="de" data-testid="gf-print-sheet">
+        <img
+          class="stripes"
+          src="assets/images/fd-briefbogen-streifen.svg"
+          alt=""
+        />
+        <img
+          class="logo"
+          src="assets/images/fd-logo-spielbetriebskommission.svg"
+          alt="Floorball Deutschland, Spielbetriebskommission"
+        />
+        <div class="content">
+          <h1>
+            @if (swap) {
+              Zustimmung zum Tausch von Erst- und Zweitlizenz
+            } @else {
+              Zustimmung zum Zweitlizenz-Antrag
+            }
+          </h1>
+          <p class="number mb-3">Antragsnummer {{ d.number }}</p>
+          <table class="w-full mb-3">
+            <tbody>
+              <tr>
+                <th class="text-left align-top pr-4 py-0.5">Saison</th>
+                <td>
+                  {{ d.season_name }}, Großfeld
+                  {{ d.female ? "Damen" : "Herren" }}
+                </td>
+              </tr>
+              <tr>
+                <th class="text-left align-top pr-4 py-0.5">Spieler*in</th>
+                <td>
+                  {{ d.player.name }}, geboren am
+                  {{
+                    d.player.birthdate
+                      ? (d.player.birthdate | date: "dd.MM.yyyy")
+                      : "–"
+                  }}, Spieler-ID {{ d.player.id }}
+                </td>
+              </tr>
+              @if (swap) {
+                <tr>
+                  <th class="text-left align-top pr-4 py-0.5">
+                    Bisherige Erstlizenz
+                  </th>
+                  <td>
+                    {{ d.team.name }} ({{ d.team.league_name }}), künftig
+                    Zweitlizenz
+                  </td>
+                </tr>
+                <tr>
+                  <th class="text-left align-top pr-4 py-0.5">
+                    Bisherige Zweitlizenz
+                  </th>
+                  <td>
+                    {{ d.existing_team.name }} ({{
+                      d.existing_team.league_name
+                    }}), künftig Erstlizenz
+                  </td>
+                </tr>
+              } @else {
+                <tr>
+                  <th class="text-left align-top pr-4 py-0.5">Neue Lizenz</th>
+                  <td>
+                    {{ d.team.name }} ({{ d.team.league_name }}) als
+                    {{ roleLabel }}
+                  </td>
+                </tr>
+                <tr>
+                  <th class="text-left align-top pr-4 py-0.5">
+                    Bestehende Lizenz
+                  </th>
+                  <td>
+                    {{ d.existing_team.name }} ({{
+                      d.existing_team.league_name
+                    }})
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <table class="roles" data-testid="gf-print-roles">
+            <thead>
+              <tr>
+                <th></th>
+                @for (role of roles; track role.title) {
+                  <th>{{ role.title }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of roleRows; track row.label) {
+                <tr>
+                  <td>{{ row.label }}</td>
+                  @for (cell of row.cells; track $index) {
+                    <td>
+                      {{ cell.text || "–" }}
+                      @if (cell.id) {
+                        <span class="nr">(ID {{ cell.id }})</span>
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+          <div class="space-y-1.5 mb-4" data-testid="gf-print-text">
+            @if (d.minor) {
+              <p>
+                Mit meiner Unterschrift stimme ich als gesetzliche*r
+                Vertreter*in des*der oben genannten minderjährigen Spieler*in
+                dem oben genannten Antrag zu.
+              </p>
+            } @else {
+              <p>
+                Mit meiner Unterschrift stimme ich dem oben genannten Antrag zu.
+              </p>
+            }
+            @if (swap) {
+              <p>
+                Mir ist bekannt, dass die Zuordnung von Erst- und Zweitlizenz
+                der beiden oben genannten Lizenzen getauscht wird.
+              </p>
+            } @else if (d.minor) {
+              <p>
+                Mir ist bekannt, dass der*die Spieler*in damit eine zusätzliche
+                Lizenz im Spielbetrieb der Erwachsenen (Herren bzw. Damen)
+                erhält und in beiden Mannschaften eingesetzt werden kann.
+              </p>
+            } @else {
+              <p>
+                Mir ist bekannt, dass ich damit eine zusätzliche Lizenz im
+                Spielbetrieb der Erwachsenen erhalte und in beiden Mannschaften
+                eingesetzt werden kann.
+              </p>
+            }
+            <p>
+              Die Zustimmung gilt für diesen Antrag in der Saison
+              {{ d.season_name }}. Ein Widerruf ist über den Verein möglich;
+              eine bereits erteilte Lizenz wird dann gelöscht, die Lizenzgebühr
+              bleibt bestehen.
+            </p>
+            @if (d.minor) {
+              <p>
+                Sind die gesetzlichen Vertreter*innen gemeinsam sorgeberechtigt
+                und leben getrennt, ist die Unterschrift beider erforderlich.
+              </p>
+            }
           </div>
+          @if (d.minor) {
+            <ul class="mb-4 space-y-0.5" data-testid="gf-print-custody">
+              <li>☐ Ich bin allein sorgeberechtigt.</li>
+              <li>☐ Wir sind gemeinsam sorgeberechtigt und leben zusammen.</li>
+              <li>☐ Wir sind gemeinsam sorgeberechtigt und leben getrennt.</li>
+            </ul>
+          }
+          @for (line of lines; track line) {
+            <div class="mt-5" data-testid="gf-print-line">
+              <div class="line-title">{{ line }}</div>
+              <div class="grid grid-cols-[2fr_1fr_2fr] gap-4 mt-9 text-[8pt]">
+                <div class="border-t border-black pt-1">
+                  Vor- und Nachname (Druckschrift)
+                </div>
+                <div class="border-t border-black pt-1">Datum</div>
+                <div class="border-t border-black pt-1">Unterschrift</div>
+              </div>
+            </div>
+          }
+          <p class="mt-6 text-[8pt]">
+            <strong>Datenschutzhinweis:</strong> Das unterschriebene Formular
+            und die Namen der Unterzeichnenden werden im Saisonmanager
+            gespeichert. Das Formular können der antragstellende Verein, die
+            zuständigen Spielbetriebskommissionen, die Spielbetriebskommission
+            von Floorball Deutschland und die Administration von Floorball
+            Deutschland einsehen. Den Namen der Unterzeichnenden sehen
+            zusätzlich die übrigen am Antrag beteiligten Vereine. Gelöscht wird
+            beides zum 31.07. der Saison, in der der*die Spieler*in volljährig
+            wird, bei Volljährigen zum 31.07. der Saison des Antrags.
+          </p>
         </div>
-      }
-      <p class="mt-8 text-[11px]">
-        <strong>Datenschutzhinweis:</strong> Das unterschriebene Formular und
-        die Namen der Unterzeichnenden werden im Saisonmanager gespeichert. Das
-        Formular können der antragstellende Verein, die zuständigen
-        Spielbetriebskommissionen, die Spielbetriebskommission von Floorball
-        Deutschland und die Administration von Floorball Deutschland einsehen.
-        Den Namen der Unterzeichnenden sehen zusätzlich die übrigen am Antrag
-        beteiligten Vereine. Gelöscht wird beides zum 31.07. der Saison, in der
-        der*die Spieler*in volljährig wird, bei Volljährigen zum 31.07. der
-        Saison des Antrags.
-      </p>
-    </article>
+      </article>
+    </div>
   }
 </div>

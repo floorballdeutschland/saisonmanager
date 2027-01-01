@@ -1,0 +1,138 @@
+// Druckseite im FD-CI, Maße nach dem Briefbogen (A4 hoch).
+@font-face {
+  font-family: "Poppins";
+  font-weight: 600;
+  src: url("/assets/fonts/Poppins-SemiBold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Fira Sans";
+  font-weight: 400;
+  src: url("/assets/fonts/FiraSans-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Fira Sans";
+  font-weight: 600;
+  src: url("/assets/fonts/FiraSans-SemiBold.woff2") format("woff2");
+}
+
+.sheet {
+  position: relative;
+  box-sizing: border-box;
+  width: 210mm;
+  // Etwas unter 297 mm: Rundung im Druck ergäbe sonst eine leere zweite Seite.
+  height: 296mm;
+  padding: 36mm 23mm 12mm 25mm;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  font:
+    400 9.5pt/1.35 "Fira Sans",
+    Arial,
+    sans-serif;
+}
+
+.stripes {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 210mm;
+  height: 297mm;
+  max-width: none;
+}
+
+.logo {
+  position: absolute;
+  top: 12mm;
+  right: 18mm;
+  width: 52mm;
+}
+
+.content {
+  position: relative;
+}
+
+h1 {
+  font:
+    600 14pt/1.25 "Poppins",
+    Arial,
+    sans-serif;
+}
+
+.line-title {
+  font:
+    600 9.5pt/1.3 "Poppins",
+    Arial,
+    sans-serif;
+}
+
+th {
+  font-weight: 600;
+}
+
+// Tabelle wie in den Word-Vorlagen von FD: schwarzer Kopf, Zeilen abwechselnd
+// hellgrau, nur Querlinien.
+.roles {
+  width: 100%;
+  margin-bottom: 4mm;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 8.5pt;
+  // Flächen auch ohne „Hintergrundgrafiken“ im Druckdialog.
+  print-color-adjust: exact;
+
+  th,
+  td {
+    padding: 0.8mm 1.5mm;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 0.5pt solid #bfbfbf;
+    overflow-wrap: anywhere;
+  }
+
+  th {
+    border-color: #000;
+    background: #000;
+    color: #fff;
+    font:
+      600 8.5pt/1.35 "Poppins",
+      Arial,
+      sans-serif;
+  }
+
+  th:first-child {
+    width: 28mm;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #f2f2f2;
+  }
+
+  .nr {
+    white-space: nowrap;
+  }
+}
+
+.number {
+  color: #b21a21;
+  font-size: 11.5pt;
+  font-weight: 600;
+}
+
+strong {
+  font-weight: 600;
+}
+
+// Ohne Seitennamen: Der erzwänge vor dem Formular eine leere Seite. Angular
+// entfernt die Regel mit der Komponente, andere Druckansichten bleiben gleich.
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  .sheet {
+    break-inside: avoid;
+  }
+}

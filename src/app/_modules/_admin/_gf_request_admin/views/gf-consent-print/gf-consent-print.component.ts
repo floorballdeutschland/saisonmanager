@@ -7,7 +7,11 @@ import {
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
-import { GfConsentFormData, GfLicenseRequestService } from '@floorball/core';
+import {
+  GfConsentFormData,
+  GfConsentFormTeam,
+  GfLicenseRequestService,
+} from '@floorball/core';
 
 /**
  * Druckansicht des Formulars zur Zustimmung (api#1087), ohne PDF-Bibliothek:
@@ -16,6 +20,7 @@ import { GfConsentFormData, GfLicenseRequestService } from '@floorball/core';
  */
 @Component({
   templateUrl: './gf-consent-print.component.html',
+  styleUrls: ['./gf-consent-print.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
@@ -61,6 +66,56 @@ export class GfConsentPrintComponent implements OnInit, OnDestroy {
     return this.data?.requested_role === 'erstlizenz'
       ? 'Erstlizenz'
       : 'Zweitlizenz';
+  }
+
+  /** Künftige Verteilung: links immer die Erstlizenz, rechts die Zweitlizenz. */
+  get roles(): { title: string; state: string; team: GfConsentFormTeam }[] {
+    const d = this.data;
+    if (!d) return [];
+    const fresh = {
+      team: d.team,
+      state: this.swap ? 'bisher Erstlizenz' : 'neu beantragt',
+    };
+    const existing = {
+      team: d.existing_team,
+      state: this.swap ? 'bisher Zweitlizenz' : 'bestehende Lizenz',
+    };
+    const freshFirst = !this.swap && d.requested_role === 'erstlizenz';
+    const [first, second] = freshFirst ? [fresh, existing] : [existing, fresh];
+    return [
+      { title: 'Künftige Erstlizenz', ...first },
+      { title: 'Künftige Zweitlizenz', ...second },
+    ];
+  }
+
+  /** Zeilen der Übersicht, je eine Zelle für Erst- und Zweitlizenz. */
+  get roleRows(): {
+    label: string;
+    cells: { text?: string | null; id?: number }[];
+  }[] {
+    const roles = this.roles;
+    return [
+      { label: 'Stand', cells: roles.map((r) => ({ text: r.state })) },
+      {
+        label: 'Verein',
+        cells: roles.map((r) => ({ text: r.team.club_name })),
+      },
+      {
+        label: 'Team',
+        cells: roles.map((r) => ({ text: r.team.name, id: r.team.id })),
+      },
+      {
+        label: 'Liga',
+        cells: roles.map((r) => ({
+          text: r.team.league_name,
+          id: r.team.league_id,
+        })),
+      },
+      {
+        label: 'Zuständige SBK',
+        cells: roles.map((r) => ({ text: r.team.game_operation_name })),
+      },
+    ];
   }
 
   /** Unterschriftszeilen: bei Minderjährigen zwei. */

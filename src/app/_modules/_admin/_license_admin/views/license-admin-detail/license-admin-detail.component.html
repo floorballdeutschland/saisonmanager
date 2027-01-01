@@ -352,6 +352,11 @@
               data-testid="gf-request-status"
               class="text-xs mb-2 rounded p-2 border border-sky-200 bg-sky-50 text-sky-900"
             >
+              @if (gfRequest.number) {
+                <span class="font-semibold" data-testid="gf-request-number">{{
+                  gfRequest.number
+                }}</span>
+              }
               {{
                 "licenseAdmin.detail.gfRequestStatus"
                   | transloco: { status: gfRequest.status_label }

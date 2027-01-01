@@ -7,6 +7,10 @@
   "sbkHeading": "Anträge im eigenen Spielbetrieb (SBK)",
   "clubHeading": "Anträge und Zustimmungen des Vereins",
   "none": "Keine Anträge.",
+  "search": "Suche",
+  "searchPlaceholder": "Antragsnummer oder Name",
+  "noneFound": "Kein Antrag gefunden.",
+  "noneFoundOpen": "Kein offener Antrag gefunden. Beendete Anträge sind ausgeblendet.",
   "kinds": {
     "second_license": "Zweitlizenz-Antrag",
     "swap": "Tauschantrag"
@@ -68,7 +72,9 @@
     "pending": "Formular hochgeladen, Bestätigung ausstehend",
     "rejected": "Formular zurückgewiesen, bitte neu hochladen.",
     "reviewHint": "Bitte das Formular ansehen: richtige Antragsnummer, richtige Person, alle nötigen Unterschriften? Erst die Bestätigung zählt als Zustimmung. Beim Zurückweisen wird die Datei gelöscht, der Antrag bleibt offen.",
+    "expectedNumber": "Auf dem Formular muss stehen: Antragsnummer",
     "signers": "Laut Verein unterschrieben von:",
+    "signedBy": "Zustimmung erteilt von:",
     "accept": "Formular bestätigen",
     "reject": "Zurückweisen",
     "rejectReason": "Grund (Pflicht beim Zurückweisen)",

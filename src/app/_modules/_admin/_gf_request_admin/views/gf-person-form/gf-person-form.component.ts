@@ -70,6 +70,19 @@ export class GfPersonFormComponent implements OnChanges {
     return (this.consent.effective_status ?? this.consent.status) === 'pending';
   }
 
+  /**
+   * Wer unterschrieben hat: ab dem Hochladen bzw. der Zustimmung, für alle
+   * Beteiligten. Vorher ist der Name der zweiten Person nur vorbelegt.
+   */
+  get signers(): string {
+    const c = this.consent;
+    const signed =
+      (c.effective_status ?? c.status) === 'given' ||
+      (this.pending && c.document_status === 'pending');
+    if (!signed) return '';
+    return [c.signer_name, c.second_signer_name].filter(Boolean).join(', ');
+  }
+
   onFile(event: Event): void {
     this.file = (event.target as HTMLInputElement).files?.[0] ?? null;
   }

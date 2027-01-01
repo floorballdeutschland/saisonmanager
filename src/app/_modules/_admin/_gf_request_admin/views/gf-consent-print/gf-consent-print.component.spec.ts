@@ -10,6 +10,7 @@ import { GfConsentPrintComponent } from './gf-consent-print.component';
 describe('GfConsentPrintComponent', () => {
   const data = {
     id: 42,
+    number: 'ZLA-0042',
     kind: 'second_license',
     female: false,
     season_name: '2026/2027',
@@ -41,6 +42,12 @@ describe('GfConsentPrintComponent', () => {
     const el: HTMLElement = fixture.nativeElement;
     return {
       el,
+      // Spalten der Übersicht: [Erstlizenz, Zweitlizenz].
+      roles: [1, 2].map((column) =>
+        Array.from(el.querySelectorAll('[data-testid="gf-print-roles"] tr'))
+          .map((row) => row.children[column].textContent ?? '')
+          .join(' ')
+      ),
       content: (el.textContent ?? '').replace(/\s+/g, ' '),
       lines: el.querySelectorAll('[data-testid="gf-print-line"]').length,
     };
@@ -48,8 +55,8 @@ describe('GfConsentPrintComponent', () => {
 
   it('Minderjährige: Angaben, Sorgerecht zum Ankreuzen, zwei Unterschriften', () => {
     const { content, lines, el } = text();
-    expect(content).toContain('Zustimmung zum Zweitlizenz-Antrag (§ 6 LZO)');
-    expect(content).toContain('Antragsnummer42');
+    expect(content).toContain('Zustimmung zum Zweitlizenz-Antrag');
+    expect(content).toContain('Antragsnummer ZLA-0042');
     expect(content).toContain('geboren am 17.05.2010, Spieler-ID 9');
     expect(content).toContain('Team B (Verbandsliga) als Zweitlizenz');
     expect(content).toContain('Team A (Regionalliga)');
@@ -59,6 +66,29 @@ describe('GfConsentPrintComponent', () => {
       el.querySelectorAll('[data-testid="gf-print-custody"] li').length
     ).toBe(3);
     expect(lines).toBe(2);
+  });
+
+  it('Übersicht: links immer die künftige Erstlizenz', () => {
+    const check = (extra: Record<string, unknown>, expected: string[][]) => {
+      const { roles } = text(extra);
+      expect(roles.length).toBe(2);
+      roles.forEach((role, i) =>
+        expected[i].forEach((part) => expect(role).toContain(part))
+      );
+      TestBed.resetTestingModule();
+    };
+    check({}, [
+      ['Künftige Erstlizenz', 'bestehende Lizenz', 'Team A'],
+      ['Künftige Zweitlizenz', 'neu beantragt', 'Team B'],
+    ]);
+    check({ requested_role: 'erstlizenz' }, [
+      ['Künftige Erstlizenz', 'neu beantragt', 'Team B'],
+      ['Künftige Zweitlizenz', 'bestehende Lizenz', 'Team A'],
+    ]);
+    check({ kind: 'swap', requested_role: null }, [
+      ['Künftige Erstlizenz', 'bisher Zweitlizenz', 'Team A'],
+      ['Künftige Zweitlizenz', 'bisher Erstlizenz', 'Team B'],
+    ]);
   });
 
   it('Volljährige: eine Unterschrift, kein Sorgerecht', () => {

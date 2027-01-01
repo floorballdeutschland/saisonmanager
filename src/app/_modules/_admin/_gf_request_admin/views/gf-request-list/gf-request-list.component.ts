@@ -63,6 +63,7 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   // bisher, sonst genau diese Saison (z. B. die Vorsaison nach dem Wechsel).
   seasons: Season[] = [];
   seasonId: number | null = null;
+  search = '';
 
   private _destroy$ = new Subject<void>();
   // Jeder Ladeanstoß (Start, Saison, „alle“, nach einer Aktion) läuft über
@@ -346,6 +347,7 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
       consent.may_upload ||
       consent.may_print_form ||
       consent.may_review_form ||
+      (this.consentStatus(consent) === 'given' && consent.signer_name) ||
       (this.consentStatus(consent) === 'pending' &&
         (consent.document_status === 'pending' ||
           consent.document_status === 'rejected'))
@@ -477,6 +479,25 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
 
   // Vereinsbereich: für Vereine immer, für SBK/Admin nur mit eigenen Einträgen
   // (eine SBK stellt keine Anträge, Festlegung 23.12.2026).
+  /**
+   * Suche nach Antragsnummer oder Name in der geladenen Liste. Nur Ziffern
+   * meinen die laufende Nummer am Ende, mit oder ohne führende Nullen.
+   */
+  found(requests: GfLicenseRequest[]): GfLicenseRequest[] {
+    const term = this.search.trim().toLowerCase();
+    if (!term) return requests;
+    if (/^\d+$/.test(term))
+      return requests.filter((r) => r.id === Number(term));
+    return requests.filter((r) =>
+      [r.number, r.player_name].some((v) => v?.toLowerCase().includes(term))
+    );
+  }
+
+  get noneKey(): string {
+    if (!this.search.trim()) return 'gfRequest.none';
+    return this.showAll ? 'gfRequest.noneFound' : 'gfRequest.noneFoundOpen';
+  }
+
   get showClubSection(): boolean {
     if (this.isAdmin) return false;
     return !this.isSbk || this.clubRequests.length > 0;
