@@ -9,6 +9,7 @@ import {
   isValidDsn,
   scrubBreadcrumbUrl,
   scrubEventUrls,
+  scrubTransactionUrls,
   scrubUrl,
 } from './sentry-init';
 
@@ -203,6 +204,27 @@ describe('scrubUrl', () => {
     ).toBe('https://saisonmanager.de/schiri-feedback/abgeben/[gefiltert]');
   });
 
+  it('removes the tokens of course and protest links, page and api', () => {
+    const token = 'aB3-_'.repeat(9);
+    for (const path of [
+      '/kurs-einwilligung/',
+      '/kurs-anmeldung/bestaetigen/',
+      '/kurs-anmeldung/zuordnen/',
+      '/kurs-anmeldung/abmelden/',
+      '/protest/',
+      '/api/v2/public/course_guardian_consents/',
+      '/api/v2/public/course_registrations/confirm/',
+      '/api/v2/public/course_registrations/claim/',
+      '/api/v2/public/course_registrations/cancel/',
+      '/api/v2/referee_feedback_invitations/',
+      '/api/v2/protests/',
+    ]) {
+      expect(scrubUrl(`https://saisonmanager.de${path}${token}`)).toBe(
+        `https://saisonmanager.de${path}[gefiltert]`
+      );
+    }
+  });
+
   it('removes token and licence query parameters', () => {
     expect(
       scrubUrl('https://saisonmanager.de/email-bestaetigen?token=xy&a=1')
@@ -222,8 +244,13 @@ describe('scrubUrl', () => {
   });
 
   it('leaves harmless urls untouched', () => {
-    const url = 'https://saisonmanager.de/verwaltung/teams/9885/bearbeiten';
-    expect(scrubUrl(url)).toBe(url);
+    for (const url of [
+      'https://saisonmanager.de/verwaltung/teams/9885/bearbeiten',
+      'https://saisonmanager.de/api/v2/user/games/12/protests/34',
+      'https://saisonmanager.de/kurs-anmeldung/17',
+    ]) {
+      expect(scrubUrl(url)).toBe(url);
+    }
   });
 });
 
@@ -257,6 +284,42 @@ describe('scrubEventUrls', () => {
 
   it('copes with an event without request or breadcrumbs', () => {
     expect(() => scrubEventUrls({} as ErrorEvent)).not.toThrow();
+  });
+});
+
+// Messungen gehen an beforeSend vorbei, tragen die Adresse aber ebenfalls.
+describe('scrubTransactionUrls', () => {
+  it('cleans name, request, trace data and spans', () => {
+    const dirty = '/kurs-einwilligung/secret';
+    const clean = '/kurs-einwilligung/[gefiltert]';
+    const event = {
+      type: 'transaction',
+      transaction: dirty,
+      request: { url: dirty },
+      breadcrumbs: [{ data: { to: dirty } }],
+      contexts: { trace: { data: { 'url.full': dirty, count: 2 } } },
+      spans: [{ description: `GET ${dirty}`, data: { 'http.url': dirty } }],
+    } as unknown as Parameters<typeof scrubTransactionUrls>[0];
+
+    const cleaned = scrubTransactionUrls(event);
+
+    expect(JSON.stringify(cleaned)).not.toContain('secret');
+    expect(cleaned.transaction).toBe(clean);
+    expect(cleaned.spans?.[0].description).toBe(`GET ${clean}`);
+    expect(cleaned.contexts?.trace?.data?.['count']).toBe(2);
+  });
+
+  it('copes with an empty event and is wired up', () => {
+    const empty = { type: 'transaction' } as Parameters<
+      typeof scrubTransactionUrls
+    >[0];
+    expect(() => scrubTransactionUrls(empty)).not.toThrow();
+    const originalDsn = environment.sentryDsn;
+    environment.sentryDsn = 'https://key@o1.ingest.de.sentry.io/2';
+    expect(buildSentryOptions()?.beforeSendTransaction).toBe(
+      scrubTransactionUrls
+    );
+    environment.sentryDsn = originalDsn;
   });
 });
 

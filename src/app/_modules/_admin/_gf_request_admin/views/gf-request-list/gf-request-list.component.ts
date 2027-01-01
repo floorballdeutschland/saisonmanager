@@ -6,6 +6,7 @@ import {
   OnInit,
   ViewEncapsulation,
 } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import {
   Observable,
   Subject,
@@ -19,6 +20,7 @@ import {
 import { TranslocoService } from '@jsverse/transloco';
 import {
   AssociationService,
+  GfConsentFormUpload,
   GfLicenseConsent,
   GfLicenseRequest,
   GfLicenseRequestEnvelope,
@@ -62,7 +64,9 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   // bisher, sonst genau diese Saison (z. B. die Vorsaison nach dem Wechsel).
   seasons: Season[] = [];
   seasonId: number | null = null;
+  search = '';
 
+  private _preselectPlayerId = 0;
   private _destroy$ = new Subject<void>();
   // Jeder Ladeanstoß (Start, Saison, „alle“, nach einer Aktion) läuft über
   // diesen Strom; switchMap verwirft ältere Antworten, damit eine langsame
@@ -75,10 +79,14 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     private _transloco: TranslocoService,
     private _sessionService: SessionService,
     private _associationService: AssociationService,
-    private _cdr: ChangeDetectorRef
+    private _cdr: ChangeDetectorRef,
+    private _route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
+    this._preselectPlayerId = Number(
+      this._route.snapshot.queryParamMap.get('spieler')
+    );
     this._load$
       .pipe(
         switchMap(() => this._fetch()),
@@ -87,6 +95,7 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
       .subscribe(({ club, sbk }) => {
         this.clubRequests = club;
         this.sbkRequests = sbk;
+        this._preselect();
         this.loading = false;
         this._cdr.markForCheck();
       });
@@ -120,8 +129,21 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     this._destroy$.complete();
   }
 
+  // Von der Teamseite (`?spieler=`): den Antrag dieser Person vorauswählen,
+  // einmal nach dem ersten Laden. Die Suche lässt sich danach leeren.
+  private _preselect(): void {
+    const playerId = this._preselectPlayerId;
+    this._preselectPlayerId = 0;
+    if (!playerId) return;
+    const request = [...this.clubRequests, ...(this.sbkRequests ?? [])].find(
+      (r) => r.player_id === playerId && r.open !== false
+    );
+    if (request) this.search = request.number ?? request.player_name;
+  }
+
   load(): void {
     this.loading = true;
+    this._cdr.markForCheck();
     this._load$.next();
   }
 
@@ -200,6 +222,22 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     return consent.effective_status ?? consent.status;
   }
 
+  // Die SBKs sind erst nach Person und Vereinen dran; vorher kein
+  // „ausstehend“, das nach einer offenen Aufgabe aussieht (Staging-Test).
+  consentStatusKey(
+    request: GfLicenseRequest,
+    consent: GfLicenseConsent
+  ): string {
+    const status = this.consentStatus(consent);
+    const waits =
+      status === 'pending' &&
+      consent.party === 'game_operation' &&
+      request.consents.some(
+        (c) => c.party !== 'game_operation' && c.status !== 'given'
+      );
+    return waits ? 'waiting' : status;
+  }
+
   // „bereit zur Entscheidung“: Weg in die Lizenzverwaltung der Liga, dort
   // wird die Lizenz erteilt (Staging-Fund 15).
   showLicenseLink(request: GfLicenseRequest): boolean {
@@ -239,7 +277,12 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     return `${get('day')}.${get('month')}.${get('year')} ${get('hour')}:${get('minute')}`;
   }
 
-  decideClub(consent: GfLicenseConsent, given: boolean): void {
+  decideClub(
+    request: GfLicenseRequest,
+    consent: GfLicenseConsent,
+    given: boolean
+  ): void {
+    if (!given && !this._confirmRefusal(request, consent)) return;
     this._run(
       consent.id,
       this._service.decideClubConsent(
@@ -250,29 +293,153 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     );
   }
 
-  decideSbk(consent: GfLicenseConsent, given: boolean): void {
-    if (!given && !(this.reasons['c' + consent.id] ?? '').trim()) {
+  // Ablehnen beendet den Antrag, bei der Zweitlizenz kostenpflichtig: nur mit
+  // Grund und nach Rückfrage.
+  private _confirmRefusal(
+    request: GfLicenseRequest,
+    consent: GfLicenseConsent,
+    free = false
+  ): boolean {
+    if (!(this.reasons['c' + consent.id] ?? '').trim()) {
       this._notificationService.error(
         this._transloco.translate('gfRequest.reasonRequired'),
         { autoClose: true }
       );
-      return;
+      return false;
     }
+    const key =
+      request.kind === 'swap'
+        ? 'confirmRefuseSwap'
+        : free
+          ? 'confirmRefuseFree'
+          : 'confirmRefuse';
+    return confirm(this._transloco.translate('gfRequest.' + key));
+  }
+
+  decideSbk(
+    request: GfLicenseRequest,
+    consent: GfLicenseConsent,
+    given: boolean
+  ): void {
+    const free = !given && !!this.freeOfCharge['c' + consent.id];
+    if (!given && !this._confirmRefusal(request, consent, free)) return;
     this._run(
       consent.id,
       this._service.decideSbkConsent(
         consent.id,
         given,
         this.reasons['c' + consent.id],
-        !given && !!this.freeOfCharge['c' + consent.id]
+        free
       )
     );
   }
 
-  upload(consent: GfLicenseConsent, event: Event): void {
-    const file = (event.target as HTMLInputElement).files?.[0];
-    if (!file) return;
-    this._run(consent.id, this._service.uploadPersonConsent(consent.id, file));
+  // Formular als Notweg (api#1087): Der Upload gilt noch nicht als
+  // Zustimmung, erst die Bestätigung durch die SBK.
+  upload(consent: GfLicenseConsent, form: GfConsentFormUpload): void {
+    this._run(
+      consent.id,
+      this._service.uploadPersonConsent(consent.id, form),
+      () =>
+        this._notificationService.success(
+          this._transloco.translate('gfRequest.form.uploaded'),
+          { autoClose: true }
+        )
+    );
+  }
+
+  // Tote Adresse oder zweite Person ohne Mail (api#1087): Der bisherige Link
+  // und eine schon gegebene erste Zustimmung verfallen, deshalb die Rückfrage.
+  useForm(consent: GfLicenseConsent): void {
+    if (!confirm(this._transloco.translate('gfRequest.form.confirmSwitch')))
+      return;
+    this._run(consent.id, this._service.useConsentForm(consent.id), () =>
+      this._notificationService.success(
+        this._transloco.translate('gfRequest.form.switched'),
+        { autoClose: true }
+      )
+    );
+  }
+
+  reviewForm(
+    consent: GfLicenseConsent,
+    accept: boolean,
+    reason?: string,
+    withSwap = false
+  ): void {
+    this._run(
+      consent.id,
+      this._service.reviewForm(
+        consent.id,
+        accept,
+        consent.document_uploaded_at,
+        reason,
+        withSwap
+      )
+    );
+  }
+
+  hasForm(consent: GfLicenseConsent): boolean {
+    return !!(
+      consent.may_upload ||
+      consent.may_print_form ||
+      consent.may_review_form ||
+      (this.consentStatus(consent) === 'given' && consent.custody) ||
+      (this.consentStatus(consent) === 'pending' &&
+        (consent.document_status === 'pending' ||
+          consent.document_status === 'rejected'))
+    );
+  }
+
+  // Zustimmung der Person ohne Adresse: Der Verein hat das Formular gewählt.
+  // Erneut senden dann nur mit einer ausdrücklich eingetragenen Adresse.
+  resendNeedsAddress(consent: GfLicenseConsent, key: string): boolean {
+    return (
+      this.isPerson(consent) &&
+      !consent.email_present &&
+      !(this.resendEmails[key] ?? '').trim()
+    );
+  }
+
+  isPerson(consent: GfLicenseConsent): boolean {
+    return consent.party === 'person' || consent.party === 'second_guardian';
+  }
+
+  // Grund einer Ablehnung durch die Person; am Antrag steht nur, dass die
+  // Zustimmung fehlt (api#1087).
+  personReason(consent: GfLicenseConsent): string | null {
+    return this.isPerson(consent) && consent.status === 'refused'
+      ? consent.reason || null
+      : null;
+  }
+
+  // „am 03.01.2027 14:05 durch Kim Muster (Sorgeberechtigte/r), per Mail“.
+  // Nach der Löschfrist fehlen die Namen, Datum und Weg bleiben.
+  signerLine(consent: GfLicenseConsent): string | null {
+    if (!this.isPerson(consent)) return null;
+    if (consent.status !== 'given' || !consent.decided_at) return null;
+    const names = [consent.signer_name, consent.second_signer_name]
+      .filter(Boolean)
+      .join(', ');
+    const by = names
+      ? this._transloco.translate(
+          consent.signed_by_guardian
+            ? 'gfRequest.signedByGuardian'
+            : 'gfRequest.signedBy',
+          { names }
+        )
+      : '';
+    const via =
+      consent.via === 'link' || consent.via === 'upload'
+        ? ', ' + this._transloco.translate('gfRequest.via.' + consent.via)
+        : '';
+    return (
+      this._transloco.translate('gfRequest.signedAt', {
+        at: this.berlinDateTime(consent.decided_at),
+      }) +
+      by +
+      via
+    );
   }
 
   withdraw(request: GfLicenseRequest): void {
@@ -349,6 +516,25 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
 
   // Vereinsbereich: für Vereine immer, für SBK/Admin nur mit eigenen Einträgen
   // (eine SBK stellt keine Anträge, Festlegung 23.12.2026).
+  /**
+   * Suche nach Antragsnummer oder Name in der geladenen Liste. Nur Ziffern
+   * meinen die laufende Nummer am Ende, mit oder ohne führende Nullen.
+   */
+  found(requests: GfLicenseRequest[]): GfLicenseRequest[] {
+    const term = this.search.trim().toLowerCase();
+    if (!term) return requests;
+    if (/^\d+$/.test(term))
+      return requests.filter((r) => r.id === Number(term));
+    return requests.filter((r) =>
+      [r.number, r.player_name].some((v) => v?.toLowerCase().includes(term))
+    );
+  }
+
+  get noneKey(): string {
+    if (!this.search.trim()) return 'gfRequest.none';
+    return this.showAll ? 'gfRequest.noneFound' : 'gfRequest.noneFoundOpen';
+  }
+
   get showClubSection(): boolean {
     if (this.isAdmin) return false;
     return !this.isSbk || this.clubRequests.length > 0;

@@ -1,7 +1,7 @@
 {
   "title": "Zustimmung zum Antrag",
   "loading": "Wird geladen…",
-  "invalid": "Dieser Link ist nicht mehr gültig: Der Antrag ist bereits entschieden oder zurückgezogen, oder es wurde ein neuer Link verschickt. Bei Fragen wende dich an deinen Verein.",
+  "invalid": "Dieser Link ist nicht mehr gültig. Wenn du schon zugestimmt oder abgelehnt hast, ist deine Antwort gespeichert. Sonst wurde der Antrag beendet oder ein neuer Link verschickt. Bei Fragen wende dich an deinen Verein.",
   "secondLicense": "Neue Lizenz bei {{team}} ({{league}}) als {{role}}. Die bestehende Lizenz bei {{existing}} ({{existingLeague}}) bleibt.",
   "swap": "Erst- und Zweitlizenz zwischen {{team}} und {{existing}} werden getauscht.",
   "roles": {
@@ -9,10 +9,34 @@
     "zweitlizenz": "Zweitlizenz",
     "null": "–"
   },
-  "hint": "Bei Minderjährigen entscheiden die Erziehungsberechtigten. Ohne Zustimmung wird der Antrag nicht weiterbearbeitet.",
   "approve": "Zustimmen",
   "reject": "Ablehnen",
   "approved": "Danke, deine Zustimmung ist gespeichert.",
   "rejected": "Du hast abgelehnt. Der Antrag ist damit beendet.",
-  "failed": "Die Entscheidung konnte nicht gespeichert werden. Bitte versuche es erneut."
+  "failed": "Die Entscheidung konnte wegen einer Störung nicht gespeichert werden. Bitte versuche es in ein paar Minuten erneut.",
+  "refused": "Die Entscheidung wurde nicht angenommen. Bitte wende dich an deinen Verein.",
+  "loadFailed": "Der Antrag konnte wegen einer Störung nicht geladen werden.",
+  "retry": "Erneut versuchen",
+  "confirmRejectTitle": "Antrag wirklich ablehnen?",
+  "confirmRejectSecond": "Der Antrag ist damit beendet und die neue Lizenz wird abgelehnt. Das lässt sich nicht zurücknehmen. Für den Verein bleibt der abgelehnte Lizenzantrag kostenpflichtig.",
+  "confirmRejectSwap": "Der Tauschantrag ist damit beendet, die Zuordnung bleibt wie sie ist. Das lässt sich nicht zurücknehmen.",
+  "reasonLabel": "Grund (freiwillig, sehen die beteiligten Vereine und die SBK)",
+  "confirmReject": "Ja, ablehnen",
+  "back": "Zurück",
+  "hintAdult": "Ohne deine Zustimmung wird der Antrag nicht weiterbearbeitet.",
+  "hintMinor": "Der*die Spieler*in ist minderjährig: Hier entscheiden die Sorgeberechtigten. Ohne Zustimmung wird der Antrag nicht weiterbearbeitet.",
+  "hintSecond": "Der*die Spieler*in ist minderjährig. Die andere sorgeberechtigte Person hat bereits zugestimmt und dich als weitere sorgeberechtigte Person angegeben. Der Antrag geht erst weiter, wenn auch du zustimmst.",
+  "signerName": "Dein Vor- und Nachname (Sorgeberechtigte*r)",
+  "custodyLegend": "Sorgerecht",
+  "custody": {
+    "sole": "Ich bin allein sorgeberechtigt.",
+    "joint_together": "Wir sind gemeinsam sorgeberechtigt und leben zusammen.",
+    "joint_apart": "Wir sind gemeinsam sorgeberechtigt und leben getrennt."
+  },
+  "secondHint": "Die andere sorgeberechtigte Person bekommt einen eigenen Link per Mail und muss ebenfalls zustimmen.",
+  "secondName": "Vor- und Nachname der anderen sorgeberechtigten Person",
+  "secondEmail": "E-Mail-Adresse der anderen sorgeberechtigten Person (keine Vereinsadresse)",
+  "secondAsked": "{{name}} bekommt jetzt einen eigenen Link per Mail; erst mit dieser Zustimmung geht der Antrag weiter.",
+  "privacy": "Name und Angabe zum Sorgerecht sowie, wenn angegeben, Name und E-Mail-Adresse der anderen sorgeberechtigten Person werden im Saisonmanager gespeichert. Die Namen sehen die am Antrag beteiligten Vereine, die zuständigen Spielbetriebskommissionen und die Administration von Floorball Deutschland. Die Angabe zum Sorgerecht sehen davon nur der antragstellende Verein, die Spielbetriebskommissionen und die Administration. Gelöscht wird alles zum 31.07. der Saison, in der der*die Spieler*in volljährig wird.",
+  "secondNoEmail": "Hat die andere Person keine E-Mail-Adresse, wende dich bitte an den Verein, der den Antrag gestellt hat. Er kann auf ein Formular umstellen, das ihr beide unterschreibt."
 }

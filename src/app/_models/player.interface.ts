@@ -132,6 +132,10 @@ export interface PlayerWithLicense extends Player {
    * die Liste nicht mehr bekommt.
    */
   adult_on?: string | null;
+  /** Tauschantrag zu dieser Lizenz ist offen (api#1063). */
+  gf_swap_requested?: boolean;
+  /** In dieser Saison schon getauscht (einmal möglich, § 6.5.a LZO). */
+  gf_swap_used?: boolean;
   team_license: {
     id: string;
     license: PlayerLicense;
@@ -387,6 +391,7 @@ export interface GfLicenseFlags {
   /** Offener Zweitlizenz-Antrag zu dieser Lizenz (api#1063). */
   gf_request?: {
     id: number;
+    number?: string;
     kind: 'second_license' | 'swap';
     status: string;
     status_label: string;

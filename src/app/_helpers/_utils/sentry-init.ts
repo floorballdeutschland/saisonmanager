@@ -57,6 +57,11 @@ const DENIED_URLS = [
   /^safari-(web-)?extension:\/\//i,
 ];
 
+// Den Typ gibt @sentry/angular nicht eigens heraus.
+type SentryTransaction = Parameters<
+  NonNullable<Sentry.BrowserOptions['beforeSendTransaction']>
+>[0];
+
 // Pfad-Segmente und Query-Parameter, die eine Zugangsberechtigung tragen. Sie
 // dürfen Sentry nicht erreichen: Ein Passwort-Reset-Token ist ein lebendes
 // Zugangsmittel, und ausgerechnet auf diesen Seiten entstehen Fehler (Link
@@ -64,6 +69,15 @@ const DENIED_URLS = [
 const TOKEN_ROUTES = [
   /(\/neues-passwort\/)[^/?#]+/,
   /(\/schiri-feedback\/abgeben\/)[^/?#]+/,
+  /(\/kurs-einwilligung\/)[^/?#]+/,
+  /(\/kurs-anmeldung\/(?:bestaetigen|zuordnen|abmelden)\/)[^/?#]+/,
+  /(\/protest\/)[^/?#]+/,
+  // Die API-Aufrufe derselben Seiten tragen das Token ebenfalls im Pfad. Bei
+  // `protests` nur lange Werte: Die Verwaltung ruft dort Nummern auf.
+  /(\/public\/course_guardian_consents\/)[^/?#]+/,
+  /(\/public\/course_registrations\/(?:confirm|claim|cancel)\/)[^/?#]+/,
+  /(\/referee_feedback_invitations\/)[^/?#]+/,
+  /(\/protests\/)[\w-]{20,}/,
 ];
 const TOKEN_QUERY_PARAMS = ['token', 'q'];
 
@@ -103,6 +117,33 @@ export function scrubEventUrls(event: Sentry.ErrorEvent): Sentry.ErrorEvent {
     event.breadcrumbs = event.breadcrumbs.map(scrubBreadcrumbUrl);
   }
   return event;
+}
+
+/**
+ * Entfernt Zugangsdaten aus einer Messung (Seitenaufbau, Navigation).
+ *
+ * Messungen laufen nicht durch `beforeSend`. Die Adresse steht dort zusätzlich
+ * im Namen, in den Angaben der Messung und in jedem Teilschritt.
+ */
+export function scrubTransactionUrls(
+  event: SentryTransaction
+): SentryTransaction {
+  if (event.transaction) event.transaction = scrubUrl(event.transaction);
+  if (event.request?.url) event.request.url = scrubUrl(event.request.url);
+  event.breadcrumbs = event.breadcrumbs?.map(scrubBreadcrumbUrl);
+  scrubValues(event.contexts?.trace?.data);
+  for (const span of event.spans ?? []) {
+    if (span.description) span.description = scrubUrl(span.description);
+    scrubValues(span.data);
+  }
+  return event;
+}
+
+function scrubValues(data: Record<string, unknown> | undefined): void {
+  if (!data) return;
+  for (const [key, value] of Object.entries(data)) {
+    if (typeof value === 'string') data[key] = scrubUrl(value);
+  }
 }
 
 /**
@@ -208,6 +249,7 @@ export function buildSentryOptions(): Sentry.BrowserOptions | null {
     // hier nie das ursprüngliche Objekt. Der Filter sitzt jetzt in
     // FilteringErrorHandler, wo die Ausnahme noch vorliegt.
     beforeSend: scrubEventUrls,
+    beforeSendTransaction: scrubTransactionUrls,
     beforeBreadcrumb: scrubBreadcrumbUrl,
   };
 }

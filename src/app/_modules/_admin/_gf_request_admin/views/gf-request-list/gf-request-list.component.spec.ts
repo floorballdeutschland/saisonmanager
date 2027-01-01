@@ -1,4 +1,4 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ChangeDetectorRef, NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import {
@@ -12,10 +12,17 @@ import {
   SessionService,
   getTranslocoTestingModule,
 } from '@floorball/core';
+import {
+  RouterModule,
+  convertToParamMap,
+  provideRouter,
+} from '@angular/router';
+import { GfPersonFormComponent } from '../gf-person-form/gf-person-form.component';
 import { GfRequestListComponent } from './gf-request-list.component';
 
 const request = {
   id: 7,
+  number: 'ZLA-0007',
   kind: 'second_license',
   status: 'pending_consents',
   status_label: 'wartet auf Zustimmungen',
@@ -62,10 +69,12 @@ describe('GfRequestListComponent', () => {
       imports: [
         HttpClientTestingModule,
         FormsModule,
+        RouterModule,
         getTranslocoTestingModule({ de: {} }),
       ],
-      declarations: [GfRequestListComponent],
+      declarations: [GfRequestListComponent, GfPersonFormComponent],
       providers: [
+        provideRouter([]),
         {
           provide: SessionService,
           useValue: { currentUser$: of({ permissions }) },
@@ -168,7 +177,7 @@ describe('GfRequestListComponent', () => {
     expect(component.showClubSection).toBeFalse();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('[data-testid="gf-club-heading"]')).toBeNull();
-    expect(el.querySelector('[data-testid="gf-sbk-upload"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="gf-form-open"]')).toBeTruthy();
     expect(el.querySelector('[data-testid="gf-sbk-withdraw"]')).toBeTruthy();
   });
 
@@ -298,11 +307,12 @@ describe('GfRequestListComponent', () => {
     const component = fixture.componentInstance;
     const consent = component.sbkRequests![0].consents[0];
 
-    component.decideSbk(consent, false);
+    component.decideSbk(component.sbkRequests![0], consent, false);
     httpMock.expectNone((r) => r.url.includes('decide'));
 
     component.reasons['c11'] = 'Kontingent';
-    component.decideSbk(consent, false);
+    spyOn(window, 'confirm').and.returnValue(true);
+    component.decideSbk(component.sbkRequests![0], consent, false);
     const req = httpMock.expectOne((r) =>
       r.url.includes('admin/gf_license_consents/11/decide.json')
     );
@@ -516,6 +526,39 @@ describe('GfRequestListComponent', () => {
     expect(fixture.componentInstance.showClubSection).toBeFalse();
   });
 
+  it('Verein lehnt nur mit Grund und nach Rückfrage ab', () => {
+    const fixture = setup({});
+    flushEnvelope([]);
+    httpMock
+      .expectOne((r) => r.url.includes('user/gf_license_requests.json'))
+      .flush([request]);
+    const component = fixture.componentInstance;
+    const r = component.clubRequests[0];
+    const consent = r.consents[0];
+    const confirmSpy = spyOn(window, 'confirm').and.returnValue(false);
+    component.decideClub(r, consent, false);
+    expect(confirmSpy).not.toHaveBeenCalled();
+    component.reasons['c11'] = 'zu viele Spiele';
+    component.decideClub(r, consent, false);
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    httpMock.expectNone((q) => q.url.includes('decide'));
+
+    confirmSpy.and.returnValue(true);
+    component.decideClub(r, consent, false);
+    const req = httpMock.expectOne((q) =>
+      q.url.includes('user/gf_license_consents/11/decide.json')
+    );
+    expect(req.request.body).toEqual({
+      given: false,
+      reason: 'zu viele Spiele',
+    });
+    req.flush(request);
+    flushEnvelope([]);
+    httpMock
+      .expectOne((q) => q.url.includes('user/gf_license_requests.json'))
+      .flush([]);
+  });
+
   it('fragt vor dem Rückzug nach', () => {
     const fixture = setup({});
     flushEnvelope([]);
@@ -545,6 +588,389 @@ describe('GfRequestListComponent', () => {
       ((key: string) => key) as never
     );
   }
+
+  it('Verein lädt das Formular mit Namen und Sorgerecht hoch', () => {
+    const personRequest = personRequestWith({
+      may_upload: true,
+      may_print_form: true,
+      person_minor: true,
+    });
+    const fixture = setup({});
+    flushEnvelope([]);
+    flushClub([personRequest]);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(
+      el.querySelector('[data-testid="gf-form-print"]')!.getAttribute('href')
+    ).toBe('/verwaltung/zweitlizenz-antraege/7/formular');
+    el.querySelector<HTMLElement>('[data-testid="gf-form-open"]')!.click();
+    fixture.detectChanges();
+    const form = fixture.debugElement.query(
+      (d) => d.componentInstance instanceof GfPersonFormComponent
+    ).componentInstance as GfPersonFormComponent;
+    const file = new File(['x'], 'z.pdf', { type: 'application/pdf' });
+    form.file = file;
+    form.signerName = ' Kim Muster ';
+    expect(form.complete).toBeFalse();
+    form.custody = 'joint_apart';
+    expect(form.complete).toBeFalse();
+    form.secondName = 'Alex Beispiel';
+    form.submit();
+    const req = httpMock.expectOne((r) =>
+      r.url.includes('user/gf_license_consents/12/upload.json')
+    );
+    const body = req.request.body as FormData;
+    expect(body.get('file')).toEqual(file);
+    expect(body.get('signer_name')).toBe('Kim Muster');
+    expect(body.get('custody')).toBe('joint_apart');
+    expect(body.get('second_name')).toBe('Alex Beispiel');
+    req.flush(personRequest);
+    flushEnvelope([]);
+    flushClub([
+      personRequestWith({ document_status: 'pending', may_upload: false }),
+    ]);
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="gf-form-pending"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="gf-form-upload"]')).toBeNull();
+  });
+
+  it('Volljährige: Name genügt, keine Sorgerechts-Auswahl', () => {
+    const fixture = setup({});
+    flushEnvelope([]);
+    flushClub([personRequestWith({ may_upload: true, person_minor: false })]);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    el.querySelector<HTMLElement>('[data-testid="gf-form-open"]')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('fieldset')).toBeNull();
+    expect(el.querySelector('[data-testid="gf-form-signer"]')).toBeTruthy();
+  });
+
+  it('SBK bestätigt das Formular oder weist es mit Grund zurück', () => {
+    const pending = personRequestWith({
+      document_status: 'pending',
+      may_review_form: true,
+      signer_name: 'Kim Muster',
+      document_uploaded_at: 'v1',
+    });
+    const fixture = setup({});
+    flushEnvelope([pending], { sbk: true });
+    flushClub([]);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const button = (id: string) =>
+      el.querySelector<HTMLButtonElement>(`[data-testid="gf-form-${id}"]`)!;
+    expect(
+      el.querySelector('[data-testid="gf-form-signers"]')!.textContent
+    ).toContain('Kim Muster');
+    expect(
+      el.querySelector('[data-testid="gf-form-number"]')!.textContent
+    ).toContain('ZLA-0007');
+    expect(button('reject').disabled).toBeTrue();
+    button('accept').click();
+    const accept = httpMock.expectOne((r) =>
+      r.url.includes('admin/gf_license_consents/12/review_form.json')
+    );
+    expect(accept.request.body).toEqual({
+      accept: true,
+      document_uploaded_at: 'v1',
+    });
+    accept.flush(pending);
+    flushEnvelope([pending], { sbk: true });
+    flushClub([]);
+
+    fixture.detectChanges();
+    const field = el.querySelector<HTMLInputElement>(
+      '[data-testid="gf-form-reject-reason"]'
+    )!;
+    field.value = ' Unterschrift fehlt ';
+    field.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    button('reject').click();
+    const reject = httpMock.expectOne((r) => r.url.includes('review_form'));
+    expect(reject.request.body).toEqual({
+      accept: false,
+      document_uploaded_at: 'v1',
+      reason: 'Unterschrift fehlt',
+    });
+    reject.flush(pending);
+    flushEnvelope([], { sbk: true });
+    flushClub([]);
+  });
+
+  it('Tausch: Formular bestätigen und zugleich zustimmen nur mit Recht dazu', () => {
+    const pending = (may: boolean) =>
+      personRequestWith({
+        document_status: 'pending',
+        may_review_form: true,
+        may_accept_with_swap: may,
+        document_uploaded_at: 'v1',
+      });
+    const fixture = setup({});
+    const el: HTMLElement = fixture.nativeElement;
+    const button = () =>
+      el.querySelector<HTMLButtonElement>(
+        '[data-testid="gf-form-accept-swap"]'
+      );
+    flushEnvelope([pending(true)], { sbk: true });
+    flushClub([]);
+    fixture.detectChanges();
+    button()!.click();
+    const req = httpMock.expectOne((r) => r.url.includes('review_form'));
+    expect(req.request.body).toEqual({
+      accept: true,
+      document_uploaded_at: 'v1',
+      with_swap: true,
+    });
+    req.flush(pending(false));
+    flushEnvelope([pending(false)], { sbk: true });
+    flushClub([]);
+    fixture.detectChanges();
+    expect(button()).toBeNull();
+  });
+
+  it('verwirft nach Upload und Zurückweisung die alte Datei und alle Eingaben', () => {
+    const open = personRequestWith({ may_upload: true, person_minor: false });
+    const fixture = setup({});
+    flushEnvelope([]);
+    flushClub([open]);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    el.querySelector<HTMLElement>('[data-testid="gf-form-open"]')!.click();
+    fixture.detectChanges();
+    const form = () =>
+      fixture.debugElement.query(
+        (d) => d.componentInstance instanceof GfPersonFormComponent
+      ).componentInstance as GfPersonFormComponent;
+    const file = new File(['x'], 'alt.pdf', { type: 'application/pdf' });
+    form().onFile({ target: { files: [file] } } as unknown as Event);
+    form().signerName = 'Kim Muster';
+    form().submit();
+    const upload = () =>
+      httpMock.expectOne((r) => r.url.includes('/12/upload.json'));
+    // Absage: Eingaben bleiben stehen.
+    upload().flush({ message: 'x' }, { status: 422, statusText: 'x' });
+    fixture.detectChanges();
+    expect(form().complete).toBeTrue();
+
+    form().submit();
+    upload().flush(open);
+    flushEnvelope([]);
+    flushClub([
+      personRequestWith({
+        may_upload: true,
+        person_minor: false,
+        document_status: 'rejected',
+        document_uploaded_at: 'v1',
+      }),
+    ]);
+    fixture.detectChanges();
+    expect(form().file).toBeNull();
+    expect(form().complete).toBeFalse();
+    expect(el.querySelector('[data-testid="gf-form-upload"]')).toBeNull();
+    expect(el.querySelector('[data-testid="gf-form-rejected"]')).toBeTruthy();
+  });
+
+  it('beteiligter Verein sieht die Namen ab dem Hochladen, nicht vorher', () => {
+    setup({});
+    flushEnvelope([]);
+    flushClub([]);
+    const names = { signer_name: 'Kim Muster', second_signer_name: 'Alex M.' };
+    const signedBy = (extra: Record<string, unknown>) => {
+      const fixture = TestBed.createComponent(GfPersonFormComponent);
+      fixture.componentRef.setInput('request', request);
+      fixture.componentRef.setInput(
+        'consent',
+        personRequestWith({ ...names, ...extra }).consents[0]
+      );
+      fixture.detectChanges();
+      return fixture.nativeElement
+        .querySelector('[data-testid="gf-signed-by"]')
+        ?.textContent.replace(/\s+/g, ' ');
+    };
+    expect(signedBy({ document_status: 'pending' })).toContain(
+      'Kim Muster, Alex M.'
+    );
+    // Nach der Bestätigung nennt die Liste die Namen, nicht doppelt.
+    expect(
+      signedBy({ status: 'given', document_status: 'accepted' })
+    ).toBeUndefined();
+    // Vorbelegter Name der zweiten Person, noch keine Zustimmung.
+    expect(signedBy({ document_status: null })).toBeUndefined();
+    expect(
+      signedBy({ document_status: 'pending', effective_status: 'void' })
+    ).toBeUndefined();
+  });
+
+  it('wählt den Antrag der Person aus der Adresse einmal vor', () => {
+    spyOn(convertToParamMap({}).constructor.prototype, 'get').and.returnValue(
+      '1'
+    );
+    const fixture = setup({});
+    flushEnvelope([]);
+    flushClub([
+      request,
+      { ...request, id: 8, number: 'ZLA-0008', player_id: 2 },
+    ]);
+    const component = fixture.componentInstance;
+    expect(component.search).toBe('ZLA-0007');
+    expect(component.found(component.clubRequests).length).toBe(1);
+    component.search = '';
+    component.load();
+    flushEnvelope([]);
+    flushClub([request]);
+    expect(component.search).toBe('');
+  });
+
+  it('SBK wartet, solange Person oder Verein fehlt', () => {
+    const component = setup({}).componentInstance;
+    flushEnvelope([]);
+    flushClub([]);
+    const go = { ...request.consents[0], party: 'game_operation' as const };
+    const key = (status: string) => {
+      const person = { ...go, party: 'person' as const, status };
+      return component.consentStatusKey(
+        { ...request, consents: [person, go] } as never,
+        { ...go, status: 'pending' } as never
+      );
+    };
+    expect(key('pending')).toBe('waiting');
+    expect(key('given')).toBe('pending');
+  });
+
+  it('sucht nach Nummer, laufender Nummer und Name', () => {
+    const fixture = setup({});
+    flushEnvelope([]);
+    flushClub([
+      { ...request, id: 42, number: 'ZLA-0042', player_name: 'Kim M' },
+      { ...request, id: 142, number: 'ZLA-0142', player_name: 'Alex' },
+    ]);
+    const el: HTMLElement = fixture.nativeElement;
+    const ids = (term: string) => {
+      fixture.componentInstance.search = term;
+      fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
+      fixture.detectChanges();
+      return Array.from(el.querySelectorAll('[data-request-id]')).map((e) =>
+        e.getAttribute('data-request-id')
+      );
+    };
+    expect(ids('')).toEqual(['42', '142']);
+    expect(ids('42')).toEqual(['42']);
+    expect(ids('0042')).toEqual(['42']);
+    expect(ids(' zla-0142 ')).toEqual(['142']);
+    expect(ids('kim')).toEqual(['42']);
+    expect(ids('99')).toEqual([]);
+    expect(fixture.componentInstance.noneKey).toBe('gfRequest.noneFoundOpen');
+  });
+
+  it('beendeter Antrag: kein Hinweis auf ausstehende Bestätigung', () => {
+    const fixture = setup({});
+    flushEnvelope([]);
+    flushClub([
+      personRequestWith({
+        document_status: 'pending',
+        effective_status: 'void',
+      }),
+    ]);
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="gf-form-pending"]')
+    ).toBeNull();
+  });
+
+  it('Formular gewählt: erneut senden erst mit eingetragener Adresse', () => {
+    const fixture = setup({});
+    flushEnvelope([]);
+    flushClub([personRequestWith({ may_resend: true, email_present: false })]);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const button = el.querySelector<HTMLButtonElement>(
+      '[data-testid="gf-resend-person"]'
+    )!;
+    expect(button.disabled).toBeTrue();
+    const field = el.querySelector<HTMLInputElement>(
+      '[data-testid="gf-resend-person-email"]'
+    )!;
+    field.value = 'neu@example.org';
+    field.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(button.disabled).toBeFalse();
+  });
+
+  it('stellt nach Rückfrage auf das Formular um', () => {
+    const fixture = setup({});
+    flushEnvelope([]);
+    flushClub([personRequestWith({ may_use_form: true })]);
+    fixture.detectChanges();
+    const button = fixture.nativeElement.querySelector(
+      '[data-testid="gf-use-form"]'
+    ) as HTMLButtonElement;
+    const confirmSpy = spyOn(window, 'confirm').and.returnValue(false);
+    button.click();
+    httpMock.expectNone((r) => r.url.includes('use_form'));
+    confirmSpy.and.returnValue(true);
+    button.click();
+    httpMock
+      .expectOne((r) =>
+        r.url.includes('user/gf_license_consents/12/use_form.json')
+      )
+      .flush(personRequestWith({}));
+    flushEnvelope([]);
+    flushClub([]);
+  });
+
+  it('warnt die SBK, wenn die Anfrage an das Kind selbst ging', () => {
+    const fixture = setup({});
+    flushEnvelope([personRequestWith({ player_address: true })], {
+      sbk: true,
+    });
+    flushClub([]);
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="gf-player-address"]')
+    ).toBeTruthy();
+  });
+
+  it('zeigt den Grund der Person an der Zustimmung', () => {
+    const fixture = setup({});
+    flushEnvelope([]);
+    flushClub([personRequestWith({ status: 'refused', reason: 'zu viel' })]);
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="gf-person-reason"]')
+    ).toBeTruthy();
+  });
+
+  it('nennt, wer wann und auf welchem Weg zugestimmt hat', () => {
+    const fixture = setup({});
+    flushEnvelope([]);
+    flushClub([]);
+    const component = fixture.componentInstance;
+    const translate = spyTranslate();
+    const given = {
+      ...personRequestWith({}).consents[0],
+      status: 'given',
+      via: 'upload',
+      decided_at: '2027-01-03T14:05:00+01:00',
+      signer_name: 'Kim Muster',
+      second_signer_name: 'Alex Beispiel',
+      signed_by_guardian: true,
+    };
+    component.signerLine(given as never);
+    expect(translate).toHaveBeenCalledWith('gfRequest.signedAt', {
+      at: '03.01.2027 14:05',
+    });
+    expect(translate).toHaveBeenCalledWith('gfRequest.signedByGuardian', {
+      names: 'Kim Muster, Alex Beispiel',
+    });
+    expect(translate).toHaveBeenCalledWith('gfRequest.via.upload');
+    expect(
+      component.signerLine({ ...given, status: 'pending' } as never)
+    ).toBeNull();
+    expect(
+      component.signerLine({ ...given, party: 'home_club' } as never)
+    ).toBeNull();
+  });
 
   it('zeigt dem Verein Zeitpunkt und Stelle der Entscheidung und den Grund', () => {
     const fixture = setup({});

@@ -1452,6 +1452,8 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
 
   public gfCorrectionLicenseId: string | null = null;
   public gfCorrectionReason = '';
+  // Kein Doppelklick: Je Saison ist nur eine Korrektur möglich.
+  public gfCorrectionBusy = false;
   public gfReclassifyEntryId: string | null = null;
   public gfReclassifyReason = '';
 
@@ -1496,7 +1498,8 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
 
   public submitGfCorrection(license: PlayerLicense): void {
     const reason = this.gfCorrectionReason.trim();
-    if (!this.player?.id || !reason) return;
+    if (!this.player?.id || !reason || this.gfCorrectionBusy) return;
+    this.gfCorrectionBusy = true;
     this._playerService
       .correctGfLicenseRole(
         this.player.id,
@@ -1506,12 +1509,18 @@ export class PlayerEditComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: () => {
+          this.gfCorrectionBusy = false;
           this.cancelGfCorrection();
           this._notificationService.success(
             'Erst-/Zweitlizenz-Zuordnung korrigiert.',
             { autoClose: true, keepAfterRouteChange: false }
           );
           this.getPlayer('' + this.player?.id);
+        },
+        // Die Absage meldet der ErrorInterceptor.
+        error: () => {
+          this.gfCorrectionBusy = false;
+          this._cdr.markForCheck();
         },
       });
   }
