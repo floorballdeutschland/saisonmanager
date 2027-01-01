@@ -64,6 +64,7 @@ describe('GfConsentPrintComponent', () => {
     expect(content).toContain('Team A (Regionalliga)');
     expect(content).toContain('als gesetzliche*r Vertreter*in');
     expect(content).toContain('ist die Unterschrift beider erforderlich');
+    expect(content).toContain('erteilte Lizenz wird dann gelöscht');
     expect(
       el.querySelectorAll('[data-testid="gf-print-custody"] li').length
     ).toBe(3);
@@ -124,5 +125,8 @@ describe('GfConsentPrintComponent', () => {
     expect(content).toContain('Team B (Verbandsliga), künftig Zweitlizenz');
     expect(content).toContain('Team A (Regionalliga), künftig Erstlizenz');
     expect(content).not.toContain('zusätzliche Lizenz');
+    // Beim Tausch entsteht keine neue Lizenz, die ein Widerruf löschen könnte.
+    expect(content).toContain('solange der Tausch noch nicht eingetragen ist.');
+    expect(content).not.toContain('erteilte Lizenz wird dann gelöscht');
   });
 });

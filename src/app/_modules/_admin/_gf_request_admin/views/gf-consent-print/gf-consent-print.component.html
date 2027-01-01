@@ -160,9 +160,14 @@
             }
             <p>
               Die Zustimmung gilt für diesen Antrag in der Saison
-              {{ d.season_name }}. Ein Widerruf ist über den Verein möglich;
-              eine bereits erteilte Lizenz wird dann gelöscht, die Lizenzgebühr
-              bleibt bestehen.
+              {{ d.season_name }}.
+              @if (swap) {
+                Ein Widerruf ist über den Verein möglich, solange der Tausch
+                noch nicht eingetragen ist.
+              } @else {
+                Ein Widerruf ist über den Verein möglich; eine bereits erteilte
+                Lizenz wird dann gelöscht, die Lizenzgebühr bleibt bestehen.
+              }
             </p>
             @if (d.minor) {
               <p>
