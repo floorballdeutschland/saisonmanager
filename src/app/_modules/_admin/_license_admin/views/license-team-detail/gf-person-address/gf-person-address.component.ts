@@ -19,7 +19,7 @@ import {
   standalone: false,
 })
 export class GfPersonAddressComponent {
-  /** Adresse hinterlegt; `null`, wenn das hier nicht bekannt ist (Tausch). */
+  /** Adresse hinterlegt; `null`, solange das nicht bekannt ist. */
   @Input() onFile: boolean | null | undefined = null;
   /** Eindeutiger Namenszusatz der Felder, wenn mehrere auf der Seite stehen. */
   @Input() fieldId = 'request';
