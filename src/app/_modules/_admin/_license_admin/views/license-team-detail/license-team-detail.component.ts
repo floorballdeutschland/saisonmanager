@@ -550,10 +550,10 @@ export class LicenseTeamDetailComponent implements OnInit {
   // Tauschantrag (api#1063): Der Verein einer der beiden Mannschaften stellt
   // ihn, Zustimmungen und SBK-Entscheidung folgen unter „Zweitlizenz-Anträge“.
   // Vorher die Adresse der Person oder das Formular (api#1087); ob eine
-  // hinterlegt ist, sagt erst die API.
+  // hinterlegt ist, fragt der Kasten beim Öffnen ab.
   public requestSwap(playerId: number, licenseId: string) {
     if (this.gfSwapBusy) return;
-    this.gfPanel = {
+    const panel: GfRequestPanel = {
       mode: 'swap',
       playerId,
       licenseId,
@@ -564,6 +564,15 @@ export class LicenseTeamDetailComponent implements OnInit {
       email: '',
       form: false,
     };
+    this.gfPanel = panel;
+    // Scheitert die Abfrage, bleibt der allgemeine Hinweis stehen.
+    this._gfRequests.swapCheck(playerId, licenseId, +this.teamId).subscribe({
+      next: (check) => {
+        panel.onFile = check?.person_email_on_file ?? null;
+        this._cdr.markForCheck();
+      },
+      error: () => undefined,
+    });
   }
 
   private _createSwap(p: GfRequestPanel, person: GfPersonParams) {
