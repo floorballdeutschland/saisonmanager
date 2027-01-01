@@ -18,7 +18,7 @@ import { GfRequestListComponent } from './gf-request-list.component';
 
 const request = {
   id: 7,
-  number: '2026-27-ZWL-0007',
+  number: 'ZLA-0007',
   kind: 'second_license',
   status: 'pending_consents',
   status_label: 'wartet auf Zustimmungen',
@@ -661,7 +661,7 @@ describe('GfRequestListComponent', () => {
     ).toContain('Kim Muster');
     expect(
       el.querySelector('[data-testid="gf-form-number"]')!.textContent
-    ).toContain('2026-27-ZWL-0007');
+    ).toContain('ZLA-0007');
     expect(button('reject').disabled).toBeTrue();
     button('accept').click();
     const accept = httpMock.expectOne((r) =>
@@ -770,8 +770,8 @@ describe('GfRequestListComponent', () => {
     const fixture = setup({});
     flushEnvelope([]);
     flushClub([
-      { ...request, id: 42, number: '2026-27-ZWL-0042', player_name: 'Kim M' },
-      { ...request, id: 142, number: '2026-27-TAU-0142', player_name: 'Alex' },
+      { ...request, id: 42, number: 'ZLA-0042', player_name: 'Kim M' },
+      { ...request, id: 142, number: 'ZLA-0142', player_name: 'Alex' },
     ]);
     const el: HTMLElement = fixture.nativeElement;
     const ids = (term: string) => {
@@ -785,7 +785,7 @@ describe('GfRequestListComponent', () => {
     expect(ids('')).toEqual(['42', '142']);
     expect(ids('42')).toEqual(['42']);
     expect(ids('0042')).toEqual(['42']);
-    expect(ids(' 2026-27-tau-0142 ')).toEqual(['142']);
+    expect(ids(' zla-0142 ')).toEqual(['142']);
     expect(ids('kim')).toEqual(['42']);
     expect(ids('99')).toEqual([]);
     expect(fixture.componentInstance.noneKey).toBe('gfRequest.noneFoundOpen');

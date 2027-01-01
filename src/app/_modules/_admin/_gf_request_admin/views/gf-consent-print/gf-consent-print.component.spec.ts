@@ -10,7 +10,7 @@ import { GfConsentPrintComponent } from './gf-consent-print.component';
 describe('GfConsentPrintComponent', () => {
   const data = {
     id: 42,
-    number: '2026-27-ZWL-0042',
+    number: 'ZLA-0042',
     kind: 'second_license',
     female: false,
     season_name: '2026/2027',
@@ -56,7 +56,7 @@ describe('GfConsentPrintComponent', () => {
   it('Minderjährige: Angaben, Sorgerecht zum Ankreuzen, zwei Unterschriften', () => {
     const { content, lines, el } = text();
     expect(content).toContain('Zustimmung zum Zweitlizenz-Antrag');
-    expect(content).toContain('Antragsnummer 2026-27-ZWL-0042');
+    expect(content).toContain('Antragsnummer ZLA-0042');
     expect(content).toContain('geboren am 17.05.2010, Spieler-ID 9');
     expect(content).toContain('Team B (Verbandsliga) als Zweitlizenz');
     expect(content).toContain('Team A (Regionalliga)');

@@ -124,7 +124,7 @@ export interface GfLicenseConsent {
 
 export interface GfLicenseRequest {
   id: number;
-  /** Antragsnummer, z. B. „2026-27-ZWL-0042“. */
+  /** Antragsnummer, z. B. „ZLA-0042“. */
   number?: string;
   kind: 'second_license' | 'swap';
   status: string;
