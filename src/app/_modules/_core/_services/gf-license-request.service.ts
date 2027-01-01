@@ -27,16 +27,26 @@ export interface GfConsentFormUpload {
 }
 
 /** Angaben für die Druckansicht des Formulars (api#1087). */
+export interface GfConsentFormTeam {
+  id?: number;
+  name: string | null;
+  club_name?: string | null;
+  league_id?: number;
+  league_name: string | null;
+  game_operation_name?: string | null;
+}
+
 export interface GfConsentFormData {
   id: number;
+  number: string;
   kind: 'second_license' | 'swap';
   female: boolean;
   season_name: string | null;
   player: { id: number; name: string; birthdate: string | null };
   minor: boolean;
   requested_role: GfRole | null;
-  team: { name: string | null; league_name: string | null };
-  existing_team: { name: string | null; league_name: string | null };
+  team: GfConsentFormTeam;
+  existing_team: GfConsentFormTeam;
   open: boolean;
 }
 
@@ -114,6 +124,8 @@ export interface GfLicenseConsent {
 
 export interface GfLicenseRequest {
   id: number;
+  /** Antragsnummer, z. B. „2026-27-ZWL-0042“. */
+  number?: string;
   kind: 'second_license' | 'swap';
   status: string;
   status_label: string;

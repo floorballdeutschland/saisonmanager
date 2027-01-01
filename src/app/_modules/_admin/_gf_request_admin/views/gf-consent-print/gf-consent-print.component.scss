@@ -71,6 +71,48 @@ th {
   font-weight: 600;
 }
 
+.roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5mm;
+  margin-bottom: 4mm;
+
+  section {
+    border: 0.3mm solid #000;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: 13mm 1fr;
+    row-gap: 0.6mm;
+    padding: 1.5mm 2mm;
+    font-size: 9pt;
+  }
+
+  dt {
+    color: #555;
+  }
+
+  dd {
+    overflow-wrap: anywhere;
+  }
+
+  .nr {
+    white-space: nowrap;
+    color: #555;
+  }
+}
+
+// Rahmen statt Fläche: Hintergründe drucken Browser meist nicht.
+.role-title {
+  padding: 1mm 2mm;
+  border-bottom: 0.3mm solid #000;
+  font:
+    600 10pt/1.3 "Poppins",
+    Arial,
+    sans-serif;
+}
+
 .subtitle {
   color: #b21a21;
 }

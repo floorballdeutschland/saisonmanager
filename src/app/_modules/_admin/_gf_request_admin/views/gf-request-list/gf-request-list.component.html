@@ -65,6 +65,13 @@
                     (r.female ? "gfRequest.female" : "gfRequest.male")
                       | transloco
                   }})
+                  @if (r.number) {
+                    <span
+                      class="font-normal text-fb-gray-500"
+                      data-testid="gf-request-number"
+                      >{{ r.number }}</span
+                    >
+                  }
                 </div>
                 <div class="text-fb-gray-500">
                   @if (r.kind === "second_license") {
@@ -403,6 +410,13 @@
                     (r.female ? "gfRequest.female" : "gfRequest.male")
                       | transloco
                   }})
+                  @if (r.number) {
+                    <span
+                      class="font-normal text-fb-gray-500"
+                      data-testid="gf-request-number"
+                      >{{ r.number }}</span
+                    >
+                  }
                 </div>
                 <div class="text-fb-gray-500">
                   @if (r.kind === "second_license") {

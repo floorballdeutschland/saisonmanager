@@ -7,7 +7,11 @@ import {
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
-import { GfConsentFormData, GfLicenseRequestService } from '@floorball/core';
+import {
+  GfConsentFormData,
+  GfConsentFormTeam,
+  GfLicenseRequestService,
+} from '@floorball/core';
 
 /**
  * Druckansicht des Formulars zur Zustimmung (api#1087), ohne PDF-Bibliothek:
@@ -62,6 +66,26 @@ export class GfConsentPrintComponent implements OnInit, OnDestroy {
     return this.data?.requested_role === 'erstlizenz'
       ? 'Erstlizenz'
       : 'Zweitlizenz';
+  }
+
+  /** Künftige Verteilung: links immer die Erstlizenz, rechts die Zweitlizenz. */
+  get roles(): { title: string; state: string; team: GfConsentFormTeam }[] {
+    const d = this.data;
+    if (!d) return [];
+    const fresh = {
+      team: d.team,
+      state: this.swap ? 'bisher Erstlizenz' : 'neu beantragt',
+    };
+    const existing = {
+      team: d.existing_team,
+      state: this.swap ? 'bisher Zweitlizenz' : 'bestehende Lizenz',
+    };
+    const freshFirst = !this.swap && d.requested_role === 'erstlizenz';
+    const [first, second] = freshFirst ? [fresh, existing] : [existing, fresh];
+    return [
+      { title: 'Künftige Erstlizenz', ...first },
+      { title: 'Künftige Zweitlizenz', ...second },
+    ];
   }
 
   /** Unterschriftszeilen: bei Minderjährigen zwei. */
