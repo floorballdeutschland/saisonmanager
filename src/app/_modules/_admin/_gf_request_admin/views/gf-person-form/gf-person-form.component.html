@@ -28,6 +28,12 @@
     data-testid="gf-form-review"
   >
     <p class="mb-2">{{ "gfRequest.form.reviewHint" | transloco }}</p>
+    @if (request.number) {
+      <p class="mb-2" data-testid="gf-form-number">
+        {{ "gfRequest.form.expectedNumber" | transloco }}
+        <strong>{{ request.number }}</strong>
+      </p>
+    }
     <p class="mb-2" data-testid="gf-form-signers">
       {{ "gfRequest.form.signers" | transloco }}
       {{ signers }}

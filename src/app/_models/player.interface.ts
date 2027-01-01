@@ -387,6 +387,7 @@ export interface GfLicenseFlags {
   /** Offener Zweitlizenz-Antrag zu dieser Lizenz (api#1063). */
   gf_request?: {
     id: number;
+    number?: string;
     kind: 'second_license' | 'swap';
     status: string;
     status_label: string;

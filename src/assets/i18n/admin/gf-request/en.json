@@ -7,6 +7,10 @@
   "sbkHeading": "Requests in your competitions (committee)",
   "clubHeading": "Requests and consents of your club",
   "none": "No requests.",
+  "search": "Search",
+  "searchPlaceholder": "Request number or name",
+  "noneFound": "No request found.",
+  "noneFoundOpen": "No open request found. Closed requests are hidden.",
   "kinds": {
     "second_license": "Second license request",
     "swap": "Swap request"
@@ -68,6 +72,7 @@
     "pending": "Form uploaded, confirmation pending",
     "rejected": "Form sent back, please upload a new one.",
     "reviewHint": "Please check the form: correct request number, correct person, all required signatures? Only your confirmation counts as consent. Sending it back deletes the file; the request stays open.",
+    "expectedNumber": "The form must show: Antragsnummer",
     "signers": "Signed, according to the club, by:",
     "signedBy": "Consent given by:",
     "accept": "Confirm form",

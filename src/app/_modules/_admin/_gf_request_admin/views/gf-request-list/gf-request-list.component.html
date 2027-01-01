@@ -23,6 +23,17 @@
         }
       </select>
     </label>
+    <label class="flex items-center gap-2 text-xs text-fb-gray-500">
+      {{ "gfRequest.search" | transloco }}
+      <input
+        type="search"
+        class="border border-fb-gray-600 rounded px-2 py-0.5 text-xs text-black"
+        data-testid="gf-search"
+        [placeholder]="'gfRequest.searchPlaceholder' | transloco"
+        [(ngModel)]="search"
+        name="gf-search"
+      />
+    </label>
     <button
       type="button"
       class="text-xs underline text-fb-gray-500 hover:text-black"
@@ -51,7 +62,7 @@
               | transloco
           }}
         </h2>
-        @for (r of sbkRequests; track r.id) {
+        @for (r of found(sbkRequests); track r.id) {
           <div
             class="bg-white my-[5px] py-[15px] px-[30px] text-sm"
             [attr.data-request-id]="r.id"
@@ -385,7 +396,7 @@
           <div
             class="bg-white my-[5px] py-[15px] px-[30px] text-sm text-fb-gray-500"
           >
-            {{ "gfRequest.none" | transloco }}
+            {{ noneKey | transloco }}
           </div>
         }
       }
@@ -396,7 +407,7 @@
         >
           {{ "gfRequest.clubHeading" | transloco }}
         </h2>
-        @for (r of clubRequests; track r.id) {
+        @for (r of found(clubRequests); track r.id) {
           <div
             class="bg-white my-[5px] py-[15px] px-[30px] text-sm"
             [attr.data-request-id]="r.id"
@@ -593,7 +604,7 @@
           <div
             class="bg-white my-[5px] py-[15px] px-[30px] text-sm text-fb-gray-500"
           >
-            {{ "gfRequest.none" | transloco }}
+            {{ noneKey | transloco }}
           </div>
         }
       }

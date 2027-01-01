@@ -1,4 +1,4 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ChangeDetectorRef, NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import {
@@ -18,6 +18,7 @@ import { GfRequestListComponent } from './gf-request-list.component';
 
 const request = {
   id: 7,
+  number: '2026-27-ZWL-0007',
   kind: 'second_license',
   status: 'pending_consents',
   status_label: 'wartet auf Zustimmungen',
@@ -658,6 +659,9 @@ describe('GfRequestListComponent', () => {
     expect(
       el.querySelector('[data-testid="gf-form-signers"]')!.textContent
     ).toContain('Kim Muster');
+    expect(
+      el.querySelector('[data-testid="gf-form-number"]')!.textContent
+    ).toContain('2026-27-ZWL-0007');
     expect(button('reject').disabled).toBeTrue();
     button('accept').click();
     const accept = httpMock.expectOne((r) =>
@@ -760,6 +764,31 @@ describe('GfRequestListComponent', () => {
     expect(
       signedBy({ document_status: 'pending', effective_status: 'void' })
     ).toBeUndefined();
+  });
+
+  it('sucht nach Nummer, laufender Nummer und Name', () => {
+    const fixture = setup({});
+    flushEnvelope([]);
+    flushClub([
+      { ...request, id: 42, number: '2026-27-ZWL-0042', player_name: 'Kim M' },
+      { ...request, id: 142, number: '2026-27-TAU-0142', player_name: 'Alex' },
+    ]);
+    const el: HTMLElement = fixture.nativeElement;
+    const ids = (term: string) => {
+      fixture.componentInstance.search = term;
+      fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
+      fixture.detectChanges();
+      return Array.from(el.querySelectorAll('[data-request-id]')).map((e) =>
+        e.getAttribute('data-request-id')
+      );
+    };
+    expect(ids('')).toEqual(['42', '142']);
+    expect(ids('42')).toEqual(['42']);
+    expect(ids('0042')).toEqual(['42']);
+    expect(ids(' 2026-27-tau-0142 ')).toEqual(['142']);
+    expect(ids('kim')).toEqual(['42']);
+    expect(ids('99')).toEqual([]);
+    expect(fixture.componentInstance.noneKey).toBe('gfRequest.noneFoundOpen');
   });
 
   it('beendeter Antrag: kein Hinweis auf ausstehende Bestätigung', () => {

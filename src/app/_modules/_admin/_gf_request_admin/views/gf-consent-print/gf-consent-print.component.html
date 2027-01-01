@@ -41,9 +41,7 @@
               Zustimmung zum Zweitlizenz-Antrag
             }
           </h1>
-          <p class="subtitle mb-3">
-            § 6 LZO · Antragsnummer <strong>{{ d.number }}</strong>
-          </p>
+          <p class="number mb-3">Antragsnummer {{ d.number }}</p>
           <table class="w-full mb-3">
             <tbody>
               <tr>
@@ -105,35 +103,31 @@
               }
             </tbody>
           </table>
-          <div class="roles" data-testid="gf-print-roles">
-            @for (role of roles; track role.title) {
-              <section>
-                <div class="role-title">{{ role.title }}</div>
-                <dl>
-                  <dt>Stand</dt>
-                  <dd>{{ role.state }}</dd>
-                  <dt>Verein</dt>
-                  <dd>{{ role.team.club_name || "–" }}</dd>
-                  <dt>Team</dt>
-                  <dd>
-                    {{ role.team.name || "–" }}
-                    @if (role.team.id) {
-                      <span class="nr">(ID {{ role.team.id }})</span>
-                    }
-                  </dd>
-                  <dt>Liga</dt>
-                  <dd>
-                    {{ role.team.league_name || "–" }}
-                    @if (role.team.league_id) {
-                      <span class="nr">(ID {{ role.team.league_id }})</span>
-                    }
-                  </dd>
-                  <dt>SBK</dt>
-                  <dd>{{ role.team.game_operation_name || "–" }}</dd>
-                </dl>
-              </section>
-            }
-          </div>
+          <table class="roles" data-testid="gf-print-roles">
+            <thead>
+              <tr>
+                <th></th>
+                @for (role of roles; track role.title) {
+                  <th>{{ role.title }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of roleRows; track row.label) {
+                <tr>
+                  <td>{{ row.label }}</td>
+                  @for (cell of row.cells; track $index) {
+                    <td>
+                      {{ cell.text || "–" }}
+                      @if (cell.id) {
+                        <span class="nr">(ID {{ cell.id }})</span>
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
           <div class="space-y-1.5 mb-4" data-testid="gf-print-text">
             @if (d.minor) {
               <p>

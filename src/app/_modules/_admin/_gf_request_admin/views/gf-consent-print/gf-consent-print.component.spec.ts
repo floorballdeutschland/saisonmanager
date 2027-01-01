@@ -42,9 +42,12 @@ describe('GfConsentPrintComponent', () => {
     const el: HTMLElement = fixture.nativeElement;
     return {
       el,
-      roles: Array.from(
-        el.querySelectorAll('[data-testid="gf-print-roles"] section')
-      ).map((s) => (s.textContent ?? '').replace(/\s+/g, ' ')),
+      // Spalten der Übersicht: [Erstlizenz, Zweitlizenz].
+      roles: [1, 2].map((column) =>
+        Array.from(el.querySelectorAll('[data-testid="gf-print-roles"] tr'))
+          .map((row) => row.children[column].textContent ?? '')
+          .join(' ')
+      ),
       content: (el.textContent ?? '').replace(/\s+/g, ' '),
       lines: el.querySelectorAll('[data-testid="gf-print-line"]').length,
     };
@@ -53,7 +56,7 @@ describe('GfConsentPrintComponent', () => {
   it('Minderjährige: Angaben, Sorgerecht zum Ankreuzen, zwei Unterschriften', () => {
     const { content, lines, el } = text();
     expect(content).toContain('Zustimmung zum Zweitlizenz-Antrag');
-    expect(content).toContain('§ 6 LZO · Antragsnummer 2026-27-ZWL-0042');
+    expect(content).toContain('Antragsnummer 2026-27-ZWL-0042');
     expect(content).toContain('geboren am 17.05.2010, Spieler-ID 9');
     expect(content).toContain('Team B (Verbandsliga) als Zweitlizenz');
     expect(content).toContain('Team A (Regionalliga)');
