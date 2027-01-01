@@ -74,7 +74,7 @@
       </button>
       <input
         type="text"
-        class="border border-fb-gray-600 rounded bg-white px-2 py-0.5"
+        class="w-60 max-w-full text-xs border border-fb-gray-600 rounded bg-white px-2 py-0.5"
         data-testid="gf-form-reject-reason"
         [placeholder]="'gfRequest.form.rejectReason' | transloco"
         [attr.aria-label]="'gfRequest.form.rejectReason' | transloco"
@@ -183,7 +183,7 @@
       <input
         type="text"
         maxlength="120"
-        class="block w-full border border-fb-gray-600 rounded bg-white px-2 py-1"
+        class="block w-full text-xs border border-fb-gray-600 rounded bg-white px-2 py-1"
         data-testid="gf-form-signer"
         [(ngModel)]="signerName"
         [name]="'form-signer-' + consent.id"
@@ -195,7 +195,7 @@
         <input
           type="text"
           maxlength="120"
-          class="block w-full border border-fb-gray-600 rounded bg-white px-2 py-1"
+          class="block w-full text-xs border border-fb-gray-600 rounded bg-white px-2 py-1"
           data-testid="gf-form-second"
           [(ngModel)]="secondName"
           [name]="'form-second-' + consent.id"
