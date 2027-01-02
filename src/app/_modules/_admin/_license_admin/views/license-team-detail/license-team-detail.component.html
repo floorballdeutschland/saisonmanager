@@ -345,7 +345,12 @@
                                 ) {
                                   <a
                                     data-testid="gf-request-pending"
-                                    class="inline-flex rounded-full px-2 text-[11px] font-semibold leading-5 bg-sky-100 text-sky-800 underline"
+                                    class="inline-flex rounded-full px-2 text-[11px] font-semibold leading-5 underline"
+                                    [ngClass]="
+                                      p.gf_awaiting_correction
+                                        ? 'bg-amber-100 text-amber-900'
+                                        : 'bg-sky-100 text-sky-800'
+                                    "
                                     [routerLink]="[
                                       '/',
                                       'verwaltung',
@@ -356,7 +361,9 @@
                                     {{
                                       (p.gf_swap_requested
                                         ? "licenseAdmin.gf.swapPending"
-                                        : "licenseAdmin.gf.requestPending"
+                                        : p.gf_awaiting_correction
+                                          ? "licenseAdmin.gf.requestRefused"
+                                          : "licenseAdmin.gf.requestPending"
                                       ) | transloco
                                     }}
                                   </a>

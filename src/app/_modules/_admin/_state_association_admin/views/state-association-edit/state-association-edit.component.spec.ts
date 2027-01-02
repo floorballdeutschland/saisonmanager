@@ -811,4 +811,57 @@ describe('StateAssociationEditComponent Reiter', () => {
       expect(payload.second_license_deadline).toBe(saved);
     });
   }
+
+  const FD: StateAssociation = {
+    ...OHNE_VERBUND,
+    gf_national: true,
+    gf_license_requests_enabled: false,
+    gf_quota_limit: 6,
+  };
+
+  async function openFd(permissions: Record<string, boolean>) {
+    service.adminGet.and.callFake(() => of({ ...FD }));
+    user$.next({ permissions } as unknown as User);
+    const harness = await open(
+      '/verwaltung/landesverbaende/2/bearbeiten?reiter=einstellungen'
+    );
+    const panel = activePanel(harness)!;
+    return {
+      harness,
+      panel,
+      toggle: panel.querySelector(
+        '[data-test="gf-requests-enabled"]'
+      ) as HTMLInputElement,
+    };
+  }
+
+  it('Floorball Deutschland: Admin schaltet den Zweitlizenz-Antrag für alle', async () => {
+    const { harness, panel, toggle } = await openFd({
+      state_association_manage_lifecycle: true,
+    });
+    expect(
+      panel.querySelector('[data-test="second-license-deadline"]')
+    ).toBeNull();
+    expect(toggle.disabled).toBeFalse();
+    toggle.click();
+    (toggle.form as HTMLFormElement).requestSubmit();
+    await settle(harness);
+    const payload = service.adminUpdate.calls.mostRecent()
+      .args[1] as StateAssociation;
+    expect(payload.gf_license_requests_enabled).toBeTrue();
+    expect(payload.gf_quota_limit).toBe(6);
+  });
+
+  it('Floorball Deutschland: die SBK FD sieht den Schalter nur', async () => {
+    const { harness, toggle } = await openFd({
+      menu_item_state_association_admin: true,
+    });
+    expect(toggle.disabled).toBeTrue();
+    (toggle.form as HTMLFormElement).requestSubmit();
+    await settle(harness);
+    const payload = service.adminUpdate.calls.mostRecent()
+      .args[1] as StateAssociation;
+    expect('gf_license_requests_enabled' in payload).toBeFalse();
+    expect(payload.gf_quota_limit).toBe(6);
+  });
 });

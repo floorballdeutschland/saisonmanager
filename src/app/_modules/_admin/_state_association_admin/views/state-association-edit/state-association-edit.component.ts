@@ -649,6 +649,11 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
         gf_quota_u19_second_allowed:
           this.stateAssociation.gf_quota_u19_second_allowed ?? null,
       });
+      // Gemeinsamer Schalter (api#1063): nur an Floorball Deutschland, nur Admin.
+      if (this.stateAssociation.gf_national && this.canManageLifecycle) {
+        payload.gf_license_requests_enabled =
+          !!this.stateAssociation.gf_license_requests_enabled;
+      }
     }
 
     const call =
