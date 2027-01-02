@@ -23,6 +23,8 @@ export interface StateAssociation {
   // Postfach der Schiedsrichteransetzung; erbt ohne eigenen Eintrag vom
   // uebergeordneten Verband.
   rsk_email?: string | null;
+  /** Postfach für Zweitlizenz- und Tauschanträge (api#1063), leer = SBK. */
+  second_license_email?: string | null;
   express_license_enabled?: boolean;
   scan_required?: boolean;
   // Bundeslaender im Zustaendigkeitsbereich, als ISO-Kuerzel (z.B. 'de-nw').
@@ -59,6 +61,7 @@ export interface StateAssociation {
   effective_vsk_email?: string | null;
   effective_sbk_email?: string | null;
   effective_rsk_email?: string | null;
+  effective_second_license_email?: string | null;
   manual_proceeding_creation?: boolean;
   // Laesst Personen mit dem Lizenzstatus „beantragt" im Spielbetrieb dieses
   // Verbands aufstellen. Der gespeicherte Schalter dieses Verbands: Die
@@ -75,6 +78,12 @@ export interface StateAssociation {
   /** Eigene Frist für Zweitlizenz-Anträge (MM-TT), leer = bundesweite Frist. */
   second_license_deadline?: string | null;
   effective_second_license_deadline?: string | null;
+  /** Herrenligen: Zweitlizenz nur bis zu dieser Altersklasse, leer = keine Grenze. */
+  second_license_men_max_class?: string | null;
+  effective_second_license_men_max_class?: string | null;
+  /** Tausch nur zwischen Mannschaften desselben Vereins. */
+  gf_swap_within_club_only?: boolean;
+  effective_gf_swap_within_club_only?: boolean;
   // Antragsschluss vor dem Spieltag ("W-HH:MM", leer = keiner) und
   // Express-Schluss ("W-HH:MM" oder "24h" Stunden vor Spielbeginn, leer = bis
   // Spielbeginn).

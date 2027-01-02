@@ -284,6 +284,47 @@
                 }}</span>
               }
             </div>
+
+            <div class="flex flex-col gap-1">
+              <label class="text-sm font-bold">{{
+                "stateAssociationAdmin.edit.secondLicenseEmailLabel" | transloco
+              }}</label>
+              <input
+                type="email"
+                [(ngModel)]="stateAssociation.second_license_email"
+                name="second_license_email"
+                [disabled]="hasParent"
+                [placeholder]="mailboxPlaceholder('secondLicense')"
+                class="border border-fb-gray-600 rounded-[5px] px-3 py-2 text-sm focus:outline-none focus:border-black disabled:bg-fb-gray-200 disabled:cursor-not-allowed"
+              />
+              @if (!hasParent) {
+                <span class="text-xs text-fb-gray-400">{{
+                  "stateAssociationAdmin.edit.secondLicenseEmailHint"
+                    | transloco
+                }}</span>
+              }
+              @if (showInheritedValues) {
+                <span class="text-xs text-fb-gray-400 italic">
+                  {{
+                    "stateAssociationAdmin.edit.inheritedFrom"
+                      | transloco
+                        : {
+                            name: stateAssociation.parent_name,
+                            value:
+                              stateAssociation.effective_second_license_email ||
+                              ("stateAssociationAdmin.edit.secondLicenseEmailEmpty"
+                                | transloco),
+                          }
+                  }}
+                </span>
+              }
+              @if (inheritedPending) {
+                <span class="text-xs text-fb-gray-400 italic">{{
+                  "stateAssociationAdmin.edit.inheritedAfterSaveHint"
+                    | transloco
+                }}</span>
+              }
+            </div>
           </div>
         </div>
         <ng-container *ngTemplateOutlet="formActions" />
@@ -550,6 +591,68 @@
                   }}</span>
                 </span>
               </div>
+              <label
+                class="flex items-start gap-3"
+                [class.opacity-40]="hasParent"
+              >
+                <select
+                  data-test="second-license-max-class"
+                  name="second_license_men_max_class"
+                  [(ngModel)]="secondLicenseMaxClass"
+                  [disabled]="hasParent"
+                  class="w-24 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+                >
+                  <option value="">
+                    {{
+                      "stateAssociationAdmin.edit.secondLicenseMaxClassNone"
+                        | transloco
+                    }}
+                  </option>
+                  @for (key of secondLicenseMaxClassOptions; track key) {
+                    <option [value]="key">{{ key }}</option>
+                  }
+                </select>
+                <span class="flex flex-col gap-0.5">
+                  <span class="text-sm font-bold">{{
+                    "stateAssociationAdmin.edit.secondLicenseMaxClassLabel"
+                      | transloco
+                  }}</span>
+                  <span class="text-xs text-fb-gray-400">{{
+                    "stateAssociationAdmin.edit.secondLicenseMaxClassHint"
+                      | transloco
+                  }}</span>
+                </span>
+              </label>
+              <label
+                class="flex items-start gap-3"
+                [class.cursor-not-allowed]="hasParent"
+                [class.cursor-pointer]="!hasParent"
+              >
+                <input
+                  type="checkbox"
+                  data-test="gf-swap-within-club-only"
+                  name="gf_swap_within_club_only"
+                  [ngModel]="setting('gf_swap_within_club_only')"
+                  (ngModelChange)="
+                    setSetting('gf_swap_within_club_only', $event)
+                  "
+                  [disabled]="hasParent"
+                  class="mt-0.5 h-4 w-4 rounded border-fb-gray-600 accent-black"
+                />
+                <span
+                  class="flex flex-col gap-0.5"
+                  [class.opacity-40]="hasParent"
+                >
+                  <span class="text-sm font-bold">{{
+                    "stateAssociationAdmin.edit.gfSwapWithinClubLabel"
+                      | transloco
+                  }}</span>
+                  <span class="text-xs text-fb-gray-400">{{
+                    "stateAssociationAdmin.edit.gfSwapWithinClubHint"
+                      | transloco
+                  }}</span>
+                </span>
+              </label>
             }
             <!-- Doppellizenz-Kontingent (api#1063), im Verbund geerbt -->
             <div

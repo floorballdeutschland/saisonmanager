@@ -812,6 +812,36 @@ describe('StateAssociationEditComponent Reiter', () => {
     });
   }
 
+  it('speichert Altersgrenze und Tauschregel des Landesverbands', async () => {
+    service.adminGet.and.callFake(() =>
+      of({ ...OHNE_VERBUND, second_license_email: 'antrag@example.com' })
+    );
+    const harness = await open(
+      '/verwaltung/landesverbaende/2/bearbeiten?reiter=einstellungen'
+    );
+    const panel = activePanel(harness)!;
+    const select = panel.querySelector(
+      '[data-test="second-license-max-class"]'
+    ) as HTMLSelectElement;
+    const swap = panel.querySelector(
+      '[data-test="gf-swap-within-club-only"]'
+    ) as HTMLInputElement;
+    expect(select.value).toBe('');
+    expect(swap.checked).toBeFalse();
+
+    select.value = 'U21';
+    select.dispatchEvent(new Event('change'));
+    swap.click();
+    (select.form as HTMLFormElement).requestSubmit();
+    await settle(harness);
+
+    const payload = service.adminUpdate.calls.mostRecent()
+      .args[1] as StateAssociation;
+    expect(payload.second_license_men_max_class).toBe('U21');
+    expect(payload.gf_swap_within_club_only).toBeTrue();
+    expect(payload.second_license_email).toBe('antrag@example.com');
+  });
+
   const FD: StateAssociation = {
     ...OHNE_VERBUND,
     gf_national: true,
@@ -841,6 +871,12 @@ describe('StateAssociationEditComponent Reiter', () => {
     });
     expect(
       panel.querySelector('[data-test="second-license-deadline"]')
+    ).toBeNull();
+    expect(
+      panel.querySelector('[data-test="second-license-max-class"]')
+    ).toBeNull();
+    expect(
+      panel.querySelector('[data-test="gf-swap-within-club-only"]')
     ).toBeNull();
     expect(toggle.disabled).toBeFalse();
     toggle.click();
