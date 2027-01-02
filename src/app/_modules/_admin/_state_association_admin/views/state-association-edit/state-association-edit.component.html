@@ -501,14 +501,14 @@
               <!-- Gemeinsamer Schalter für alle Spielbetriebe, nur Admin. -->
               <label
                 class="flex items-start gap-3"
-                [class.cursor-pointer]="canManageLifecycle"
+                [class.cursor-pointer]="stateAssociation.gf_switch_writable"
               >
                 <input
                   type="checkbox"
                   data-test="gf-requests-enabled"
                   name="gf_license_requests_enabled"
                   [(ngModel)]="stateAssociation.gf_license_requests_enabled"
-                  [disabled]="!canManageLifecycle"
+                  [disabled]="!stateAssociation.gf_switch_writable"
                   class="mt-1"
                 />
                 <span class="flex flex-col gap-0.5">
@@ -555,7 +555,7 @@
             <div
               class="flex flex-col gap-2"
               data-test="gf-quota"
-              [class.opacity-40]="hasParent"
+              [class.opacity-40]="gfQuotaLocked"
             >
               <span class="text-sm font-bold">{{
                 "stateAssociationAdmin.edit.gfQuotaLabel" | transloco
@@ -568,7 +568,7 @@
                     name="gf_quota_limit"
                     [ngModel]="gfQuota('gf_quota_limit')"
                     (ngModelChange)="stateAssociation.gf_quota_limit = $event"
-                    [disabled]="hasParent"
+                    [disabled]="gfQuotaLocked"
                     class="w-20 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
                   />
                   {{ "stateAssociationAdmin.edit.gfQuotaLimit" | transloco }}
@@ -582,7 +582,7 @@
                     (ngModelChange)="
                       stateAssociation.gf_quota_top_limit = $event
                     "
-                    [disabled]="hasParent"
+                    [disabled]="gfQuotaLocked"
                     class="w-20 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
                   />
                   {{ "stateAssociationAdmin.edit.gfQuotaTopLimit" | transloco }}
@@ -594,7 +594,7 @@
                     <input
                       type="checkbox"
                       [checked]="gfQuotaTopClasses.includes(key)"
-                      [disabled]="hasParent"
+                      [disabled]="gfQuotaLocked"
                       (change)="toggleGfQuotaClass(key)"
                     />
                     {{
@@ -612,7 +612,7 @@
                   (ngModelChange)="
                     stateAssociation.gf_quota_u19_not_counted = $event
                   "
-                  [disabled]="hasParent"
+                  [disabled]="gfQuotaLocked"
                 />
                 {{
                   "stateAssociationAdmin.edit.gfQuotaU19NotCounted" | transloco
@@ -626,7 +626,7 @@
                   (ngModelChange)="
                     stateAssociation.gf_quota_u19_second_allowed = $event
                   "
-                  [disabled]="hasParent"
+                  [disabled]="gfQuotaLocked"
                 />
                 {{
                   "stateAssociationAdmin.edit.gfQuotaU19SecondAllowed"

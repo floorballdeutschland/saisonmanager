@@ -92,6 +92,9 @@ export interface StateAssociation {
    */
   gf_national?: boolean;
   gf_license_requests_enabled?: boolean;
+  /** Nur an diesem Verband: was das eigene Konto dort ändern darf. */
+  gf_quota_writable?: boolean;
+  gf_switch_writable?: boolean;
   gf_quota_limit?: number | null;
   effective_gf_quota_limit?: number | null;
   gf_quota_top_limit?: number | null;

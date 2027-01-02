@@ -1055,6 +1055,17 @@ describe('GfRequestListComponent', () => {
     role.dispatchEvent(new Event('change'));
     q('gf-correct-paper').click();
     fixture.detectChanges();
+    // Absage (422): Formular und Eingaben bleiben stehen.
+    q('gf-correct-submit').click();
+    fixture.detectChanges();
+    httpMock
+      .expectOne((r) => r.url.includes('/correct.json'))
+      .flush({ message: 'Nein' }, { status: 422, statusText: 'x' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(q<HTMLSelectElement>('gf-correct-role').value).toBe('erstlizenz');
+    expect(q<HTMLInputElement>('gf-correct-paper').checked).toBeTrue();
+    fixture.componentInstance.search = 'ZLA-0007';
     q('gf-correct-submit').click();
 
     const call = httpMock.expectOne((r) =>
@@ -1064,7 +1075,8 @@ describe('GfRequestListComponent', () => {
       gf_requested_role: 'erstlizenz',
       gf_person_consent_form: true,
     });
-    call.flush({});
+    call.flush({ ...request, id: 8, number: 'ZLA-0008' });
+    expect(fixture.componentInstance.search).toBe('ZLA-0008');
     flushEnvelope();
     flushClub();
   });

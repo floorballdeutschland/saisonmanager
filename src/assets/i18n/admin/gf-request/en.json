@@ -117,9 +117,10 @@
     "role": "The license for {{team}} should be:",
     "personLegend": "Consent of the person or the legal guardians",
     "byMail": "by email link",
-    "emailPlaceholder": "Email address (empty = the one on file)",
     "byForm": "by signed form (no email address available)",
     "submit": "Submit corrected request",
-    "sent": "Corrected second license request submitted."
+    "sent": "Corrected second license request submitted.",
+    "emailLabel": "Email address of the person or the legal guardians",
+    "emailHint": "Address of the person, for minors of the legal guardians (no club address). Empty = the previous address, or the one on file if there was none."
   }
 }

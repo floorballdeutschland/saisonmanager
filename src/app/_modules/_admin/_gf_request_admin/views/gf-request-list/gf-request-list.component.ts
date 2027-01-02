@@ -134,9 +134,13 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     const playerId = this._preselectPlayerId;
     this._preselectPlayerId = 0;
     if (!playerId) return;
-    const request = [...this.clubRequests, ...(this.sbkRequests ?? [])].find(
-      (r) => r.player_id === playerId && r.open !== false
+    // Ein abgelehnter Antrag, der auf die Korrektur wartet, geht vor.
+    const requests = [...this.clubRequests, ...(this.sbkRequests ?? [])].filter(
+      (r) => r.player_id === playerId
     );
+    const request =
+      requests.find((r) => r.awaiting_correction) ??
+      requests.find((r) => r.open !== false);
     if (request) this.search = request.number ?? request.player_name;
   }
 
@@ -445,11 +449,17 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     this._run(
       request.id,
       this._service.correct(request.id, correction.role, correction.person),
-      () =>
+      (created) => {
+        // Der neue Antrag hat eine neue Nummer; eine Suche nach der alten
+        // ließe ihn verschwunden aussehen.
+        if (this.search.trim()) {
+          this.search = created?.number ?? request.player_name;
+        }
         this._notificationService.success(
           this._transloco.translate('gfRequest.correction.sent'),
           { autoClose: true }
-        )
+        );
+      }
     );
   }
 
@@ -597,14 +607,14 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   private _run(
     id: number,
     call: Observable<GfLicenseRequest>,
-    done?: () => void
+    done?: (request: GfLicenseRequest) => void
   ): void {
     if (this.busy) return;
     this.busy = id;
     call.pipe(takeUntil(this._destroy$)).subscribe({
-      next: () => {
+      next: (request) => {
         this.busy = null;
-        done?.();
+        done?.(request);
         this.load();
       },
       // Die Absage meldet der ErrorInterceptor (4xx/5xx), kein zweiter Hinweis.

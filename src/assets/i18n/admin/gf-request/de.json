@@ -117,9 +117,10 @@
     "role": "Die Lizenz für {{team}} soll sein:",
     "personLegend": "Zustimmung der Person bzw. der Sorgeberechtigten",
     "byMail": "per Mail-Link",
-    "emailPlaceholder": "E-Mail-Adresse (leer = hinterlegte)",
     "byForm": "per unterschriebenem Formular (keine Mail-Adresse vorhanden)",
     "submit": "Korrigierten Antrag stellen",
-    "sent": "Korrigierter Zweitlizenz-Antrag gestellt."
+    "sent": "Korrigierter Zweitlizenz-Antrag gestellt.",
+    "emailLabel": "E-Mail-Adresse der Person bzw. der Sorgeberechtigten",
+    "emailHint": "Adresse der Person, bei Minderjährigen der Sorgeberechtigten (keine Vereinsadresse). Leer = bisherige Adresse, ohne bisherige die hinterlegte."
   }
 }

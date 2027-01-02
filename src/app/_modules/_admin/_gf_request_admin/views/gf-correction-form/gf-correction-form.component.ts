@@ -40,13 +40,17 @@ export class GfCorrectionFormComponent implements OnChanges {
   // Nach dem Neuladen steht dieselbe Zeile wieder da: Eingaben nur beim ersten
   // Mal aus dem Antrag übernehmen, sonst verwürfe eine Absage sie.
   ngOnChanges(changes: SimpleChanges): void {
-    const before = changes['request']?.previousValue as
-      | GfLicenseRequest
-      | undefined;
+    // Auch `busy` löst ngOnChanges aus: Dann bleibt alles stehen.
+    const change = changes['request'];
+    if (!change) return;
+    const before = change.previousValue as GfLicenseRequest | undefined;
     if (before?.id === this.request.id) return;
     this.open = false;
     this.role = this.request.requested_role ?? '';
-    this.consentForm = false;
+    // Weg der Person wie im bisherigen Antrag: ohne Adresse war es das Formular.
+    this.consentForm = (this.request.consents ?? []).some(
+      (c) => c.party === 'person' && !c.email_present
+    );
     this.email = '';
   }
 

@@ -29,6 +29,10 @@
       "title": "Upload consent form",
       "hint": "Second licence or swap without an email address of the person"
     },
+    "gf_correction": {
+      "title": "Declined second licence requests",
+      "hint": "Correct the request or withdraw the licence application"
+    },
     "course_club_confirmation": {
       "title": "Referee course registrations",
       "hint": "Confirm that your club covers the costs"
