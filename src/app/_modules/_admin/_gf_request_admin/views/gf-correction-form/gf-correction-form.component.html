@@ -1,0 +1,89 @@
+<button
+  type="button"
+  class="text-xs font-bold underline"
+  data-testid="gf-correct-open"
+  [attr.aria-expanded]="open"
+  (click)="open = !open"
+>
+  {{
+    (request.awaiting_correction
+      ? "gfRequest.correction.openRefused"
+      : "gfRequest.correction.open"
+    ) | transloco
+  }}
+</button>
+@if (open) {
+  <div
+    class="mt-1 max-w-xl rounded border border-sky-200 bg-sky-50 p-3 text-xs text-sky-900"
+    data-testid="gf-correct-form"
+  >
+    <p class="mb-2">{{ "gfRequest.correction.hint" | transloco }}</p>
+    <label class="block">
+      {{ "gfRequest.correction.role" | transloco: { team: request.team_name } }}
+      <select
+        class="block border border-fb-gray-600 rounded bg-white px-2 py-1 text-xs"
+        data-testid="gf-correct-role"
+        [(ngModel)]="role"
+        [name]="'correct-role-' + request.id"
+      >
+        @for (option of roles; track option) {
+          <option [value]="option">
+            {{ "gfRequest.roles." + option | transloco }}
+          </option>
+        }
+      </select>
+    </label>
+    <fieldset class="mt-2 min-w-0">
+      <legend class="font-bold">
+        {{ "gfRequest.correction.personLegend" | transloco }}
+      </legend>
+      <label class="flex items-start gap-2 mt-1">
+        <input
+          type="radio"
+          class="mt-0.5"
+          data-testid="gf-correct-mail"
+          [name]="'correct-way-' + request.id"
+          [value]="false"
+          [(ngModel)]="consentForm"
+        />
+        <span>{{ "gfRequest.correction.byMail" | transloco }}</span>
+      </label>
+      @if (!consentForm) {
+        <div class="pl-5 mt-1">
+          <input
+            type="email"
+            class="block w-full max-w-72 border border-fb-gray-600 rounded bg-white px-2 py-1 text-xs"
+            data-testid="gf-correct-email"
+            [attr.aria-label]="'gfRequest.correction.emailLabel' | transloco"
+            [attr.aria-describedby]="'correct-email-hint-' + request.id"
+            [(ngModel)]="email"
+            [name]="'correct-email-' + request.id"
+          />
+          <p class="mt-1" [id]="'correct-email-hint-' + request.id">
+            {{ "gfRequest.correction.emailHint" | transloco }}
+          </p>
+        </div>
+      }
+      <label class="flex items-start gap-2 mt-1">
+        <input
+          type="radio"
+          class="mt-0.5"
+          data-testid="gf-correct-paper"
+          [name]="'correct-way-' + request.id"
+          [value]="true"
+          [(ngModel)]="consentForm"
+        />
+        <span>{{ "gfRequest.correction.byForm" | transloco }}</span>
+      </label>
+    </fieldset>
+    <button
+      type="button"
+      data-testid="gf-correct-submit"
+      class="mt-2 font-bold text-white px-3 py-1.5 bg-sky-700 rounded-[5px] disabled:opacity-50"
+      [disabled]="!role || busy"
+      (click)="submit()"
+    >
+      {{ "gfRequest.correction.submit" | transloco }}
+    </button>
+  </div>
+}

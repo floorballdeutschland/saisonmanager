@@ -57,6 +57,19 @@ export const INHERITED_SETTINGS = [
   'course_club_confirmation_required',
 ] as const;
 
+// Geerbte Werte, die keine Haken mit festem Standard sind.
+const INHERITED_VALUES = [
+  'license_deadline',
+  'second_license_deadline',
+  'license_request_cutoff',
+  'express_request_cutoff',
+  'gf_quota_limit',
+  'gf_quota_top_limit',
+  'gf_quota_top_classes',
+  'gf_quota_u19_not_counted',
+  'gf_quota_u19_second_allowed',
+] as const;
+
 type InheritedSetting = (typeof INHERITED_SETTINGS)[number];
 
 type AssignmentMode = 'none' | 'club' | 'person';
@@ -369,12 +382,38 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
   // des Tippens um, aus "1.0" wurde "01.00." und der Cursor sprang
   // (Review 30.12.2026).
   get licenseDeadlineDisplay(): string {
+    return this._displayMonthDay('license_deadline');
+  }
+
+  // Eigene Frist für Zweitlizenz-Anträge (api#1063), leer = bundesweite Frist.
+  get secondLicenseDeadlineDisplay(): string {
+    return this._displayMonthDay('second_license_deadline');
+  }
+
+  set secondLicenseDeadlineDisplay(input: string) {
+    this.stateAssociation.second_license_deadline = this._parseMonthDay(input);
+  }
+
+  // "01-15" → "15.01.", mit Verbund der geerbte Wert.
+  private _displayMonthDay(
+    own: 'license_deadline' | 'second_license_deadline'
+  ): string {
     const value = this.showInheritedValues
-      ? this.stateAssociation.effective_license_deadline
-      : this.stateAssociation.license_deadline;
+      ? this.stateAssociation[`effective_${own}`]
+      : this.stateAssociation[own];
     if (!value) return '';
     const [month, day] = value.split('-');
     return day && month ? `${day}.${month}.` : value;
+  }
+
+  // "15.1" → "01-15"; Unlesbares geht unverändert an die API, die es ablehnt.
+  private _parseMonthDay(input: string): string | null {
+    const raw = (input ?? '').trim();
+    if (!raw) return null;
+    const match = raw.match(/^(\d{1,2})\.(\d{1,2})\.?$/);
+    return match
+      ? `${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}`
+      : raw;
   }
 
   // Fristen vor dem Spieltag (api#1062 Teil B, LZO § 4.8). Mit Verbund der
@@ -407,6 +446,15 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
       (this.showInheritedValues
         ? this.stateAssociation.effective_gf_quota_top_classes
         : this.stateAssociation.gf_quota_top_classes) ?? []
+    );
+  }
+
+  // Geerbt oder, an Floorball Deutschland, ohne bundesweites Recht.
+  get gfQuotaLocked(): boolean {
+    return (
+      this.hasParent ||
+      (!!this.stateAssociation.gf_national &&
+        !this.stateAssociation.gf_quota_writable)
     );
   }
 
@@ -465,13 +513,7 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
   }
 
   set licenseDeadlineDisplay(input: string) {
-    const raw = (input ?? '').trim();
-    const match = raw.match(/^(\d{1,2})\.(\d{1,2})\.?$/);
-    this.stateAssociation.license_deadline = !raw
-      ? null
-      : match
-        ? `${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}`
-        : raw;
+    this.stateAssociation.license_deadline = this._parseMonthDay(input);
   }
 
   // Der übergeordnete Verbund wurde im Dropdown geändert.
@@ -492,6 +534,13 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
         (this.stateAssociation[EFFECTIVE_SETTING[key]] as
           | boolean
           | undefined) ?? SETTING_DEFAULT[key];
+    }
+    // Fristen und Kontingent ebenso, sonst gälte nach dem Lösen still die
+    // bundesweite Frist und kein Kontingent.
+    const own = this.stateAssociation as unknown as Record<string, unknown>;
+    for (const key of INHERITED_VALUES) {
+      const inherited = own[`effective_${key}`];
+      if (inherited !== undefined) own[key] = inherited;
     }
   }
 
@@ -615,18 +664,36 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
       );
       Object.assign(payload, {
         license_deadline: this.stateAssociation.license_deadline ?? null,
+        second_license_deadline:
+          this.stateAssociation.second_license_deadline ?? null,
         license_request_cutoff:
           this.stateAssociation.license_request_cutoff ?? null,
         express_request_cutoff:
           this.stateAssociation.express_request_cutoff ?? null,
-        gf_quota_limit: this.stateAssociation.gf_quota_limit ?? null,
-        gf_quota_top_limit: this.stateAssociation.gf_quota_top_limit ?? null,
-        gf_quota_top_classes: this.stateAssociation.gf_quota_top_classes ?? [],
-        gf_quota_u19_not_counted:
-          this.stateAssociation.gf_quota_u19_not_counted ?? null,
-        gf_quota_u19_second_allowed:
-          this.stateAssociation.gf_quota_u19_second_allowed ?? null,
       });
+      if (!this.gfQuotaLocked) {
+        Object.assign(payload, {
+          gf_quota_limit: this.stateAssociation.gf_quota_limit ?? null,
+          gf_quota_top_limit: this.stateAssociation.gf_quota_top_limit ?? null,
+          gf_quota_top_classes:
+            this.stateAssociation.gf_quota_top_classes ?? [],
+          gf_quota_u19_not_counted:
+            this.stateAssociation.gf_quota_u19_not_counted ?? null,
+          gf_quota_u19_second_allowed:
+            this.stateAssociation.gf_quota_u19_second_allowed ?? null,
+        });
+      }
+      // Kennzeichen für die API: Diese Maske zeigt die Werte der FD-Ligen. Ohne
+      // es verwirft sie Kontingent und Schalter (alte Maske beim Ausrollen).
+      if (this.stateAssociation.gf_national) payload.gf_national = true;
+      // Gemeinsamer Schalter (api#1063): nur bundesweiter Admin.
+      if (
+        this.stateAssociation.gf_national &&
+        this.stateAssociation.gf_switch_writable
+      ) {
+        payload.gf_license_requests_enabled =
+          !!this.stateAssociation.gf_license_requests_enabled;
+      }
     }
 
     const call =

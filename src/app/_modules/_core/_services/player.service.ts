@@ -1,3 +1,4 @@
+import { GfPersonParams, gfPersonBody } from './gf-license-request.service';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 
@@ -245,7 +246,9 @@ export class PlayerService {
   public reenableLicenseRequest(
     playerId: number,
     licenseId: string,
-    express = false
+    express = false,
+    gfRole?: string,
+    gfPerson?: GfPersonParams
   ) {
     const path =
       environment.apiURL +
@@ -255,6 +258,8 @@ export class PlayerService {
     return this.http.post<Player>(path, {
       license_id: licenseId,
       ...(express ? { express: true } : {}),
+      ...(gfRole ? { gf_requested_role: gfRole } : {}),
+      ...gfPersonBody(gfPerson),
     });
   }
 

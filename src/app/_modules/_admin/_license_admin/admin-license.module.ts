@@ -26,6 +26,7 @@ import * as Views from './views';
     Views.LicenseClubIndexComponent,
     Views.LicenseClubSummaryComponent,
     Views.LicenseTeamDetailComponent,
+    Views.GfPersonAddressComponent,
     Views.LicenseAdminTeamEntryComponent,
     Views.LicenseAdminGlobalListComponent,
     Views.LicenseAdminLeagueDetailComponent,

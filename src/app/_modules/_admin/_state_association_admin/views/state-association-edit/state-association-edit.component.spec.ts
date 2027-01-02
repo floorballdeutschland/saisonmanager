@@ -783,4 +783,103 @@ describe('StateAssociationEditComponent Reiter', () => {
       .args[1] as StateAssociation;
     expect(payload.license_deadline).toBe('08-01');
   });
+
+  for (const [typed, saved] of [
+    ['15.1.', '01-15'],
+    ['', null],
+  ] as [string, string | null][]) {
+    it(`speichert die eigene Zweitlizenz-Frist „${typed}“ als ${saved}`, async () => {
+      service.adminGet.and.callFake(() =>
+        of({ ...OHNE_VERBUND, second_license_deadline: '02-10' })
+      );
+      const harness = await open(
+        '/verwaltung/landesverbaende/2/bearbeiten?reiter=einstellungen'
+      );
+      const input = activePanel(harness)!.querySelector(
+        '[data-test="second-license-deadline"]'
+      ) as HTMLInputElement;
+      expect(input.value).toBe('10.02.');
+
+      input.value = typed;
+      input.dispatchEvent(new Event('input'));
+      input.dispatchEvent(new Event('blur'));
+      (input.form as HTMLFormElement).requestSubmit();
+      await settle(harness);
+
+      const payload = service.adminUpdate.calls.mostRecent()
+        .args[1] as StateAssociation;
+      expect(payload.second_license_deadline).toBe(saved);
+    });
+  }
+
+  const FD: StateAssociation = {
+    ...OHNE_VERBUND,
+    gf_national: true,
+    gf_license_requests_enabled: false,
+    gf_quota_limit: 6,
+  };
+
+  async function openFd(rights: Partial<StateAssociation>) {
+    service.adminGet.and.callFake(() => of({ ...FD, ...rights }));
+    const harness = await open(
+      '/verwaltung/landesverbaende/2/bearbeiten?reiter=einstellungen'
+    );
+    const panel = activePanel(harness)!;
+    return {
+      harness,
+      panel,
+      toggle: panel.querySelector(
+        '[data-test="gf-requests-enabled"]'
+      ) as HTMLInputElement,
+    };
+  }
+
+  it('Floorball Deutschland: Admin schaltet den Zweitlizenz-Antrag für alle', async () => {
+    const { harness, panel, toggle } = await openFd({
+      gf_quota_writable: true,
+      gf_switch_writable: true,
+    });
+    expect(
+      panel.querySelector('[data-test="second-license-deadline"]')
+    ).toBeNull();
+    expect(toggle.disabled).toBeFalse();
+    toggle.click();
+    (toggle.form as HTMLFormElement).requestSubmit();
+    await settle(harness);
+    const payload = service.adminUpdate.calls.mostRecent()
+      .args[1] as StateAssociation;
+    expect(payload.gf_license_requests_enabled).toBeTrue();
+    expect(payload.gf_national).toBeTrue();
+    expect(payload.gf_quota_limit).toBe(6);
+  });
+
+  it('Floorball Deutschland: die SBK FD sieht den Schalter nur', async () => {
+    const { harness, toggle } = await openFd({
+      gf_quota_writable: true,
+      gf_switch_writable: false,
+    });
+    expect(toggle.disabled).toBeTrue();
+    (toggle.form as HTMLFormElement).requestSubmit();
+    await settle(harness);
+    const payload = service.adminUpdate.calls.mostRecent()
+      .args[1] as StateAssociation;
+    expect('gf_license_requests_enabled' in payload).toBeFalse();
+    expect(payload.gf_quota_limit).toBe(6);
+  });
+
+  it('Floorball Deutschland: ohne bundesweites Recht ist auch das Kontingent gesperrt', async () => {
+    const { harness, panel, toggle } = await openFd({
+      gf_quota_writable: false,
+      gf_switch_writable: false,
+    });
+    const limit = panel.querySelector(
+      '[name="gf_quota_limit"]'
+    ) as HTMLInputElement;
+    expect(limit.disabled).toBeTrue();
+    (toggle.form as HTMLFormElement).requestSubmit();
+    await settle(harness);
+    const payload = service.adminUpdate.calls.mostRecent()
+      .args[1] as StateAssociation;
+    expect('gf_quota_limit' in payload).toBeFalse();
+  });
 });

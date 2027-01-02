@@ -1,0 +1,48 @@
+<div
+  class="mt-2 rounded border border-sky-200 bg-white p-2"
+  data-testid="gf-person-consent"
+>
+  <div class="font-bold">
+    {{ "licenseAdmin.gf.personConsentTitle" | transloco }}
+  </div>
+  @if (!form) {
+    @if (onFile) {
+      <div data-testid="gf-person-email-on-file">
+        {{ "licenseAdmin.gf.personEmailOnFile" | transloco }}
+      </div>
+    } @else if (onFile === false) {
+      <div class="text-amber-900" data-testid="gf-person-email-missing">
+        {{ "licenseAdmin.gf.personEmailMissing" | transloco }}
+      </div>
+    } @else {
+      <div>{{ "licenseAdmin.gf.personEmailUnknown" | transloco }}</div>
+    }
+    <label class="block mt-1">
+      {{ "licenseAdmin.gf.personEmailLabel" | transloco }}
+      <input
+        type="email"
+        data-testid="gf-person-email"
+        class="block w-full border border-fb-gray-600 rounded px-2 py-1"
+        [name]="'gfPersonEmail-' + fieldId"
+        [ngModel]="email"
+        (ngModelChange)="emailChange.emit($event ?? '')"
+      />
+    </label>
+  }
+  <label class="flex items-start gap-2 mt-2">
+    <input
+      type="checkbox"
+      class="mt-0.5"
+      data-testid="gf-person-form"
+      [name]="'gfPersonForm-' + fieldId"
+      [ngModel]="form"
+      (ngModelChange)="formChange.emit(!!$event)"
+    />
+    <span>{{ "licenseAdmin.gf.personFormLabel" | transloco }}</span>
+  </label>
+  @if (form) {
+    <div class="mt-1" data-testid="gf-person-form-hint">
+      {{ "licenseAdmin.gf.personFormHint" | transloco }}
+    </div>
+  }
+</div>

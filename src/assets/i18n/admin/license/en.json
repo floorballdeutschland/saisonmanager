@@ -53,7 +53,11 @@
     "gfRequestedAsErst": "Requested as first license.",
     "gfRequestedAsZweit": "Requested as second license.",
     "rejectReasonRequired": "Please enter a reason.",
-    "rejectionReason": "Reason for rejection"
+    "rejectionReason": "Reason for rejection",
+    "gfRejectHint": "This rejects the license application, with a charge like any rejection. Is it only about the second license? Then please refuse the consent under “Second license requests” if it is yours to give: that costs nothing and the club can correct the request.",
+    "gfRejectHintRefused": "The second license request was declined; the club can still correct it. This rejects the license application itself, with a charge like any rejection.",
+    "gfRequestRefusedStatus": "Second license request declined. The license application is still open; the club can submit a corrected second license request.",
+    "gfGrantBlockedRefused": "Granting is only possible once the club has submitted a corrected second license request and everyone has agreed."
   },
   "globalList": {
     "title": "License management",
@@ -414,6 +418,8 @@
     "consentsNeeded": "Consents required: {{parties}}. Only then does the committee decide.",
     "notPlayable": "Until approval the person is not eligible to play with this request.",
     "requestPending": "Second license request open",
+    "swapPending": "Swap request open",
+    "swapUsed": "already swapped this season",
     "requestSwap": "Request swap",
     "swapRequested": "Swap requested. Consents and decision under “Second license requests”.",
     "swapError": "The swap request could not be submitted.",
@@ -424,9 +430,7 @@
     "expressHint": "Express only speeds up processing by the committee once all consents are in. Eligible to play only after approval.",
     "openRequestsHint": "{{team}}: {{used}} of {{limit}} places granted, {{open}} more requests open. Places are only assigned on approval.",
     "quotaOpenRequests": "Plus {{open}} open requests; they only count once approved.",
-    "confirmSwap": "Really submit a swap request? The person, clubs and the SBK will be asked to consent; one swap per season is possible.",
     "overrideReason": "Reason for overriding the restrictions (admin only)",
-    "confirmReapply": "The person already holds another league licence in this competition. Applying again creates a second-licence request with consents from the person and the clubs. Continue?",
     "quotaNoneUsed": "{{used}} double licenses, no quota set.",
     "quotaNoneUsedOne": "1 double license, no quota set.",
     "quotaOpenRequestsOne": "Plus 1 open request; it only counts once approved.",
@@ -439,13 +443,18 @@
     "thirdLicenseTitle": "No further large-field license possible",
     "thirdLicenseAdmin": "As admin you can file a regular license request; you decide on the exception when approving.",
     "personConsentTitle": "Consent of the person",
-    "personEmailOnFile": "An address of the person is on file; the request goes there. You can enter a different address below or upload the signed consent instead.",
-    "personEmailMissing": "No address of the person is on file. Please enter an address of the person or their legal guardians, or upload the signed consent.",
+    "personEmailOnFile": "An address of the person is on file; the request goes there. You can enter a different address below.",
+    "personEmailMissing": "No address of the person is on file. Please enter an address of the person or their legal guardians.",
     "personEmailLabel": "Address of the person or their legal guardians (not a club address)",
-    "personFileLabel": "or, instead of an email to the person, upload the signed consent (PDF, PNG, JPG)",
-    "personUploaded": "Consent of the person uploaded.",
-    "personUploadLater": "The request has been filed, but the consent was not uploaded. Please upload it again under “Second license requests”.",
-    "personFileChosen": "The consent will be uploaded with the request; no email is sent to the person.",
-    "personFileClear": "Remove file"
+    "reapplyIntro": "The person already holds another league licence in this competition. Applying again creates a second licence request that needs the consent of the person and the clubs.",
+    "roleLabelReapply": "This licence is the",
+    "reapplySubmit": "Apply again",
+    "reapplyCancel": "Cancel",
+    "swapIntro": "First and second licence are swapped. The person, the clubs and the SBK will be asked to consent; one swap per season is possible.",
+    "personEmailUnknown": "The request goes to the address on file. If there is none, or a different one should be used, please enter it here.",
+    "personFormLabel": "No email address available? Use the form",
+    "personFormHint": "After submitting, print the form under “Second license requests”, have it signed and upload it there. The consent only counts once the SBK confirms it.",
+    "personFormNext": "Request submitted. Now print the form here, have it signed and upload it.",
+    "requestRefused": "Request declined: correct it"
   }
 }

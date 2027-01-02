@@ -231,7 +231,8 @@
     "gfConsentStatus": {
       "pending": "ausstehend",
       "given": "zugestimmt",
-      "refused": "abgelehnt"
+      "refused": "abgelehnt",
+      "void": "entfällt"
     },
     "gfEventReason": {
       "dissolve": {
@@ -259,7 +260,8 @@
     "historyFree": "kostenfrei",
     "historyCharged": "kostenpflichtig",
     "historyExpressWaived": "Express-Zuschlag entfällt",
-    "gfEventViaRequest": "Tausch per Antrag"
+    "gfEventViaRequest": "Tausch per Antrag",
+    "gfAwaitingCorrection": "Der Lizenzantrag besteht weiter; der Verein kann einen korrigierten Zweitlizenz-Antrag stellen."
   },
   "search": {
     "globalSearch": "Globale Spielersuche",

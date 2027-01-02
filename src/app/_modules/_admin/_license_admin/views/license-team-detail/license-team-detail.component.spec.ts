@@ -15,6 +15,7 @@ import {
   PlayerWithLicense,
 } from '@floorball/types';
 import { AssociationService } from '@floorball/core';
+import { GfPersonAddressComponent } from './gf-person-address/gf-person-address.component';
 import { NEVER, Observable, of } from 'rxjs';
 
 describe('LicenseTeamDetailComponent', () => {
@@ -25,7 +26,7 @@ describe('LicenseTeamDetailComponent', () => {
         RouterTestingModule,
         getTranslocoTestingModule(),
       ],
-      declarations: [LicenseTeamDetailComponent],
+      declarations: [LicenseTeamDetailComponent, GfPersonAddressComponent],
     }).compileComponents();
   });
 
@@ -62,7 +63,7 @@ describe('LicenseTeamDetailComponent', () => {
           RouterTestingModule,
           getTranslocoTestingModule(),
         ],
-        declarations: [LicenseTeamDetailComponent],
+        declarations: [LicenseTeamDetailComponent, GfPersonAddressComponent],
         providers: [
           {
             // Der Umschalter steht auf einer Vorsaison, die laufende ist 18.
@@ -248,7 +249,7 @@ describe('LicenseTeamDetailComponent', () => {
             },
           }),
         ],
-        declarations: [LicenseTeamDetailComponent],
+        declarations: [LicenseTeamDetailComponent, GfPersonAddressComponent],
       });
       const fixture = TestBed.createComponent(LicenseTeamDetailComponent);
       // ngOnInit lädt nichts: ohne teamId-Param im Router bleibt
@@ -317,7 +318,7 @@ describe('LicenseTeamDetailComponent', () => {
             },
           }),
         ],
-        declarations: [LicenseTeamDetailComponent],
+        declarations: [LicenseTeamDetailComponent, GfPersonAddressComponent],
       });
       const fixture = TestBed.createComponent(LicenseTeamDetailComponent);
       fixture.componentInstance.licenseHash = {
@@ -389,7 +390,7 @@ describe('LicenseTeamDetailComponent', () => {
           FormsModule,
           getTranslocoTestingModule({ de: {} }),
         ],
-        declarations: [LicenseTeamDetailComponent],
+        declarations: [LicenseTeamDetailComponent, GfPersonAddressComponent],
       });
       const fixture = TestBed.createComponent(LicenseTeamDetailComponent);
       const component = fixture.componentInstance;
@@ -482,19 +483,114 @@ describe('LicenseTeamDetailComponent', () => {
       req.flush(check);
     }
 
-    it('fragt vor dem erneuten Beantragen, wenn ein Zweitlizenz-Antrag entsteht', () => {
+    it('fragt vor dem erneuten Beantragen nach der Adresse, wenn ein Zweitlizenz-Antrag entsteht', () => {
       const { component, http } = build();
-      const confirmSpy = spyOn(window, 'confirm').and.returnValue(false);
-      reapply(component, http, { second_license: true });
-      expect(confirmSpy).toHaveBeenCalled();
+      reapply(component, http, {
+        second_license: true,
+        person_email_on_file: false,
+      });
       http.expectNone((r) => r.url.includes('reenable_license_request'));
       expect(component.reapplying.has('abc')).toBeFalse();
+      expect(component.gfPanel?.roleRequired).toBeFalse();
+      expect(component.gfPanelIncomplete).toBeTrue();
 
-      confirmSpy.and.returnValue(true);
-      reapply2(component, http, { second_license: true });
+      component.gfPanel!.email = ' neu@example.org ';
+      component.submitGfPanel();
+      const req = http.expectOne((r) =>
+        r.url.includes('reenable_license_request')
+      );
+      expect(req.request.body.gf_person_email).toBe('neu@example.org');
+      expect(req.request.body.gf_requested_role).toBeUndefined();
+      req.flush({});
+      expect(component.gfPanel).toBeNull();
+    });
+
+    it('Tausch: erst die Angaben zur Person, dann der Antrag', () => {
+      const { component, http } = build();
+      spyOn(component, 'loadUserLicenses');
+      const success = spyOn(component['_notificationService'], 'success');
+      const navigate = spyOn(component['_router'], 'navigate');
+      component.requestSwap(7, 'abc');
+      http.expectNone((r) => r.url.includes('gf_license_requests/swap'));
+      component.gfPanel!.form = true;
+      component.gfPanel!.email = 'egal@example.org';
+      component.submitGfPanel();
+      component.submitGfPanel();
+      const req = http.expectOne((r) =>
+        r.url.includes('gf_license_requests/swap')
+      );
+      expect(req.request.body).toEqual({
+        player_id: 7,
+        license_id: 'abc',
+        team_id: 1,
+        gf_person_consent_form: true,
+      });
+      req.flush({});
+      expect(component.gfPanel).toBeNull();
+      // Gleich weiter zum Antrag, dort liegt das Formular.
+      expect(success).toHaveBeenCalledTimes(1);
+      expect(navigate).toHaveBeenCalledOnceWith(
+        ['/', 'verwaltung', 'zweitlizenz-antraege'],
+        { queryParams: { spieler: 7 } }
+      );
+      expect(component.loadUserLicenses).not.toHaveBeenCalled();
+    });
+
+    it('eine späte Antwort schließt nicht den Kasten einer anderen Person', () => {
+      const { component, http } = build();
+      spyOn(component, 'loadUserLicenses');
+      component.requestSwap(7, 'abc');
+      component.submitGfPanel();
+      component.gfPanel = {
+        ...component.gfPanel!,
+        mode: 'reapply',
+        playerId: 8,
+        licenseId: 'def',
+        email: 'b@example.org',
+      };
       http
-        .expectOne((r) => r.url.includes('reenable_license_request'))
+        .expectOne((r) => r.url.includes('gf_license_requests/swap'))
         .flush({});
+      expect(component.gfPanel?.email).toBe('b@example.org');
+    });
+
+    it('Tausch: zeigt beim Öffnen, ob eine Adresse hinterlegt ist, und verlangt sie sonst', () => {
+      const { component, http } = build();
+      const check = (licenseId: string) =>
+        http.expectOne(
+          (r) =>
+            r.url.includes('user/players/7/gf_swap_check') &&
+            r.params.get('license_id') === licenseId &&
+            r.params.get('team_id') === '1'
+        );
+      component.requestSwap(7, 'abc');
+      expect(component.gfPanel!.onFile).toBeNull();
+      check('abc').flush({ person_email_on_file: true });
+      expect(component.gfPanel!.onFile).toBeTrue();
+      expect(component.gfPanelIncomplete).toBeFalse();
+
+      component.requestSwap(7, 'def');
+      check('def').flush({ person_email_on_file: false });
+      expect(component.gfPanel!.onFile).toBeFalse();
+      expect(component.gfPanelIncomplete).toBeTrue();
+      component.gfPanel!.email = 'person@example.org';
+      expect(component.gfPanelIncomplete).toBeFalse();
+
+      // Ohne Angabe der API bleibt der allgemeine Hinweis.
+      component.requestSwap(7, 'ghi');
+      check('ghi').flush({});
+      expect(component.gfPanel!.onFile).toBeNull();
+    });
+
+    it('Tausch: eine Absage lässt den Kasten mit den Angaben stehen', () => {
+      const { component, http } = build();
+      component.requestSwap(7, 'abc');
+      component.submitGfPanel();
+      http
+        .expectOne((r) => r.url.includes('gf_license_requests/swap'))
+        .flush({ message: 'Adresse fehlt' }, { status: 422, statusText: 'x' });
+      expect(component.gfPanel?.mode).toBe('swap');
+      expect(component.gfSwapBusy).toBeNull();
     });
 
     function reapply2(
@@ -507,6 +603,28 @@ describe('LicenseTeamDetailComponent', () => {
         .expectOne((r) => r.url.includes('gf_second_license_check.json'))
         .flush(check);
     }
+
+    it('verlangt ohne früheren Antrag die Rolle, statt still „Zweitlizenz“ zu nehmen', () => {
+      const { component, http } = build();
+      reapply(component, http, {
+        second_license: true,
+        role_required: true,
+        person_email_on_file: true,
+      });
+      expect(component.gfPanel?.licenseId).toBe('abc');
+      component.submitGfPanel();
+      http.expectNone((r) => r.url.includes('reenable_license_request'));
+
+      component.gfPanel!.role = 'erstlizenz';
+      component.submitGfPanel();
+      component.submitGfPanel();
+      const req = http.expectOne((r) =>
+        r.url.includes('reenable_license_request')
+      );
+      expect(req.request.body.gf_requested_role).toBe('erstlizenz');
+      req.flush({});
+      expect(component.gfPanel).toBeNull();
+    });
 
     it('fragt nicht beim Admin und nicht bei einem schon bestehenden Antrag', () => {
       const { component, http } = build();
@@ -540,7 +658,7 @@ describe('LicenseTeamDetailComponent', () => {
         .flush(body);
     }
 
-    it('verlangt ohne hinterlegte Adresse eine Adresse oder die Datei', () => {
+    it('verlangt ohne hinterlegte Adresse eine Adresse oder das Formular', () => {
       const { fixture, component, http } = build();
       check(component, http, {
         second_license: true,
@@ -566,11 +684,11 @@ describe('LicenseTeamDetailComponent', () => {
       component.createLicenseRequest();
       expect(create.calls.mostRecent().args[7]).toEqual({
         email: 'person@example.org',
-        consentUpload: false,
+        consentForm: false,
       });
 
       component.gfPersonEmail = '';
-      component.gfPersonFile = new File(['x'], 'z.pdf');
+      component.gfPersonForm = true;
       expect(component.submitDisabled).toBeFalse();
     });
 
@@ -591,77 +709,40 @@ describe('LicenseTeamDetailComponent', () => {
       expect(component.submitDisabled).toBeFalse();
     });
 
-    it('lädt nach der Anlage die Zustimmung der Person hoch', () => {
-      const { component, http } = build();
+    it('Formular statt Adresse: Kästchen blendet das Adressfeld aus und geht mit dem Antrag', async () => {
+      const { fixture, component, http } = build();
       spyOn(component, 'loadUserLicenses');
+      const success = spyOn(component['_notificationService'], 'success');
       check(component, http, {
         second_license: true,
         blocked: [],
         person_email_on_file: false,
       });
       component.gfRole = 'zweitlizenz';
-      const file = new File(['x'], 'z.pdf', { type: 'application/pdf' });
-      component.gfPersonFile = file;
+      component.gfPersonEmail = 'alt@example.org';
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('input[type="file"]')).toBeNull();
+      el.querySelector<HTMLInputElement>(
+        '[data-testid="gf-person-form"]'
+      )!.click();
+      expect(component.gfPersonForm).toBeTrue();
+      fixture.detectChanges();
+      expect(el.querySelector('[data-testid="gf-person-email"]')).toBeNull();
+      expect(
+        el.querySelector('[data-testid="gf-person-form-hint"]')
+      ).toBeTruthy();
+
       component.createLicenseRequest();
       const req = http.expectOne((r) =>
         r.url.includes('user/players/8/request_license.json')
       );
-      expect(req.request.body.gf_person_consent_upload).toBeTrue();
+      expect(req.request.body.gf_person_consent_form).toBeTrue();
       expect(req.request.body.gf_person_email).toBeUndefined();
-      req.flush({
-        success: true,
-        gf_license_request: {
-          id: 5,
-          consents: [
-            { id: 40, party: 'home_club', status: 'pending' },
-            { id: 41, party: 'person', status: 'pending' },
-          ],
-        },
-      });
-      const upload = http.expectOne((r) =>
-        r.url.includes('user/gf_license_consents/41/upload.json')
-      );
-      expect((upload.request.body as FormData).get('file')).toBe(file);
-      upload.flush({});
-      expect(component.gfPersonFile).toBeNull();
-    });
-
-    it('schließt Adresse und Datei gegenseitig aus', () => {
-      const { fixture, component, http } = build();
-      check(component, http, {
-        second_license: true,
-        blocked: [],
-        person_email_on_file: true,
-      });
-      component.gfRole = 'zweitlizenz';
-      component.gfPersonEmail = 'person@example.org';
-      const file = new File(['x'], 'z.pdf');
-      component.onGfPersonFile({
-        target: { files: [file] },
-      } as unknown as Event);
-      expect(component.gfPersonEmail).toBe('');
-      fixture.detectChanges();
-      const el: HTMLElement = fixture.nativeElement;
-      expect(
-        el.querySelector('[data-testid="gf-person-file-hint"]')
-      ).toBeTruthy();
-
-      const create = spyOn(
-        component['_clubService'],
-        'userCreateLicenseRequest'
-      ).and.returnValue(NEVER);
-      component.createLicenseRequest();
-      expect(create.calls.mostRecent().args[7]).toEqual({
-        email: undefined,
-        consentUpload: true,
-      });
-
-      const input = { value: 'C:\\fakepath\\z.pdf' } as HTMLInputElement;
-      component.gfPersonFile = file;
-      component.onGfPersonEmailChange('neu@example.org', input);
-      expect(component.gfPersonFile).toBeNull();
-      expect(input.value).toBe('');
-      expect(component.gfPersonEmail).toBe('neu@example.org');
+      req.flush({ success: true });
+      expect(success).toHaveBeenCalled();
+      expect(component.gfPersonForm).toBeFalse();
     });
 
     it('stellt eine dritte GF-Lizenz für den Verein nicht erneut ein', () => {
@@ -849,7 +930,7 @@ describe('LicenseTeamDetailComponent', () => {
             },
           }),
         ],
-        declarations: [LicenseTeamDetailComponent],
+        declarations: [LicenseTeamDetailComponent, GfPersonAddressComponent],
       });
       const fixture = TestBed.createComponent(LicenseTeamDetailComponent);
       fixture.componentInstance.licenseHash = {
@@ -980,7 +1061,7 @@ describe('LicenseTeamDetailComponent', () => {
             },
           }),
         ],
-        declarations: [LicenseTeamDetailComponent],
+        declarations: [LicenseTeamDetailComponent, GfPersonAddressComponent],
       });
       const fixture = TestBed.createComponent(LicenseTeamDetailComponent);
       fixture.componentInstance.licenseHash = {
@@ -1124,6 +1205,41 @@ describe('LicenseTeamDetailComponent', () => {
           })
         )
       ).toBeNull();
+    });
+
+    it('offener Tauschantrag: Link zum Antrag statt „Tausch beantragen“', () => {
+      const root: HTMLElement = render(
+        {
+          id: 7,
+          gf_swap_requested: true,
+          team_license: { id: 'abc', license: {}, gf_role: 'zweitlizenz' },
+          current_status: { license_status_id: 1, license_status: 'erteilt' },
+        } as unknown as Partial<PlayerWithLicense>,
+        true,
+        false,
+        { gf_requests_enabled: true, gf_may_request_swap: true }
+      ).nativeElement;
+      expect(root.querySelector('[data-testid="gf-request-swap"]')).toBeNull();
+      expect(
+        root
+          .querySelector('[data-testid="gf-request-pending"]')!
+          .getAttribute('href')
+      ).toBe('/verwaltung/zweitlizenz-antraege?spieler=7');
+    });
+
+    it('schon getauscht: Hinweis statt „Tausch beantragen“', () => {
+      const root: HTMLElement = render(
+        {
+          gf_swap_used: true,
+          team_license: { id: 'abc', license: {}, gf_role: 'zweitlizenz' },
+          current_status: { license_status_id: 1, license_status: 'erteilt' },
+        } as unknown as Partial<PlayerWithLicense>,
+        true,
+        false,
+        { gf_requests_enabled: true, gf_may_request_swap: true }
+      ).nativeElement;
+      expect(root.querySelector('[data-testid="gf-request-swap"]')).toBeNull();
+      expect(root.querySelector('[data-testid="gf-swap-used"]')).not.toBeNull();
     });
 
     it('schickt express nur mit, wenn er gewählt ist', () => {

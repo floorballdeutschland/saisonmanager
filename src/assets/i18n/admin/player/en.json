@@ -231,7 +231,8 @@
     "gfConsentStatus": {
       "pending": "pending",
       "given": "consented",
-      "refused": "refused"
+      "refused": "refused",
+      "void": "not needed"
     },
     "gfEventReason": {
       "dissolve": {
@@ -259,7 +260,8 @@
     "historyFree": "free of charge",
     "historyCharged": "chargeable",
     "historyExpressWaived": "express surcharge waived",
-    "gfEventViaRequest": "Swap by request"
+    "gfEventViaRequest": "Swap by request",
+    "gfAwaitingCorrection": "The license application is still open; the club can submit a corrected second license request."
   },
   "search": {
     "globalSearch": "Global player search",

@@ -131,6 +131,8 @@
     "licenseDeadlineLabel": "End of licensing",
     "licenseDeadlineHint": "License applications for leagues of this association are possible until this day (application date), afterwards only by the FD administration. Empty = no deadline.",
     "licenseDeadlinePlaceholder": "DD.MM.",
+    "secondLicenseDeadlineLabel": "Deadline for second license applications",
+    "secondLicenseDeadlineHint": "Second licenses for teams in leagues of this association can be requested until this day. Empty = nationwide deadline; it cannot be later than that. FD leagues always use the nationwide deadline. Takes effect once second licenses are requested in Saisonmanager.",
     "weekdayTimePlaceholder": "Mi 23:59",
     "expressCutoffLabel": "Express application possible",
     "expressCutoffGameStart": "until the game starts",
@@ -150,7 +152,10 @@
     },
     "gfQuotaU19NotCounted": "U19-eligible players are not counted",
     "gfQuotaU19SecondAllowed": "Second license allowed for U19-eligible players",
-    "gfQuotaHint": "Empty = no check. Applies to teams in leagues of this association; in a federation to all members."
+    "gfQuotaHint": "Empty = no check. Applies to teams in leagues of this association; in a federation to all members.",
+    "gfRequestsEnabled": "Second license and swap requests in Saisonmanager",
+    "gfRequestsEnabledHint": "Applies to all game operations together, not only to the FD leagues; only the administration can change it. When on, license applications with an existing large-field league license need a second license request with consents, and a swap runs through the club’s request. The nationwide deadline for second license requests is set under “Deadlines”.",
+    "gfQuotaHintNational": "Empty = no check. Applies to teams in FD leagues; the state associations enter their values on their own page. “Second license for U19 allowed” must be permitted by both game operations."
   },
   "notifications": {
     "confirmDelete": "Really delete state association \"{{ name }}\"?",

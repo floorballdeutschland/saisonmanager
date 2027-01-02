@@ -496,11 +496,66 @@
                 }}</span>
               </span>
             </div>
+            <!-- Eigene Frist für Zweitlizenz-Anträge (api#1063) -->
+            @if (stateAssociation.gf_national) {
+              <!-- Gemeinsamer Schalter für alle Spielbetriebe, nur Admin. -->
+              <label
+                class="flex items-start gap-3"
+                [class.cursor-pointer]="stateAssociation.gf_switch_writable"
+              >
+                <input
+                  type="checkbox"
+                  data-test="gf-requests-enabled"
+                  name="gf_license_requests_enabled"
+                  [(ngModel)]="stateAssociation.gf_license_requests_enabled"
+                  [disabled]="!stateAssociation.gf_switch_writable"
+                  class="mt-1"
+                />
+                <span class="flex flex-col gap-0.5">
+                  <span class="text-sm font-bold">{{
+                    "stateAssociationAdmin.edit.gfRequestsEnabled" | transloco
+                  }}</span>
+                  <span class="text-xs text-fb-gray-400">{{
+                    "stateAssociationAdmin.edit.gfRequestsEnabledHint"
+                      | transloco
+                  }}</span>
+                </span>
+              </label>
+            } @else {
+              <div
+                class="flex items-start gap-3"
+                [class.opacity-40]="hasParent"
+              >
+                <input
+                  type="text"
+                  data-test="second-license-deadline"
+                  name="second_license_deadline"
+                  [(ngModel)]="secondLicenseDeadlineDisplay"
+                  [ngModelOptions]="{ updateOn: 'blur' }"
+                  [disabled]="hasParent"
+                  [placeholder]="
+                    'stateAssociationAdmin.edit.licenseDeadlinePlaceholder'
+                      | transloco
+                  "
+                  class="w-24 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+                />
+                <span class="flex flex-col gap-0.5">
+                  <span class="text-sm font-bold">{{
+                    "stateAssociationAdmin.edit.secondLicenseDeadlineLabel"
+                      | transloco
+                  }}</span>
+                  <span class="text-xs text-fb-gray-400">{{
+                    "stateAssociationAdmin.edit.secondLicenseDeadlineHint"
+                      | transloco
+                  }}</span>
+                </span>
+              </div>
+            }
             <!-- Doppellizenz-Kontingent (api#1063), im Verbund geerbt -->
             <div
               class="flex flex-col gap-2"
               data-test="gf-quota"
-              [class.opacity-40]="hasParent"
+              [class.opacity-40]="gfQuotaLocked"
             >
               <span class="text-sm font-bold">{{
                 "stateAssociationAdmin.edit.gfQuotaLabel" | transloco
@@ -513,7 +568,7 @@
                     name="gf_quota_limit"
                     [ngModel]="gfQuota('gf_quota_limit')"
                     (ngModelChange)="stateAssociation.gf_quota_limit = $event"
-                    [disabled]="hasParent"
+                    [disabled]="gfQuotaLocked"
                     class="w-20 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
                   />
                   {{ "stateAssociationAdmin.edit.gfQuotaLimit" | transloco }}
@@ -527,7 +582,7 @@
                     (ngModelChange)="
                       stateAssociation.gf_quota_top_limit = $event
                     "
-                    [disabled]="hasParent"
+                    [disabled]="gfQuotaLocked"
                     class="w-20 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
                   />
                   {{ "stateAssociationAdmin.edit.gfQuotaTopLimit" | transloco }}
@@ -539,7 +594,7 @@
                     <input
                       type="checkbox"
                       [checked]="gfQuotaTopClasses.includes(key)"
-                      [disabled]="hasParent"
+                      [disabled]="gfQuotaLocked"
                       (change)="toggleGfQuotaClass(key)"
                     />
                     {{
@@ -557,7 +612,7 @@
                   (ngModelChange)="
                     stateAssociation.gf_quota_u19_not_counted = $event
                   "
-                  [disabled]="hasParent"
+                  [disabled]="gfQuotaLocked"
                 />
                 {{
                   "stateAssociationAdmin.edit.gfQuotaU19NotCounted" | transloco
@@ -571,7 +626,7 @@
                   (ngModelChange)="
                     stateAssociation.gf_quota_u19_second_allowed = $event
                   "
-                  [disabled]="hasParent"
+                  [disabled]="gfQuotaLocked"
                 />
                 {{
                   "stateAssociationAdmin.edit.gfQuotaU19SecondAllowed"
@@ -579,7 +634,10 @@
                 }}
               </label>
               <span class="text-xs text-fb-gray-400">{{
-                "stateAssociationAdmin.edit.gfQuotaHint" | transloco
+                (stateAssociation.gf_national
+                  ? "stateAssociationAdmin.edit.gfQuotaHintNational"
+                  : "stateAssociationAdmin.edit.gfQuotaHint"
+                ) | transloco
               }}</span>
             </div>
             <!-- Nur wenn Kurse im System fuer diesen Verband freigeschaltet sind;

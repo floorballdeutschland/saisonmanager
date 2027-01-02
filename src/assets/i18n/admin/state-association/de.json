@@ -131,6 +131,8 @@
     "licenseDeadlineLabel": "Ende der Lizenzierung",
     "licenseDeadlineHint": "Bis zu diesem Tag (Antragsdatum) sind Lizenzanträge für Ligen dieses Verbands möglich, danach nur durch die FD-Administration. Leer = keine Frist.",
     "licenseDeadlinePlaceholder": "TT.MM.",
+    "secondLicenseDeadlineLabel": "Frist für Zweitlizenz-Anträge",
+    "secondLicenseDeadlineHint": "Bis zu diesem Tag lassen sich Zweitlizenzen für Mannschaften in Ligen dieses Verbands beantragen. Leer = bundesweite Frist; später als diese geht nicht. Für die FD-Ligen gilt immer die bundesweite Frist. Wirkt, sobald Zweitlizenzen im Saisonmanager beantragt werden.",
     "weekdayTimePlaceholder": "Mi 23:59",
     "expressCutoffLabel": "Expressantrag möglich",
     "expressCutoffGameStart": "bis Spielbeginn",
@@ -150,7 +152,10 @@
     },
     "gfQuotaU19NotCounted": "U19-Spielberechtigte zählen nicht mit",
     "gfQuotaU19SecondAllowed": "Zweitlizenz für U19-Spielberechtigte erlaubt",
-    "gfQuotaHint": "Leer = keine Prüfung. Gilt für Teams in Ligen dieses Verbands; im Verbund für alle Mitglieder."
+    "gfQuotaHint": "Leer = keine Prüfung. Gilt für Teams in Ligen dieses Verbands; im Verbund für alle Mitglieder.",
+    "gfRequestsEnabled": "Zweitlizenz- und Tauschantrag im Saisonmanager",
+    "gfRequestsEnabledHint": "Gilt gemeinsam für alle Spielbetriebe, nicht nur für die FD-Ligen; ändern kann ihn nur die Administration. Eingeschaltet: Lizenzanträge mit bestehender GF-Ligalizenz brauchen einen Zweitlizenz-Antrag mit Zustimmungen, ein Tausch läuft über den Antrag des Vereins. Die bundesweite Frist für Zweitlizenz-Anträge steht unter „Fristen“.",
+    "gfQuotaHintNational": "Leer = keine Prüfung. Gilt für Teams in FD-Ligen; die Landesverbände tragen ihre Werte in ihrer eigenen Maske ein. „Zweitlizenz für U19 erlaubt“ müssen beide Spielbetriebe erlauben."
   },
   "notifications": {
     "confirmDelete": "Landesverband \"{{ name }}\" wirklich löschen?",

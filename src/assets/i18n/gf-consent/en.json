@@ -9,10 +9,34 @@
     "zweitlizenz": "second license",
     "null": "–"
   },
-  "hint": "For minors the legal guardians decide. Without consent the request is not processed further.",
   "approve": "Consent",
   "reject": "Refuse",
   "approved": "Thank you, your consent has been saved.",
   "rejected": "You refused. The request is closed.",
-  "failed": "The decision could not be saved. Please try again."
+  "failed": "The decision could not be saved because of a technical problem. Please try again in a few minutes.",
+  "refused": "The decision was not accepted. Please contact your club.",
+  "loadFailed": "The request could not be loaded because of a technical problem.",
+  "retry": "Try again",
+  "confirmRejectTitle": "Really decline the request?",
+  "confirmRejectSecond": "This ends the second license request and cannot be undone. Declining causes no costs. The club can submit a new second license request; you will then be asked again.",
+  "confirmRejectSwap": "This ends the swap request and the current assignment stays in place. It cannot be undone.",
+  "reasonLabel": "Reason (optional, visible to the clubs involved and the SBK)",
+  "confirmReject": "Yes, decline",
+  "back": "Back",
+  "hintAdult": "Without your consent the request is not processed further.",
+  "hintMinor": "The player is a minor: the legal guardians decide here. Without consent the request is not processed further.",
+  "hintSecond": "The player is a minor. The other legal guardian has already consented and named you as the second guardian. The request only continues once you consent as well.",
+  "signerName": "Your first and last name (legal guardian)",
+  "custodyLegend": "Custody",
+  "custody": {
+    "sole": "I have sole custody.",
+    "joint_together": "We have joint custody and live together.",
+    "joint_apart": "We have joint custody and live apart."
+  },
+  "secondHint": "The other legal guardian receives their own link by email and has to consent as well.",
+  "secondName": "First and last name of the other legal guardian",
+  "secondEmail": "Email address of the other legal guardian (not a club address)",
+  "secondAsked": "{{name}} now receives their own link by email; the request only continues with that consent.",
+  "privacy": "Your name and the custody details and, if given, the name and email address of the other legal guardian are stored in Saisonmanager. The names are visible to the clubs involved, the competent competition committees (SBK) and the administration of Floorball Deutschland. Of these, only the requesting club, the committees and the administration see the custody details. Everything is deleted on 31 July of the season in which the player turns 18.",
+  "secondNoEmail": "If the other person has no email address, please contact the club that filed the request. It can switch to a form that you both sign."
 }

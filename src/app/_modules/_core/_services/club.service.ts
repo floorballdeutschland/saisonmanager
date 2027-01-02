@@ -1,3 +1,4 @@
+import { GfPersonParams, gfPersonBody } from './gf-license-request.service';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
@@ -202,7 +203,7 @@ export class ClubService {
     minorConsentAt?: string,
     gfRequestedRole?: 'erstlizenz' | 'zweitlizenz',
     gfOverrideReason?: string,
-    gfPerson?: { email?: string; consentUpload?: boolean }
+    gfPerson?: GfPersonParams
   ) {
     const path =
       environment.apiURL + 'user/players/' + playerId + '/request_license.json';
@@ -213,10 +214,8 @@ export class ClubService {
     if (gfRequestedRole) body['gf_requested_role'] = gfRequestedRole;
     // Admin übergeht die Sperren des Zweitlizenz-Antrags mit Begründung.
     if (gfOverrideReason) body['gf_override_reason'] = gfOverrideReason;
-    // Zustimmung der Person (Staging-Fund 3): Adresse angeben oder ankündigen,
-    // dass die unterschriebene Zustimmung gleich hochgeladen wird.
-    if (gfPerson?.email) body['gf_person_email'] = gfPerson.email;
-    if (gfPerson?.consentUpload) body['gf_person_consent_upload'] = true;
+    // Zustimmung der Person: Adresse oder Formular (api#1087).
+    Object.assign(body, gfPersonBody(gfPerson));
     return this.http.post<LicenseRequestResponse>(path, body);
   }
 
