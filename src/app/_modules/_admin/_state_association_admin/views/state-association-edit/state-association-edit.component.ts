@@ -55,12 +55,14 @@ export const INHERITED_SETTINGS = [
   'requested_license_playable',
   'team_info_editable_during_season',
   'course_club_confirmation_required',
+  'gf_swap_within_club_only',
 ] as const;
 
 // Geerbte Werte, die keine Haken mit festem Standard sind.
 const INHERITED_VALUES = [
   'license_deadline',
   'second_license_deadline',
+  'second_license_men_max_class',
   'license_request_cutoff',
   'express_request_cutoff',
   'gf_quota_limit',
@@ -71,6 +73,8 @@ const INHERITED_VALUES = [
 ] as const;
 
 type InheritedSetting = (typeof INHERITED_SETTINGS)[number];
+
+type Mailbox = 'vsk' | 'sbk' | 'rsk' | 'secondLicense';
 
 type AssignmentMode = 'none' | 'club' | 'person';
 
@@ -91,6 +95,7 @@ const EFFECTIVE_SETTING: Record<InheritedSetting, keyof StateAssociation> = {
     'effective_team_info_editable_during_season',
   course_club_confirmation_required:
     'effective_course_club_confirmation_required',
+  gf_swap_within_club_only: 'effective_gf_swap_within_club_only',
 };
 
 // Der Spaltenstandard jeder Einstellung, gebraucht fuer die Anlage-Maske: Dort
@@ -115,6 +120,7 @@ const SETTING_DEFAULT: Record<InheritedSetting, boolean> = {
   requested_license_playable: false,
   team_info_editable_during_season: true,
   course_club_confirmation_required: false,
+  gf_swap_within_club_only: false,
 };
 
 @Component({
@@ -318,7 +324,7 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
   // Platzhalter der drei Postfach-Felder: eigener Hinweistext ohne Verbund,
   // sonst der geerbte Wert. Solange die Verbundsauswahl noch nicht gespeichert
   // ist, bleibt er leer statt „nicht gesetzt" zu behaupten.
-  mailboxPlaceholder(field: 'vsk' | 'sbk' | 'rsk'): string {
+  mailboxPlaceholder(field: Mailbox): string {
     if (!this.hasParent) {
       return this._transloco.translate(
         `stateAssociationAdmin.edit.${field}EmailPlaceholder`
@@ -334,12 +340,14 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
     );
   }
 
-  private _effectiveMailbox(field: 'vsk' | 'sbk' | 'rsk'): string | null {
+  private _effectiveMailbox(field: Mailbox): string | null {
     switch (field) {
       case 'vsk':
         return this.stateAssociation.effective_vsk_email ?? null;
       case 'sbk':
         return this.stateAssociation.effective_sbk_email ?? null;
+      case 'secondLicense':
+        return this.stateAssociation.effective_second_license_email ?? null;
       default:
         return this.stateAssociation.effective_rsk_email ?? null;
     }
@@ -392,6 +400,29 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
 
   set secondLicenseDeadlineDisplay(input: string) {
     this.stateAssociation.second_license_deadline = this._parseMonthDay(input);
+  }
+
+  // Altersgrenze für Zweitlizenzen in Herrenligen (api#1063), leer = keine.
+  readonly secondLicenseMaxClassOptions = [
+    'U17',
+    'U18',
+    'U19',
+    'U20',
+    'U21',
+    'U22',
+    'U23',
+  ];
+
+  get secondLicenseMaxClass(): string {
+    return (
+      (this.showInheritedValues
+        ? this.stateAssociation.effective_second_license_men_max_class
+        : this.stateAssociation.second_license_men_max_class) ?? ''
+    );
+  }
+
+  set secondLicenseMaxClass(value: string) {
+    this.stateAssociation.second_license_men_max_class = value || null;
   }
 
   // "01-15" → "15.01.", mit Verbund der geerbte Wert.
@@ -625,6 +656,9 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
       vsk_email: this.hasParent ? null : this.stateAssociation.vsk_email,
       sbk_email: this.hasParent ? null : this.stateAssociation.sbk_email,
       rsk_email: this.hasParent ? null : this.stateAssociation.rsk_email,
+      second_license_email: this.hasParent
+        ? null
+        : this.stateAssociation.second_license_email,
       banner_link_url: this.stateAssociation.banner_link_url ?? null,
     };
 
@@ -666,6 +700,8 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
         license_deadline: this.stateAssociation.license_deadline ?? null,
         second_license_deadline:
           this.stateAssociation.second_license_deadline ?? null,
+        second_license_men_max_class:
+          this.stateAssociation.second_license_men_max_class ?? null,
         license_request_cutoff:
           this.stateAssociation.license_request_cutoff ?? null,
         express_request_cutoff:
