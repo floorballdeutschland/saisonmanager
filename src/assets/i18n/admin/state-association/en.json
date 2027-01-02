@@ -131,6 +131,8 @@
     "licenseDeadlineLabel": "End of licensing",
     "licenseDeadlineHint": "License applications for leagues of this association are possible until this day (application date), afterwards only by the FD administration. Empty = no deadline.",
     "licenseDeadlinePlaceholder": "DD.MM.",
+    "secondLicenseDeadlineLabel": "Deadline for second license applications",
+    "secondLicenseDeadlineHint": "Second licenses for teams in leagues of this association can be requested until this day. Empty = nationwide deadline; it cannot be later than that. FD leagues always use the nationwide deadline. Takes effect once second licenses are requested in Saisonmanager.",
     "weekdayTimePlaceholder": "Mi 23:59",
     "expressCutoffLabel": "Express application possible",
     "expressCutoffGameStart": "until the game starts",
