@@ -54,6 +54,10 @@ const TARGETS: Record<string, TaskTarget> = {
     group: 'consent',
     link: ['/verwaltung/zweitlizenz-antraege'],
   },
+  gf_correction: {
+    group: 'consent',
+    link: ['/verwaltung/zweitlizenz-antraege'],
+  },
   course_club_confirmation: {
     group: 'consent',
     link: ['/verein/schiri-kurse'],

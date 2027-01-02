@@ -29,6 +29,7 @@ import {
   SessionService,
 } from '@floorball/core';
 import { Season } from '@floorball/models';
+import { GfCorrection } from '../gf-correction-form/gf-correction-form.component';
 
 // Erste Saison mit Zweitlizenz-Anträgen im SM (api#1063, 2026/2027).
 const FIRST_GF_REQUEST_SEASON_ID = 18;
@@ -55,8 +56,6 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   isAdmin = false;
   // Grund der Ablehnung bzw. des Abbruchs je Zustimmung / Antrag.
   reasons: Record<string, string> = {};
-  // Kostenfrei ablehnen bzw. beenden (SBK nur bei vollem Kontingent, Admin immer).
-  freeOfCharge: Record<string, boolean> = {};
   // Abweichende Adresse für „Erneut senden“ (SBK-Liste: Schlüssel s<id>) bzw.
   // neue Adresse der Person (Vereinsliste: Schlüssel p<id>).
   resendEmails: Record<string, string> = {};
@@ -135,9 +134,13 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     const playerId = this._preselectPlayerId;
     this._preselectPlayerId = 0;
     if (!playerId) return;
-    const request = [...this.clubRequests, ...(this.sbkRequests ?? [])].find(
-      (r) => r.player_id === playerId && r.open !== false
+    // Ein abgelehnter Antrag, der auf die Korrektur wartet, geht vor.
+    const requests = [...this.clubRequests, ...(this.sbkRequests ?? [])].filter(
+      (r) => r.player_id === playerId
     );
+    const request =
+      requests.find((r) => r.awaiting_correction) ??
+      requests.find((r) => r.open !== false);
     if (request) this.search = request.number ?? request.player_name;
   }
 
@@ -293,12 +296,11 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     );
   }
 
-  // Ablehnen beendet den Antrag, bei der Zweitlizenz kostenpflichtig: nur mit
+  // Ablehnen beendet den Antrag, der Lizenzantrag bleibt beantragt: nur mit
   // Grund und nach Rückfrage.
   private _confirmRefusal(
     request: GfLicenseRequest,
-    consent: GfLicenseConsent,
-    free = false
+    consent: GfLicenseConsent
   ): boolean {
     if (!(this.reasons['c' + consent.id] ?? '').trim()) {
       this._notificationService.error(
@@ -307,12 +309,7 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
       );
       return false;
     }
-    const key =
-      request.kind === 'swap'
-        ? 'confirmRefuseSwap'
-        : free
-          ? 'confirmRefuseFree'
-          : 'confirmRefuse';
+    const key = request.kind === 'swap' ? 'confirmRefuseSwap' : 'confirmRefuse';
     return confirm(this._transloco.translate('gfRequest.' + key));
   }
 
@@ -321,15 +318,13 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
     consent: GfLicenseConsent,
     given: boolean
   ): void {
-    const free = !given && !!this.freeOfCharge['c' + consent.id];
-    if (!given && !this._confirmRefusal(request, consent, free)) return;
+    if (!given && !this._confirmRefusal(request, consent)) return;
     this._run(
       consent.id,
       this._service.decideSbkConsent(
         consent.id,
         given,
-        this.reasons['c' + consent.id],
-        free
+        this.reasons['c' + consent.id]
       )
     );
   }
@@ -443,9 +438,29 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   }
 
   withdraw(request: GfLicenseRequest): void {
-    if (!confirm(this._transloco.translate('gfRequest.confirmWithdraw')))
-      return;
+    const key =
+      request.kind === 'swap' ? 'confirmWithdrawSwap' : 'confirmWithdraw';
+    if (!confirm(this._transloco.translate('gfRequest.' + key))) return;
     this._run(request.id, this._service.withdraw(request.id));
+  }
+
+  // Korrigierter Zweitlizenz-Antrag: gleicher Lizenzantrag, neue Zustimmungen.
+  correct(request: GfLicenseRequest, correction: GfCorrection): void {
+    this._run(
+      request.id,
+      this._service.correct(request.id, correction.role, correction.person),
+      (created) => {
+        // Der neue Antrag hat eine neue Nummer; eine Suche nach der alten
+        // ließe ihn verschwunden aussehen.
+        if (this.search.trim()) {
+          this.search = created?.number ?? request.player_name;
+        }
+        this._notificationService.success(
+          this._transloco.translate('gfRequest.correction.sent'),
+          { autoClose: true }
+        );
+      }
+    );
   }
 
   // Hochgeladene Zustimmung der Person herunterladen (api#1063). Als Download
@@ -549,14 +564,7 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
       );
       return;
     }
-    this._run(
-      request.id,
-      this._service.close(
-        request.id,
-        reason,
-        !!this.freeOfCharge['r' + request.id]
-      )
-    );
+    this._run(request.id, this._service.close(request.id, reason));
   }
 
   // Anfrage erneut senden (Admin, erteilende SBK); ohne Adresse an die
@@ -599,14 +607,14 @@ export class GfRequestListComponent implements OnInit, OnDestroy {
   private _run(
     id: number,
     call: Observable<GfLicenseRequest>,
-    done?: () => void
+    done?: (request: GfLicenseRequest) => void
   ): void {
     if (this.busy) return;
     this.busy = id;
     call.pipe(takeUntil(this._destroy$)).subscribe({
-      next: () => {
+      next: (request) => {
         this.busy = null;
-        done?.();
+        done?.(request);
         this.load();
       },
       // Die Absage meldet der ErrorInterceptor (4xx/5xx), kein zweiter Hinweis.

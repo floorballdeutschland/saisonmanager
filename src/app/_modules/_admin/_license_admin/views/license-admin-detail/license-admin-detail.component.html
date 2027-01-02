@@ -358,8 +358,10 @@
                 }}</span>
               }
               {{
-                "licenseAdmin.detail.gfRequestStatus"
-                  | transloco: { status: gfRequest.status_label }
+                (gfRequest.awaiting_correction
+                  ? "licenseAdmin.detail.gfRequestRefusedStatus"
+                  : "licenseAdmin.detail.gfRequestStatus"
+                ) | transloco: { status: gfRequest.status_label }
               }}
               <!-- Beantragte Rolle (Staging-Fund 8): Beim Erteilen sieht die
                    SBK, als was der Verein die Lizenz beantragt hat. -->
@@ -437,7 +439,14 @@
               }
             </div>
           }
-          @if (isExpressRequest(player)) {
+          @if (grantBlockedByRefusal(player)) {
+            <p
+              class="text-[11px] text-amber-900 mb-2"
+              data-testid="gf-grant-blocked"
+            >
+              {{ "licenseAdmin.detail.gfGrantBlockedRefused" | transloco }}
+            </p>
+          } @else if (isExpressRequest(player)) {
             <!--
               Zwei Knoepfe statt einem: Der Zuschlag stammt aus dem Antrag, nicht
               aus der Bearbeitung. Ein wegen fehlender Unterlagen abgelehnter und
@@ -498,6 +507,20 @@
               data-testid="reject-reason-required"
             >
               {{ "licenseAdmin.detail.rejectReasonRequired" | transloco }}
+            </p>
+          }
+          @if (player.team_license.gf?.gf_request; as gfRequest) {
+            <!-- Kosten entstehen nur am Lizenzantrag (api#1063). -->
+            <p
+              class="text-[11px] text-gray-600 mt-1"
+              data-testid="gf-reject-hint"
+            >
+              {{
+                (gfRequest.awaiting_correction
+                  ? "licenseAdmin.detail.gfRejectHintRefused"
+                  : "licenseAdmin.detail.gfRejectHint"
+                ) | transloco
+              }}
             </p>
           }
           @if (freeRejectable(player)) {

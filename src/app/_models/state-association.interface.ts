@@ -85,6 +85,16 @@ export interface StateAssociation {
 
   // Doppellizenz-Kontingent (api#1063, § 6.6 / § 6.7 LZO bzw. Ordnung des
   // LV), im Verbund geerbt. Leere Grenze = keine Prüfung.
+  /**
+   * Verband des bundesweiten Spielbetriebs (Floorball Deutschland): Das
+   * Kontingent hier gilt für die FD-Ligen, dazu kommt der gemeinsame Schalter
+   * für den Zweitlizenz- und Tauschantrag.
+   */
+  gf_national?: boolean;
+  gf_license_requests_enabled?: boolean;
+  /** Nur an diesem Verband: was das eigene Konto dort ändern darf. */
+  gf_quota_writable?: boolean;
+  gf_switch_writable?: boolean;
   gf_quota_limit?: number | null;
   effective_gf_quota_limit?: number | null;
   gf_quota_top_limit?: number | null;

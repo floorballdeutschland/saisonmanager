@@ -29,6 +29,10 @@
       "title": "Formular zur Zustimmung hochladen",
       "hint": "Zweitlizenz oder Tausch ohne E-Mail-Adresse der Person"
     },
+    "gf_correction": {
+      "title": "Abgelehnte Zweitlizenz-Anträge",
+      "hint": "Antrag korrigieren oder Lizenzantrag zurückziehen"
+    },
     "course_club_confirmation": {
       "title": "Schiri-Kursanmeldungen",
       "hint": "Kostenübernahme durch deinen Verein bestätigen"

@@ -212,16 +212,6 @@
                     >
                       {{ "gfRequest.refuse" | transloco }}
                     </button>
-                    @if (r.free_rejection_allowed) {
-                      <label class="flex items-center gap-1 text-xs">
-                        <input
-                          type="checkbox"
-                          [(ngModel)]="freeOfCharge['c' + c.id]"
-                          [name]="'free-' + c.id"
-                        />
-                        {{ "gfRequest.freeOfCharge" | transloco }}
-                      </label>
-                    }
                   }
                   @if (mayDecideClub(r, c)) {
                     <!-- Vereins-Zustimmung, die der Admin für den Verein
@@ -354,6 +344,27 @@
                 </li>
               }
             </ul>
+            @if (r.awaiting_correction) {
+              <p
+                class="mt-2 max-w-3xl rounded border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900"
+                data-testid="gf-awaiting-correction"
+              >
+                {{
+                  (r.may_correct
+                    ? "gfRequest.awaitingCorrection"
+                    : "gfRequest.awaitingCorrectionOther"
+                  ) | transloco
+                }}
+              </p>
+            }
+            @if (r.may_correct) {
+              <fb-gf-correction-form
+                class="mt-2 block"
+                [request]="r"
+                [busy]="busy === r.id"
+                (correct)="correct(r, $event)"
+              />
+            }
             @if (r.may_withdraw) {
               <!-- Vereins-Knopf in der Admin-Liste (Staging-Fund 6). -->
               <button
@@ -363,7 +374,12 @@
                 [disabled]="busy === r.id"
                 (click)="withdraw(r)"
               >
-                {{ "gfRequest.withdraw" | transloco }}
+                {{
+                  (r.kind === "swap"
+                    ? "gfRequest.withdrawSwap"
+                    : "gfRequest.withdraw"
+                  ) | transloco
+                }}
               </button>
             }
             @if (r.may_close) {
@@ -375,14 +391,6 @@
                   [(ngModel)]="reasons['r' + r.id]"
                   [name]="'close-' + r.id"
                 />
-                <label class="flex items-center gap-1 text-xs">
-                  <input
-                    type="checkbox"
-                    [(ngModel)]="freeOfCharge['r' + r.id]"
-                    [name]="'close-free-' + r.id"
-                  />
-                  {{ "gfRequest.freeOfCharge" | transloco }}
-                </label>
                 <button
                   type="button"
                   class="text-xs underline text-red-800 disabled:opacity-50"
@@ -596,6 +604,27 @@
                 </li>
               }
             </ul>
+            @if (r.awaiting_correction) {
+              <p
+                class="mt-2 max-w-3xl rounded border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900"
+                data-testid="gf-awaiting-correction"
+              >
+                {{
+                  (r.may_correct
+                    ? "gfRequest.awaitingCorrection"
+                    : "gfRequest.awaitingCorrectionOther"
+                  ) | transloco
+                }}
+              </p>
+            }
+            @if (r.may_correct) {
+              <fb-gf-correction-form
+                class="mt-2 block"
+                [request]="r"
+                [busy]="busy === r.id"
+                (correct)="correct(r, $event)"
+              />
+            }
             @if (r.may_withdraw) {
               <button
                 type="button"
@@ -603,7 +632,12 @@
                 [disabled]="busy === r.id"
                 (click)="withdraw(r)"
               >
-                {{ "gfRequest.withdraw" | transloco }}
+                {{
+                  (r.kind === "swap"
+                    ? "gfRequest.withdrawSwap"
+                    : "gfRequest.withdraw"
+                  ) | transloco
+                }}
               </button>
             }
           </div>

@@ -134,6 +134,8 @@ export interface PlayerWithLicense extends Player {
   adult_on?: string | null;
   /** Tauschantrag zu dieser Lizenz ist offen (api#1063). */
   gf_swap_requested?: boolean;
+  /** Zweitlizenz-Antrag abgelehnt, der Lizenzantrag steht noch (api#1063). */
+  gf_awaiting_correction?: boolean;
   /** In dieser Saison schon getauscht (einmal möglich, § 6.5.a LZO). */
   gf_swap_used?: boolean;
   team_license: {
@@ -392,11 +394,18 @@ export interface GfLicenseFlags {
   gf_request?: {
     id: number;
     number?: string;
+    /** Abgelehnt, der Lizenzantrag steht noch (api#1063). */
+    awaiting_correction?: boolean;
     kind: 'second_license' | 'swap';
     status: string;
     status_label: string;
     requested_role: GfRole | null;
-    consents: { id: number; label: string; status: string }[];
+    consents: {
+      id: number;
+      label: string;
+      status: string;
+      effective_status?: string;
+    }[];
   } | null;
   /** Korrektur (api#1061), nur für SBK und Admin. */
   gf_correction?: GfCorrectionStatus | null;

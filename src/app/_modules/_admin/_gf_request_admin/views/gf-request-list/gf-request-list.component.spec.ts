@@ -18,6 +18,7 @@ import {
   provideRouter,
 } from '@angular/router';
 import { GfPersonFormComponent } from '../gf-person-form/gf-person-form.component';
+import { GfCorrectionFormComponent } from '../gf-correction-form/gf-correction-form.component';
 import { GfRequestListComponent } from './gf-request-list.component';
 
 const request = {
@@ -72,7 +73,11 @@ describe('GfRequestListComponent', () => {
         RouterModule,
         getTranslocoTestingModule({ de: {} }),
       ],
-      declarations: [GfRequestListComponent, GfPersonFormComponent],
+      declarations: [
+        GfRequestListComponent,
+        GfPersonFormComponent,
+        GfCorrectionFormComponent,
+      ],
       providers: [
         provideRouter([]),
         {
@@ -1019,5 +1024,82 @@ describe('GfRequestListComponent', () => {
     expect(
       component.decisionLine({ ...request, open: true } as never)
     ).toBeNull();
+  });
+
+  it('abgelehnter Zweitlizenz-Antrag: Verein korrigiert mit neuer Rolle und Formular', async () => {
+    const fixture = setup({ menu_item_gf_requests: true });
+    flushEnvelope();
+    flushClub([
+      {
+        ...request,
+        status: 'rejected',
+        open: false,
+        awaiting_correction: true,
+        may_correct: true,
+        may_withdraw: true,
+      },
+    ]);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const q = <T extends HTMLElement>(id: string) =>
+      el.querySelector(`[data-testid="${id}"]`) as T;
+    expect(q('gf-awaiting-correction').textContent).toContain(
+      'awaitingCorrection'
+    );
+    q('gf-correct-open').click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const role = q<HTMLSelectElement>('gf-correct-role');
+    expect(role.value).toBe('zweitlizenz');
+    role.value = 'erstlizenz';
+    role.dispatchEvent(new Event('change'));
+    q('gf-correct-paper').click();
+    fixture.detectChanges();
+    // Absage (422): Formular und Eingaben bleiben stehen.
+    q('gf-correct-submit').click();
+    fixture.detectChanges();
+    httpMock
+      .expectOne((r) => r.url.includes('/correct.json'))
+      .flush({ message: 'Nein' }, { status: 422, statusText: 'x' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(q<HTMLSelectElement>('gf-correct-role').value).toBe('erstlizenz');
+    expect(q<HTMLInputElement>('gf-correct-paper').checked).toBeTrue();
+    fixture.componentInstance.search = 'ZLA-0007';
+    q('gf-correct-submit').click();
+
+    const call = httpMock.expectOne((r) =>
+      r.url.includes('user/gf_license_requests/7/correct.json')
+    );
+    expect(call.request.body).toEqual({
+      gf_requested_role: 'erstlizenz',
+      gf_person_consent_form: true,
+    });
+    call.flush({ ...request, id: 8, number: 'ZLA-0008' });
+    expect(fixture.componentInstance.search).toBe('ZLA-0008');
+    flushEnvelope();
+    flushClub();
+  });
+
+  it('bietet nach der Ablehnung ohne Vereinsrecht keine Korrektur an', () => {
+    const fixture = setup({ menu_item_gf_requests: true });
+    flushEnvelope(
+      [
+        {
+          ...request,
+          status: 'rejected',
+          open: false,
+          awaiting_correction: true,
+        },
+      ],
+      { sbk: true }
+    );
+    flushClub();
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(
+      el.querySelector('[data-testid="gf-awaiting-correction"]')!.textContent
+    ).toContain('awaitingCorrectionOther');
+    expect(el.querySelector('[data-testid="gf-correct-open"]')).toBeNull();
   });
 });

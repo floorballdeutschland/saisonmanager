@@ -53,7 +53,11 @@
     "gfRequestedAsErst": "Requested as first license.",
     "gfRequestedAsZweit": "Requested as second license.",
     "rejectReasonRequired": "Please enter a reason.",
-    "rejectionReason": "Reason for rejection"
+    "rejectionReason": "Reason for rejection",
+    "gfRejectHint": "This rejects the license application, with a charge like any rejection. Is it only about the second license? Then please refuse the consent under “Second license requests” if it is yours to give: that costs nothing and the club can correct the request.",
+    "gfRejectHintRefused": "The second license request was declined; the club can still correct it. This rejects the license application itself, with a charge like any rejection.",
+    "gfRequestRefusedStatus": "Second license request declined. The license application is still open; the club can submit a corrected second license request.",
+    "gfGrantBlockedRefused": "Granting is only possible once the club has submitted a corrected second license request and everyone has agreed."
   },
   "globalList": {
     "title": "License management",
@@ -450,6 +454,7 @@
     "personEmailUnknown": "The request goes to the address on file. If there is none, or a different one should be used, please enter it here.",
     "personFormLabel": "No email address available? Use the form",
     "personFormHint": "After submitting, print the form under “Second license requests”, have it signed and upload it there. The consent only counts once the SBK confirms it.",
-    "personFormNext": "Request submitted. Now print the form here, have it signed and upload it."
+    "personFormNext": "Request submitted. Now print the form here, have it signed and upload it.",
+    "requestRefused": "Request declined: correct it"
   }
 }

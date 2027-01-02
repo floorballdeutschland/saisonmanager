@@ -409,6 +409,15 @@ export class LicenseAdminDetailComponent implements OnInit {
     return !!player.team_license.gf?.gf_request && !this.hasReason(player);
   }
 
+  // Nach einem abgelehnten Zweitlizenz-Antrag erteilt nur der Admin direkt;
+  // der SBK sagt die API ab (api#1063).
+  public grantBlockedByRefusal(player: PlayerWithLicense): boolean {
+    return (
+      !!player.team_license.gf?.gf_request?.awaiting_correction &&
+      !this.canFreeReject
+    );
+  }
+
   public cancelLicense(player: PlayerWithLicense) {
     const licenseId = player.team_license.license.id;
     if (this.rejectNeedsReason(player)) {

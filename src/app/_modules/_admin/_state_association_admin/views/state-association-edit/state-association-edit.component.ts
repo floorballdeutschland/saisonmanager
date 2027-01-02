@@ -57,6 +57,19 @@ export const INHERITED_SETTINGS = [
   'course_club_confirmation_required',
 ] as const;
 
+// Geerbte Werte, die keine Haken mit festem Standard sind.
+const INHERITED_VALUES = [
+  'license_deadline',
+  'second_license_deadline',
+  'license_request_cutoff',
+  'express_request_cutoff',
+  'gf_quota_limit',
+  'gf_quota_top_limit',
+  'gf_quota_top_classes',
+  'gf_quota_u19_not_counted',
+  'gf_quota_u19_second_allowed',
+] as const;
+
 type InheritedSetting = (typeof INHERITED_SETTINGS)[number];
 
 type AssignmentMode = 'none' | 'club' | 'person';
@@ -436,6 +449,15 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
     );
   }
 
+  // Geerbt oder, an Floorball Deutschland, ohne bundesweites Recht.
+  get gfQuotaLocked(): boolean {
+    return (
+      this.hasParent ||
+      (!!this.stateAssociation.gf_national &&
+        !this.stateAssociation.gf_quota_writable)
+    );
+  }
+
   toggleGfQuotaClass(key: string): void {
     const list = this.stateAssociation.gf_quota_top_classes ?? [];
     this.stateAssociation.gf_quota_top_classes = list.includes(key)
@@ -512,6 +534,13 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
         (this.stateAssociation[EFFECTIVE_SETTING[key]] as
           | boolean
           | undefined) ?? SETTING_DEFAULT[key];
+    }
+    // Fristen und Kontingent ebenso, sonst gälte nach dem Lösen still die
+    // bundesweite Frist und kein Kontingent.
+    const own = this.stateAssociation as unknown as Record<string, unknown>;
+    for (const key of INHERITED_VALUES) {
+      const inherited = own[`effective_${key}`];
+      if (inherited !== undefined) own[key] = inherited;
     }
   }
 
@@ -641,14 +670,30 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
           this.stateAssociation.license_request_cutoff ?? null,
         express_request_cutoff:
           this.stateAssociation.express_request_cutoff ?? null,
-        gf_quota_limit: this.stateAssociation.gf_quota_limit ?? null,
-        gf_quota_top_limit: this.stateAssociation.gf_quota_top_limit ?? null,
-        gf_quota_top_classes: this.stateAssociation.gf_quota_top_classes ?? [],
-        gf_quota_u19_not_counted:
-          this.stateAssociation.gf_quota_u19_not_counted ?? null,
-        gf_quota_u19_second_allowed:
-          this.stateAssociation.gf_quota_u19_second_allowed ?? null,
       });
+      if (!this.gfQuotaLocked) {
+        Object.assign(payload, {
+          gf_quota_limit: this.stateAssociation.gf_quota_limit ?? null,
+          gf_quota_top_limit: this.stateAssociation.gf_quota_top_limit ?? null,
+          gf_quota_top_classes:
+            this.stateAssociation.gf_quota_top_classes ?? [],
+          gf_quota_u19_not_counted:
+            this.stateAssociation.gf_quota_u19_not_counted ?? null,
+          gf_quota_u19_second_allowed:
+            this.stateAssociation.gf_quota_u19_second_allowed ?? null,
+        });
+      }
+      // Kennzeichen für die API: Diese Maske zeigt die Werte der FD-Ligen. Ohne
+      // es verwirft sie Kontingent und Schalter (alte Maske beim Ausrollen).
+      if (this.stateAssociation.gf_national) payload.gf_national = true;
+      // Gemeinsamer Schalter (api#1063): nur bundesweiter Admin.
+      if (
+        this.stateAssociation.gf_national &&
+        this.stateAssociation.gf_switch_writable
+      ) {
+        payload.gf_license_requests_enabled =
+          !!this.stateAssociation.gf_license_requests_enabled;
+      }
     }
 
     const call =
