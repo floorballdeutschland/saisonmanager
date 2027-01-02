@@ -783,4 +783,32 @@ describe('StateAssociationEditComponent Reiter', () => {
       .args[1] as StateAssociation;
     expect(payload.license_deadline).toBe('08-01');
   });
+
+  for (const [typed, saved] of [
+    ['15.1.', '01-15'],
+    ['', null],
+  ] as [string, string | null][]) {
+    it(`speichert die eigene Zweitlizenz-Frist „${typed}“ als ${saved}`, async () => {
+      service.adminGet.and.callFake(() =>
+        of({ ...OHNE_VERBUND, second_license_deadline: '02-10' })
+      );
+      const harness = await open(
+        '/verwaltung/landesverbaende/2/bearbeiten?reiter=einstellungen'
+      );
+      const input = activePanel(harness)!.querySelector(
+        '[data-test="second-license-deadline"]'
+      ) as HTMLInputElement;
+      expect(input.value).toBe('10.02.');
+
+      input.value = typed;
+      input.dispatchEvent(new Event('input'));
+      input.dispatchEvent(new Event('blur'));
+      (input.form as HTMLFormElement).requestSubmit();
+      await settle(harness);
+
+      const payload = service.adminUpdate.calls.mostRecent()
+        .args[1] as StateAssociation;
+      expect(payload.second_license_deadline).toBe(saved);
+    });
+  }
 });

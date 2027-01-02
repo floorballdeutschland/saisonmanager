@@ -72,6 +72,9 @@ export interface StateAssociation {
   // Ende der Lizenzierung ("MM-DD", leer = keine Frist).
   license_deadline?: string | null;
   effective_license_deadline?: string | null;
+  /** Eigene Frist für Zweitlizenz-Anträge (MM-TT), leer = bundesweite Frist. */
+  second_license_deadline?: string | null;
+  effective_second_license_deadline?: string | null;
   // Antragsschluss vor dem Spieltag ("W-HH:MM", leer = keiner) und
   // Express-Schluss ("W-HH:MM" oder "24h" Stunden vor Spielbeginn, leer = bis
   // Spielbeginn).
