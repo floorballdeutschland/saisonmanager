@@ -497,31 +497,60 @@
               </span>
             </div>
             <!-- Eigene Frist für Zweitlizenz-Anträge (api#1063) -->
-            <div class="flex items-start gap-3" [class.opacity-40]="hasParent">
-              <input
-                type="text"
-                data-test="second-license-deadline"
-                name="second_license_deadline"
-                [(ngModel)]="secondLicenseDeadlineDisplay"
-                [ngModelOptions]="{ updateOn: 'blur' }"
-                [disabled]="hasParent"
-                [placeholder]="
-                  'stateAssociationAdmin.edit.licenseDeadlinePlaceholder'
-                    | transloco
-                "
-                class="w-24 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
-              />
-              <span class="flex flex-col gap-0.5">
-                <span class="text-sm font-bold">{{
-                  "stateAssociationAdmin.edit.secondLicenseDeadlineLabel"
-                    | transloco
-                }}</span>
-                <span class="text-xs text-fb-gray-400">{{
-                  "stateAssociationAdmin.edit.secondLicenseDeadlineHint"
-                    | transloco
-                }}</span>
-              </span>
-            </div>
+            @if (stateAssociation.gf_national) {
+              <!-- Gemeinsamer Schalter für alle Spielbetriebe, nur Admin. -->
+              <label
+                class="flex items-start gap-3"
+                [class.cursor-pointer]="canManageLifecycle"
+              >
+                <input
+                  type="checkbox"
+                  data-test="gf-requests-enabled"
+                  name="gf_license_requests_enabled"
+                  [(ngModel)]="stateAssociation.gf_license_requests_enabled"
+                  [disabled]="!canManageLifecycle"
+                  class="mt-1"
+                />
+                <span class="flex flex-col gap-0.5">
+                  <span class="text-sm font-bold">{{
+                    "stateAssociationAdmin.edit.gfRequestsEnabled" | transloco
+                  }}</span>
+                  <span class="text-xs text-fb-gray-400">{{
+                    "stateAssociationAdmin.edit.gfRequestsEnabledHint"
+                      | transloco
+                  }}</span>
+                </span>
+              </label>
+            } @else {
+              <div
+                class="flex items-start gap-3"
+                [class.opacity-40]="hasParent"
+              >
+                <input
+                  type="text"
+                  data-test="second-license-deadline"
+                  name="second_license_deadline"
+                  [(ngModel)]="secondLicenseDeadlineDisplay"
+                  [ngModelOptions]="{ updateOn: 'blur' }"
+                  [disabled]="hasParent"
+                  [placeholder]="
+                    'stateAssociationAdmin.edit.licenseDeadlinePlaceholder'
+                      | transloco
+                  "
+                  class="w-24 border border-fb-gray-600 rounded-[5px] px-2 py-1 text-sm"
+                />
+                <span class="flex flex-col gap-0.5">
+                  <span class="text-sm font-bold">{{
+                    "stateAssociationAdmin.edit.secondLicenseDeadlineLabel"
+                      | transloco
+                  }}</span>
+                  <span class="text-xs text-fb-gray-400">{{
+                    "stateAssociationAdmin.edit.secondLicenseDeadlineHint"
+                      | transloco
+                  }}</span>
+                </span>
+              </div>
+            }
             <!-- Doppellizenz-Kontingent (api#1063), im Verbund geerbt -->
             <div
               class="flex flex-col gap-2"
@@ -605,7 +634,10 @@
                 }}
               </label>
               <span class="text-xs text-fb-gray-400">{{
-                "stateAssociationAdmin.edit.gfQuotaHint" | transloco
+                (stateAssociation.gf_national
+                  ? "stateAssociationAdmin.edit.gfQuotaHintNational"
+                  : "stateAssociationAdmin.edit.gfQuotaHint"
+                ) | transloco
               }}</span>
             </div>
             <!-- Nur wenn Kurse im System fuer diesen Verband freigeschaltet sind;

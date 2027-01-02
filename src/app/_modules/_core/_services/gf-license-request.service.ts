@@ -159,8 +159,10 @@ export interface GfLicenseRequest {
   consents: GfLicenseConsent[];
   may_withdraw?: boolean;
   may_close?: boolean;
-  /** Kostenfrei ablehnen: Admin immer, SBK nur bei vollem Kontingent. */
-  free_rejection_allowed?: boolean;
+  /** Korrigierten Zweitlizenz-Antrag zum selben Lizenzantrag stellen. */
+  may_correct?: boolean;
+  /** Abgelehnt, der Lizenzantrag steht noch: korrigieren oder zurückziehen. */
+  awaiting_correction?: boolean;
   /** Antrag noch offen (Staging-Fund 14); fehlt bei älterer API. */
   open?: boolean;
   /** Liga der neuen Lizenz, Weg in die Lizenzverwaltung (Staging-Fund 15). */
@@ -261,15 +263,6 @@ export interface GfQuotaNotCounted {
   other_league_name?: string | null;
   other_game_operation?: string | null;
   reason: 'u19' | string;
-}
-
-export interface GfRequestSettings {
-  gf_license_requests_enabled: boolean;
-  gf_quota_limit: number | null;
-  gf_quota_top_limit: number | null;
-  gf_quota_top_classes: string[];
-  gf_quota_u19_not_counted: boolean;
-  gf_quota_u19_second_allowed: boolean;
 }
 
 export interface GfConsentPreview {
@@ -389,6 +382,21 @@ export class GfLicenseRequestService {
     );
   }
 
+  /**
+   * Korrigierter Zweitlizenz-Antrag (api#1063): ersetzt den abgelehnten oder
+   * noch offenen, der Lizenzantrag bleibt derselbe.
+   */
+  correct(
+    requestId: number,
+    role: GfRole,
+    person?: GfPersonParams
+  ): Observable<GfLicenseRequest> {
+    return this.http.post<GfLicenseRequest>(
+      `${this.api}user/gf_license_requests/${requestId}/correct.json`,
+      { gf_requested_role: role, ...gfPersonBody(person) }
+    );
+  }
+
   decideClubConsent(
     consentId: number,
     given: boolean,
@@ -472,23 +480,18 @@ export class GfLicenseRequestService {
   decideSbkConsent(
     consentId: number,
     given: boolean,
-    reason?: string,
-    freeOfCharge = false
+    reason?: string
   ): Observable<GfLicenseRequest> {
     return this.http.post<GfLicenseRequest>(
       `${this.api}admin/gf_license_consents/${consentId}/decide.json`,
-      { given, reason, ...(freeOfCharge ? { free_of_charge: true } : {}) }
+      { given, reason }
     );
   }
 
-  close(
-    requestId: number,
-    reason: string,
-    freeOfCharge = false
-  ): Observable<GfLicenseRequest> {
+  close(requestId: number, reason: string): Observable<GfLicenseRequest> {
     return this.http.post<GfLicenseRequest>(
       `${this.api}admin/gf_license_requests/${requestId}/close.json`,
-      { reason, ...(freeOfCharge ? { free_of_charge: true } : {}) }
+      { reason }
     );
   }
 
@@ -503,21 +506,6 @@ export class GfLicenseRequestService {
   teamQuota(teamId: number): Observable<GfQuotaSummary> {
     return this.http.get<GfQuotaSummary>(
       `${this.api}user/teams/${teamId}/gf_quota.json`
-    );
-  }
-
-  getSettings(): Observable<GfRequestSettings> {
-    return this.http.get<GfRequestSettings>(
-      `${this.api}admin/settings/gf_requests.json`
-    );
-  }
-
-  updateSettings(
-    settings: Partial<GfRequestSettings>
-  ): Observable<GfRequestSettings> {
-    return this.http.put<GfRequestSettings>(
-      `${this.api}admin/settings/gf_requests.json`,
-      settings
     );
   }
 

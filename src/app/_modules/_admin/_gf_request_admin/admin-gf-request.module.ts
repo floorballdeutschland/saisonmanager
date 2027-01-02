@@ -19,6 +19,7 @@ import * as Views from './views';
   declarations: [
     Views.GfRequestListComponent,
     Views.GfPersonFormComponent,
+    Views.GfCorrectionFormComponent,
     Views.GfConsentPrintComponent,
   ],
   providers: [

@@ -53,7 +53,9 @@
     "gfRequestedAsErst": "Beantragt als Erstlizenz.",
     "gfRequestedAsZweit": "Beantragt als Zweitlizenz.",
     "rejectReasonRequired": "Bitte einen Grund angeben.",
-    "rejectionReason": "Begründung der Ablehnung"
+    "rejectionReason": "Begründung der Ablehnung",
+    "gfRejectHint": "Das lehnt den Lizenzantrag ab, kostenpflichtig wie jede Ablehnung. Liegt es nur an der Zweitlizenz? Dann bitte unter „Zweitlizenz-Anträge“ die Zustimmung verweigern, soweit sie bei euch liegt: Das kostet nichts, und der Verein kann korrigieren.",
+    "gfRejectHintRefused": "Der Zweitlizenz-Antrag ist abgelehnt, der Verein kann ihn noch korrigieren. Hier wird der Lizenzantrag selbst abgelehnt, kostenpflichtig wie jede Ablehnung."
   },
   "globalList": {
     "title": "Lizenzverwaltung",
@@ -450,6 +452,7 @@
     "personEmailUnknown": "Die Anfrage geht an die hinterlegte Adresse der Person. Ist keine hinterlegt oder soll sie an eine andere gehen, bitte hier angeben.",
     "personFormLabel": "Keine E-Mail-Adresse vorhanden? Formular verwenden",
     "personFormHint": "Nach dem Antrag druckst du das Formular unter „Zweitlizenz-Anträge“, lässt es unterschreiben und lädst es dort hoch. Erst wenn die SBK es bestätigt, gilt die Zustimmung.",
-    "personFormNext": "Antrag gestellt. Hier jetzt das Formular drucken, unterschreiben lassen und hochladen."
+    "personFormNext": "Antrag gestellt. Hier jetzt das Formular drucken, unterschreiben lassen und hochladen.",
+    "requestRefused": "Zweitlizenz-Antrag abgelehnt – bitte korrigieren"
   }
 }
