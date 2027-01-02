@@ -871,9 +871,15 @@
               <span class="ml-2"
                 >{{ c.label }}:
                 {{
-                  "playerAdmin.edit.gfConsentStatus." + c.status | transloco
+                  "playerAdmin.edit.gfConsentStatus." +
+                    (c.effective_status ?? c.status) | transloco
                 }}</span
               >
+            }
+            @if (gfRequest.awaiting_correction) {
+              <span class="block" data-testid="gf-awaiting-correction">{{
+                "playerAdmin.edit.gfAwaitingCorrection" | transloco
+              }}</span>
             }
           </p>
         }

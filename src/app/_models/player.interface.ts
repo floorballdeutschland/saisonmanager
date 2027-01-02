@@ -400,7 +400,12 @@ export interface GfLicenseFlags {
     status: string;
     status_label: string;
     requested_role: GfRole | null;
-    consents: { id: number; label: string; status: string }[];
+    consents: {
+      id: number;
+      label: string;
+      status: string;
+      effective_status?: string;
+    }[];
   } | null;
   /** Korrektur (api#1061), nur für SBK und Admin. */
   gf_correction?: GfCorrectionStatus | null;
