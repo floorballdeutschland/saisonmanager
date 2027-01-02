@@ -1590,7 +1590,7 @@
         <div class="brand">
           <div class="wordmark">Saison<em>manager</em></div>
           <div class="doc-title">Rollenhandbuch</div>
-          <span class="edition">Stand · Dezember 2026</span>
+          <span class="edition">Stand · Januar 2027</span>
         </div>
         <div class="search-wrap">
           <form class="search" role="search" autocomplete="off">
@@ -2390,14 +2390,14 @@
                   <td>
                     <span
                       class="sym part"
-                      title="Festlegen und tauschen in allen Spielbetrieben; korrigieren, wo die SBK FD zuständig ist"
+                      title="Zustimmen, Formulare bestätigen und erteilen in allen Spielbetrieben; korrigieren, wo die SBK FD zuständig ist"
                       >◐</span
                     >
                   </td>
                   <td>
                     <span
                       class="sym part"
-                      title="Im eigenen Spielbetrieb und als zuständige SBK: festlegen, tauschen, korrigieren"
+                      title="Im eigenen Spielbetrieb zustimmen und erteilen; als zuständige SBK Formulare bestätigen und korrigieren"
                       >◐</span
                     >
                   </td>
@@ -2407,16 +2407,16 @@
                   <td><span class="sym none">—</span></td>
                   <td>
                     <span
-                      class="sym read"
-                      title="Einsehen; Tausch per Formular beantragen"
-                      >○</span
+                      class="sym part"
+                      title="Zweitlizenz und Tausch beantragen, für den eigenen Verein zustimmen"
+                      >◐</span
                     >
                   </td>
                   <td>
                     <span
-                      class="sym read"
-                      title="Einsehen; Tausch per Formular beantragen"
-                      >○</span
+                      class="sym part"
+                      title="Zweitlizenz und Tausch für die eigene Mannschaft beantragen, für sie zustimmen"
+                      >◐</span
                     >
                   </td>
                   <td><span class="sym none">—</span></td>
@@ -2433,7 +2433,7 @@
                   <td>
                     <span
                       class="sym part"
-                      title="Werte der Landesverbände pflegen; die FD-Werte ändert nur der Admin"
+                      title="Werte FD und Landesverbände pflegen"
                       >◐</span
                     >
                   </td>
@@ -3565,21 +3565,29 @@
                       <td>Zweitlizenz und Tausch</td>
                       <td>VM und TM; SBK und Admin</td>
                       <td>
-                        Zustimmung des Vereins, danach der SBK. Die Kachel
-                        erscheint erst, wenn Zweitlizenz-Anträge im
-                        Saisonmanager freigeschaltet sind, siehe
+                        Zustimmung des Vereins, danach der SBK. Für die SBK
+                        zählen hier auch hochgeladene Formulare, die sie
+                        bestätigen muss. Siehe
                         <a href="#panel-fn-erst-zweitlizenz"
                           >Erst- &amp; Zweitlizenz</a
                         >.
                       </td>
                     </tr>
                     <tr>
-                      <td>Zustimmung der Person hochladen</td>
+                      <td>Formular zur Zustimmung hochladen</td>
                       <td>VM und TM</td>
                       <td>
-                        Für die Person ist keine E-Mail-Adresse hinterlegt,
-                        deshalb braucht es die unterschriebene Zustimmung als
-                        Datei.
+                        Für Zweitlizenz oder Tausch ist statt des Links das
+                        Formular gewählt. Das unterschriebene Formular fehlt
+                        noch oder wurde zurückgewiesen.
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Abgelehnte Zweitlizenz-Anträge</td>
+                      <td>VM und TM</td>
+                      <td>
+                        Der Lizenzantrag ist noch offen: Zweitlizenz-Antrag
+                        korrigieren oder Lizenzantrag zurückziehen.
                       </td>
                     </tr>
                     <tr>
@@ -6933,12 +6941,12 @@
             <div class="hero-badge">Funktion</div>
             <h1>Erst- &amp; Zweitlizenz</h1>
             <p>
-              Zwei Lizenzen im Großfeld der Erwachsenen: wer sie festlegt, wo
-              man damit spielen darf, wie getauscht und korrigiert wird und
-              welche Fristen gelten.
+              Zwei Lizenzen im Großfeld der Erwachsenen: wie der Antrag läuft,
+              wer zustimmt, wo man damit spielen darf, wie getauscht und
+              korrigiert wird und welche Fristen gelten.
             </p>
             <div class="hero-scope" style="--scope-label: &quot;Gilt für&quot;">
-              🧭 Großfeld Herren und Damen, Stand Dezember 2026
+              🧭 Großfeld Herren und Damen, Stand Januar 2027
             </div>
           </div>
 
@@ -6969,8 +6977,9 @@
                   Kleinfeld kennen keine Erst- und Zweitlizenz.
                 </li>
                 <li>
-                  Welche Lizenz die Erstlizenz ist, legt die SBK fest. Es hängt
-                  nicht an der Ligahöhe oder an der Reihenfolge der Anträge.
+                  Welche Lizenz die Erstlizenz ist, gibt der Verein im Antrag
+                  an. Es hängt nicht an der Ligahöhe oder an der Reihenfolge der
+                  Anträge.
                 </li>
               </ul>
               <div class="proc-h">Wer macht was?</div>
@@ -6987,23 +6996,29 @@
                     <tr>
                       <td><strong>Zweite Lizenz</strong></td>
                       <td>
-                        Lizenz im Saisonmanager beantragen und das Formular
-                        „Antrag auf Zweitlizenz“ einreichen
+                        Lizenz beantragen, Erst- oder Zweitlizenz wählen,
+                        Zustimmung der Person einholen
                       </td>
                       <td>
-                        Die SBK der Liga erteilt die Lizenz und legt dabei Erst-
-                        oder Zweitlizenz fest
+                        Die SBK des anderen Spielbetriebs stimmt zu, die SBK der
+                        neuen Lizenz erteilt
                       </td>
                     </tr>
                     <tr>
                       <td><strong>Tausch</strong></td>
-                      <td>Tauschformular einreichen</td>
-                      <td>Die zuständige SBK tauscht im Spielerprofil</td>
+                      <td>Bei der Mannschaft <em>Tausch beantragen</em></td>
+                      <td>
+                        Die SBKs der beteiligten Spielbetriebe stimmen zu, dann
+                        tauscht der Saisonmanager selbst
+                      </td>
                     </tr>
                     <tr>
                       <td><strong>Falsche Zuordnung</strong></td>
                       <td>Der SBK melden</td>
-                      <td>Die SBK korrigiert mit Begründung</td>
+                      <td>
+                        Stammt die Zuordnung aus einem Antrag, korrigiert der
+                        Admin, sonst die SBK
+                      </td>
                     </tr>
                     <tr>
                       <td>
@@ -7018,10 +7033,416 @@
                 </table>
               </div>
               <div class="note">
-                <strong>Formulare:</strong> Beide Formulare gehen an
-                <code>lizenzdokumente@floorball.de</code> und an die beteiligten
-                SBKs der Landesverbände. Der Antrag direkt im Saisonmanager ist
-                vorbereitet, aber noch nicht eingeschaltet (siehe unten).
+                <strong>Seit dem 18.01.2027</strong> laufen Zweitlizenz und
+                Tausch über den Antrag im Saisonmanager. Er ersetzt den „Antrag
+                auf Zweitlizenz“ und das Tauschformular an
+                <code>lizenzdokumente@floorball.de</code>. Formulare, die bis
+                einschließlich 17.01.2027 eingegangen sind, werden noch
+                bearbeitet; einen Tausch daraus trägt der Admin ein.
+              </div>
+            </div>
+          </details>
+
+          <details class="proc">
+            <summary>
+              <span class="proc-icon">📨</span>
+              <div>
+                <div class="proc-title">Zweitlizenz beantragen</div>
+                <div class="proc-sub">Vom Lizenzantrag bis zur Erteilung</div>
+              </div>
+              <span class="proc-chev">▾</span>
+            </summary>
+            <div class="proc-body">
+              <p class="proc-text">
+                Du beantragst die Lizenz wie gewohnt in <em>Meine Lizenzen</em>.
+                Hat die Person im Großfeld der Erwachsenen schon eine
+                Ligalizenz, erteilt oder beantragt, wird daraus automatisch ein
+                <strong>Zweitlizenz-Antrag</strong>.
+              </p>
+              <div class="flow">
+                <div class="st start">Antrag</div>
+                <div class="cn act">
+                  <span class="cl">beantragen</span
+                  ><span class="rb vm">Verein</span><span class="ar">→</span>
+                </div>
+                <div class="st pending">Zustimmungen</div>
+                <div class="cn act">
+                  <span class="cl">erteilen</span
+                  ><span class="rb sbk">SBK der neuen Lizenz</span
+                  ><span class="ar">→</span>
+                </div>
+                <div class="st success">Erteilt</div>
+              </div>
+              <div class="proc-h">Was du angibst</div>
+              <ul>
+                <li>
+                  <strong>Neue Lizenz ist</strong> <em>Erstlizenz</em> oder
+                  <em>Zweitlizenz</em>. Die andere Lizenz bekommt die andere
+                  Rolle.
+                </li>
+                <li>
+                  <strong>Adresse der Person</strong> bzw. der
+                  Sorgeberechtigten, falls keine hinterlegt ist oder die Anfrage
+                  an eine andere gehen soll. Eine Vereinsadresse wird
+                  abgewiesen.
+                </li>
+                <li>
+                  Gibt es keine Adresse:
+                  <em>Keine E-Mail-Adresse vorhanden? Formular verwenden</em>.
+                </li>
+              </ul>
+              <p class="proc-text">
+                Steht schon vorher fest, dass der Antrag nicht möglich ist, sagt
+                der Saisonmanager das gleich, etwa bei abgelaufener Frist,
+                vollem Kontingent oder zwei Mannschaften in derselben Liga.
+              </p>
+              <div class="proc-h">Wer zustimmen muss</div>
+              <div class="flags-wrap">
+                <table class="flags">
+                  <thead>
+                    <tr>
+                      <th>Wer</th>
+                      <th>Wie</th>
+                      <th>Wann</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Person, bei Minderjährigen die Sorgeberechtigten</td>
+                      <td>Link per Mail oder Formular</td>
+                      <td>sofort</td>
+                    </tr>
+                    <tr>
+                      <td>Stammverein</td>
+                      <td>Im Saisonmanager</td>
+                      <td>sofort</td>
+                    </tr>
+                    <tr>
+                      <td>Verein der anderen Lizenz</td>
+                      <td>Im Saisonmanager</td>
+                      <td>sofort</td>
+                    </tr>
+                    <tr>
+                      <td>SBK des anderen Spielbetriebs</td>
+                      <td>Im Saisonmanager</td>
+                      <td>sobald Person und Vereine zugestimmt haben</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="proc-text">
+                Niemand wird doppelt gefragt: Der beantragende Verein stimmt mit
+                dem Antrag zu, und spielen beide Mannschaften im selben
+                Spielbetrieb, entfällt die Zustimmung der anderen SBK. Liegt
+                alles vor, entscheidet die SBK der neuen Lizenz.
+              </p>
+              <div class="proc-h">Gut zu wissen</div>
+              <ul>
+                <li>
+                  Bis zur Erteilung ist die Person mit der neuen Lizenz
+                  <strong>nicht spielberechtigt</strong>.
+                </li>
+                <li>
+                  <strong>Express</strong> beschleunigt nur die Bearbeitung
+                  durch die SBK. Sie erfährt erst davon, wenn alle zugestimmt
+                  haben.
+                </li>
+                <li>
+                  Kostenpflichtig ist nur der <strong>Lizenzantrag</strong>. Der
+                  Zweitlizenz-Antrag selbst kostet nichts, auch nicht, wenn er
+                  abgelehnt wird.
+                </li>
+                <li>
+                  <em>Lizenzantrag zurückziehen</em> beendet beides. In der
+                  ersten Stunde nach dem Lizenzantrag ist das kostenfrei, danach
+                  bleibt er kostenpflichtig.
+                </li>
+                <li>
+                  Ein Antrag verfällt nicht, er bleibt bis zur Entscheidung
+                  offen. Erst der Saisonwechsel beendet ihn und lehnt die Lizenz
+                  ab.
+                </li>
+                <li>
+                  Endet die bestehende Lizenz vorher, wird aus dem Antrag ein
+                  normaler Lizenzantrag. Nach einem Transfer wird der neue
+                  Stammverein gefragt.
+                </li>
+              </ul>
+              <div class="proc-h">Wenn der Antrag abgelehnt wird</div>
+              <p class="proc-text">
+                Lehnen die Person, ein Verein, die SBK oder der Admin ab, endet
+                nur der Zweitlizenz-Antrag. Der
+                <strong>Lizenzantrag bleibt beantragt</strong>, die Lizenz ist
+                aber nicht spielberechtigt. Der beantragende Verein bekommt eine
+                Mail und sieht den Antrag in <em>Meine Aufgaben</em>. Er hat
+                zwei Möglichkeiten:
+              </p>
+              <ul>
+                <li>
+                  <em>Korrigierten Zweitlizenz-Antrag stellen</em>: Rolle oder
+                  Adresse ändern und neu abschicken. Es entsteht keine neue
+                  Lizenzgebühr, aber alle stimmen neu zu. Für die Frist zählt
+                  weiter der Tag des Lizenzantrags.
+                </li>
+                <li>
+                  <em>Lizenzantrag zurückziehen</em>, wenn die Lizenz nicht mehr
+                  gebraucht wird.
+                </li>
+              </ul>
+              <p class="proc-text">
+                Fällt dir ein Fehler schon vorher auf, kannst du den offenen
+                Antrag mit
+                <em>Fehler im Antrag? Zweitlizenz-Antrag korrigieren</em>
+                ersetzen. Möglich sind höchstens fünf Anträge je Lizenz in 24
+                Stunden.
+              </p>
+              <p class="proc-text">
+                Alle Anträge stehen im Menü unter <em>Zweitlizenz-Anträge</em>,
+                mit dem Stand jeder Zustimmung. Jeder Antrag hat eine
+                <strong>Antragsnummer</strong> wie <code>ZLA-0042</code>, nach
+                der du dort suchen kannst. Zweitlizenz- und Tauschanträge zählen
+                gemeinsam. Beendete Anträge siehst du mit
+                <em>Auch beendete Anträge zeigen</em>.
+              </p>
+              <div class="roles-inline">
+                <span class="rb vm">Vereinsmanager</span
+                ><span class="rb tm">Teammanager</span>
+              </div>
+            </div>
+          </details>
+
+          <details class="proc">
+            <summary>
+              <span class="proc-icon">✍️</span>
+              <div>
+                <div class="proc-title">Zustimmung der Person</div>
+                <div class="proc-sub">Per Link, im Notfall per Formular</div>
+              </div>
+              <span class="proc-chev">▾</span>
+            </summary>
+            <div class="proc-body">
+              <div class="proc-h">Per Link</div>
+              <p class="proc-text">
+                Die Person bekommt eine Mail mit einem persönlichen Link und
+                stimmt dort ohne Anmeldung zu oder lehnt ab. Ein Grund ist dabei
+                freiwillig.
+              </p>
+              <p class="proc-text">
+                Bei <strong>Minderjährigen</strong> entscheiden die
+                Sorgeberechtigten. Sie geben ihren Namen und das Sorgerecht an.
+                Leben gemeinsam Sorgeberechtigte getrennt, trägt die erste
+                Person die zweite ein. Diese bekommt einen eigenen Link, und der
+                Antrag geht erst mit beiden Zustimmungen weiter.
+              </p>
+              <div class="proc-h">Per Formular</div>
+              <p class="proc-text">
+                Das Formular ist für den Fall gedacht, dass es keine
+                E-Mail-Adresse gibt.
+              </p>
+              <div class="flow">
+                <div class="st start">Formular drucken</div>
+                <div class="cn act">
+                  <span class="cl">unterschrieben hochladen</span
+                  ><span class="rb vm">Verein</span><span class="ar">→</span>
+                </div>
+                <div class="st pending">Bestätigung ausstehend</div>
+                <div class="cn act">
+                  <span class="cl">bestätigen</span
+                  ><span class="rb sbk">SBK</span><span class="ar">→</span>
+                </div>
+                <div class="st success">Zugestimmt</div>
+              </div>
+              <ul>
+                <li>
+                  Nach dem Antrag landest du direkt bei den
+                  Zweitlizenz-Anträgen. Dort wählst du
+                  <em>Formular drucken</em>.
+                </li>
+                <li>
+                  Das unterschriebene Formular lädst du am selben Antrag hoch
+                  (PDF, PNG oder JPEG, höchstens 10 MB) und trägst ein, wer
+                  unterschrieben hat.
+                </li>
+                <li>
+                  Erst wenn die SBK das Formular <strong>bestätigt</strong>,
+                  gilt die Zustimmung. Weist sie es zurück, bekommst du eine
+                  Mail mit dem Grund und lädst ein neues hoch. Der Antrag bleibt
+                  offen.
+                </li>
+              </ul>
+              <div class="proc-h">Wenn etwas hakt</div>
+              <div class="flags-wrap">
+                <table class="flags">
+                  <thead>
+                    <tr>
+                      <th>Problem</th>
+                      <th>Lösung</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Mail nicht angekommen</td>
+                      <td>
+                        <em>Erneut senden</em>. Der alte Link gilt danach nicht
+                        mehr. Möglich alle 10 Minuten, höchstens fünfmal in 24
+                        Stunden
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Falsche Adresse</td>
+                      <td>Neue Adresse eintragen und <em>Erneut senden</em></td>
+                    </tr>
+                    <tr>
+                      <td>Keine erreichbare Adresse</td>
+                      <td>
+                        <em>Auf Formular umstellen</em>. Verschickte Links
+                        gelten dann nicht mehr; hat bei getrennt lebenden Eltern
+                        schon eine Person zugestimmt, unterschreiben beide auf
+                        dem Formular
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        Die Person wird volljährig, bevor die Eltern entschieden
+                        haben
+                      </td>
+                      <td>Anfrage an ihre eigene Adresse senden</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="note">
+                <strong>Datenschutz:</strong> Den Namen der Unterzeichnenden
+                sehen alle am Antrag Beteiligten. Das Formular und die Angabe
+                zum Sorgerecht sehen nur der beantragende Verein, die
+                beteiligten SBKs, die SBK FD und der Admin. Gelöscht wird beides
+                nach Ende des Antrags zum 31.07. der Saison, in der die Person
+                volljährig wird, bei Volljährigen zum 31.07. der Saison des
+                Antrags.
+              </div>
+              <div class="roles-inline">
+                <span class="rb vm">Vereinsmanager</span
+                ><span class="rb tm">Teammanager</span>
+              </div>
+            </div>
+          </details>
+
+          <details class="proc">
+            <summary>
+              <span class="proc-icon">⚖️</span>
+              <div>
+                <div class="proc-title">Anträge prüfen und entscheiden</div>
+                <div class="proc-sub">Für SBK und zustimmende Vereine</div>
+              </div>
+              <span class="proc-chev">▾</span>
+            </summary>
+            <div class="proc-body">
+              <p class="proc-text">
+                Offene Zustimmungen stehen in <em>Meine Aufgaben</em> unter
+                <em>Zweitlizenz und Tausch</em> und im Menü unter
+                <em>Zweitlizenz-Anträge</em>. Eine Mail kommt zusätzlich.
+              </p>
+              <div class="proc-h">Als Verein</div>
+              <p class="proc-text">
+                Vereinsmanager stimmen für ihren Verein zu oder lehnen ab,
+                Teammanager nur, wenn ihre eigene Mannschaft beteiligt ist. Wer
+                ablehnt, gibt einen Grund an.
+              </p>
+              <div class="proc-h">Als SBK</div>
+              <div class="flags-wrap">
+                <table class="flags">
+                  <thead>
+                    <tr>
+                      <th>Aufgabe</th>
+                      <th>Wer</th>
+                      <th>Wo</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Formular bestätigen oder zurückweisen</td>
+                      <td>
+                        SBK der neuen Lizenz, beim Tausch die SBK der höheren
+                        Ligaklasse, bei gleicher Ligaklasse die SBK FD
+                      </td>
+                      <td><em>Zweitlizenz-Anträge</em></td>
+                    </tr>
+                    <tr>
+                      <td>Zustimmen</td>
+                      <td>
+                        SBK des anderen Spielbetriebs, beim Tausch die SBKs
+                        beider Spielbetriebe
+                      </td>
+                      <td><em>Zweitlizenz-Anträge</em></td>
+                    </tr>
+                    <tr>
+                      <td>Lizenz erteilen oder ablehnen</td>
+                      <td>SBK der neuen Lizenz</td>
+                      <td><em>Zur Lizenzverwaltung</em> am Antrag</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <ul>
+                <li>
+                  <strong>Formular prüfen:</strong> richtige Antragsnummer,
+                  richtige Person, alle nötigen Unterschriften? Das Bestätigen
+                  sagt nur, dass das Formular stimmt. Es ist noch keine
+                  Zustimmung zum Antrag.
+                </li>
+                <li>
+                  Beim Tausch kannst du beides zusammen erledigen:
+                  <em>Formular bestätigen und Tausch zustimmen</em>.
+                </li>
+                <li>
+                  Die SBK FD kann Formulare und Zustimmungen in allen
+                  Spielbetrieben bearbeiten.
+                </li>
+                <li>
+                  <strong>Hinweise</strong> am Antrag zeigen, wenn die Anfrage
+                  bei Minderjährigen an deren eigene Adresse ging oder an die
+                  Adresse eines Vereins- oder Teammanagers. Sie sperren nicht,
+                  du entscheidest.
+                </li>
+                <li>
+                  Die Rolle steht im Antrag und wird mit der Erteilung
+                  eingetragen. Das Kontingent wird dabei noch einmal geprüft.
+                </li>
+                <li>
+                  <strong>Zweitlizenz-Antrag ablehnen</strong> (unter
+                  <em>Zweitlizenz-Anträge</em>) löst keine Kosten aus. Der
+                  Lizenzantrag bleibt beantragt, bis der Verein korrigiert oder
+                  zurückzieht. So lange kann die SBK die Lizenz nicht erteilen.
+                </li>
+                <li>
+                  <strong>Lizenzantrag ablehnen</strong> (in der
+                  Lizenzverwaltung) beendet auch den Zweitlizenz-Antrag und ist
+                  kostenpflichtig. <em>Kostenfrei ablehnen</em> kann die SBK
+                  nur, wenn das Kontingent voll ist; der Admin immer.
+                </li>
+              </ul>
+              <div class="proc-h">Als Admin</div>
+              <ul>
+                <li>
+                  Der Admin kann einen offenen Antrag mit Grund beenden und beim
+                  Antragstellen Sperren mit Begründung übergehen. Nach einer
+                  Ablehnung kann nur er die Lizenz direkt erteilen, auch ohne
+                  die fehlenden Zustimmungen.
+                </li>
+                <li>
+                  Der Schalter
+                  <em>Zweitlizenz- und Tauschantrag im Saisonmanager</em> steht
+                  in der Verbandsmaske von Floorball Deutschland und gilt für
+                  alle Spielbetriebe. Ist er aus, entstehen keine neuen Anträge,
+                  und die SBK legt die Rollen wieder selbst fest. Offene Anträge
+                  laufen weiter.
+                </li>
+              </ul>
+              <div class="roles-inline">
+                <span class="rb vm">Vereinsmanager</span
+                ><span class="rb tm">Teammanager</span
+                ><span class="rb sbk">SBK</span
+                ><span class="rb admin">Admin</span>
               </div>
             </div>
           </details>
@@ -7030,19 +7451,19 @@
             <summary>
               <span class="proc-icon">🥇</span>
               <div>
-                <div class="proc-title">Erst- und Zweitlizenz festlegen</div>
+                <div class="proc-title">Regeln für Erst- und Zweitlizenz</div>
                 <div class="proc-sub">
-                  Pflichtangabe beim Erteilen der zweiten Ligalizenz
+                  Was geprüft wird, wann das Paar endet, wer zuständig ist
                 </div>
               </div>
               <span class="proc-chev">▾</span>
             </summary>
             <div class="proc-body">
               <p class="proc-text">
-                Sobald eine Person die zweite Ligalizenz bekommt, muss die SBK
-                beim Erteilen auswählen, ob die neue Lizenz
-                <em>Erstlizenz</em> oder <em>Zweitlizenz</em> ist. Die andere
-                Lizenz bekommt automatisch die andere Rolle.
+                Sind beide Ligalizenzen erteilt, trägt der Saisonmanager die
+                Rollen aus dem Antrag ein. Nur bei Lizenzen ohne
+                Zweitlizenz-Antrag, etwa wenn sie vor dem 18.01.2027 beantragt
+                wurden, wählt die SBK die Rolle beim Erteilen selbst.
               </p>
               <div class="proc-h">Was der Saisonmanager prüft</div>
               <ul>
@@ -7090,7 +7511,8 @@
               <div class="proc-h">Welche SBK ist zuständig?</div>
               <p class="proc-text">
                 Beim Erteilen entscheidet die SBK der Liga, für die die Lizenz
-                beantragt ist. Für Tausch und Korrektur gilt:
+                beantragt ist. Für Korrekturen und für das Formular beim Tausch
+                gilt:
               </p>
               <div class="flags-wrap">
                 <table class="flags">
@@ -7221,45 +7643,52 @@
               <p class="proc-text">
                 Beim Tausch wechseln beide Lizenzen ihre Rolle. Er ist
                 <strong>einmal je Saison</strong> und bis zum
-                <strong>28.02.</strong> möglich. Entscheidend ist, wann das
-                Tauschformular eingegangen ist, nicht wann die SBK den Tausch
-                einträgt.
+                <strong>28.02.</strong> möglich. Entscheidend ist der Tag, an
+                dem der Verein den Tausch beantragt.
               </p>
               <div class="proc-h">So läuft es ab</div>
               <div class="flow">
-                <div class="st start">Tauschformular</div>
+                <div class="st start">Tauschantrag</div>
                 <div class="cn act">
-                  <span class="cl">einreichen</span
-                  ><span class="rb vm">Verein</span><span class="ar">→</span>
+                  <span class="cl">zustimmen</span
+                  ><span class="rb vm">Person und Vereine</span
+                  ><span class="ar">→</span>
                 </div>
-                <div class="st pending">Prüfung</div>
+                <div class="st pending">SBKs</div>
                 <div class="cn act">
-                  <span class="cl">tauschen</span
-                  ><span class="rb sbk">zuständige SBK</span
+                  <span class="cl">zustimmen</span
+                  ><span class="rb sbk">SBKs beider Spielbetriebe</span
                   ><span class="ar">→</span>
                 </div>
                 <div class="st success">Rollen getauscht</div>
               </div>
               <p class="proc-text">
-                Die zuständige SBK öffnet das Spielerprofil, prüft das
-                <em>Eingangsdatum Tauschformular</em> und wählt
-                <em>Zur Erstlizenz machen</em> oder
-                <em>Zur Zweitlizenz machen</em>. Das Datum ist mit heute
-                vorbelegt. Ging das Formular früher ein, trägst du das frühere
-                Datum ein.
+                Du öffnest in <em>Meine Lizenzen</em> die Mannschaft und wählst
+                neben der Lizenz <em>Tausch beantragen</em>. Das geht bei beiden
+                Mannschaften. Die Zustimmung der Person läuft wie beim
+                Zweitlizenz-Antrag, per Link oder Formular.
               </p>
               <p class="proc-text">
-                Einen weiteren Tausch oder einen Tausch nach der Frist kann nur
-                der Admin eintragen.
+                Mit der letzten Zustimmung tauscht der Saisonmanager die Rollen
+                sofort. Bis dahin bleibt alles, wie es ist, und beide Lizenzen
+                zeigen <em>Tauschantrag offen</em>. Lehnt jemand ab, bleibt die
+                Zuordnung, und der Tausch ist weiter möglich.
+              </p>
+              <p class="proc-text">
+                Nach dem Tausch steht an den Lizenzen
+                <em>in dieser Saison bereits getauscht</em>. Die SBK tauscht
+                nicht mehr selbst im Spielerprofil. Einen weiteren Tausch oder
+                einen nach der Frist kann nur der Admin eintragen.
               </p>
               <div class="note">
-                Wähle den Tausch nur, wenn der Verein ihn beantragt hat. War die
-                Zuordnung falsch eingetragen, nimm die
-                <strong>Korrektur</strong>. Sonst ist der Tausch der Saison
-                verbraucht.
+                Beantrage einen Tausch nur, wenn die Rollen wirklich wechseln
+                sollen. War die Zuordnung falsch eingetragen, melde es der SBK.
+                Eine <strong>Korrektur</strong> zählt nicht als Tausch.
               </div>
               <div class="roles-inline">
-                <span class="rb sbk">SBK</span
+                <span class="rb vm">Vereinsmanager</span
+                ><span class="rb tm">Teammanager</span
+                ><span class="rb sbk">SBK</span
                 ><span class="rb admin">Admin</span>
               </div>
             </div>
@@ -7278,9 +7707,12 @@
             </summary>
             <div class="proc-body">
               <p class="proc-text">
-                Hat sich die SBK beim Festlegen vertan, wählt sie im
-                Spielerprofil <em>Zuordnung korrigieren</em> und gibt eine
-                Begründung an. Die andere Lizenz wechselt mit.
+                Ist eine Zuordnung falsch, lässt sie sich im Spielerprofil mit
+                <em>Zuordnung korrigieren</em> und einer Begründung berichtigen.
+                Die andere Lizenz wechselt mit. Stammt die Zuordnung oder der
+                Tausch aus einem <strong>Antrag im Saisonmanager</strong>,
+                korrigiert nur der Admin. Für Zuordnungen, die eine SBK selbst
+                eingetragen hat, gilt:
               </p>
               <ul>
                 <li>
@@ -7348,7 +7780,8 @@
                       <td>
                         6 Personen, davon höchstens 2 mit Lizenzen in 1. und 2.
                         FBL (§&nbsp;6.6 LZO). U19-Spielberechtigte zählen nicht
-                        mit
+                        mit. Die Werte pflegen SBK FD und Admin in der
+                        Verbandsmaske von Floorball Deutschland
                       </td>
                     </tr>
                     <tr>
@@ -7368,9 +7801,11 @@
                 <em>Doppellizenz-Kontingent</em>, mit allen gezählten Personen.
               </p>
               <div class="note">
-                Derzeit <strong>warnt</strong> der Saisonmanager die SBK beim
-                Erteilen, wenn das Kontingent überschritten ist, und sperrt
-                nicht. Mit dem Antrag im Saisonmanager wird daraus eine Sperre.
+                Ist das Kontingent einer der beiden Mannschaften voll, ist kein
+                Zweitlizenz-Antrag mehr möglich, und die SBK kann die zweite
+                Lizenz nicht erteilen. Ausnahmen macht nur der Admin. Bestehende
+                Paare bleiben. Offene Anträge zählen noch nicht: Den letzten
+                Platz bekommt, wessen Lizenz zuerst erteilt wird.
               </div>
             </div>
           </details>
@@ -7423,16 +7858,21 @@
                       <td>
                         <strong>Zweitlizenz-Antrag</strong> (§&nbsp;6.5 LZO)
                       </td>
-                      <td>28.02.</td>
                       <td>
-                        Prüft derzeit die SBK, mit dem Antrag im Saisonmanager
-                        das System
+                        28.02.; Landesverbände können in der Verbandsmaske eine
+                        frühere Frist eintragen
+                      </td>
+                      <td>
+                        Der Saisonmanager weist den Antrag ab. Es zählt der Tag
+                        des Antrags, nicht der letzten Zustimmung
                       </td>
                     </tr>
                     <tr>
-                      <td><strong>Tausch</strong></td>
+                      <td><strong>Tauschantrag</strong></td>
                       <td>28.02.</td>
-                      <td>Nur noch durch den Admin</td>
+                      <td>
+                        Nur noch durch den Admin. Es zählt der Tag des Antrags
+                      </td>
                     </tr>
                     <tr>
                       <td><strong>Antragsschluss vor dem Spieltag</strong></td>
@@ -7534,78 +7974,66 @@
 
           <details class="proc">
             <summary>
-              <span class="proc-icon">📨</span>
+              <span class="proc-icon">✉️</span>
               <div>
-                <div class="proc-title">
-                  Zweitlizenz- und Tauschantrag im Saisonmanager
-                </div>
-                <div class="proc-sub">
-                  Vorbereitet, noch nicht eingeschaltet
-                </div>
+                <div class="proc-title">Welche Mails verschickt werden</div>
+                <div class="proc-sub">Anlass und Empfänger</div>
               </div>
               <span class="proc-chev">▾</span>
             </summary>
             <div class="proc-body">
-              <div class="note">
-                <strong>Stand Dezember 2026:</strong> Dieser Ablauf ist noch
-                <strong>nicht aktiv</strong>. Bis zur Ankündigung gelten die
-                Formulare. Einzelheiten können sich bis dahin noch ändern.
+              <div class="flags-wrap">
+                <table class="flags">
+                  <thead>
+                    <tr>
+                      <th>Anlass</th>
+                      <th>Empfänger</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Antrag gestellt: Bitte um Zustimmung</td>
+                      <td>
+                        Person bzw. Sorgeberechtigte, Stammverein, Verein der
+                        anderen Lizenz
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Person und Vereine haben zugestimmt</td>
+                      <td>
+                        SBK des anderen Spielbetriebs, beim Tausch die SBKs
+                        beider Spielbetriebe
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Alle Zustimmungen liegen vor</td>
+                      <td>SBK der neuen Lizenz (Zweitlizenz-Antrag)</td>
+                    </tr>
+                    <tr>
+                      <td>Formular hochgeladen</td>
+                      <td>SBK, die das Formular bestätigt</td>
+                    </tr>
+                    <tr>
+                      <td>Formular zurückgewiesen</td>
+                      <td>Beantragender Verein</td>
+                    </tr>
+                    <tr>
+                      <td>Lizenz erteilt oder Tausch vollzogen</td>
+                      <td>Alle beteiligten Vereine</td>
+                    </tr>
+                    <tr>
+                      <td>Antrag abgelehnt oder zurückgezogen</td>
+                      <td>
+                        Beantragender Verein und alle schon angefragten Vereine
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
               <p class="proc-text">
-                Künftig ersetzt der Antrag im Saisonmanager die Formulare.
-                Beantragt ein Verein eine Lizenz für jemanden, der schon eine
-                Ligalizenz hat, wird daraus ein
-                <strong>Zweitlizenz-Antrag</strong>. Der Verein wählt, ob die
-                neue Lizenz Erst- oder Zweitlizenz sein soll.
+                Hat die Person selbst abgelehnt, steht in den Mails nur, dass
+                ihre Zustimmung fehlt.
               </p>
-              <div class="flow">
-                <div class="st start">Antrag</div>
-                <div class="cn act">
-                  <span class="cl">beantragen</span
-                  ><span class="rb vm">Verein</span><span class="ar">→</span>
-                </div>
-                <div class="st pending">Zustimmungen</div>
-                <div class="cn act">
-                  <span class="cl">erteilen</span
-                  ><span class="rb sbk">SBK der neuen Lizenz</span
-                  ><span class="ar">→</span>
-                </div>
-                <div class="st success">Erteilt</div>
-              </div>
-              <ul>
-                <li>
-                  <strong>Zustimmen</strong> müssen die Person (bei
-                  Minderjährigen die Erziehungsberechtigten), der Stammverein,
-                  der Verein der anderen Lizenz und zuletzt die SBK des anderen
-                  Spielbetriebs. Wer mehrere Rollen hat, stimmt nur einmal zu;
-                  der beantragende Verein stimmt mit dem Antrag zu.
-                </li>
-                <li>
-                  Bis zur Erteilung ist die Person mit der neuen Lizenz
-                  <strong>nicht spielberechtigt</strong>. Express beschleunigt
-                  nur die Bearbeitung, nachdem alle zugestimmt haben.
-                </li>
-                <li>
-                  Lehnt jemand ab, endet der Antrag, und die neue Lizenz gilt
-                  als abgelehnt.
-                </li>
-                <li>
-                  Einen <strong>Tausch</strong> beantragt dann der Verein auf
-                  der Seite der Mannschaft mit <em>Tausch beantragen</em>.
-                  Ausgeführt wird er, sobald alle zugestimmt haben, auch die
-                  SBKs der beteiligten Spielbetriebe.
-                </li>
-                <li>
-                  Alle Anträge stehen im Menü unter
-                  <em>Zweitlizenz-Anträge</em>.
-                </li>
-              </ul>
-              <div class="roles-inline">
-                <span class="rb vm">Vereinsmanager</span
-                ><span class="rb tm">Teammanager</span
-                ><span class="rb sbk">SBK</span
-                ><span class="rb admin">Admin</span>
-              </div>
             </div>
           </details>
         </section>
@@ -14074,8 +14502,9 @@
                 </li>
                 <li>
                   Großfeld: Kennzeichen Erst- und Zweitlizenz und das
-                  Doppellizenz-Kontingent der Mannschaft einsehen; die Zuordnung
-                  legt die SBK fest (<a href="#panel-fn-erst-zweitlizenz"
+                  Doppellizenz-Kontingent der Mannschaft einsehen; Zweitlizenz
+                  und Tausch beantragen und dafür zustimmen (<a
+                    href="#panel-fn-erst-zweitlizenz"
                     >Erst- &amp; Zweitlizenz</a
                   >)
                 </li>
@@ -18381,7 +18810,7 @@ curl "https://saisonmanager.de/api/v2/public/overlay/live?token=DEIN_TOKEN&amp;g
 
         <footer class="page-foot">
           <span>Saisonmanager · Rollenhandbuch</span>
-          <span>Stand: Dezember 2026</span>
+          <span>Stand: Januar 2027</span>
         </footer>
       </div>
     </div>
