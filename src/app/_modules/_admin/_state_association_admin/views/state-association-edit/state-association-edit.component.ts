@@ -369,12 +369,38 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
   // des Tippens um, aus "1.0" wurde "01.00." und der Cursor sprang
   // (Review 30.12.2026).
   get licenseDeadlineDisplay(): string {
+    return this._displayMonthDay('license_deadline');
+  }
+
+  // Eigene Frist für Zweitlizenz-Anträge (api#1063), leer = bundesweite Frist.
+  get secondLicenseDeadlineDisplay(): string {
+    return this._displayMonthDay('second_license_deadline');
+  }
+
+  set secondLicenseDeadlineDisplay(input: string) {
+    this.stateAssociation.second_license_deadline = this._parseMonthDay(input);
+  }
+
+  // "01-15" → "15.01.", mit Verbund der geerbte Wert.
+  private _displayMonthDay(
+    own: 'license_deadline' | 'second_license_deadline'
+  ): string {
     const value = this.showInheritedValues
-      ? this.stateAssociation.effective_license_deadline
-      : this.stateAssociation.license_deadline;
+      ? this.stateAssociation[`effective_${own}`]
+      : this.stateAssociation[own];
     if (!value) return '';
     const [month, day] = value.split('-');
     return day && month ? `${day}.${month}.` : value;
+  }
+
+  // "15.1" → "01-15"; Unlesbares geht unverändert an die API, die es ablehnt.
+  private _parseMonthDay(input: string): string | null {
+    const raw = (input ?? '').trim();
+    if (!raw) return null;
+    const match = raw.match(/^(\d{1,2})\.(\d{1,2})\.?$/);
+    return match
+      ? `${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}`
+      : raw;
   }
 
   // Fristen vor dem Spieltag (api#1062 Teil B, LZO § 4.8). Mit Verbund der
@@ -465,13 +491,7 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
   }
 
   set licenseDeadlineDisplay(input: string) {
-    const raw = (input ?? '').trim();
-    const match = raw.match(/^(\d{1,2})\.(\d{1,2})\.?$/);
-    this.stateAssociation.license_deadline = !raw
-      ? null
-      : match
-        ? `${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}`
-        : raw;
+    this.stateAssociation.license_deadline = this._parseMonthDay(input);
   }
 
   // Der übergeordnete Verbund wurde im Dropdown geändert.
@@ -615,6 +635,8 @@ export class StateAssociationEditComponent implements OnInit, OnDestroy {
       );
       Object.assign(payload, {
         license_deadline: this.stateAssociation.license_deadline ?? null,
+        second_license_deadline:
+          this.stateAssociation.second_license_deadline ?? null,
         license_request_cutoff:
           this.stateAssociation.license_request_cutoff ?? null,
         express_request_cutoff:
