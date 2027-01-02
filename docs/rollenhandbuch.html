@@ -2433,7 +2433,7 @@
                   <td>
                     <span
                       class="sym part"
-                      title="Werte der Landesverbände pflegen; die FD-Werte ändert nur der Admin"
+                      title="Werte FD und Landesverbände pflegen"
                       >◐</span
                     >
                   </td>
@@ -3580,6 +3580,14 @@
                         Für Zweitlizenz oder Tausch ist statt des Links das
                         Formular gewählt. Das unterschriebene Formular fehlt
                         noch oder wurde zurückgewiesen.
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Abgelehnte Zweitlizenz-Anträge</td>
+                      <td>VM und TM</td>
+                      <td>
+                        Der Lizenzantrag ist noch offen: Zweitlizenz-Antrag
+                        korrigieren oder Lizenzantrag zurückziehen.
                       </td>
                     </tr>
                     <tr>
@@ -7140,16 +7148,19 @@
                   haben.
                 </li>
                 <li>
-                  Lehnt jemand ab, endet der Antrag, und die neue Lizenz wird
-                  <strong>kostenpflichtig</strong> abgelehnt.
+                  Kostenpflichtig ist nur der <strong>Lizenzantrag</strong>. Der
+                  Zweitlizenz-Antrag selbst kostet nichts, auch nicht, wenn er
+                  abgelehnt wird.
                 </li>
                 <li>
-                  <em>Antrag zurückziehen</em> ist in der ersten Stunde
-                  kostenfrei, danach bleibt die Lizenz kostenpflichtig.
+                  <em>Lizenzantrag zurückziehen</em> beendet beides. In der
+                  ersten Stunde nach dem Lizenzantrag ist das kostenfrei, danach
+                  bleibt er kostenpflichtig.
                 </li>
                 <li>
                   Ein Antrag verfällt nicht, er bleibt bis zur Entscheidung
-                  offen. Erst der Saisonwechsel beendet ihn.
+                  offen. Erst der Saisonwechsel beendet ihn und lehnt die Lizenz
+                  ab.
                 </li>
                 <li>
                   Endet die bestehende Lizenz vorher, wird aus dem Antrag ein
@@ -7157,6 +7168,34 @@
                   Stammverein gefragt.
                 </li>
               </ul>
+              <div class="proc-h">Wenn der Antrag abgelehnt wird</div>
+              <p class="proc-text">
+                Lehnen die Person, ein Verein, die SBK oder der Admin ab, endet
+                nur der Zweitlizenz-Antrag. Der
+                <strong>Lizenzantrag bleibt beantragt</strong>, die Lizenz ist
+                aber nicht spielberechtigt. Der beantragende Verein bekommt eine
+                Mail und sieht den Antrag in <em>Meine Aufgaben</em>. Er hat
+                zwei Möglichkeiten:
+              </p>
+              <ul>
+                <li>
+                  <em>Korrigierten Zweitlizenz-Antrag stellen</em>: Rolle oder
+                  Adresse ändern und neu abschicken. Es entsteht keine neue
+                  Lizenzgebühr, aber alle stimmen neu zu. Für die Frist zählt
+                  weiter der Tag des Lizenzantrags.
+                </li>
+                <li>
+                  <em>Lizenzantrag zurückziehen</em>, wenn die Lizenz nicht mehr
+                  gebraucht wird.
+                </li>
+              </ul>
+              <p class="proc-text">
+                Fällt dir ein Fehler schon vorher auf, kannst du den offenen
+                Antrag mit
+                <em>Fehler im Antrag? Zweitlizenz-Antrag korrigieren</em>
+                ersetzen. Möglich sind höchstens fünf Anträge je Lizenz in 24
+                Stunden.
+              </p>
               <p class="proc-text">
                 Alle Anträge stehen im Menü unter <em>Zweitlizenz-Anträge</em>,
                 mit dem Stand jeder Zustimmung. Jeder Antrag hat eine
@@ -7370,22 +7409,33 @@
                   eingetragen. Das Kontingent wird dabei noch einmal geprüft.
                 </li>
                 <li>
-                  <strong>Kostenfrei ablehnen</strong> kann die SBK nur, wenn
-                  das Kontingent voll ist; der Admin immer.
+                  <strong>Zweitlizenz-Antrag ablehnen</strong> (unter
+                  <em>Zweitlizenz-Anträge</em>) löst keine Kosten aus. Der
+                  Lizenzantrag bleibt beantragt, bis der Verein korrigiert oder
+                  zurückzieht. So lange kann die SBK die Lizenz nicht erteilen.
+                </li>
+                <li>
+                  <strong>Lizenzantrag ablehnen</strong> (in der
+                  Lizenzverwaltung) beendet auch den Zweitlizenz-Antrag und ist
+                  kostenpflichtig. <em>Kostenfrei ablehnen</em> kann die SBK
+                  nur, wenn das Kontingent voll ist; der Admin immer.
                 </li>
               </ul>
               <div class="proc-h">Als Admin</div>
               <ul>
                 <li>
                   Der Admin kann einen offenen Antrag mit Grund beenden und beim
-                  Antragstellen Sperren mit Begründung übergehen.
+                  Antragstellen Sperren mit Begründung übergehen. Nach einer
+                  Ablehnung kann nur er die Lizenz direkt erteilen, auch ohne
+                  die fehlenden Zustimmungen.
                 </li>
                 <li>
                   Der Schalter
-                  <em>Zweitlizenz- und Tauschantrag im SM</em> steht im Menü
-                  unter <em>Erst-/Zweitlizenz</em>. Ist er aus, entstehen keine
-                  neuen Anträge, und die SBK legt die Rollen wieder selbst fest.
-                  Offene Anträge laufen weiter.
+                  <em>Zweitlizenz- und Tauschantrag im Saisonmanager</em> steht
+                  in der Verbandsmaske von Floorball Deutschland und gilt für
+                  alle Spielbetriebe. Ist er aus, entstehen keine neuen Anträge,
+                  und die SBK legt die Rollen wieder selbst fest. Offene Anträge
+                  laufen weiter.
                 </li>
               </ul>
               <div class="roles-inline">
@@ -7730,7 +7780,8 @@
                       <td>
                         6 Personen, davon höchstens 2 mit Lizenzen in 1. und 2.
                         FBL (§&nbsp;6.6 LZO). U19-Spielberechtigte zählen nicht
-                        mit
+                        mit. Die Werte pflegen SBK FD und Admin in der
+                        Verbandsmaske von Floorball Deutschland
                       </td>
                     </tr>
                     <tr>
@@ -7807,7 +7858,10 @@
                       <td>
                         <strong>Zweitlizenz-Antrag</strong> (§&nbsp;6.5 LZO)
                       </td>
-                      <td>28.02.</td>
+                      <td>
+                        28.02.; Landesverbände können in der Verbandsmaske eine
+                        frühere Frist eintragen
+                      </td>
                       <td>
                         Der Saisonmanager weist den Antrag ab. Es zählt der Tag
                         des Antrags, nicht der letzten Zustimmung
